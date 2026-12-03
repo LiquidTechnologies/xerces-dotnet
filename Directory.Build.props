@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Company>Liquid Technologies</Company>
+    <Authors>Liquid Technologies</Authors>
+    <Product>LiquidTechnologies.Xerces</Product>
+    <Copyright>Licensed under the Apache License, Version 2.0. Ported from Apache Xerces-J.</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Version>0.1.0</Version>
+    <!-- Ported Javadoc is kept as comments; missing XML doc warnings would be noise. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Port of org.apache.xerces.* and org.apache.xml.serialize (namespaces LiquidTechnologies.Xerces.*, LiquidTechnologies.Xml.*). -->
+  <PropertyGroup>
+    <!-- Folders mirror the namespace below "LiquidTechnologies." (Xerces/Dom/..., Xml/Serialize/...). -->
+    <RootNamespace>LiquidTechnologies</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Minimal Java runtime shims (BigDecimal, .properties/MessageFormat, Java number formatting, stream helpers). -->
+  <PropertyGroup>
+    <RootNamespace>LiquidTechnologies.Xerces.Compat</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
+  </ItemGroup>
+</Project>
