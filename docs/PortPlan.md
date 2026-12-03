@@ -236,12 +236,25 @@ net8.0.
   - My recommendation is (a) with a scripted pre-pass for the purely mechanical parts. Converter
     output usually needs as much fixing as it saves.
 
+**Status: done** (commit 44d0b81c). Baseline in `docs/JavaBaseline.md`; tooling is a scripted
+pre-pass (`ClaudeWork/tools/j2cs.py`) followed by hand fixes.
+
 ### Phase 1 — API layer (`LiquidTechnologies.Apis`), about 240 files, mostly interfaces
 `org.w3c.dom` (+`ls`, `events`, `traversal`, `ranges`, `views`, `bootstrap`, plus the single
 `html.HTMLDocument` interface), `org.xml.sax` (+`ext`, `helpers`), `javax.xml` (`XMLConstants`, `namespace`, `datatype`,
 `parsers`, `validation`, `transform` source/result classes, `stream` + `events` interfaces).
 Skip `css`, `stylesheets`, DOM XPath and `javax.xml.xpath` (Xerces does not implement them).
 Factory discovery becomes a simple registry that defaults to Xerces.
+
+**Status: done.** 166 API files ported, plus shared internal helpers (`FactoryFinder`,
+`SecuritySupport`, `SchemaFactoryFinder`, `FilePathToURI`, `JaxpInfo`). The transform classes that
+only the XSLT side needs (`Transformer`, `TransformerFactory`, `Templates`, `SAXTransformerFactory`
+and handlers) were left out. The Compat shims were also written in this phase (system
+properties, class lookup, iterators, Java string and number semantics, `BigDecimal`,
+`GregorianCalendar`/`TimeZone`/`Date`), with exact Java `Double.toString`/`parseDouble`. The build
+has 0 warnings, and 110 API and Compat tests pass on net48 and net8.0. Upstream bug fixed:
+`Attributes2Impl.addAttribute` (see PortingConventions §2.2). New rules are in PortingConventions
+§2–§4 and §8.
 
 ### Phase 2 — Compat and core utilities
 `Xerces.Compat`, `org.apache.xerces.util` (45), `xni` + `xni.grammars` + `xni.parser` (36),

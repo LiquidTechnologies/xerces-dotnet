@@ -4,5 +4,8 @@
   <!-- All library projects build one netstandard2.0 binary (.NET Framework 4.8 and .NET 8+). -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- CS0618: the libraries implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J
+         does (javac does not warn about that by default). -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
   </PropertyGroup>
 </Project>

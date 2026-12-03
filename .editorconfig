@@ -1,0 +1,19 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_size = 4
+# Java string/number semantics are ordinal and culture-invariant; flag any culture-sensitive call
+# (see docs/PortingConventions.md §4.1, §4.2).
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1307.severity = warning
+dotnet_diagnostic.CA1309.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+
+[*.{csproj,props,targets,json,yml}]
+indent_size = 2

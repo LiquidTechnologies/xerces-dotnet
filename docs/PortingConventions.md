@@ -71,20 +71,23 @@ Do not port: `org.apache.html.dom`, `org.apache.wml.*`, `org.apache.xerces.dom3.
 |---|---|
 | Class and interface names | **Unchanged**, with no `I` prefix (`Node`, `NodeImpl`, `XMLEntityScanner`) |
 | Methods | PascalCase (`appendChild` → `AppendChild`) |
-| No-parameter `T getX()` / `boolean isX()` | Property `X`, with a setter if a matching `void setX(T)` exists (rules in §2.1) |
+| No-parameter `T getX()` / `boolean isX()` | Property `X` / `IsX` (the `Is` is kept), with a setter if a matching `void setX(T)` exists (rules in §2.1) |
 | Fields (any visibility) | **Unchanged** (`fSymbolTable`, `fCurrentEntity`, `length`) |
 | `static final` constants | **Unchanged** UPPER_CASE (`ELEMENT_NODE`, `SCHEMA_1_1_SUPPORT`) |
 | Parameters and locals | Unchanged; prefix with `@` if a C# keyword (`@base`, `@object`, `@params`, `@string`, `@event`, `@internal`, `@checked`, `@fixed`, `@lock`, `@namespace`, `@operator`, `@out`, `@ref`, `@in`, `@is`, `@as`) |
 | Inner and nested types | Unchanged names |
 
 ### 2.1 Getters and setters → properties
-1. A public or protected **instance** no-arg `getX()`/`isX()` becomes property `X`.
+1. A public or protected **instance** no-arg `getX()` becomes property `X`; `isX()` becomes
+   property `IsX` (e.g. `NamespaceSupport.isNamespaceDeclUris()` → `IsNamespaceDeclUris`).
    - A `setX(T)` with the same type becomes its setter.
    - A setter that throws (e.g. `setNodeValue` → `DOMException`) is still a property setter.
 2. These **stay methods** (`GetX()`/`SetX()`):
    - getters with parameters
    - static getters
-   - setters with no matching getter, or whose type differs from the getter's
+   - setters with no matching getter, or whose type differs from the getter's. **Call sites
+     too:** SAX1 `Parser.setEntityResolver(r)` stays `parser.SetEntityResolver(r)` even though
+     other types have an `EntityResolver` property (the converter guesses from names, so check)
    - no-arg methods named `get…` that build a new object or do significant work, where the API
      does not define them as an attribute
    - Rule of thumb: if the DOM/SAX IDL or the Javadoc calls it an *attribute*, it is a property
@@ -109,6 +112,15 @@ names.
 | Java | C# | Reason |
 |---|---|---|
 | `org.apache.xerces.impl.Version.getVersion()` (static) | `Version.GetVersion()` | static getter; also CS0542 |
+| `NodeFilter.SHOW_ALL = 0xFFFFFFFF` | `unchecked((int)0xFFFFFFFF)` | C# hex literal is `uint` |
+| `ValidatorHandler` (abstract, `implements ContentHandler`) | declares the 11 `ContentHandler` members `abstract` | C# abstract classes must declare unimplemented interface members |
+| `XMLOutputFactory.newInstance(String, ClassLoader)` returns `XMLInputFactory` | kept | upstream quirk, kept 1:1 |
+| `Attributes2Impl.addAttribute` | corrected (SAX 2.0.2/JDK logic) | xml-apis 1.4.01 throws on a new instance and never grows its arrays |
+| `TransformerException.getCause()` (overrides `Throwable`) | non-override `virtual Exception Cause` | no `Cause` member on `System.Exception`; the cause is also passed as `InnerException` |
+| `TransformerException`/`DatatypeConfigurationException` JDK 1.3 `printStackTrace` reflection | removed; one `PrintStackTrace(TextWriter)` that prints location + `ToString()` | `ToString()` already includes inner exceptions |
+| `DatatypeFactory.newDuration(long)` inner-block locals `seconds`, `minutes`, `hours`, `days` | `iSeconds`, … | CS0136: C# forbids a nested local shadowing a later outer local |
+| `getClass().getPackage().getSpecificationTitle()/Version()` (JAXP messages) | `JaxpInfo.SpecificationTitle/Version` | no jar manifest |
+| `javax.xml.*.FactoryFinder`, `SecuritySupport`, `FilePathToURI`, `SchemaFactoryFinder`, `org.xml.sax.helpers.NewInstance` | one shared internal copy each in `LiquidTechnologies.Apis` (root namespace) | Java has a copy per package; class loaders and `META-INF/services` are dropped (§4.5) |
 
 ---
 
@@ -128,7 +140,8 @@ names.
 | instance initializer `{}` | move into the constructor(s) |
 | `this(...)` / `super(...)` | `: this(...)` / `: base(...)` |
 | `super.m()` | `base.M()` |
-| `Outer.this.x` (non-static inner class) | nested class with an explicit `Outer outer` field passed into its constructor |
+| `Outer.this.x` (non-static inner class) | nested class with an explicit `private readonly Outer outer` field passed into its constructor (`new Context(this)`); the converter marks these with a `PORT: non-static inner class` comment, but unqualified uses of outer fields still need `outer.` added by hand (the compiler reports CS0120) |
+| outer class using a nested class's `private` member (legal in Java) | make that member `internal` |
 | anonymous class | private nested class named after its role (`EntityScannerListener`). Use a lambda only where the target is a .NET delegate |
 | `implements I1, I2` / `extends B` | `: B, I1, I2` |
 | covariant return override | Not available on netstandard2.0. Return the base type and cast at call sites. If the narrow return is public API, add a typed non-virtual helper (e.g. `CloneMapImpl`). Record it in §2.2 |
@@ -160,6 +173,8 @@ allowed.
 | labeled `break L;` / `continue L;` | `goto L_end;` / `goto L_continue;` with a label at the right point |
 | switch fall-through | `goto case X;` (or `goto default;`). Every section must end with `break`/`return`/`throw`/`goto` |
 | `>>>` / `>>>=` | C# 11 `>>>` / `>>>=` (same semantics for `int`/`long`) |
+| a nested-block local with the same name as a later local of the enclosing block | rename the inner one (CS0136; legal in Java) |
+| `array.length` (field, no parentheses) | `array.Length` |
 | `instanceof T` | `is T` |
 | `(T) x` | `(T) x` (both throw on mismatch). Use `as` only where Java tested `instanceof` first |
 | `x == y` on references | Same. On two `string`-typed operands C# compares values, which is safe for symbol-table identity checks. Don't add `(object)` casts unless reference identity is semantically required |
@@ -170,6 +185,7 @@ allowed.
 | `throws` clauses | drop (keep them as `<exception>` doc tags) |
 | `try`-with-resources | `using` |
 | `catch (A \| B e)` | `catch (Exception e) when (e is A \|\| e is B)` |
+| catch order | .NET hierarchies differ: `MissingMethodException` derives from `MemberAccessException` (Java's `InstantiationException`/`IllegalAccessException` are siblings), so order the `catch` blocks derived-first (CS0160) |
 | integer overflow | unchecked, same as Java (never enable `CheckForOverflowUnderflow`) |
 | `(int) doubleValue` | Java saturates and maps NaN → 0; C# does not. Use `JavaMath.ToInt(double)`/`ToLong(double)` (Compat) wherever the value can be out of range or NaN |
 | `byte` (signed) | `sbyte` when sign matters; otherwise `byte` with explicit masking. In stream code, `int b = stream.ReadByte()` is already 0–255 or -1, like Java's `read()` |
@@ -198,7 +214,9 @@ allowed.
 | `Error` subclasses | not caught (Java `catch (Exception e)` doesn't catch `Error`; C# `catch (Exception)` catches more, which is acceptable) |
 | Xerces/API exceptions (`SAXException`, `SAXParseException`, `DOMException`, `XNIException`, `LSException`, …) | ported 1:1 as classes deriving from `Exception` (Java checked → C# unchecked) |
 | `e.getMessage()` / `getCause()` / `initCause()` | `Message` / `InnerException` / pass to constructor (add a ctor overload if needed) |
-| `e.printStackTrace()` | `Console.Error.WriteLine(e)` |
+| `super.getMessage() == null` tests | **`Exception.Message` is never null in .NET** (it falls back to "Exception of type … was thrown."). Store the constructor's message in a field and test that instead (`SAXException`, both `FactoryConfigurationError`s). Java exceptions created without a message keep `Message == null` |
+| wrapped exception (`SAXException(Exception)` etc.) | also pass it to `base(message, e)` so `InnerException` is set |
+| `e.printStackTrace()` / `printStackTrace(PrintWriter)` | `e.PrintStackTrace()` / `e.PrintStackTrace(writer)` (Compat extensions, write `e.ToString()`). Java's `PrintStream` and `PrintWriter` overloads both map to `TextWriter`: keep one |
 
 ---
 
@@ -212,13 +230,13 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `s.length()` / `s.charAt(i)` | `s.Length` / `s[i]` | |
 | `s.substring(b)` / `s.substring(b, e)` | `s.Substring(b)` / `s.Substring(b, e - b)` | **Common bug source** |
 | `s.indexOf(x)` / `s.indexOf(x, from)` / `lastIndexOf` | `IndexOf(x, StringComparison.Ordinal)` for string args, plain `IndexOf(char)` for chars | Always ordinal |
-| `s.equals(t)` / `equalsIgnoreCase` | `s == t` or `string.Equals(s, t)` / `string.Equals(s, t, StringComparison.OrdinalIgnoreCase)` | |
-| `s.compareTo(t)` | `string.CompareOrdinal(s, t)` | Java compares UTF-16 units ordinally |
+| `s.equals(t)` / `equalsIgnoreCase` | `s.Equals(t, StringComparison.Ordinal)` / `s.EqualsIgnoreCase(t)` (Compat) | The instance call keeps Java's NPE on a null receiver; required by CA1307/CA1309 |
+| `s.compareTo(t)` | `s.CompareToOrdinal(t)` (Compat) | Returns Java's exact value (difference of the first differing chars, else of the lengths); `string.CompareOrdinal`'s magnitude is unspecified |
 | `s.startsWith` / `endsWith` | `StartsWith(x, StringComparison.Ordinal)` | culture-sensitive by default in .NET! |
 | `s.toLowerCase()` / `toUpperCase()` | `ToLowerInvariant()` / `ToUpperInvariant()` | |
-| `s.trim()` | `JavaString.Trim(s)` (Compat) | Java trims chars `<= ' '`; .NET trims Unicode whitespace |
+| `s.trim()` | `s.JavaTrim()` (Compat) | Java trims chars `<= ' '`; .NET trims Unicode whitespace |
 | `s.intern()` | `string.Intern(s)` | |
-| `s.hashCode()` | `JavaString.HashCode(s)` (Compat) **only** where the value is persisted or affects output order; otherwise `GetHashCode()` | .NET Core randomizes string hashes per process |
+| `s.hashCode()` | `s.JavaHashCode()` (Compat) **only** where the value is persisted or affects output order; otherwise `GetHashCode()` | .NET Core randomizes string hashes per process |
 | `String.valueOf(x)` / `"" + x` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf` for null-safe `"null"` | Java prints `null` as `"null"` |
 | `s.getBytes(enc)` / `new String(bytes, enc)` | `Encoding.GetBytes` / `GetString` via `EncodingMap` | |
 | `s.toCharArray()` / `new String(char[], off, len)` | `ToCharArray()` / `new string(chars, off, len)` | |
@@ -232,13 +250,24 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   .NET Framework machine culture may use `,` as the decimal separator.
 - `Integer.parseInt(s)` → `JavaInteger.ParseInt(s)` (Compat). Java rejects surrounding whitespace
   and accepts a leading `+` or `-`; `int.Parse` accepts whitespace by default.
-- `Double.parseDouble` / `Float.parseFloat` → `JavaDouble.Parse` (Compat). Java trims, accepts
-  `Infinity`/`NaN`, a trailing `d`/`f`, and hex floats.
-- `Double.toString` / `Float.toString` → `JavaDouble.ToString` (Compat). These must match Java
-  exactly; they produce canonical xs:double/xs:float values.
+- `Double.parseDouble` / `Float.parseFloat` → `JavaDouble.Parse` / `JavaFloat.Parse` (Compat).
+  Java trims, accepts `Infinity`/`NaN`, a trailing `d`/`f`, and hex floats. Decimal literals are
+  converted exactly (BigInteger, round half even, straight to `float` for `parseFloat`), because
+  .NET Framework's `double.Parse` is not correctly rounded.
+- `Double.toString` / `Float.toString` → `JavaDouble.ToString` / `JavaFloat.ToString` (Compat).
+  These match JDK 19+ exactly (shortest digits that round to the value, at least two, closest to
+  it: `4.9E-324`, `1.0E23`) and are computed exactly, so both runtimes give the same text. They
+  produce canonical xs:double/xs:float values.
+- `Double.compare` / `Float.compare` → `JavaDouble.Compare` / `JavaFloat.Compare`: -0.0 < 0.0 and
+  NaN is the largest value. `double.CompareTo` differs on both.
 - `Integer.toString(i, radix)`, `Integer.toHexString` → `Convert.ToString(i, radix)` /
   `JavaInteger.ToHexString`.
-- `java.math.BigInteger` → `System.Numerics.BigInteger`. `java.math.BigDecimal` →
+- `java.lang.Number` → `object`; `n.intValue()` / `longValue()` / `doubleValue()` →
+  `JavaNumber.IntValue(n)` etc. (Compat; boxed primitives, `BigInteger`, `BigDecimal`, with Java's
+  low-bits narrowing).
+- `java.math.BigInteger` → `System.Numerics.BigInteger`, a value type: where Java passes or
+  returns `null` (the `javax.xml.datatype` API: `Duration`, `XMLGregorianCalendar`,
+  `DatatypeFactory`), use `BigInteger?`. `java.math.BigDecimal` →
   `LiquidTechnologies.Xerces.Compat.BigDecimal` (unscaled `BigInteger` + `int` scale, Java
   semantics for `toString`, `toPlainString`, `compareTo`, `scale`, `precision`).
 - `Math.*` → `Math.*`, except `Math.round` (Java rounds half up toward +∞: use `JavaMath.Round`)
@@ -248,7 +277,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 ### 4.3 Collections
 | Java | C# |
 |---|---|
-| `Vector`, `ArrayList`, `List` | `List<T>` (`elementAt(i)`/`get(i)` → `[i]`, `addElement`/`add` → `Add`, `removeElementAt` → `RemoveAt`, `size()` → `Count`, `setSize(n)` → `JavaCollections.SetSize`) |
+| raw (non-generic) `Vector`/`ArrayList`/`Hashtable`, as in all of xml-commons and most of Xerces | non-generic `System.Collections.ArrayList` / `Hashtable` (`v.elements()` → `v.ToEnumeration()`, `table.get(k)` → `table[k]` (null if missing, like Java), `put` → indexer, `table.keys()` → `table.Keys.ToEnumeration()`) |
+| generic `Vector<T>`, `ArrayList<T>`, `List<T>` | `List<T>` (`elementAt(i)`/`get(i)` → `[i]`, `addElement`/`add` → `Add`, `removeElementAt` → `RemoveAt`, `size()` → `Count`, `setSize(n)` → `JavaCollections.SetSize`) |
 | `Hashtable`, `HashMap`, `Map` | `Dictionary<K,V>`. `map.get(k)` (null if missing) → `map.GetValueOrNull(k)` (Compat extension). `put` → indexer (Java `put` returns the old value; use `JavaCollections.Put` where that's used) |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
@@ -273,6 +303,13 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `FileStream`, `http(s):` via `HttpClient` (following redirects like `HttpURLConnection`), and
   reports the final URL. Path/URI resolution uses Xerces' own `util.URI` class (ported), **not**
   `System.Uri`.
+- In any namespace under `LiquidTechnologies.Apis.Javax.Xml`, write `System.IO.Stream`: plain
+  `Stream` resolves to the namespace `Javax.Xml.Stream`. In `Javax.Xml.Stream`, the StAX event
+  types `Namespace` and `Attribute` must be written as
+  `LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace`/`.Attribute` (they clash with
+  `Javax.Xml.Namespace` and `System.Attribute`).
+- `File` parameters in API signatures → `FileInfo` (`f.getAbsolutePath()` → `f.FullName`);
+  `FilePathToURI.Filepath2URI` (ported, shared internal copy) makes the `file:` URI.
 - `File` → `System.IO.File`/`Path`; `file.toURL()` → `JavaFile.ToUrl(path)` (Compat), which
   produces Java-style `file:/D:/…` URIs.
 - `System.out` / `System.err` → `Console.Out` / `Console.Error`.
@@ -285,8 +322,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 |---|---|
 | `System.getProperty` / `setProperty` / `clearProperty` | `JavaSystem.GetProperty` / `SetProperty` / `ClearProperty` (Compat: process-wide dictionary, seeded with Java's standard keys like `line.separator`, `user.dir`, `file.separator`). Keeps the secure-processing tests 1:1 |
 | `System.currentTimeMillis` / `nanoTime` | `JavaSystem.CurrentTimeMillis` / `NanoTime` |
-| `Class.forName(name)` / `newInstance()` / `ObjectFactory` | `ObjectFactory` ported in reduced form: a registry of Java class names → `Func<object>` for Xerces types, falling back to `Type.GetType`. Keeps the property/feature values that name classes (e.g. `org.apache.xerces.xni.parser.XMLParserConfiguration`) working |
-| `META-INF/services`, `ClassLoader` | registry above. ClassLoader parameters are dropped |
+| `Class.forName(name)` / `newInstance()` / `ObjectFactory` | `JavaClass.ForName` / `NewInstance` (Compat). Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
+| `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. `ClassLoader` parameters become `object` and are ignored |
 | `ResourceBundle` + `.properties` | `.properties` files embedded unchanged (`LogicalName` = Java resource path, e.g. `org/apache/xerces/impl/msg/XMLMessages.properties`). Load with `PropertyResourceBundle` (Compat), with Java-compatible parsing (escapes, continuations, `\uXXXX`) and locale fallback |
 | `MessageFormat.format` | `JavaMessageFormat.Format` (Compat). Quoting rules (`''`, `'{'`) differ from `string.Format` |
 | `Locale` | `CultureInfo`; `Locale.getDefault()` → `CultureInfo.CurrentUICulture` for message lookup only |
@@ -346,3 +383,21 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 3. Search the file for the usual bugs: `Substring(`, `IndexOf(` with strings, `== -1` after
    bulk reads, `ToString()` on numbers without a culture, switch fall-through.
 4. Record any deviation in §2.2 and mark it with `// PORT:` in the code.
+
+---
+
+## 8. Tools, analyzers and build rules
+
+- **Converter** `ClaudeWork/tools/j2cs.py` does the first mechanical pass (§2–§4 rules it can apply
+  by name). It does not know types, so check: getter/setter call sites (§2.1), inner-class outer
+  references (§3.1), `Vector`/`Hashtable` method calls, and `Number`/`ClassLoader` types. Never
+  re-run it over files that have been hand-edited.
+- **Analyzers:** `.editorconfig` raises CA1304/CA1305/CA1307/CA1309/CA1310 (culture and ordinal
+  string rules) to warnings, and the build must have 0 warnings. `ClaudeWork/tools/fix_analyzers.py`
+  reads `dotnet build` output and applies the ordinal/invariant fixes of §4.1–§4.2, removes unused
+  catch variables (CS0168) and adds `new` for CS0108:
+  `dotnet build <project> 2>&1 | python fix_analyzers.py`.
+- **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
+  implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
+- `private const bool DEBUG = false;` guards → `private static readonly bool DEBUG = false;` (avoids
+  CS0162 unreachable-code warnings while keeping the code).

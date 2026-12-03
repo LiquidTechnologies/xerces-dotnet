@@ -1,0 +1,151 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+using System;
+using System.Globalization;
+using System.IO;
+
+namespace LiquidTechnologies.Xerces.Compat
+{
+    /// <summary>
+    /// <c>java.lang.String</c> behaviour that differs from .NET, as extension methods so ported
+    /// code keeps the Java expression shape (<c>s.trim()</c> → <c>s.JavaTrim()</c>).
+    /// </summary>
+    public static class JavaStringExtensions
+    {
+        /// <summary>Java <c>String.trim()</c>: removes leading and trailing chars &lt;= U+0020.</summary>
+        public static string JavaTrim(this string s)
+        {
+            int start = 0;
+            int end = s.Length;
+            while (start < end && s[start] <= ' ')
+            {
+                start++;
+            }
+            while (end > start && s[end - 1] <= ' ')
+            {
+                end--;
+            }
+            return (start == 0 && end == s.Length) ? s : s.Substring(start, end - start);
+        }
+
+        /// <summary>Java <c>String.intern()</c>.</summary>
+        public static string Intern(this string s)
+        {
+            return string.Intern(s);
+        }
+
+        /// <summary>Java <c>String.equalsIgnoreCase</c> (ordinal, case-insensitive; <c>null</c>-safe argument).</summary>
+        public static bool EqualsIgnoreCase(this string s, string other)
+        {
+            return other != null && string.Equals(s, other, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Java <c>String.compareTo</c>: the difference of the first differing UTF-16 code units,
+        /// else the difference of the lengths.
+        /// </summary>
+        public static int CompareToOrdinal(this string s, string other)
+        {
+            if (s == null || other == null)
+            {
+                throw new NullReferenceException();
+            }
+            int n = Math.Min(s.Length, other.Length);
+            for (int i = 0; i < n; i++)
+            {
+                if (s[i] != other[i])
+                {
+                    return s[i] - other[i];
+                }
+            }
+            return s.Length - other.Length;
+        }
+
+        /// <summary>Java <c>String.hashCode()</c> (stable across processes, unlike .NET's).</summary>
+        public static int JavaHashCode(this string s)
+        {
+            int h = 0;
+            foreach (char c in s)
+            {
+                h = unchecked((31 * h) + c);
+            }
+            return h;
+        }
+
+        /// <summary>Java <c>String.regionMatches</c>.</summary>
+        public static bool RegionMatches(this string s, bool ignoreCase, int toffset, string other, int ooffset, int len)
+        {
+            if (toffset < 0 || ooffset < 0 || toffset > (long)s.Length - len || ooffset > (long)other.Length - len)
+            {
+                return false;
+            }
+            return string.Compare(s, toffset, other, ooffset, len,
+                ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) == 0;
+        }
+
+        /// <summary>Java <c>String.regionMatches</c> (case-sensitive).</summary>
+        public static bool RegionMatches(this string s, int toffset, string other, int ooffset, int len)
+        {
+            return RegionMatches(s, false, toffset, other, ooffset, len);
+        }
+
+        /// <summary>Java <c>Throwable.printStackTrace()</c>.</summary>
+        public static void PrintStackTrace(this Exception e)
+        {
+            Console.Error.WriteLine(e);
+        }
+
+        /// <summary>Java <c>Throwable.printStackTrace(PrintWriter)</c>.</summary>
+        public static void PrintStackTrace(this Exception e, TextWriter writer)
+        {
+            writer.WriteLine(e);
+        }
+    }
+
+    /// <summary>Static <c>java.lang.String</c> helpers.</summary>
+    public static class JavaString
+    {
+        /// <summary>Java <c>String.valueOf(Object)</c>: <c>"null"</c> for <c>null</c>.</summary>
+        public static string ValueOf(object o)
+        {
+            switch (o)
+            {
+                case null:
+                    return "null";
+                case bool b:
+                    return b ? "true" : "false";
+                case double d:
+                    return JavaDouble.ToString(d);
+                case float f:
+                    return JavaFloat.ToString(f);
+                case char[] chars:
+                    return new string(chars);
+                case IFormattable formattable:
+                    return formattable.ToString(null, CultureInfo.InvariantCulture);
+                default:
+                    return o.ToString();
+            }
+        }
+
+        /// <summary>Java <c>String.valueOf(char[], int, int)</c>.</summary>
+        public static string ValueOf(char[] data, int offset, int count)
+        {
+            return new string(data, offset, count);
+        }
+    }
+}

@@ -4,6 +4,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <Deterministic>true</Deterministic>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <Company>Liquid Technologies</Company>
     <Authors>Liquid Technologies</Authors>
     <Product>LiquidTechnologies.Xerces</Product>
