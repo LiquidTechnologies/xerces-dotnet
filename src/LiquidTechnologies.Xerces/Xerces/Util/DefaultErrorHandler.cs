@@ -19,6 +19,7 @@
 
 using System;
 using System.IO;
+using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Parser;
 
@@ -40,7 +41,7 @@ namespace LiquidTechnologies.Xerces.Util
         /// Constructs an error handler that prints error messages to
         /// <c>System.err</c>.
         /// </summary>
-        public DefaultErrorHandler() : this(Console.Error)
+        public DefaultErrorHandler() : this(JavaWriters.PrintWriter(Console.Error))
         {
         }
 

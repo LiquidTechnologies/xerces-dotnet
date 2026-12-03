@@ -1,0 +1,6 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="A",qname="A",attributes={{uri="",localName="attr",qname="attr",type="CDATA",value="typeX"}})
+  characters(text="\n")
+ endElement(uri="",localName="A",qname="A")
+endDocument()

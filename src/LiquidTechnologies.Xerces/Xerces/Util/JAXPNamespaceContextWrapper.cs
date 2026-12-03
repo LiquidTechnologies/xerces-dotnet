@@ -39,12 +39,14 @@ namespace LiquidTechnologies.Xerces.Util
 
         private readonly List<string> fAllPrefixes = new();
 
-        private int[] fContext = new int[8];
+        // PORT: Java initializer uses 'this'; it runs at the start of the constructors.
+        private int[] fContext;
 
         private int fCurrentContext;
 
         public JAXPNamespaceContextWrapper(SymbolTable symbolTable)
         {
+            fContext = new int[8];
             SymbolTable = symbolTable;
         }
 

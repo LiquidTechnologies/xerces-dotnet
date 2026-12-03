@@ -1,0 +1,7 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="include",attributes={{uri="http://www.w3.org/XML/1998/namespace",localName="base",qname="xml:base",type="CDATA",value="../included/"},{uri="",localName="href",qname="href",type="CDATA",value="elem.xml"}})
+ endElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="include")
+ endPrefixMapping(prefix="")
+endDocument()

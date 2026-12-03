@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Port of the Xerces-J samples/ tree (Java package sax -> namespace LiquidTechnologies.Samples.Sax).
+       One executable runs every sample, named as in Java: LiquidTechnologies.Samples sax.Counter file.xml -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <!-- Folders mirror the namespace below "LiquidTechnologies.Samples." (Sax/...). -->
+    <RootNamespace>LiquidTechnologies.Samples</RootNamespace>
+    <!-- Each sample keeps its Java main(); Program picks one by its Java class name. -->
+    <StartupObject>LiquidTechnologies.Samples.Program</StartupObject>
+    <!-- CS0618: the samples use the deprecated SAX1 APIs (ParserFactory, Parser) as the Java ones do. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+  </ItemGroup>
+</Project>

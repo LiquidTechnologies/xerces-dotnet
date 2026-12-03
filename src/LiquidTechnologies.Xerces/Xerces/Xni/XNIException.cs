@@ -39,7 +39,7 @@ namespace LiquidTechnologies.Xerces.Xni
         // Data
         //
         /// <summary>The wrapped exception.</summary>
-        // PORT: Java initialises this to 'this' (meaning "no cause"); C# sets it in the constructor.
+        // PORT: Java initializer uses 'this'; it runs at the start of the constructors.
         private Exception fException;
 
         //
@@ -57,6 +57,7 @@ namespace LiquidTechnologies.Xerces.Xni
         /// <param name="exception">The wrapped exception.</param>
         public XNIException(Exception exception) : base(exception.Message, exception)
         {
+            fException = this;
 
             fException = exception;
         }
@@ -67,6 +68,7 @@ namespace LiquidTechnologies.Xerces.Xni
         /// <param name="exception">The wrapped exception.</param>
         public XNIException(string message, Exception exception) : base(message, exception)
         {
+            fException = this;
 
             fException = exception;
         }

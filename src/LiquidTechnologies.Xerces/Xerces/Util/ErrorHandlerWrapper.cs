@@ -18,7 +18,6 @@
 // (org/apache/xerces/util/ErrorHandlerWrapper.java, commit d1046958).
 
 using System;
-using System.Text;
 using LiquidTechnologies.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Parser;

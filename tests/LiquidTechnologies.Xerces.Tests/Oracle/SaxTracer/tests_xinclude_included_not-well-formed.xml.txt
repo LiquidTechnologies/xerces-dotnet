@@ -1,0 +1,2 @@
+setDocumentLocator(locator=*)
+startDocument()

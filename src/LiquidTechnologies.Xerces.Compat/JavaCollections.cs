@@ -71,5 +71,32 @@ namespace LiquidTechnologies.Xerces.Compat
             }
             return old;
         }
+
+        /// <summary>Java <c>List.remove(int index)</c>: removes and returns the element.</summary>
+        public static T JavaRemoveAt<T>(this List<T> list, int index)
+        {
+            T old = list[index];
+            list.RemoveAt(index);
+            return old;
+        }
+
+        /// <summary>Java <c>List.remove(int index)</c> on a raw list: removes and returns the element.</summary>
+        public static object JavaRemoveAt(this System.Collections.IList list, int index)
+        {
+            object old = list[index];
+            list.RemoveAt(index);
+            return old;
+        }
+
+        /// <summary>Java <c>Collection.isEmpty()</c> for any collection.</summary>
+        public static bool JavaIsEmpty(this System.Collections.IEnumerable c)
+        {
+            if (c is System.Collections.ICollection col)
+            {
+                return col.Count == 0;
+            }
+            System.Collections.IEnumerator e = c.GetEnumerator();
+            return !e.MoveNext();
+        }
     }
 }

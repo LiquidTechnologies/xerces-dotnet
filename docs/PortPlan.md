@@ -283,9 +283,38 @@ net8.0.
 - **Milestone:** SAX-parse `data/personal.xml` with output identical to Java.
 - Tests: `impl/io`, SAX-related tests.
 
+**Status: done.** 95 files converted, chosen as the dependency closure (`ClaudeWork/tools/deps.py`)
+of `SAXParser`, the two non-validating configurations, the namespace scanners and the DTD datatype
+factories: the `impl` scanners, `XMLEntityManager`/`XMLEntityScanner`, `impl.io`, `parsers`
+(`AbstractSAXParser`, `SAXParser`, `XMLParser`, `(XML11)NonValidatingConfiguration`, …), and,
+because `XMLEntityManager` and the DTD scanner reach them, the passive DTD grammar classes
+(`impl.dtd`: `DTDGrammar` + declarations, `impl.dtd.models`), `impl.dv` interfaces, `impl.dv.dtd`
+validators, `impl.validation` and the `xs` interfaces. `parsers`/`impl.dv` `ObjectFactory` and
+`SecuritySupport` are one hand-written shared copy. The converter learned non-static inner classes,
+moved field initializers, override/access rules, abstract interface members, `Reader`/`InputStream`
+subclasses (Compat `JavaReader`/`JavaInputStream`), `JavaStack`, iterators and `Map.Entry`;
+`fix_compile.py`/`fix_analyzers.py` learned 15 more error/warning shapes (PortingConventions §8).
+New Compat: `JavaIO` stream/reader bases and extensions, `URLConnection`/`HttpURLConnection`,
+`JavaCharset` (with `System.Text.Encoding.CodePages`), `JavaWriters`, `JavaStack`,
+`StringTokenizer`, `JavaRuntime`. Bulk reads follow the .NET end-of-input contract (0, not -1).
+Tests: `UTF8ReaderTest` and `UTF16ReaderTest` ported (`CDATABufferingTest` needs the DOM: Phase 5;
+the other SAX users are JAXP, DTD or schema tests of later phases). Samples: `sax.Counter`,
+`sax.Writer`, `sax.DocumentTracer` (+ `sax.helpers.AttributesImpl`) in
+`samples/LiquidTechnologies.Samples`, one executable taking Java's `-Dkey=value` and the sample's
+class name. **Milestone met:** until the default `XIncludeAwareParserConfiguration` is ported
+(Phase 6), the configuration is selected with
+`-Dorg.apache.xerces.xni.parser.XMLParserConfiguration=org.apache.xerces.parsers.XML11NonValidatingConfiguration`;
+with it, `DocumentTracer` gives the same SAX event trace as Xerces-J for `data/personal.xml` and for
+all 155 XML files under `data/` and `tests/` (the entity-expansion security files `*SP.xml` are left
+out: without the security manager they expand without limit, in Java too), and `sax.Writer` output
+is byte-identical. `tools/oracle/sax-oracle.sh` + `Oracle/SaxTracerOracleTest` keep this as a test.
+The build has 0 warnings; 288 tests pass on net48 and net8.0.
+
 ### Phase 4 — DTD validation
 `impl.dtd` + `models`, `impl.dv.dtd`, `impl.validation`, DTD configurations. Tests: `impl/dtd`, DTD
-cases in `jaxp`.
+cases in `jaxp`. (Phase 3 already converted the DTD grammar and its declaration classes,
+`impl.dtd.models`, `impl.dv.dtd` and `impl.validation`; Phase 4 adds `XMLDTDValidator`,
+`XMLDTDProcessor`/`XMLDTDLoader`, `XML11DTDValidator`/`Processor` and the DTD configurations.)
 
 ### Phase 5 — DOM
 `org.apache.xerces.dom` (+`events`), deferred DOM, `DOMParser`, DOM L3 LS (`DOMParserImpl`,

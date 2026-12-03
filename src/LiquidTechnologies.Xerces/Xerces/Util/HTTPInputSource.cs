@@ -182,7 +182,7 @@ namespace LiquidTechnologies.Xerces.Util
             get
             {
                 // PORT: iterates DictionaryEntry values (Java: Map.Entry).
-                return ((IEnumerable) fHTTPRequestProperties).ToIterator();
+                return fHTTPRequestProperties.ToIterator();
             }
         }
 

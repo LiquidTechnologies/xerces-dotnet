@@ -1,0 +1,7 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="",uri="http://www.schemaTest.org/xinclude-test")
+ startElement(uri="http://www.schemaTest.org/xinclude-test",localName="elem",qname="elem",attributes={})
+ endElement(uri="http://www.schemaTest.org/xinclude-test",localName="elem",qname="elem")
+ endPrefixMapping(prefix="")
+endDocument()

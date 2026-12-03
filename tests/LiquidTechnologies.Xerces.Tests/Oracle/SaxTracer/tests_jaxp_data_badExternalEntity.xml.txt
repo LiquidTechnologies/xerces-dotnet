@@ -1,0 +1,6 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startDTD(name="root",publicId=null,systemId=null)
+  externalEntityDecl(name="badEntity",publicId=null,systemId="xerces:///x:/this/does/not/exist.xml")
+ endDTD()
+ startElement(uri="",localName="root",qname="root",attributes={})

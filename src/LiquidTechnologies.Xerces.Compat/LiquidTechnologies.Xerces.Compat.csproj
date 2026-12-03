@@ -4,6 +4,10 @@
     <RootNamespace>LiquidTechnologies.Xerces.Compat</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Java's InputStreamReader knows the legacy code pages; .NET Core needs this provider for them. -->
+    <PackageReference Include="System.Text.Encoding.CodePages" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
   </ItemGroup>
 </Project>

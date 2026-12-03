@@ -1,0 +1,7 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi6",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi6:include",attributes={{uri="",localName="href",qname="href",type="CDATA",value="include07.xml"}})
+ endElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi6:include")
+ endPrefixMapping(prefix="xi6")
+endDocument()

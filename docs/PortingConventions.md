@@ -35,7 +35,7 @@ acceptance target is [JavaBaseline.md](JavaBaseline.md).
 | `org.apache.xerces.*`, `org.apache.xml.serialize` | `src/LiquidTechnologies.Xerces` | namespace minus `LiquidTechnologies.` → `Xerces/Dom/NodeImpl.cs`, `Xml/Serialize/XMLSerializer.cs` |
 | Java runtime shims | `src/LiquidTechnologies.Xerces.Compat` | by topic |
 | `tests/**` | `tests/LiquidTechnologies.Xerces.Tests` | Java test folder PascalCased → `Dom/Events/Test.cs` |
-| `samples/**` | `samples/<SampleGroup>` (e.g. `samples/Sax`, a console project) | Java sample folder PascalCased |
+| `samples/**` (Java packages `sax`, `dom`, …) | `samples/LiquidTechnologies.Samples`, one console executable for all samples (`LiquidTechnologies.Samples [-Dkey=value …] sax.Counter file.xml`; a hand-written `Program` picks the sample by its Java class name) | namespace minus `LiquidTechnologies.Samples.` → `Sax/Counter.cs` |
 
 - One top-level type per file, with the same file name as the Java file.
 - Test data lives in `tests/LiquidTechnologies.Xerces.Tests/TestFiles/{tests,data}/…`. It is
@@ -123,11 +123,20 @@ names.
 | `javax.xml.*.FactoryFinder`, `SecuritySupport`, `FilePathToURI`, `SchemaFactoryFinder`, `org.xml.sax.helpers.NewInstance` | one shared internal copy each in `LiquidTechnologies.Apis` (root namespace) | Java has a copy per package; class loaders and `META-INF/services` are dropped (§4.5) |
 | `util.URI.fgLookupTable` (`byte[]`, flag `0x80`) | `byte[]` (unsigned) | `PATH_CHARACTERS` is `0x80`, which does not fit a C# `sbyte` |
 | `util.URI` overrides `equals` but not `hashCode` | `GetHashCode() => base.GetHashCode()` | keeps Java's identity hash; silences CS0659 |
-| `NamespaceSupport.Prefixes` (inner `Enumeration`) | reads the outer `fPrefixes` through an explicit outer reference | Java non-static inner class |
 | `DOMInputSource(Node, String)` catches `NoSuchMethodError` | catch removed | only raised by DOM Level 1 implementations on a Java class path |
-| `XNIException.fException = this` field initialiser | set in the constructor; `Cause` is a non-override `virtual` | C# field initialisers cannot use `this` |
+| `XNIException.fException = this` field initialiser | set in the constructor (converter rule, §3.1); `Cause` is a non-override `virtual` | C# field initialisers cannot use `this` |
 | `SoftReference` / `ReferenceQueue` (`SoftReferenceSymbolTable`) | Compat `SoftReference` holds its value **strongly**; `Clear()` enqueues | a JVM may keep soft references until memory runs out, so this is valid Java behaviour; no GC-driven eviction |
 | anonymous classes (`ErrorHandlerWrapper` `XMLLocator`, `XMLErrorReporter` `ErrorHandler`) | private nested classes (`SAXExceptionLocator`, `SAXErrorHandlerProxy`) | C# has no anonymous classes |
+| `parsers.ObjectFactory`/`SecuritySupport`, `impl.dv.ObjectFactory`/`SecuritySupport` (one copy per package) | one shared internal hand-written copy in `LiquidTechnologies.Xerces` (`Xerces/ObjectFactory.cs`): system property, then the fallback class | class loaders, `xerces.properties` and `META-INF/services` are dropped (§4.5) |
+| `XMLDTDDescription.setPossibleRoots(Vector)` | removed; `SetPossibleRoots(ArrayList)` remains | `Vector` and `ArrayList` both map to `ArrayList` |
+| `DTDGrammar.endDTD` local `ArrayList<String> elements` | raw `ArrayList` | passed to `setPossibleRoots(ArrayList)` |
+| `XMLEntityManager` `GET_USER_DIR_SYSTEM_PROPERTY` (`PrivilegedAction`) | `JavaSystem.GetProperty("user.dir")` called directly | no security manager (§4.5) |
+| `XMLEntityScanner.END_OF_DOCUMENT_ENTITY` (anonymous `EOFException` subclass without a stack trace) | `new EndOfStreamException()` | anonymous class; the stack-trace override is a JVM optimisation |
+| `XMLEntityManager.createReader` Java-encoding fallback (`new InputStreamReader(in, javaEncoding)`) | `JavaCharset.NewInputStreamReader(in, ENCODING)` (the IANA name) | .NET looks encodings up by IANA name |
+| `AbstractSAXParser` SAX1 `Parser.setEntityResolver`/`setDTDHandler`/`setErrorHandler` | explicit interface implementations | the SAX2 `XMLReader` members of the same name became properties |
+| fields assigned but never read (`DTDGrammar.fEpsilonIndex`, `DFAContentModel.fTransTableSize`) | kept, inside `#pragma warning disable CS0414` | kept 1:1 with Java |
+| samples package `sax` (`sax.Counter`, `sax.helpers.AttributesImpl`) | `LiquidTechnologies.Samples.Sax` (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
+| `sax.Writer` imports `sax.helpers.AttributesImpl` by name | `using AttributesImpl = …Samples.Sax.Helpers.AttributesImpl;` | the single-type import hides `org.xml.sax.helpers.AttributesImpl` in Java |
 
 ---
 
@@ -142,14 +151,19 @@ names.
 | `final` local / parameter | drop `final` |
 | `abstract` | `abstract` |
 | package-private | `internal` |
-| `protected` (includes package access) | `protected internal` |
+| `protected` (includes package access) | `protected internal`; `internal` in a `sealed` class (CS0628) |
 | `static {}` initializer | static constructor (or field initializers) |
 | instance initializer `{}` | move into the constructor(s) |
 | `this(...)` / `super(...)` | `: this(...)` / `: base(...)` |
 | `super.m()` | `base.M()` |
-| `Outer.this.x` (non-static inner class) | nested class with an explicit `private readonly Outer outer` field passed into its constructor (`new Context(this)`); the converter marks these with a `PORT: non-static inner class` comment, but unqualified uses of outer fields still need `outer.` added by hand (the compiler reports CS0120) |
+| `Outer.this.x` (non-static inner class) | nested class with a `private readonly Outer outer` field. Every constructor takes `Outer outer` first (a default constructor is added if Java has none); `new Inner(...)` → `new Inner(this, ...)` (or `outer` inside another inner class), `X.this` → `outer`. Unqualified uses of outer members get `outer.` from `fix_compile.py` (CS0038/CS0120). All automatic |
+| field initializer that uses `this`, reads an instance member, or sits in an inner class | moved to the start of every constructor that does not chain to `this(...)` (C# initializers cannot use `this`; Java runs them after the base constructor). Array initializers stay |
+| override of a base member | keeps the base member's access (C# requires it), with a `PORT` comment when it differs from Java. A setter that overrides the setter half of a base property becomes `override T P { set {...} }` |
+| `abstract class` that leaves interface methods unimplemented | declares them `public abstract`; subclasses `override` them |
+| nested type used by a wider member | its access is raised to the widest signature that uses it (CS0050–CS0052) |
 | outer class using a nested class's `private` member (legal in Java) | make that member `internal` |
 | anonymous class | private nested class named after its role (`EntityScannerListener`). Use a lambda only where the target is a .NET delegate |
+| `Reader` / `InputStream` subclass | `JavaReader` / `JavaInputStream` (Compat, see §4.4); `read()` → `override Read()` / `ReadByte()`, `read(buf, off, len)` → `override Read(...)`; `skip`/`available`/`mark`/`reset`/`markSupported`/`ready`/`close` are overrides |
 | `implements I1, I2` / `extends B` | `: B, I1, I2` |
 | covariant return override | Not available on netstandard2.0. Return the base type and cast at call sites. If the narrow return is public API, add a typed non-virtual helper (e.g. `CloneMapImpl`). Record it in §2.2 |
 | `interface` with constants | see §3.2 |
@@ -177,7 +191,9 @@ allowed.
 ### 3.3 Statements and expressions
 | Java | C# |
 |---|---|
-| labeled `break L;` / `continue L;` | `goto L_end;` / `goto L_continue;` with a label at the right point |
+| labeled `break L;` / `continue L;` | `goto L_break;` / `goto L_continue;` with a label at the right point (one pair per loop; a label name used by two sibling loops is fine) |
+| `final int X = 0;` local used as a `case` label | `const int X = 0;` (the converter does this for upper-case `final` locals with a literal value) |
+| getter called only for its side effects (`node.isNullable();`) | `_ = node.IsNullable;` |
 | switch fall-through | `goto case X;` (or `goto default;`). Every section must end with `break`/`return`/`throw`/`goto` |
 | `>>>` / `>>>=` | C# 11 `>>>` / `>>>=` (same semantics for `int`/`long`) |
 | a nested-block local with the same name as a later local of the enclosing block | rename the inner one (CS0136; legal in Java) |
@@ -300,7 +316,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
-| `Stack` | `List<T>` with push/pop helpers (Java's `Stack` is indexable) |
+| `Stack` / `Stack<T>` | `JavaStack` / `JavaStack<T>` (Compat: an `ArrayList`/`List<T>` with `Push`/`Pop`/`Peek`/`Empty`; indexable, index 0 is the bottom, as in Java). Not `System.Collections.Stack`, which enumerates top first and has no indexer |
+| `c.iterator()` | `c.ToIterator()` (Compat, any `IEnumerable`) |
+| raw `map.entrySet().iterator()` / `Map.Entry` | `map.ToIterator()` / `DictionaryEntry` (`getKey()`/`getValue()` → `Key`/`Value`) |
 | `LinkedList` | `LinkedList<T>` or `List<T>` |
 | `Iterator` / `Enumeration` | `IEnumerator<T>` where the type is internal. Where Java API returns them publicly (`XMLAttributes`, `NamespaceContext.getAllPrefixes()`), keep a ported `Iterator`/`Enumeration`-shaped interface in Compat so callers stay 1:1 |
 | `Collections.unmodifiableList` | `ReadOnlyCollection<T>` |
@@ -313,15 +331,31 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `Writer`/`PrintWriter` → `TextWriter`.
 - **End of stream:** Java `read(buf, off, len)` returns `-1` at EOF; .NET `Stream.Read` and
   `TextReader.Read(char[], int, int)` return `0`.
-  - Every bulk-read loop must test `<= 0` (or `== 0`). Single-unit `ReadByte()`/`Read()` still
-    return -1.
-  - Subclasses of `Reader` (`UTF8Reader`…) override the .NET contract and return 0 at EOF.
+  - Every bulk-read loop must test `<= 0` (or `== 0`), with `// PORT: .NET read returns 0 at end
+    of input (Java: -1)`. Single-unit `ReadByte()`/`Read()` still return -1.
+  - Subclasses of `Reader` (`UTF8Reader`…) follow the .NET contract and return 0 at EOF (the
+    converter turns their `return -1;` into `return 0;`). Ported tests assert 0 where Java asserts
+    -1, with a `PORT` note.
+  - `XMLEntityScanner.load`: Java's `count != -1` becomes `count > 0 || length == 0` (a .NET
+    reader never returns 0 for a non-empty request except at EOF).
+- `Reader` / `InputStream` subclasses extend Compat `JavaReader` / `JavaInputStream`, which supply
+  Java's default methods: `JavaReader.Read()` via the bulk read; `JavaInputStream.Read(buf, off, len)`
+  via `ReadByte()` (Java's default, stopping early on an `IOException` after the first byte);
+  `Skip`/`Available`/`Mark`/`Reset`/`MarkSupported`/`Ready` with Java's defaults. On any other
+  `Stream`/`TextReader`, the same names are Compat extensions (seekable streams support
+  `Mark`/`Reset` through `Position`).
+- Byte buffers in stream code are `byte[]` (unsigned). Code that tested the sign of a Java `byte`
+  (`b < 0`, `b1 >= byte0`) is rewritten as `b >= 0x80` in the hand-fix scripts, with a `PORT` note.
 - `mark`/`reset`/`markSupported` don't exist on .NET streams. Port Xerces'
   `RewindableInputStream` as is; anywhere else, wrap in `MarkableStream` (Compat).
-- `java.net.URL` / `URLConnection`: use `JavaUrl.OpenStream` (Compat). It handles `file:` via
-  `FileStream`, `http(s):` via `HttpClient` (following redirects like `HttpURLConnection`), and
-  reports the final URL. Path/URI resolution uses Xerces' own `util.URI` class (ported), **not**
-  `System.Uri`.
+- `java.net.URL` → `Uri`; `url.openConnection()` → `url.OpenConnection()` returning Compat
+  `URLConnection` / `HttpURLConnection` (same member names as Java: `InputStream`, `OutputStream`,
+  `URL`, `SetRequestProperty`, `SetInstanceFollowRedirects`, `SetRequestMethod`…). `file:` URLs
+  open a `FileStream` (a missing file is a `FileNotFoundException`, as in Java); other schemes use
+  `WebRequest`, and `URL` reports the redirected address after the input is read. An unknown scheme
+  is an `IOException("unknown protocol: …")` (Java: `MalformedURLException`). `url.getProtocol()` /
+  `getPath()` → `GetProtocol()` / `GetPath()` (Compat). Path/URI resolution uses Xerces' own
+  `util.URI` class (ported), **not** `System.Uri`.
 - In any namespace under `LiquidTechnologies.Apis.Javax.Xml`, write `System.IO.Stream`: plain
   `Stream` resolves to the namespace `Javax.Xml.Stream`. In `Javax.Xml.Stream`, the StAX event
   types `Namespace` and `Attribute` must be written as
@@ -329,12 +363,19 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `Javax.Xml.Namespace` and `System.Attribute`).
 - `File` parameters in API signatures → `FileInfo` (`f.getAbsolutePath()` → `f.FullName`);
   `FilePathToURI.Filepath2URI` (ported, shared internal copy) makes the `file:` URI.
-- `File` → `System.IO.File`/`Path`; `file.toURL()` → `JavaFile.ToUrl(path)` (Compat), which
-  produces Java-style `file:/D:/…` URIs.
-- `System.out` / `System.err` → `Console.Out` / `Console.Error`.
-- Encodings: look up through Xerces' `EncodingMap` (IANA ↔ Java names) and then
-  `Encoding.GetEncoding`. `CodePagesEncodingProvider` is registered once by Xerces (Compat
-  `Encodings.EnsureProviders()`).
+- `File` → `System.IO.File`/`Path`/`FileInfo` (`exists()` → `Exists`, `getParentFile()` →
+  `Directory`, `mkdirs()` → `Create()`, `File.separatorChar` → `Path.DirectorySeparatorChar`,
+  `new FileOutputStream(f)` → `new FileStream(f.FullName, FileMode.Create, FileAccess.Write)`).
+- `System.out` / `System.err` → `Console.Out` / `Console.Error`. Where Java passes `System.out` as
+  an `OutputStream`, use `Console.OpenStandardOutput()`.
+- `new PrintWriter(x)` / `new OutputStreamWriter(stream[, charset])` →
+  `JavaWriters.PrintWriter(x)` / `JavaWriters.OutputStreamWriter(...)` (Compat). A `PrintWriter`
+  around a `TextWriter` is that writer; around a `Stream` it is a `StreamWriter` (UTF-8, no BOM).
+- Encodings: Compat `JavaCharset.ForName(name)` takes IANA or Java names (`UTF8`, `ISO8859_1`,
+  `Cp1252`, `UnicodeBig`…), registers `CodePagesEncodingProvider` (package
+  `System.Text.Encoding.CodePages`) and throws `ArgumentException` for an unknown name (Java's
+  `UnsupportedEncodingException`, §3.4). `JavaCharset.ForOutput` writes no BOM where Java does not
+  (UTF-8, UTF-16BE/LE). Xerces' own lookups still go through `EncodingMap`.
 
 ### 4.5 Runtime services
 | Java | C# |
@@ -348,6 +389,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `Locale` | `CultureInfo`; `Locale.getDefault()` → `CultureInfo.CurrentUICulture` for message lookup only |
 | `java.text.Collator` | `CompareInfo` |
 | `AccessController.doPrivileged` | call the body directly |
+| `System.exit(n)` | `Environment.Exit(n)` |
+| `Runtime.getRuntime().freeMemory()`/`totalMemory()` | `JavaRuntime` (Compat; total = process working set, free = the part the managed heap does not use) |
+| `java -Dkey=value` | the samples executable accepts leading `-Dkey=value` arguments and sets them with `JavaSystem.SetProperty` |
 | `Thread`, `ThreadLocal` | `Thread`, `ThreadLocal<T>` |
 | `java.io.Serializable`, `readObject`/`writeObject`, `serialVersionUID` | keep `[Serializable]` only; drop the rest |
 
@@ -414,7 +458,10 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 - **Analyzers:** `.editorconfig` raises CA1304/CA1305/CA1307/CA1309/CA1310 (culture and ordinal
   string rules) to warnings, and the build must have 0 warnings. `ClaudeWork/tools/fix_analyzers.py`
   reads `dotnet build` output and applies the ordinal/invariant fixes of §4.1–§4.2, removes unused
-  catch variables (CS0168) and adds `new` for CS0108:
+  catch variables (CS0168), adds `new` for CS0108, makes `protected` members of sealed classes
+  `internal` (CS0628), rethrows with `throw;` (CA2200), passes `CultureInfo.CurrentCulture` to
+  `ResourceBundle.GetBundle(name)` (CA1304; Java's default locale) and wraps fields that are
+  assigned but never read in `#pragma warning disable CS0414`:
   `dotnet build <project> 2>&1 | python fix_analyzers.py`.
 - **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
@@ -426,13 +473,31 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   errors that need type information the converter lacks: array `length` → `Length`;
   `Hashtable`/`IDictionary` `Get`/`Put`/`Elements`/`KeySet`; `ArrayList`/`IList`/`List<T>`
   `Get`/`ElementAt`/`Set`/`SetElementAt`/`InsertElementAt`/`Elements`/`RemoveElement`/`AddAll`/
-  `CopyInto`; `Keys()`/`Values()`; generic `new List<T>`/`Dictionary` assigned to a raw field.
-  Run it until it fixes nothing.
+  `CopyInto`; `Keys()`/`Values()`; generic `new List<T>`/`Dictionary` assigned to a raw field;
+  outer-member access in inner classes (CS0038/CS0120 → `outer.`); `Read()` with arguments on a
+  stream → `ReadByte()`; shadowing locals (CS0136, renamed `name1`); private members used from the
+  outer class (CS0122 → `internal`) and private nested types used by wider members (CS0050–52);
+  switch fall-out/fall-through (CS8070 `break;`, CS0163 `goto case`); unreachable `catch` clauses
+  (CS0160, removed with a `PORT` comment); `bool?` compared with `==` (CS0019 →
+  `true.Equals(x)`); `List.remove(int)` (CS1503 → `RemoveAt`/`JavaRemoveAt`); `r.P = v` on a type
+  without property `P` → `r.SetP(v)`, and the reverse `r.SetP(v)` → `r.P = v` (or `r.IsP = v`
+  for an `isP()`/`setP()` pair); getter statements (CS0201 → `_ = r.P;`).
+  Run it until it fixes nothing (the pipeline runs it six times: declaration errors hide body
+  errors).
 - **Pipeline per phase.** Files that need judgement are not hand-edited after conversion: the
   fixes are kept as small Python scripts (exact before/after text against the converter output)
   so the whole phase can be re-generated after a converter fix. Order: `j2cs.py convert` →
   hand-fix scripts → build + `fix_compile.py` (repeat) → build + `fix_analyzers.py` → build.
-  Phase 2's scripts are in `ClaudeWork/tools/phase2/` (`p2.sh`).
+  `ClaudeWork/tools/pipeline.sh [phases]` regenerates every phase's files and replays each
+  phase's scripts (`ClaudeWork/tools/phaseN/pN_*.py`) in order; files containing
+  `PORT-HANDWRITTEN` are never deleted. The converter's own rule changes are kept as patch scripts
+  (`phaseN/patch_*.py`). `ClaudeWork/tools/samples.sh` does the same for the samples
+  (`samples-*.txt`, hand fixes in `samples/ps_*.py`). `ClaudeWork/tools/deps.py` computes a phase's
+  file list as the dependency closure of its seed classes.
+- **SAX oracle.** `tools/oracle/sax-oracle.sh` runs the Xerces-J `sax.DocumentTracer` sample on
+  the files in `Oracle/SaxTracer/files.txt` with the configuration in `configuration.txt` and
+  stores its output; `SaxTracerOracleTest` runs the ported sample and compares every SAX event
+  (the locator's identity hash and the file URI of the Xerces-J root are normalised).
 - **Java oracle.** `tools/oracle/XercesOracle.java` runs against the Xerces-J build and writes
   expected results to `tests/LiquidTechnologies.Xerces.Tests/Oracle/*.txt` (all XMLChar classes,
   name checks, URI parsing and RFC 3986 resolution, `EncodingMap`, every message bundle key raw and

@@ -1,0 +1,3 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startDTD(name="personnel",publicId=null,systemId="personal.dtd")

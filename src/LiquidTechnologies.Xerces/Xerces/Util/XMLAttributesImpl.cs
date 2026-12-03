@@ -1190,6 +1190,7 @@ namespace LiquidTechnologies.Xerces.Util
         // Classes
         //
         /// <summary>Attribute information.</summary>
+        // PORT: Java uses this internal type in protected internal member signatures; C# needs the same access.
         protected internal class Attribute
         {
             //

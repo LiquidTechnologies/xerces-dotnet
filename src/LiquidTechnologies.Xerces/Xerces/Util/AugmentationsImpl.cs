@@ -219,19 +219,23 @@ namespace LiquidTechnologies.Xerces.Util
                 return buff.ToString();
             }
 
-            // PORT: non-static inner class in Java - needs an explicit outer reference.
+            // PORT: non-static inner class in Java: the outer instance is passed to the constructors.
             internal sealed class SmallContainerKeyEnumeration : Enumeration
             {
+                private readonly SmallContainer outer;
+
+                // PORT: Java initializer uses 'this'; it runs at the start of the constructors.
                 internal object[] enumArray;
 
                 internal int next = 0;
 
                 internal SmallContainerKeyEnumeration(SmallContainer outer)
                 {
+                    this.outer = outer;
                     enumArray = new object[outer.fNumEntries];
-                    for (int i = 0; i < outer.fNumEntries; i++) {
-                        enumArray[i] = outer.fAugmentations[i*2];
-                    }
+                                    for (int i = 0; i < outer.fNumEntries; i++) {
+                                        enumArray[i] = outer.fAugmentations[i*2];
+                                    }
                 }
 
                 public bool HasMoreElements()
@@ -300,7 +304,9 @@ namespace LiquidTechnologies.Xerces.Util
             {
                 StringBuilder buff = new StringBuilder();
                 buff.Append("LargeContainer");
-                foreach (DictionaryEntry entry in fAugmentations) {
+                Iterator entries = fAugmentations.ToIterator();
+                while (entries.HasNext()) {
+                    DictionaryEntry entry = (DictionaryEntry) entries.Next();
                     buff.Append("\nkey == ");
                     buff.Append(entry.Key);
                     buff.Append("; value == ");

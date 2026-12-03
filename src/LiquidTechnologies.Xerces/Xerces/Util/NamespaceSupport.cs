@@ -58,7 +58,8 @@ namespace LiquidTechnologies.Xerces.Util
         /// namespace information array.
         /// </summary>
         /// <seealso cref="FNamespaceSize"/>
-        protected internal int[] fContext = new int[8];
+        // PORT: Java initializer uses 'this'; it runs at the start of the constructors.
+        protected internal int[] fContext;
 
         /// <summary>The current context.</summary>
         protected internal int fCurrentContext;
@@ -71,6 +72,7 @@ namespace LiquidTechnologies.Xerces.Util
         /// <summary>Default constructor.</summary>
         public NamespaceSupport()
         {
+            fContext = new int[8];
         }
 
         // <init>()
@@ -80,6 +82,7 @@ namespace LiquidTechnologies.Xerces.Util
         /// </summary>
         public NamespaceSupport(NamespaceContext context)
         {
+            fContext = new int[8];
             PushContext();
             // copy declaration in the context
             Enumeration prefixes = context.AllPrefixes;
@@ -251,7 +254,7 @@ namespace LiquidTechnologies.Xerces.Util
                     }
                     unique = true;
                 }
-                return new Prefixes(fPrefixes, count);
+                return new Prefixes(this, fPrefixes, count);
             }
         }
 
@@ -278,9 +281,11 @@ namespace LiquidTechnologies.Xerces.Util
             return false;
         }
 
-        // PORT: non-static inner class in Java - needs an explicit outer reference.
+        // PORT: non-static inner class in Java: the outer instance is passed to the constructors.
         protected internal sealed class Prefixes : Enumeration
         {
+            private readonly NamespaceSupport outer;
+
             private string[] prefixes;
 
             private int counter = 0;
@@ -288,8 +293,9 @@ namespace LiquidTechnologies.Xerces.Util
             private int size = 0;
 
             /// <summary>Constructor for Prefixes.</summary>
-            public Prefixes(string[] prefixes, int size)
+            public Prefixes(NamespaceSupport outer, string[] prefixes, int size)
             {
+                this.outer = outer;
                 this.prefixes = prefixes;
                 this.size = size;
             }
@@ -304,8 +310,7 @@ namespace LiquidTechnologies.Xerces.Util
             public object NextElement()
             {
                 if (counter< size){
-                    // PORT: Java reads the outer fPrefixes, the same array passed to the constructor.
-                    return prefixes[counter++];
+                    return outer.fPrefixes[counter++];
                 }
                 throw new InvalidOperationException("Illegal access to Namespace prefixes enumeration.");
             }

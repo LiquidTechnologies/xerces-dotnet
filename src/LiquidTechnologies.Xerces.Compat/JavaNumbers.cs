@@ -51,11 +51,16 @@ namespace LiquidTechnologies.Xerces.Compat
             return JavaLong.ToString(i, radix);
         }
 
-        /// <summary>Java <c>Integer.toHexString(i)</c> (unsigned, lower case).</summary>
         /// <summary>Java <c>Integer.valueOf(String)</c>.</summary>
         public static int? ValueOf(string s)
         {
             return ParseInt(s);
+        }
+
+        /// <summary>Java <c>Integer.valueOf(String, radix)</c>.</summary>
+        public static int? ValueOf(string s, int radix)
+        {
+            return ParseInt(s, radix);
         }
 
         /// <summary>Java <c>Integer.valueOf(int)</c> (boxing).</summary>
@@ -64,6 +69,7 @@ namespace LiquidTechnologies.Xerces.Compat
             return i;
         }
 
+        /// <summary>Java <c>Integer.toHexString(i)</c> (unsigned, lower case).</summary>
         public static string ToHexString(int i)
         {
             return ((uint)i).ToString("x", CultureInfo.InvariantCulture);

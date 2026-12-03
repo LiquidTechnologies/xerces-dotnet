@@ -92,12 +92,9 @@ namespace LiquidTechnologies.Xerces.Util
 
         /// <summary>Sets the public identifier.</summary>
         /// <param name="publicId">The new public identifier.</param>
+        // PORT: overrides the setter of the base property PublicId.
         public override string PublicId
         {
-            get
-            {
-                return base.PublicId;
-            }
             set
             {
                 base.PublicId = value;
@@ -111,12 +108,9 @@ namespace LiquidTechnologies.Xerces.Util
         // setPublicId(String)
         /// <summary>Sets the system identifier.</summary>
         /// <param name="systemId">The new system identifier.</param>
+        // PORT: overrides the setter of the base property SystemId.
         public override string SystemId
         {
-            get
-            {
-                return base.SystemId;
-            }
             set
             {
                 base.SystemId = value;
@@ -136,12 +130,9 @@ namespace LiquidTechnologies.Xerces.Util
         /// set on this object.
         /// </summary>
         /// <param name="byteStream">The new byte stream.</param>
+        // PORT: overrides the setter of the base property ByteStream.
         public override Stream ByteStream
         {
-            get
-            {
-                return base.ByteStream;
-            }
             set
             {
                 base.ByteStream = value;
@@ -162,12 +153,9 @@ namespace LiquidTechnologies.Xerces.Util
         /// </summary>
         /// <param name="charStream">The new character stream.</param>
         /// <seealso cref="SetEncoding"/>
+        // PORT: overrides the setter of the base property CharacterStream.
         public override TextReader CharacterStream
         {
-            get
-            {
-                return base.CharacterStream;
-            }
             set
             {
                 base.CharacterStream = value;
@@ -181,12 +169,9 @@ namespace LiquidTechnologies.Xerces.Util
         // setCharacterStream(Reader)
         /// <summary>Sets the encoding of the stream.</summary>
         /// <param name="encoding">The new encoding.</param>
+        // PORT: overrides the setter of the base property Encoding.
         public override string Encoding
         {
-            get
-            {
-                return base.Encoding;
-            }
             set
             {
                 base.Encoding = value;

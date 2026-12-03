@@ -83,12 +83,9 @@ namespace LiquidTechnologies.Xerces.Util
             return fConsumeRemainingContent;
         }
 
+        // PORT: overrides the setter of the base property SystemId.
         public override string SystemId
         {
-            get
-            {
-                return base.SystemId;
-            }
             set
             {
                 throw new NotSupportedException("Cannot set the system ID on a StAXInputSource");

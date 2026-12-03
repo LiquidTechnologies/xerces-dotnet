@@ -1,0 +1,6 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="S",qname="S",attributes={})
+  characters(text="-12345")
+ endElement(uri="",localName="S",qname="S")
+endDocument()
