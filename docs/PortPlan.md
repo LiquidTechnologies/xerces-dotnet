@@ -260,6 +260,22 @@ has 0 warnings, and 110 API and Compat tests pass on net48 and net8.0. Upstream 
 `Xerces.Compat`, `org.apache.xerces.util` (45), `xni` + `xni.grammars` + `xni.parser` (36),
 `impl.msg`, `impl.Constants`/`Version`, `XMLErrorReporter`. Tests: `tests/org/apache/xerces/util`.
 
+**Status: done.** 83 files converted (`util` without `DOMUtil`/`DOMErrorHandlerWrapper`, which move
+to Phase 5 with the DOM, and without `XMLCatalogResolver` (out of scope); `xni`, `xni.grammars`
+without `XSGrammar` (Phase 6), `xni.parser`; `impl.Constants`, `Version`, `XMLErrorReporter`,
+`XMLEntityDescription`, `ExternalSubsetResolver`, `impl.msg.XMLMessageFormatter`). The 12 message
+bundles are embedded as resources. New Compat: `ResourceBundle`/`PropertyResourceBundle`,
+`MessageFormat`, `SoftReference`/`ReferenceQueue`, `JavaArrays`, generic-collection and Java
+string helpers (`JavaIndexOf`, `JavaSubstring`, `JavaHashCode`). The phase is generated end to end
+by a script pipeline (converter → hand-fix scripts → `fix_compile.py` → `fix_analyzers.py`), with no
+hand edits to the converted files. Tests: `URITest` ported (`ContextClassLoaderTest` tests Java
+class loaders and does not apply; `DOMUtilTest` moves to Phase 5). A Java oracle
+(`tools/oracle/XercesOracle.java`) checks XMLChar/XML11Char, name validation, URI parsing and
+resolution, `EncodingMap` and all message bundles against Xerces-J; it found and fixed three
+converter bugs (`indexOf(ch, from)` past the end, a `substring` left unconverted, `SymbolTable`
+hashing strings differently from `char[]`). The build has 0 warnings; 124 tests pass on net48 and
+net8.0.
+
 ### Phase 3 — Scanner, entity manager, SAX parser (first end-to-end milestone)
 `impl` scanners (XML 1.0 and 1.1), `XMLEntityManager`, `impl.io` readers, `EncodingMap`,
 `XMLNamespaceBinder`, non-validating `parsers` configurations, `AbstractSAXParser`/`SAXParser`,

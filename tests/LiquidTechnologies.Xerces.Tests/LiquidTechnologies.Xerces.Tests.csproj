@@ -4,6 +4,8 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <RootNamespace>LiquidTechnologies.Xerces.Tests</RootNamespace>
+    <!-- ported tests keep the JUnit-shaped ClassicAssert model (PortingConventions §6) -->
+    <NoWarn>$(NoWarn);NUnit2005;NUnit2003;NUnit2004;NUnit2002;NUnit2006;NUnit2015</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
@@ -15,6 +17,8 @@
          because the ported tests use paths relative to the repository root. -->
     <None Remove="TestFiles\**" />
     <None Include="TestFiles\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Xerces-J results written by tools/oracle/XercesOracle.java (see Oracle/XercesOracleTest.cs). -->
+    <None Update="Oracle\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

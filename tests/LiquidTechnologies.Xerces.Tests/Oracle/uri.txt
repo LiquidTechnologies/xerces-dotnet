@@ -1,0 +1,153 @@
+abs	http://www.example.com/a/b/c.xml	http://www.example.com/a/b/c.xml	http|<null>|www.example.com|-1|<null>|/a/b/c.xml|<null>|<null>|true|//www.example.com/a/b/c.xml
+absgen	http://www.example.com/a/b/c.xml	http://www.example.com/a/b/c.xml	http|<null>|www.example.com|-1|<null>|/a/b/c.xml|<null>|<null>|true|//www.example.com/a/b/c.xml
+abs	http://user:pw@host:8080/p?q=1#frag	http://user:pw@host:8080/p?q=1#frag	http|user:pw|host|8080|<null>|/p|q=1|frag|true|//user:pw@host:8080/p?q=1#frag
+absgen	http://user:pw@host:8080/p?q=1#frag	http://user:pw@host:8080/p?q=1#frag	http|user:pw|host|8080|<null>|/p|q=1|frag|true|//user:pw@host:8080/p?q=1#frag
+abs	HTTP://Host/P	http://Host/P	http|<null>|Host|-1|<null>|/P|<null>|<null>|true|//Host/P
+absgen	HTTP://Host/P	http://Host/P	http|<null>|Host|-1|<null>|/P|<null>|<null>|true|//Host/P
+abs	file:///C:/dir/file.xml	file:///C:/dir/file.xml	file|<null>||-1|<null>|/C:/dir/file.xml|<null>|<null>|true|///C:/dir/file.xml
+absgen	file:///C:/dir/file.xml	file:///C:/dir/file.xml	file|<null>||-1|<null>|/C:/dir/file.xml|<null>|<null>|true|///C:/dir/file.xml
+abs	file:/tmp/x	file:/tmp/x	file|<null>|<null>|-1|<null>|/tmp/x|<null>|<null>|false|/tmp/x
+absgen	file:/tmp/x	file:/tmp/x	file|<null>|<null>|-1|<null>|/tmp/x|<null>|<null>|false|/tmp/x
+abs	urn:isbn:0451450523	urn:isbn:0451450523	urn|<null>|<null>|-1|<null>|isbn:0451450523|<null>|<null>|false|isbn:0451450523
+absgen	urn:isbn:0451450523	urn:isbn:0451450523	urn|<null>|<null>|-1|<null>|isbn:0451450523|<null>|<null>|false|isbn:0451450523
+abs	mailto:a@b.c	mailto:a@b.c	mailto|<null>|<null>|-1|<null>|a@b.c|<null>|<null>|false|a@b.c
+absgen	mailto:a@b.c	mailto:a@b.c	mailto|<null>|<null>|-1|<null>|a@b.c|<null>|<null>|false|a@b.c
+abs	news:comp.lang.java	news:comp.lang.java	news|<null>|<null>|-1|<null>|comp.lang.java|<null>|<null>|false|comp.lang.java
+absgen	news:comp.lang.java	news:comp.lang.java	news|<null>|<null>|-1|<null>|comp.lang.java|<null>|<null>|false|comp.lang.java
+abs	http://[::1]:80/	http://[::1]:80/	http|<null>|[::1]|80|<null>|/|<null>|<null>|true|//[::1]:80/
+absgen	http://[::1]:80/	http://[::1]:80/	http|<null>|[::1]|80|<null>|/|<null>|<null>|true|//[::1]:80/
+abs	http://[2001:db8::7]/c=GB?objectClass?one	http://[2001:db8::7]/c=GB?objectClass?one	http|<null>|[2001:db8::7]|-1|<null>|/c=GB|objectClass?one|<null>|true|//[2001:db8::7]/c=GB?objectClass?one
+absgen	http://[2001:db8::7]/c=GB?objectClass?one	http://[2001:db8::7]/c=GB?objectClass?one	http|<null>|[2001:db8::7]|-1|<null>|/c=GB|objectClass?one|<null>|true|//[2001:db8::7]/c=GB?objectClass?one
+abs	ftp://ftp.is.co.za/rfc/rfc1808.txt	ftp://ftp.is.co.za/rfc/rfc1808.txt	ftp|<null>|ftp.is.co.za|-1|<null>|/rfc/rfc1808.txt|<null>|<null>|true|//ftp.is.co.za/rfc/rfc1808.txt
+absgen	ftp://ftp.is.co.za/rfc/rfc1808.txt	ftp://ftp.is.co.za/rfc/rfc1808.txt	ftp|<null>|ftp.is.co.za|-1|<null>|/rfc/rfc1808.txt|<null>|<null>|true|//ftp.is.co.za/rfc/rfc1808.txt
+abs	ldap://[2001:db8::7]/c=GB?objectClass?one	ldap://[2001:db8::7]/c=GB?objectClass?one	ldap|<null>|[2001:db8::7]|-1|<null>|/c=GB|objectClass?one|<null>|true|//[2001:db8::7]/c=GB?objectClass?one
+absgen	ldap://[2001:db8::7]/c=GB?objectClass?one	ldap://[2001:db8::7]/c=GB?objectClass?one	ldap|<null>|[2001:db8::7]|-1|<null>|/c=GB|objectClass?one|<null>|true|//[2001:db8::7]/c=GB?objectClass?one
+abs	tel:+1-816-555-1212	tel:+1-816-555-1212	tel|<null>|<null>|-1|<null>|+1-816-555-1212|<null>|<null>|false|+1-816-555-1212
+absgen	tel:+1-816-555-1212	tel:+1-816-555-1212	tel|<null>|<null>|-1|<null>|+1-816-555-1212|<null>|<null>|false|+1-816-555-1212
+abs	telnet://192.0.2.16:80/	telnet://192.0.2.16:80/	telnet|<null>|192.0.2.16|80|<null>|/|<null>|<null>|true|//192.0.2.16:80/
+absgen	telnet://192.0.2.16:80/	telnet://192.0.2.16:80/	telnet|<null>|192.0.2.16|80|<null>|/|<null>|<null>|true|//192.0.2.16:80/
+abs	http://a/b/c/d;p?q	http://a/b/c/d;p?q	http|<null>|a|-1|<null>|/b/c/d;p|q|<null>|true|//a/b/c/d;p?q
+absgen	http://a/b/c/d;p?q	http://a/b/c/d;p?q	http|<null>|a|-1|<null>|/b/c/d;p|q|<null>|true|//a/b/c/d;p?q
+abs	http://host:/path	http://host:/path	http|<null>|host|-1|<null>|/path|<null>|<null>|true|//host:/path
+absgen	http://host:/path	http://host:/path	http|<null>|host|-1|<null>|/path|<null>|<null>|true|//host:/path
+abs	http://host:99999/path	http://host:99999/path	http|<null>|host|99999|<null>|/path|<null>|<null>|true|//host:99999/path
+absgen	http://host:99999/path	http://host:99999/path	http|<null>|host|99999|<null>|/path|<null>|<null>|true|//host:99999/path
+abs	http://ho st/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+absgen	http://ho st/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+abs	http://host/a b	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+absgen	http://host/a b	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+abs	http://host/%zz	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid escape sequence!
+absgen	http://host/%zz	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid escape sequence!
+abs	http://host/%41	http://host/%41	http|<null>|host|-1|<null>|/%41|<null>|<null>|true|//host/%41
+absgen	http://host/%41	http://host/%41	http|<null>|host|-1|<null>|/%41|<null>|<null>|true|//host/%41
+abs	1http://x	!org.apache.xerces.util.URI$MalformedURIException: The scheme is not conformant.
+absgen	1http://x	!org.apache.xerces.util.URI$MalformedURIException: The scheme is not conformant.
+abs	http:	!org.apache.xerces.util.URI$MalformedURIException: Scheme specific part cannot be empty.
+absgen	http:	!org.apache.xerces.util.URI$MalformedURIException: Scheme specific part cannot be empty.
+abs	http://	http://	http|<null>||-1|<null>||<null>|<null>|true|//
+absgen	http://	http://	http|<null>||-1|<null>||<null>|<null>|true|//
+abs	//host/path	!org.apache.xerces.util.URI$MalformedURIException: No scheme found in URI.
+absgen	//host/path	//host/path	<null>|<null>|host|-1|<null>|/path|<null>|<null>|true|//host/path
+abs	a:b:c	a:b:c	a|<null>|<null>|-1|<null>|b:c|<null>|<null>|false|b:c
+absgen	a:b:c	a:b:c	a|<null>|<null>|-1|<null>|b:c|<null>|<null>|false|b:c
+abs	x:	!org.apache.xerces.util.URI$MalformedURIException: Scheme specific part cannot be empty.
+absgen	x:	!org.apache.xerces.util.URI$MalformedURIException: Scheme specific part cannot be empty.
+abs	http://host#	http://host#	http|<null>|host|-1|<null>||<null>||true|//host#
+absgen	http://host#	http://host#	http|<null>|host|-1|<null>||<null>||true|//host#
+abs	http://host?	http://host?	http|<null>|host|-1|<null>|||<null>|true|//host?
+absgen	http://host?	http://host?	http|<null>|host|-1|<null>|||<null>|true|//host?
+abs	http://host/p/../q	http://host/p/../q	http|<null>|host|-1|<null>|/p/../q|<null>|<null>|true|//host/p/../q
+absgen	http://host/p/../q	http://host/p/../q	http|<null>|host|-1|<null>|/p/../q|<null>|<null>|true|//host/p/../q
+abs	jar:file:/a.jar!/b	jar:file:/a.jar!/b	jar|<null>|<null>|-1|<null>|file:/a.jar!/b|<null>|<null>|false|file:/a.jar!/b
+absgen	jar:file:/a.jar!/b	jar:file:/a.jar!/b	jar|<null>|<null>|-1|<null>|file:/a.jar!/b|<null>|<null>|false|file:/a.jar!/b
+abs	http://-host/	http://-host/	http|<null>|<null>|-1|-host|/|<null>|<null>|false|//-host/
+absgen	http://-host/	http://-host/	http|<null>|<null>|-1|-host|/|<null>|<null>|false|//-host/
+abs	http://host-/	http://host-/	http|<null>|<null>|-1|host-|/|<null>|<null>|false|//host-/
+absgen	http://host-/	http://host-/	http|<null>|<null>|-1|host-|/|<null>|<null>|false|//host-/
+abs	http://192.168.0.1/	http://192.168.0.1/	http|<null>|192.168.0.1|-1|<null>|/|<null>|<null>|true|//192.168.0.1/
+absgen	http://192.168.0.1/	http://192.168.0.1/	http|<null>|192.168.0.1|-1|<null>|/|<null>|<null>|true|//192.168.0.1/
+abs	http://256.0.0.1/	http://256.0.0.1/	http|<null>|<null>|-1|256.0.0.1|/|<null>|<null>|false|//256.0.0.1/
+absgen	http://256.0.0.1/	http://256.0.0.1/	http|<null>|<null>|-1|256.0.0.1|/|<null>|<null>|false|//256.0.0.1/
+abs	http://a.b.c.d.e/	http://a.b.c.d.e/	http|<null>|a.b.c.d.e|-1|<null>|/|<null>|<null>|true|//a.b.c.d.e/
+absgen	http://a.b.c.d.e/	http://a.b.c.d.e/	http|<null>|a.b.c.d.e|-1|<null>|/|<null>|<null>|true|//a.b.c.d.e/
+abs	http://host./	http://host./	http|<null>|host.|-1|<null>|/|<null>|<null>|true|//host./
+absgen	http://host./	http://host./	http|<null>|host.|-1|<null>|/|<null>|<null>|true|//host./
+abs	http://us er@host/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+absgen	http://us er@host/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+abs	s3://bucket/key	s3://bucket/key	s3|<null>|bucket|-1|<null>|/key|<null>|<null>|true|//bucket/key
+absgen	s3://bucket/key	s3://bucket/key	s3|<null>|bucket|-1|<null>|/key|<null>|<null>|true|//bucket/key
+abs	x-y+z.w://h/	x-y+z.w://h/	x-y+z.w|<null>|h|-1|<null>|/|<null>|<null>|true|//h/
+absgen	x-y+z.w://h/	x-y+z.w://h/	x-y+z.w|<null>|h|-1|<null>|/|<null>|<null>|true|//h/
+abs	http://[::ffff:1.2.3.4]/	http://[::ffff:1.2.3.4]/	http|<null>|[::ffff:1.2.3.4]|-1|<null>|/|<null>|<null>|true|//[::ffff:1.2.3.4]/
+absgen	http://[::ffff:1.2.3.4]/	http://[::ffff:1.2.3.4]/	http|<null>|[::ffff:1.2.3.4]|-1|<null>|/|<null>|<null>|true|//[::ffff:1.2.3.4]/
+abs	http://[1::2::3]/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character: [
+absgen	http://[1::2::3]/	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character: [
+abs	http://host/\u00e9	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character: \u00e9
+absgen	http://host/\u00e9	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character: \u00e9
+rel	g:h	g:h	g|<null>|<null>|-1|<null>|h|<null>|<null>|false|h
+rel	g	http://a/b/c/g	http|<null>|a|-1|<null>|/b/c/g|<null>|<null>|true|//a/b/c/g
+rel	./g	http://a/b/c/g	http|<null>|a|-1|<null>|/b/c/g|<null>|<null>|true|//a/b/c/g
+rel	g/	http://a/b/c/g/	http|<null>|a|-1|<null>|/b/c/g/|<null>|<null>|true|//a/b/c/g/
+rel	/g	http://a/g	http|<null>|a|-1|<null>|/g|<null>|<null>|true|//a/g
+rel	//g	http://g	http|<null>|g|-1|<null>||<null>|<null>|true|//g
+rel	?y	http://a/b/c/d;p?y	http|<null>|a|-1|<null>|/b/c/d;p|y|<null>|true|//a/b/c/d;p?y
+rel	g?y	http://a/b/c/g?y	http|<null>|a|-1|<null>|/b/c/g|y|<null>|true|//a/b/c/g?y
+rel	#s	http://a/b/c/d;p?q#s	http|<null>|a|-1|<null>|/b/c/d;p|q|s|true|//a/b/c/d;p?q#s
+rel	g#s	http://a/b/c/g#s	http|<null>|a|-1|<null>|/b/c/g|<null>|s|true|//a/b/c/g#s
+rel	g?y#s	http://a/b/c/g?y#s	http|<null>|a|-1|<null>|/b/c/g|y|s|true|//a/b/c/g?y#s
+rel	;x	http://a/b/c/;x	http|<null>|a|-1|<null>|/b/c/;x|<null>|<null>|true|//a/b/c/;x
+rel	g;x	http://a/b/c/g;x	http|<null>|a|-1|<null>|/b/c/g;x|<null>|<null>|true|//a/b/c/g;x
+rel	g;x?y#s	http://a/b/c/g;x?y#s	http|<null>|a|-1|<null>|/b/c/g;x|y|s|true|//a/b/c/g;x?y#s
+rel		http://a/b/c/d;p?q	http|<null>|a|-1|<null>|/b/c/d;p|q|<null>|true|//a/b/c/d;p?q
+rel	.	http://a/b/c/	http|<null>|a|-1|<null>|/b/c/|<null>|<null>|true|//a/b/c/
+rel	./	http://a/b/c/	http|<null>|a|-1|<null>|/b/c/|<null>|<null>|true|//a/b/c/
+rel	..	http://a/b/	http|<null>|a|-1|<null>|/b/|<null>|<null>|true|//a/b/
+rel	../	http://a/b/	http|<null>|a|-1|<null>|/b/|<null>|<null>|true|//a/b/
+rel	../g	http://a/b/g	http|<null>|a|-1|<null>|/b/g|<null>|<null>|true|//a/b/g
+rel	../..	http://a/	http|<null>|a|-1|<null>|/|<null>|<null>|true|//a/
+rel	../../	http://a/	http|<null>|a|-1|<null>|/|<null>|<null>|true|//a/
+rel	../../g	http://a/g	http|<null>|a|-1|<null>|/g|<null>|<null>|true|//a/g
+rel	../../../g	http://a/../g	http|<null>|a|-1|<null>|/../g|<null>|<null>|true|//a/../g
+rel	../../../../g	http://a/../../g	http|<null>|a|-1|<null>|/../../g|<null>|<null>|true|//a/../../g
+rel	/./g	http://a/./g	http|<null>|a|-1|<null>|/./g|<null>|<null>|true|//a/./g
+rel	/../g	http://a/../g	http|<null>|a|-1|<null>|/../g|<null>|<null>|true|//a/../g
+rel	g.	http://a/b/c/g.	http|<null>|a|-1|<null>|/b/c/g.|<null>|<null>|true|//a/b/c/g.
+rel	.g	http://a/b/c/.g	http|<null>|a|-1|<null>|/b/c/.g|<null>|<null>|true|//a/b/c/.g
+rel	g..	http://a/b/c/g..	http|<null>|a|-1|<null>|/b/c/g..|<null>|<null>|true|//a/b/c/g..
+rel	..g	http://a/b/c/..g	http|<null>|a|-1|<null>|/b/c/..g|<null>|<null>|true|//a/b/c/..g
+rel	./../g	http://a/b/g	http|<null>|a|-1|<null>|/b/g|<null>|<null>|true|//a/b/g
+rel	./g/.	http://a/b/c/g/	http|<null>|a|-1|<null>|/b/c/g/|<null>|<null>|true|//a/b/c/g/
+rel	g/./h	http://a/b/c/g/h	http|<null>|a|-1|<null>|/b/c/g/h|<null>|<null>|true|//a/b/c/g/h
+rel	g/../h	http://a/b/c/h	http|<null>|a|-1|<null>|/b/c/h|<null>|<null>|true|//a/b/c/h
+rel	g;x=1/./y	http://a/b/c/g;x=1/y	http|<null>|a|-1|<null>|/b/c/g;x=1/y|<null>|<null>|true|//a/b/c/g;x=1/y
+rel	g;x=1/../y	http://a/b/c/y	http|<null>|a|-1|<null>|/b/c/y|<null>|<null>|true|//a/b/c/y
+rel	g?y/./x	http://a/b/c/g?y/./x	http|<null>|a|-1|<null>|/b/c/g|y/./x|<null>|true|//a/b/c/g?y/./x
+rel	g?y/../x	http://a/b/c/g?y/../x	http|<null>|a|-1|<null>|/b/c/g|y/../x|<null>|true|//a/b/c/g?y/../x
+rel	g#s/./x	http://a/b/c/g#s/./x	http|<null>|a|-1|<null>|/b/c/g|<null>|s/./x|true|//a/b/c/g#s/./x
+rel	g#s/../x	http://a/b/c/g#s/../x	http|<null>|a|-1|<null>|/b/c/g|<null>|s/../x|true|//a/b/c/g#s/../x
+rel	http:g	http:g	http|<null>|<null>|-1|<null>|g|<null>|<null>|false|g
+rel	a b	!org.apache.xerces.util.URI$MalformedURIException: Path contains invalid character:  
+rel	%20	http://a/b/c/%20	http|<null>|a|-1|<null>|/b/c/%20|<null>|<null>|true|//a/b/c/%20
+rel	g/h/../../..	http://a/b/	http|<null>|a|-1|<null>|/b/|<null>|<null>|true|//a/b/
+rel	//g:80/x	http://g:80/x	http|<null>|g|80|<null>|/x|<null>|<null>|true|//g:80/x
+rel	?	http://a/b/c/d;p?	http|<null>|a|-1|<null>|/b/c/d;p||<null>|true|//a/b/c/d;p?
+rel	#	http://a/b/c/d;p?q#	http|<null>|a|-1|<null>|/b/c/d;p|q||true|//a/b/c/d;p?q#
+pair	file:///C:/dir/sub/base.xml | other.xsd	file:///C:/dir/sub/other.xsd	file|<null>||-1|<null>|/C:/dir/sub/other.xsd|<null>|<null>|true|///C:/dir/sub/other.xsd
+pair	file:///C:/dir/sub/base.xml | ../up.dtd	file:///C:/dir/up.dtd	file|<null>||-1|<null>|/C:/dir/up.dtd|<null>|<null>|true|///C:/dir/up.dtd
+pair	file:///C:/dir/sub/base.xml | /abs/path.xml	file:///abs/path.xml	file|<null>||-1|<null>|/abs/path.xml|<null>|<null>|true|///abs/path.xml
+pair	file:/tmp/a/b.xml | c.xml	file:/tmp/a/c.xml	file|<null>|<null>|-1|<null>|/tmp/a/c.xml|<null>|<null>|false|/tmp/a/c.xml
+pair	urn:x:y | z	urn:z	urn|<null>|<null>|-1|<null>|z|<null>|<null>|false|z
+pair	http://h/a/b/ | c	http://h/a/b/c	http|<null>|h|-1|<null>|/a/b/c|<null>|<null>|true|//h/a/b/c
+pair	http://h | c	http://h/c	http|<null>|h|-1|<null>|/c|<null>|<null>|true|//h/c
+pair	http://h/a/b?q | ?r	http://h/a/b?r	http|<null>|h|-1|<null>|/a/b|r|<null>|true|//h/a/b?r
+pair	jar:file:/x.jar!/a/b.xml | c.xml	jar:file:/x.jar!/a/c.xml	jar|<null>|<null>|-1|<null>|file:/x.jar!/a/c.xml|<null>|<null>|false|file:/x.jar!/a/c.xml
+wf	http://a/b	false
+wf	a b	false
+wf	%41	false
+wf	%4	false
+wf	x	true
+wf		false
+wf	foo:bar	false
+wf	http://[::1]/	false
+wf	#f	false
+wf	a#b#c	false

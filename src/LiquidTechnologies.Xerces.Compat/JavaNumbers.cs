@@ -52,6 +52,18 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>Integer.toHexString(i)</c> (unsigned, lower case).</summary>
+        /// <summary>Java <c>Integer.valueOf(String)</c>.</summary>
+        public static int? ValueOf(string s)
+        {
+            return ParseInt(s);
+        }
+
+        /// <summary>Java <c>Integer.valueOf(int)</c> (boxing).</summary>
+        public static int? ValueOf(int i)
+        {
+            return i;
+        }
+
         public static string ToHexString(int i)
         {
             return ((uint)i).ToString("x", CultureInfo.InvariantCulture);
@@ -435,6 +447,12 @@ namespace LiquidTechnologies.Xerces.Compat
         public static int Compare(float a, float b)
         {
             return JavaDouble.Compare(a, b);
+        }
+
+        /// <summary>Java <c>Float.floatToIntBits</c> (all NaNs collapse to 0x7fc00000).</summary>
+        public static int FloatToIntBits(float f)
+        {
+            return float.IsNaN(f) ? 0x7fc00000 : BitConverter.ToInt32(BitConverter.GetBytes(f), 0);
         }
     }
 

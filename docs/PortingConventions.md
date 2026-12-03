@@ -121,6 +121,13 @@ names.
 | `DatatypeFactory.newDuration(long)` inner-block locals `seconds`, `minutes`, `hours`, `days` | `iSeconds`, … | CS0136: C# forbids a nested local shadowing a later outer local |
 | `getClass().getPackage().getSpecificationTitle()/Version()` (JAXP messages) | `JaxpInfo.SpecificationTitle/Version` | no jar manifest |
 | `javax.xml.*.FactoryFinder`, `SecuritySupport`, `FilePathToURI`, `SchemaFactoryFinder`, `org.xml.sax.helpers.NewInstance` | one shared internal copy each in `LiquidTechnologies.Apis` (root namespace) | Java has a copy per package; class loaders and `META-INF/services` are dropped (§4.5) |
+| `util.URI.fgLookupTable` (`byte[]`, flag `0x80`) | `byte[]` (unsigned) | `PATH_CHARACTERS` is `0x80`, which does not fit a C# `sbyte` |
+| `util.URI` overrides `equals` but not `hashCode` | `GetHashCode() => base.GetHashCode()` | keeps Java's identity hash; silences CS0659 |
+| `NamespaceSupport.Prefixes` (inner `Enumeration`) | reads the outer `fPrefixes` through an explicit outer reference | Java non-static inner class |
+| `DOMInputSource(Node, String)` catches `NoSuchMethodError` | catch removed | only raised by DOM Level 1 implementations on a Java class path |
+| `XNIException.fException = this` field initialiser | set in the constructor; `Cause` is a non-override `virtual` | C# field initialisers cannot use `this` |
+| `SoftReference` / `ReferenceQueue` (`SoftReferenceSymbolTable`) | Compat `SoftReference` holds its value **strongly**; `Clear()` enqueues | a JVM may keep soft references until memory runs out, so this is valid Java behaviour; no GC-driven eviction |
+| anonymous classes (`ErrorHandlerWrapper` `XMLLocator`, `XMLErrorReporter` `ErrorHandler`) | private nested classes (`SAXExceptionLocator`, `SAXErrorHandlerProxy`) | C# has no anonymous classes |
 
 ---
 
@@ -228,16 +235,19 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | Java | C# | Note |
 |---|---|---|
 | `s.length()` / `s.charAt(i)` | `s.Length` / `s[i]` | |
-| `s.substring(b)` / `s.substring(b, e)` | `s.Substring(b)` / `s.Substring(b, e - b)` | **Common bug source** |
-| `s.indexOf(x)` / `s.indexOf(x, from)` / `lastIndexOf` | `IndexOf(x, StringComparison.Ordinal)` for string args, plain `IndexOf(char)` for chars | Always ordinal |
+| `s.substring(b)` / `s.substring(b, e)` | `s.Substring(b)` / `s.Substring(b, e - b)`; `s.JavaSubstring(b, e)` (Compat) where the converter could not split the arguments | **Common bug source** |
+| `s.indexOf(x)` / `lastIndexOf(x)` | `IndexOf(x, StringComparison.Ordinal)` for string args, plain `IndexOf(char)` for chars | Always ordinal |
+| `s.indexOf(x, from)` / `s.lastIndexOf(x, from)` | `s.JavaIndexOf(x, from)` / `s.JavaLastIndexOf(x, from)` (Compat) | Java clamps `from` (negative → 0, past the end → -1); .NET throws. .NET `LastIndexOf(string, i)` also needs the whole match to end by `i` |
+| `s.concat(t)` | `string.Concat(s, t)` | |
+| `s.getChars(b, e, dst, d)` | `s.GetChars(b, e, dst, d)` (Compat) | |
 | `s.equals(t)` / `equalsIgnoreCase` | `s.Equals(t, StringComparison.Ordinal)` / `s.EqualsIgnoreCase(t)` (Compat) | The instance call keeps Java's NPE on a null receiver; required by CA1307/CA1309 |
 | `s.compareTo(t)` | `s.CompareToOrdinal(t)` (Compat) | Returns Java's exact value (difference of the first differing chars, else of the lengths); `string.CompareOrdinal`'s magnitude is unspecified |
 | `s.startsWith` / `endsWith` | `StartsWith(x, StringComparison.Ordinal)` | culture-sensitive by default in .NET! |
 | `s.toLowerCase()` / `toUpperCase()` | `ToLowerInvariant()` / `ToUpperInvariant()` | |
 | `s.trim()` | `s.JavaTrim()` (Compat) | Java trims chars `<= ' '`; .NET trims Unicode whitespace |
 | `s.intern()` | `string.Intern(s)` | |
-| `s.hashCode()` | `s.JavaHashCode()` (Compat) **only** where the value is persisted or affects output order; otherwise `GetHashCode()` | .NET Core randomizes string hashes per process |
-| `String.valueOf(x)` / `"" + x` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf` for null-safe `"null"` | Java prints `null` as `"null"` |
+| `x.hashCode()` | `x.JavaHashCode()` (Compat; Java's values for `String`, boxed `Boolean`/`Long`/`Double`/`Float`, else `GetHashCode()`) | .NET randomizes string hashes per process, and `SymbolTable` must hash `String` and `char[]` the same way. The converter emits it everywhere |
+| `String.valueOf(x)` / `"" + x` / `sb.append(Object)` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf(x)` where `x` may be null, a `bool` or a `double` | Java prints `null` as `"null"`, `true` not `True`, `1.0` not `1`. C# `+` and `StringBuilder.Append` print null as empty. Check every concatenation of an `object` |
 | `s.getBytes(enc)` / `new String(bytes, enc)` | `Encoding.GetBytes` / `GetString` via `EncodingMap` | |
 | `s.toCharArray()` / `new String(char[], off, len)` | `ToCharArray()` / `new string(chars, off, len)` | |
 | `StringBuffer` / `StringBuilder` | `StringBuilder` | `setLength(n)` → `Length = n`; `deleteCharAt(i)` → `Remove(i, 1)`; `delete(s, e)` → `Remove(s, e - s)`; `insert` → `Insert` |
@@ -273,21 +283,30 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 - `Math.*` → `Math.*`, except `Math.round` (Java rounds half up toward +∞: use `JavaMath.Round`)
   and `floorDiv`/`floorMod` (`JavaMath`).
 - `Integer.MAX_VALUE` → `int.MaxValue`, etc.
+- Boxed types → nullable value types: `Boolean` → `bool?`, `Integer` → `int?`, `Long` → `long?`,
+  etc. `x.booleanValue()`/`intValue()` → `x.Value`; `instanceof Boolean` → `is bool`;
+  `Integer.valueOf` → `JavaInteger.ValueOf` (returns `int?`). Generic arguments stay non-nullable
+  (`List<Integer>` → `List<int>`). Static members use the plain type (`Float.isNaN` →
+  `float.IsNaN`). `Float.floatToIntBits` → `JavaFloat.FloatToIntBits`.
+- `const bool` is never used: Java `static final boolean` → `static readonly bool` (see §8).
 
 ### 4.3 Collections
 | Java | C# |
 |---|---|
 | raw (non-generic) `Vector`/`ArrayList`/`Hashtable`, as in all of xml-commons and most of Xerces | non-generic `System.Collections.ArrayList` / `Hashtable` (`v.elements()` → `v.ToEnumeration()`, `table.get(k)` → `table[k]` (null if missing, like Java), `put` → indexer, `table.keys()` → `table.Keys.ToEnumeration()`) |
-| generic `Vector<T>`, `ArrayList<T>`, `List<T>` | `List<T>` (`elementAt(i)`/`get(i)` → `[i]`, `addElement`/`add` → `Add`, `removeElementAt` → `RemoveAt`, `size()` → `Count`, `setSize(n)` → `JavaCollections.SetSize`) |
-| `Hashtable`, `HashMap`, `Map` | `Dictionary<K,V>`. `map.get(k)` (null if missing) → `map.GetValueOrNull(k)` (Compat extension). `put` → indexer (Java `put` returns the old value; use `JavaCollections.Put` where that's used) |
+| generic `Vector<T>`, `ArrayList<T>`, `List<T>` | `List<T>` (`elementAt(i)`/`get(i)` → `[i]`, `addElement`/`add` → `Add`, `removeElementAt` → `RemoveAt`, `size()` → `Count`, `setSize(n)` → `SetSize` (Compat)). `new X<>()` → `new()` |
+| generic `Hashtable<K,V>`, `HashMap<K,V>`, `Map<K,V>` | `Dictionary<K,V>`. `map.get(k)` → `map.Get(k)` (Compat; `default` if missing), `map.put(k, v)` → `map.Put(k, v)` (Compat; returns the old value), `map.remove(k)` → `map.JavaRemove(k)` |
+| raw `Hashtable` `put`/`remove` whose result is used | `table.JavaPut(k, v)` / `table.JavaRemove(k)` (Compat; return the old value, as in Java) |
+| `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
 | `Stack` | `List<T>` with push/pop helpers (Java's `Stack` is indexable) |
 | `LinkedList` | `LinkedList<T>` or `List<T>` |
 | `Iterator` / `Enumeration` | `IEnumerator<T>` where the type is internal. Where Java API returns them publicly (`XMLAttributes`, `NamespaceContext.getAllPrefixes()`), keep a ported `Iterator`/`Enumeration`-shaped interface in Compat so callers stay 1:1 |
 | `Collections.unmodifiableList` | `ReadOnlyCollection<T>` |
-| `Arrays.fill` / `System.arraycopy` / `Arrays.sort` | `JavaArrays.Fill` / `Array.Copy(src, srcPos, dst, dstPos, len)` / `Array.Sort` (note Java object sort is stable; `Array.Sort` is not, so use `JavaArrays.StableSort` where it matters) |
-| `WeakHashMap`, `SoftReference`, `ReferenceQueue` | `ConditionalWeakTable` / `WeakReference<T>` with sweep-on-access. Record each in §2.2 |
+| `Arrays.fill` / `Arrays.equals` / `System.arraycopy` / `Arrays.sort` | `JavaArrays.Fill` / `JavaArrays.Equals` / `Array.Copy(src, srcPos, dst, dstPos, len)` / `Array.Sort` (note Java object sort is stable; `Array.Sort` is not, so use `JavaArrays.StableSort` where it matters) |
+| `SoftReference`, `ReferenceQueue` | Compat `SoftReference` / `ReferenceQueue` (value held strongly; `Clear()` enqueues; see §2.2) |
+| `WeakHashMap`, `WeakReference` | `ConditionalWeakTable` / `WeakReference<T>` with sweep-on-access. Record each in §2.2 |
 
 ### 4.4 I/O and URLs
 - `InputStream` → `System.IO.Stream`, `Reader` → `TextReader`, `OutputStream` → `Stream`,
@@ -324,8 +343,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `System.currentTimeMillis` / `nanoTime` | `JavaSystem.CurrentTimeMillis` / `NanoTime` |
 | `Class.forName(name)` / `newInstance()` / `ObjectFactory` | `JavaClass.ForName` / `NewInstance` (Compat). Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
 | `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. `ClassLoader` parameters become `object` and are ignored |
-| `ResourceBundle` + `.properties` | `.properties` files embedded unchanged (`LogicalName` = Java resource path, e.g. `org/apache/xerces/impl/msg/XMLMessages.properties`). Load with `PropertyResourceBundle` (Compat), with Java-compatible parsing (escapes, continuations, `\uXXXX`) and locale fallback |
-| `MessageFormat.format` | `JavaMessageFormat.Format` (Compat). Quoting rules (`''`, `'{'`) differ from `string.Format` |
+| `ResourceBundle` + `.properties` | `.properties` files copied unchanged to `src/<project>/Resources/`, named by bundle (`org.apache.xerces.impl.msg.XMLMessages.properties`, `…regex.message_fr.properties`) and embedded with `LogicalName="%(Filename)%(Extension)"`. `ResourceBundle.GetBundle(baseName, culture)` (Compat) searches loaded assemblies, follows Java's candidate chain (`_fr_FR` → `_fr` → default locale → root, but no default-locale step when the root locale is asked for) and parses with Java's rules (UTF-8 with ISO-8859-1 fallback, escapes, continuations, `\uXXXX`) |
+| `MessageFormat.format` | `MessageFormat.Format` (Compat). Java quoting (`''`, `'{…}'`), a missing argument stays `{n}`, `null` prints `null`, numbers as `#,##0.###`. Typed placeholders (`{0,number}`) are not supported and throw `ArgumentException` (none in Xerces' bundles) |
 | `Locale` | `CultureInfo`; `Locale.getDefault()` → `CultureInfo.CurrentUICulture` for message lookup only |
 | `java.text.Collator` | `CompareInfo` |
 | `AccessController.doPrivileged` | call the body directly |
@@ -401,3 +420,25 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
 - `private const bool DEBUG = false;` guards → `private static readonly bool DEBUG = false;` (avoids
   CS0162 unreachable-code warnings while keeping the code).
+- Labeled `break L;` / `continue L;` → `goto L_break;` / `goto L_continue;` with the labels
+  placed after the loop / at the end of its body (the converter does this).
+- **Compile fixer** `ClaudeWork/tools/fix_compile.py` reads `dotnet build` output and fixes the
+  errors that need type information the converter lacks: array `length` → `Length`;
+  `Hashtable`/`IDictionary` `Get`/`Put`/`Elements`/`KeySet`; `ArrayList`/`IList`/`List<T>`
+  `Get`/`ElementAt`/`Set`/`SetElementAt`/`InsertElementAt`/`Elements`/`RemoveElement`/`AddAll`/
+  `CopyInto`; `Keys()`/`Values()`; generic `new List<T>`/`Dictionary` assigned to a raw field.
+  Run it until it fixes nothing.
+- **Pipeline per phase.** Files that need judgement are not hand-edited after conversion: the
+  fixes are kept as small Python scripts (exact before/after text against the converter output)
+  so the whole phase can be re-generated after a converter fix. Order: `j2cs.py convert` →
+  hand-fix scripts → build + `fix_compile.py` (repeat) → build + `fix_analyzers.py` → build.
+  Phase 2's scripts are in `ClaudeWork/tools/phase2/` (`p2.sh`).
+- **Java oracle.** `tools/oracle/XercesOracle.java` runs against the Xerces-J build and writes
+  expected results to `tests/LiquidTechnologies.Xerces.Tests/Oracle/*.txt` (all XMLChar classes,
+  name checks, URI parsing and RFC 3986 resolution, `EncodingMap`, every message bundle key raw and
+  formatted). `XercesOracleTest` compares the port line by line. Extend it when a phase ports code
+  whose behaviour the Xerces-J tests do not cover well. Build and run:
+  `javac -cp <xerces-j>/build/classes -d <tmp> XercesOracle.java`, then
+  `java -cp "<xerces-j>/build/classes;<tmp>" XercesOracle <outdir>`.
+- **Test analyzers:** the test project suppresses the NUnit analyzer's "use the constraint model"
+  suggestions (NUnit2002–2006, NUnit2015), because ported tests keep `ClassicAssert` (§6).

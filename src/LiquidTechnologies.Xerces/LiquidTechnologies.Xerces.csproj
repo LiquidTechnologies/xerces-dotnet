@@ -9,6 +9,11 @@
     <ProjectReference Include="..\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Java message bundles, unchanged. File name = Java bundle name + locale suffix + .properties,
+         which is the resource name Compat.ResourceBundle looks up. -->
+    <EmbeddedResource Include="Resources\*.properties" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
   </ItemGroup>
 </Project>

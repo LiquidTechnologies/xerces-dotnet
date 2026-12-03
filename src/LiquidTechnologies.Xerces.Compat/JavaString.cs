@@ -43,6 +43,93 @@ namespace LiquidTechnologies.Xerces.Compat
             return (start == 0 && end == s.Length) ? s : s.Substring(start, end - start);
         }
 
+        /// <summary>
+        /// Java <c>String.getChars(srcBegin, srcEnd, dst, dstBegin)</c> (end index, not a count).
+        /// </summary>
+        public static void GetChars(this string s, int srcBegin, int srcEnd, char[] dst, int dstBegin)
+        {
+            s.CopyTo(srcBegin, dst, dstBegin, srcEnd - srcBegin);
+        }
+
+        /// <summary>
+        /// Java <c>String.substring(beginIndex, endIndex)</c> (end index, not a length). The
+        /// converter emits this only where it could not rewrite the call to
+        /// <c>Substring(begin, end - begin)</c>.
+        /// </summary>
+        public static string JavaSubstring(this string s, int beginIndex, int endIndex)
+        {
+            return s.Substring(beginIndex, endIndex - beginIndex);
+        }
+
+        /// <summary>Java <c>String.substring(beginIndex)</c>.</summary>
+        public static string JavaSubstring(this string s, int beginIndex)
+        {
+            return s.Substring(beginIndex);
+        }
+
+        /// <summary>
+        /// Java <c>String.indexOf(ch, fromIndex)</c>: a negative start is 0 and a start past the
+        /// end gives -1 (.NET <c>IndexOf</c> throws for both).
+        /// </summary>
+        public static int JavaIndexOf(this string s, char ch, int fromIndex)
+        {
+            if (fromIndex < 0)
+            {
+                fromIndex = 0;
+            }
+            return fromIndex >= s.Length ? -1 : s.IndexOf(ch, fromIndex);
+        }
+
+        /// <summary>Java <c>String.indexOf(str, fromIndex)</c> (ordinal; see <see cref="JavaIndexOf(string, char, int)"/>).</summary>
+        public static int JavaIndexOf(this string s, string str, int fromIndex)
+        {
+            if (fromIndex < 0)
+            {
+                fromIndex = 0;
+            }
+            if (fromIndex > s.Length)
+            {
+                return str.Length == 0 ? s.Length : -1;
+            }
+            return s.IndexOf(str, fromIndex, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Java <c>String.lastIndexOf(ch, fromIndex)</c>: searches backwards from
+        /// <paramref name="fromIndex"/>; a start past the end searches the whole string and a
+        /// negative start gives -1.
+        /// </summary>
+        public static int JavaLastIndexOf(this string s, char ch, int fromIndex)
+        {
+            if (fromIndex < 0)
+            {
+                return -1;
+            }
+            if (fromIndex >= s.Length)
+            {
+                fromIndex = s.Length - 1;
+            }
+            return fromIndex < 0 ? -1 : s.LastIndexOf(ch, fromIndex);
+        }
+
+        /// <summary>
+        /// Java <c>String.lastIndexOf(str, fromIndex)</c>: the largest k &lt;= fromIndex at which
+        /// <paramref name="str"/> starts (.NET <c>LastIndexOf</c> instead requires the whole match
+        /// to end by the start index).
+        /// </summary>
+        public static int JavaLastIndexOf(this string s, string str, int fromIndex)
+        {
+            int k = Math.Min(fromIndex, s.Length - str.Length);
+            for (; k >= 0; k--)
+            {
+                if (string.CompareOrdinal(s, k, str, 0, str.Length) == 0)
+                {
+                    return k;
+                }
+            }
+            return -1;
+        }
+
         /// <summary>Java <c>String.intern()</c>.</summary>
         public static string Intern(this string s)
         {
