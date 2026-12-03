@@ -47,15 +47,15 @@ namespace LiquidTechnologies.Xerces.Parsers
         
         // features
         /// <summary>Feature identifier: namespaces.</summary>
-        protected internal const string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
+        protected internal static readonly string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
 
         /// <summary>Feature id: string interning.</summary>
-        protected internal const string STRING_INTERNING = Constants.SAX_FEATURE_PREFIX + Constants.STRING_INTERNING_FEATURE;
+        protected internal static readonly string STRING_INTERNING = Constants.SAX_FEATURE_PREFIX + Constants.STRING_INTERNING_FEATURE;
 
         // this is not meant to be a recognized feature, but we need it here to use
         // if it is already a recognized feature for the pipeline
         /// <summary>Feature identifier: allow notation and unparsed entity events to be sent out of order.</summary>
-        protected internal const string ALLOW_UE_AND_NOTATION_EVENTS = Constants.SAX_FEATURE_PREFIX + Constants.ALLOW_DTD_EVENTS_AFTER_ENDDTD_FEATURE;
+        protected internal static readonly string ALLOW_UE_AND_NOTATION_EVENTS = Constants.SAX_FEATURE_PREFIX + Constants.ALLOW_DTD_EVENTS_AFTER_ENDDTD_FEATURE;
 
         /// <summary>Recognized features.</summary>
         private static readonly string[] RECOGNIZED_FEATURES = {
@@ -65,13 +65,13 @@ namespace LiquidTechnologies.Xerces.Parsers
 
         // properties
         /// <summary>Property id: lexical handler.</summary>
-        protected internal const string LEXICAL_HANDLER = Constants.SAX_PROPERTY_PREFIX + Constants.LEXICAL_HANDLER_PROPERTY;
+        protected internal static readonly string LEXICAL_HANDLER = Constants.SAX_PROPERTY_PREFIX + Constants.LEXICAL_HANDLER_PROPERTY;
 
         /// <summary>Property id: declaration handler.</summary>
-        protected internal const string DECLARATION_HANDLER = Constants.SAX_PROPERTY_PREFIX + Constants.DECLARATION_HANDLER_PROPERTY;
+        protected internal static readonly string DECLARATION_HANDLER = Constants.SAX_PROPERTY_PREFIX + Constants.DECLARATION_HANDLER_PROPERTY;
 
         /// <summary>Property id: DOM node.</summary>
-        protected internal const string DOM_NODE = Constants.SAX_PROPERTY_PREFIX + Constants.DOM_NODE_PROPERTY;
+        protected internal static readonly string DOM_NODE = Constants.SAX_PROPERTY_PREFIX + Constants.DOM_NODE_PROPERTY;
 
         /// <summary>Recognized properties.</summary>
         private static readonly string[] RECOGNIZED_PROPERTIES = {

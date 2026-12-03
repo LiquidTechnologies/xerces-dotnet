@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- test including file with different MIME-type as text -->
+   &lt;?xml version="1.0"?&gt;
+&lt;elem xmlns="http://www.schemaTest.org/xinclude-test"/&gt;
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

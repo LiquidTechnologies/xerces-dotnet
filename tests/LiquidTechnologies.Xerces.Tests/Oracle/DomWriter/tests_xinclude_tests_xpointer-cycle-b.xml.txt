@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE book [
+<!ATTLIST chapter id ID #IMPLIED>
+]>
+<book id="b-book" version="5.0" xmlns="http://docbook.org/ns/docbook" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>B</title>
+    <chapter id="b-chapter">
+        <title>b chapter</title>
+        <para>foo</para>
+        <xi:include href="xpointer-cycle-c.xml"></xi:include>
+    </chapter>
+    <xi:include href="xpointer-cycle-a.xml" xpointer="a-chapter"></xi:include>
+</book>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

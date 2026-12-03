@@ -27,6 +27,60 @@ namespace LiquidTechnologies.Xerces.Compat
     /// </summary>
     public static class JavaStringExtensions
     {
+        /// <summary>Java <c>String.codePointAt(index)</c>.</summary>
+        public static int CodePointAt(this string s, int index)
+        {
+            char c = s[index];
+            if (char.IsHighSurrogate(c) && index + 1 < s.Length && char.IsLowSurrogate(s[index + 1]))
+            {
+                return char.ConvertToUtf32(c, s[index + 1]);
+            }
+            return c;
+        }
+
+        /// <summary>Java <c>String.codePoints()</c>, collected (callers only call <c>toArray()</c> on it).</summary>
+        public static System.Collections.Generic.List<int> CodePoints(this string s)
+        {
+            var result = new System.Collections.Generic.List<int>(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                int cp = CodePointAt(s, i);
+                if (cp > 0xFFFF)
+                {
+                    i++;
+                }
+                result.Add(cp);
+            }
+            return result;
+        }
+
+        /// <summary>Java <c>String.getBytes(charsetName)</c> (Java byte is C# sbyte).</summary>
+        /// <exception cref="ArgumentException">if the charset is unknown (Java UnsupportedEncodingException).</exception>
+        public static sbyte[] GetBytes(this string s, string charsetName)
+        {
+            byte[] b = JavaCharset.ForOutput(charsetName).GetBytes(s);
+            sbyte[] r = new sbyte[b.Length];
+            Buffer.BlockCopy(b, 0, r, 0, b.Length);
+            return r;
+        }
+
+        /// <summary>Java <c>StringBuffer.setCharAt(index, c)</c>.</summary>
+        public static void SetCharAt(this System.Text.StringBuilder sb, int index, char c)
+        {
+            sb[index] = c;
+        }
+
+        /// <summary>Java <c>StringBuffer.deleteCharAt(index)</c>.</summary>
+        public static System.Text.StringBuilder DeleteCharAt(this System.Text.StringBuilder sb, int index)
+        {
+            return sb.Remove(index, 1);
+        }
+
+        /// <summary>Java <c>List.subList(from, to)</c>, as a copy (callers do not write through the view).</summary>
+        public static System.Collections.Generic.List<T> SubList<T>(this System.Collections.Generic.List<T> list, int fromIndex, int toIndex)
+        {
+            return list.GetRange(fromIndex, toIndex - fromIndex);
+        }
         /// <summary>Java <c>String.trim()</c>: removes leading and trailing chars &lt;= U+0020.</summary>
         public static string JavaTrim(this string s)
         {
@@ -130,6 +184,31 @@ namespace LiquidTechnologies.Xerces.Compat
             return -1;
         }
 
+        /// <summary>
+        /// Java <c>String.split(regex)</c>: splits on the regular expression and drops trailing
+        /// empty strings (an empty input gives one empty string).
+        /// </summary>
+        public static string[] JavaSplit(this string s, string regex)
+        {
+            if (s.Length == 0)
+            {
+                return new[] { "" };
+            }
+            string[] parts = System.Text.RegularExpressions.Regex.Split(s, regex, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            int n = parts.Length;
+            while (n > 0 && parts[n - 1].Length == 0)
+            {
+                n--;
+            }
+            if (n == parts.Length)
+            {
+                return parts;
+            }
+            string[] r = new string[n];
+            Array.Copy(parts, r, n);
+            return r;
+        }
+
         /// <summary>Java <c>String.intern()</c>.</summary>
         public static string Intern(this string s)
         {
@@ -227,6 +306,17 @@ namespace LiquidTechnologies.Xerces.Compat
                 default:
                     return o.ToString();
             }
+        }
+
+        /// <summary>
+        /// Java <c>new String(byte[])</c>: decodes with the default charset, UTF-8 (Java 18+;
+        /// malformed input becomes U+FFFD, as in Java).
+        /// </summary>
+        public static string NewString(sbyte[] bytes)
+        {
+            byte[] b = new byte[bytes.Length];
+            Buffer.BlockCopy(bytes, 0, b, 0, bytes.Length);
+            return new System.Text.UTF8Encoding(false, false).GetString(b);
         }
 
         /// <summary>Java <c>String.valueOf(char[], int, int)</c>.</summary>

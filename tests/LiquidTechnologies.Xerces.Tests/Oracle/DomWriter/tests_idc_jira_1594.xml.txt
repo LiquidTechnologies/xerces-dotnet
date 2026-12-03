@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<personnel>
+    <person id="111">
+        <name>name</name>
+        <ref>1</ref>
+    </person>
+    <person id="222">
+        <name>name</name>
+        <ref>2</ref>
+    </person>
+    <person id="333">
+        <name>name</name>
+    </person>
+</personnel>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

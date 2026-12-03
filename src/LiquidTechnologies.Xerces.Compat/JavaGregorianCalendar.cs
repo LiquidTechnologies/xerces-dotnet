@@ -47,12 +47,20 @@ namespace LiquidTechnologies.Xerces.Compat
         private long fCutoverEpochDay = JavaMath.FloorDiv(DefaultGregorianCutover, MillisPerDay);
 
         /// <summary>Now, in the default time zone.</summary>
-        public JavaGregorianCalendar() : this(JavaTimeZone.GetDefault())
+        public JavaGregorianCalendar() : this(JavaTimeZone.GetDefault(), System.Globalization.CultureInfo.CurrentCulture)
         {
         }
 
         /// <summary>Now, in the given time zone.</summary>
-        public JavaGregorianCalendar(JavaTimeZone zone) : base(zone)
+        public JavaGregorianCalendar(JavaTimeZone zone) : this(zone, System.Globalization.CultureInfo.CurrentCulture)
+        {
+        }
+
+        /// <summary>
+        /// Now, in the given time zone. Java's locale sets the first day of the week and minimal
+        /// days in the first week; this port has fixed week rules, so the locale is not used.
+        /// </summary>
+        public JavaGregorianCalendar(JavaTimeZone zone, System.Globalization.CultureInfo locale) : base(zone)
         {
             SetTimeInMillis(JavaSystem.CurrentTimeMillis());
         }

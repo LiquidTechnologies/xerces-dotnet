@@ -1,0 +1,5 @@
+<s:Envelope xmlns="default namespace" xmlns:s="urn:schemas-xmlsoap-org:soap.v1" xmlns:xsi="http://www.w3.org/1999/XMLSchema/instance">&#xA;<s:Body>&#xA;&#xA;<size>3</size>&#xA;&#xA;&#xA;<empty xmlns="">&#xA; <elem></elem>&#xA; <elem xmlns="newURI"><a></a></elem>&#xA;</empty>&#xA;&#xA;&#xA;<empty xmlns="">&#xA; <elem xmlns=""></elem>&#xA; <elem xmlns="newURI"><a></a></elem>&#xA;</empty>&#xA;&#xA;&#xA;<x xmlns="http://www.w3.org" xmlns:n1="http://www.w3.org">&#xA; <good a="1" b="2"></good>&#xA; <good a="1" n1:a="2" xmlns:n1="http://www.w3.org"></good>&#xA;</x>&#xA;&#xA;</s:Body>&#xA;&#xA;</s:Envelope>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -1,0 +1,5 @@
+<elem xml:base="dir/" xmlns="http://www.schemaTest.org/xinclude-test"></elem>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

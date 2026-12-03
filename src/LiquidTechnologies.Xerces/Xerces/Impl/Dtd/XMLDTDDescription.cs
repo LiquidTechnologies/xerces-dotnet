@@ -24,7 +24,6 @@ using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Grammars;
 using LiquidTechnologies.Xerces.Xni.Parser;
-using static LiquidTechnologies.Xerces.Xni.Grammars.XMLGrammarDescriptionConstants;
 
 namespace LiquidTechnologies.Xerces.Impl.Dtd
 {
@@ -39,7 +38,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
 
         // if we don't know the root name, this stores all elements that
         // could serve; fPossibleRoots and fRootName cannot both be non-null
-        protected internal ArrayList fPossibleRoots = null;
+        protected internal IList fPossibleRoots = null;
 
         // Constructors:
         public XMLDTDDescription(XMLResourceIdentifier id, string rootName)
@@ -96,7 +95,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
 
         /// <summary>Set possible roots.</summary>
         /// <param name="possibleRoots">an ArrayList of string values</param>
-        public virtual void SetPossibleRoots(ArrayList possibleRoots)
+        public virtual void SetPossibleRoots(IList possibleRoots)
         {
             fPossibleRoots = possibleRoots;
         }

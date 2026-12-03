@@ -88,14 +88,14 @@ namespace LiquidTechnologies.Xerces.Impl
 
         // feature identifiers
         /// <summary>Feature identifier: namespaces.</summary>
-        protected new internal const string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
+        protected internal new static readonly string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
 
         /// <summary>Feature identifier: notify built-in refereces.</summary>
-        protected internal const string NOTIFY_BUILTIN_REFS = Constants.XERCES_FEATURE_PREFIX + Constants.NOTIFY_BUILTIN_REFS_FEATURE;
+        protected internal static readonly string NOTIFY_BUILTIN_REFS = Constants.XERCES_FEATURE_PREFIX + Constants.NOTIFY_BUILTIN_REFS_FEATURE;
 
         // property identifiers
         /// <summary>Property identifier: entity resolver.</summary>
-        protected internal const string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
+        protected internal static readonly string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
 
         // recognized features and properties
         /// <summary>Recognized features.</summary>

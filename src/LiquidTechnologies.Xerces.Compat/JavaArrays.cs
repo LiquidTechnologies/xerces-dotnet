@@ -11,6 +11,26 @@ namespace LiquidTechnologies.Xerces.Compat
     /// <summary>The parts of <c>java.util.Arrays</c> used by Xerces.</summary>
     public static class JavaArrays
     {
+        /// <summary>Java <c>Arrays.asList(a...)</c>, as a copy (callers do not write through to the array).</summary>
+        public static List<T> AsList<T>(params T[] a)
+        {
+            return new List<T>(a);
+        }
+
+        /// <summary>
+        /// Java <c>new T[rows][columns]</c>: a jagged array with every row allocated (C# can only
+        /// size the first dimension of a jagged array creation).
+        /// </summary>
+        public static T[][] NewArray<T>(int rows, int columns)
+        {
+            T[][] a = new T[rows][];
+            for (int i = 0; i < rows; i++)
+            {
+                a[i] = new T[columns];
+            }
+            return a;
+        }
+
         /// <summary>Java <c>Arrays.fill(a, val)</c>.</summary>
         public static void Fill<T>(T[] a, T val)
         {

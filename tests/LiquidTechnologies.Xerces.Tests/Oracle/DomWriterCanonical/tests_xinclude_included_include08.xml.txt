@@ -1,0 +1,5 @@
+<xi8:include href="dir/include09.xml" xmlns:xi8="http://www.w3.org/2001/XInclude"></xi8:include>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -91,6 +91,15 @@ namespace LiquidTechnologies.Xerces.Compat
         {
         }
 
+        /// <summary>
+        /// Creates an integer value with scale 0 from the port's nullable BigInteger (Java passes a
+        /// possibly-null BigInteger reference).
+        /// </summary>
+        /// <exception cref="NullReferenceException">if <paramref name="val"/> is null, as in Java.</exception>
+        public BigDecimal(BigInteger? val) : this(val ?? throw new NullReferenceException(), 0)
+        {
+        }
+
         /// <summary>Creates an integer value with scale 0.</summary>
         public BigDecimal(int val) : this(new BigInteger(val), 0)
         {

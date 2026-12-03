@@ -302,12 +302,13 @@ the other SAX users are JAXP, DTD or schema tests of later phases). Samples: `sa
 `sax.Writer`, `sax.DocumentTracer` (+ `sax.helpers.AttributesImpl`) in
 `samples/LiquidTechnologies.Samples`, one executable taking Java's `-Dkey=value` and the sample's
 class name. **Milestone met:** until the default `XIncludeAwareParserConfiguration` is ported
-(Phase 6), the configuration is selected with
+(Phase 8), the configuration is selected with
 `-Dorg.apache.xerces.xni.parser.XMLParserConfiguration=org.apache.xerces.parsers.XML11NonValidatingConfiguration`;
 with it, `DocumentTracer` gives the same SAX event trace as Xerces-J for `data/personal.xml` and for
 all 155 XML files under `data/` and `tests/` (the entity-expansion security files `*SP.xml` are left
 out: without the security manager they expand without limit, in Java too), and `sax.Writer` output
-is byte-identical. `tools/oracle/sax-oracle.sh` + `Oracle/SaxTracerOracleTest` keep this as a test.
+is byte-identical. `tools/oracle/sax-oracle.sh` (now `sample-oracle.sh`) + `Oracle/SaxTracerOracleTest`
+(now `SampleOracleTest`) keep this as a test.
 The build has 0 warnings; 288 tests pass on net48 and net8.0.
 
 ### Phase 4 — DTD validation
@@ -339,6 +340,31 @@ validation errors as Xerces-J for all 155 files. 448 tests pass on net48 and net
 `LSParser`), traversal and ranges, `org.apache.xml.serialize` (needed as the `LSSerializer`).
 Port the `dom.Counter`/`dom.Writer` samples. Tests: `tests/dom/*`, `org/apache/xerces/dom/*`,
 `xml/serialize`.
+
+**Status: done.** The DOM pulls in XML Schema (`DOMParserImpl`/`DOMNormalizer` validate, `CoreDocumentImpl`
+uses the `xs` types, `XML11Configuration` creates the schema validator), so Phase 5 converted the
+whole dependency closure at once: 265 files (`ClaudeWork/tools/phase5.txt`), including
+`impl.dv` + `dv.xs`, `impl.xpath.regex`, `impl.xs` with traversers and identity constraints,
+`XML11Configuration` and `org.apache.xml.serialize`. Phase 5 verifies the DOM and serializer;
+Phase 6 verifies datatypes, regex and schema. Hand fixes: `phase5/p5_*.py`; raw/generic collection
+mixes: `ClaudeWork/tools/raw-generics.txt`. Samples: `dom.Counter`, `dom.Writer` (+
+`dom.ParserWrapper`, `dom.wrappers.Xerces`). Until XInclude is ported (Phase 8) the samples and
+tests select `XML11Configuration` (the base of the default `XIncludeAwareParserConfiguration`) with
+`-Dorg.apache.xerces.xni.parser.XMLParserConfiguration=...`. `dom.Writer` gives byte-identical
+output to Xerces-J for all 155 XML files, plain and canonical (`-c`), apart from the platform text
+of I/O errors; `Oracle/DomWriter*` + `SampleOracleTest` keep this as a test (`sax-oracle.sh` became
+`sample-oracle.sh`). Tests ported: `dom/DTest` (base), `dom/events`, `dom/ids`, `dom/mem`,
+`dom/range`, `dom/registry`, `dom/rename`, `dom/util/Assertion`; `org/apache/xerces/dom`
+(`DeepNodeListTest`, `ReadOnlyDOMTest`, `range/RangeComparisonTest`, `serialize/*SerializationTest`);
+`CDATABufferingTest`; `org/apache/xml/serialize` (`BaseMarkupSerializerTest`,
+`CDATASerializationTest`, `DuplicateNamespaceDeclarationsTest`, `HTMLSerializerTest`,
+`IgnorableWhitespaceSerializationTest`). Not ported here: `DeepNodeListTest.testGetElementsByNameUpdatesAfterNameChange`
+(HTML DOM, out of scope); `dom3/Test` and `DOMNormalizerTest` (schema validation: Phase 6); the
+traversal tests, `TreeWalkerFirstChildTest`, `XMLSerializerTest` and `DOMUtilTest` (JAXP: Phase 7);
+`serialization/Test`, `SerializeDOMInTest`/`SerializeDOMOutTest` (Java object serialization:
+dropped, §4.5 of the conventions). The tests found one library bug, `NodeImpl.toString` printing a
+null value as empty instead of `null` (`p5_fix4.py`). The build has 0 warnings; 822 tests pass on
+net48 and net8.0 (310 of them the new DOM oracle cases).
 
 ### Phase 6 — Datatypes and XML Schema (the largest phase; split into sub-phases)
 - 6a: `impl.xpath.regex` (Xerces' own regex engine, ported, **not** `System.Text.RegularExpressions`,

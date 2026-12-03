@@ -26,7 +26,7 @@ namespace LiquidTechnologies.Xerces.Util
     /// A structure that represents an error code, characterized by
     /// a domain and a message key.
     /// </summary>
-    internal sealed class XMLErrorCode
+    public sealed class XMLErrorCode // PORT: public in C#: a wider member signature uses it (Java: narrower access).
     {
         //
         // Data

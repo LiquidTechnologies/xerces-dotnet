@@ -1,0 +1,5 @@
+<v02:root xmlns="http://default" xmlns:v02="http://www.schemaTest.org/testImport" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/testImport                               schema.xsd">&#xA;&#xA;<decVal xmlns="">2.5</decVal>&#xA;<v02:decVal>5.0</v02:decVal>&#xA;&#xA;<strMin5 xmlns="">Min 5 chars</strMin5>&#xA;<strMin50 xmlns="">&#xA;The content of this element must be at least 50 chars long.&#xA;</strMin50>&#xA;&#xA;<strVal xmlns="">&#xA;The content of this element must be at least 50 chars long.&#xA;</strVal>&#xA;<decVal xmlns="">2.5</decVal>&#xA;&#xA;</v02:root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

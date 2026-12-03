@@ -166,13 +166,13 @@ namespace LiquidTechnologies.Xerces.Xni
         /// The XML Namespace ("http://www.w3.org/XML/1998/namespace"). This is
         /// the Namespace URI that is automatically mapped to the "xml" prefix.
         /// </summary>
-        public const string XML_URI = "http://www.w3.org/XML/1998/namespace";
+        public static readonly string XML_URI = "http://www.w3.org/XML/1998/namespace";
 
         /// <summary>
         /// XML Information Set REC
         /// all namespace attributes (including those named xmlns,
         /// whose [prefix] property has no value) have a namespace URI of http://www.w3.org/2000/xmlns/
         /// </summary>
-        public const string XMLNS_URI = "http://www.w3.org/2000/xmlns/";
+        public static readonly string XMLNS_URI = "http://www.w3.org/2000/xmlns/";
     }
 }

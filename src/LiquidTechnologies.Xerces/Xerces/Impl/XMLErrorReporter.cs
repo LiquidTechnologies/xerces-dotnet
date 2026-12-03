@@ -18,11 +18,11 @@
 // (org/apache/xerces/impl/XMLErrorReporter.java, commit d1046958).
 
 using System;
-using LiquidTechnologies.Xerces.Compat;
 using System.Collections;
 using System.Globalization;
 using System.Text;
 using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Parser;
@@ -93,11 +93,11 @@ namespace LiquidTechnologies.Xerces.Impl
 
         // feature identifiers
         /// <summary>Feature identifier: continue after fatal error.</summary>
-        protected internal const string CONTINUE_AFTER_FATAL_ERROR = Constants.XERCES_FEATURE_PREFIX + Constants.CONTINUE_AFTER_FATAL_ERROR_FEATURE;
+        protected internal static readonly string CONTINUE_AFTER_FATAL_ERROR = Constants.XERCES_FEATURE_PREFIX + Constants.CONTINUE_AFTER_FATAL_ERROR_FEATURE;
 
         // property identifiers
         /// <summary>Property identifier: error handler.</summary>
-        protected internal const string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
+        protected internal static readonly string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
 
         // recognized features and properties
         /// <summary>Recognized features.</summary>

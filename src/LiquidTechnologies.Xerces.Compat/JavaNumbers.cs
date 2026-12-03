@@ -77,8 +77,64 @@ namespace LiquidTechnologies.Xerces.Compat
     }
 
     /// <summary><c>java.lang.Long</c> parsing and formatting.</summary>
+    /// <summary>Java <c>java.lang.Short</c> statics.</summary>
+    public static class JavaShort
+    {
+        /// <summary>Java <c>Short.parseShort(s)</c>.</summary>
+        public static short ParseShort(string s)
+        {
+            return (short)JavaLong.Parse(s, 10, short.MinValue, short.MaxValue, "short");
+        }
+
+        /// <summary>Java <c>Short.valueOf(s)</c>.</summary>
+        public static short? ValueOf(string s)
+        {
+            return ParseShort(s);
+        }
+
+        /// <summary>Java <c>Short.valueOf(short)</c>.</summary>
+        public static short? ValueOf(short s)
+        {
+            return s;
+        }
+    }
+
+    /// <summary>Java <c>java.lang.Byte</c> statics (Java byte is C# sbyte).</summary>
+    public static class JavaByte
+    {
+        /// <summary>Java <c>Byte.parseByte(s)</c>.</summary>
+        public static sbyte ParseByte(string s)
+        {
+            return (sbyte)JavaLong.Parse(s, 10, sbyte.MinValue, sbyte.MaxValue, "byte");
+        }
+
+        /// <summary>Java <c>Byte.valueOf(s)</c>.</summary>
+        public static sbyte? ValueOf(string s)
+        {
+            return ParseByte(s);
+        }
+
+        /// <summary>Java <c>Byte.valueOf(byte)</c>.</summary>
+        public static sbyte? ValueOf(sbyte b)
+        {
+            return b;
+        }
+    }
+
     public static class JavaLong
     {
+        /// <summary>Java <c>Long.valueOf(s)</c>.</summary>
+        public static long? ValueOf(string s)
+        {
+            return ParseLong(s);
+        }
+
+        /// <summary>Java <c>Long.valueOf(long)</c>.</summary>
+        public static long? ValueOf(long l)
+        {
+            return l;
+        }
+
         /// <summary>Java <c>Long.parseLong(s)</c>.</summary>
         public static long ParseLong(string s)
         {
@@ -597,6 +653,84 @@ namespace LiquidTechnologies.Xerces.Compat
     /// <summary><c>java.lang.Character</c> classification with Java semantics.</summary>
     public static class JavaCharacter
     {
+        // Java Character general category values (Character.getType).
+#pragma warning disable CS1591 // the Java constant names are self-describing
+        public const sbyte UNASSIGNED = 0;
+        public const sbyte UPPERCASE_LETTER = 1;
+        public const sbyte LOWERCASE_LETTER = 2;
+        public const sbyte TITLECASE_LETTER = 3;
+        public const sbyte MODIFIER_LETTER = 4;
+        public const sbyte OTHER_LETTER = 5;
+        public const sbyte NON_SPACING_MARK = 6;
+        public const sbyte ENCLOSING_MARK = 7;
+        public const sbyte COMBINING_SPACING_MARK = 8;
+        public const sbyte DECIMAL_DIGIT_NUMBER = 9;
+        public const sbyte LETTER_NUMBER = 10;
+        public const sbyte OTHER_NUMBER = 11;
+        public const sbyte SPACE_SEPARATOR = 12;
+        public const sbyte LINE_SEPARATOR = 13;
+        public const sbyte PARAGRAPH_SEPARATOR = 14;
+        public const sbyte CONTROL = 15;
+        public const sbyte FORMAT = 16;
+        public const sbyte PRIVATE_USE = 18;
+        public const sbyte SURROGATE = 19;
+        public const sbyte DASH_PUNCTUATION = 20;
+        public const sbyte START_PUNCTUATION = 21;
+        public const sbyte END_PUNCTUATION = 22;
+        public const sbyte CONNECTOR_PUNCTUATION = 23;
+        public const sbyte OTHER_PUNCTUATION = 24;
+        public const sbyte MATH_SYMBOL = 25;
+        public const sbyte CURRENCY_SYMBOL = 26;
+        public const sbyte MODIFIER_SYMBOL = 27;
+        public const sbyte OTHER_SYMBOL = 28;
+        public const sbyte INITIAL_QUOTE_PUNCTUATION = 29;
+        public const sbyte FINAL_QUOTE_PUNCTUATION = 30;
+#pragma warning restore CS1591
+
+        // UnicodeCategory (by enum value) -> Java category
+        private static readonly sbyte[] CategoryMap =
+        {
+            UPPERCASE_LETTER, LOWERCASE_LETTER, TITLECASE_LETTER, MODIFIER_LETTER, OTHER_LETTER,
+            NON_SPACING_MARK, COMBINING_SPACING_MARK, ENCLOSING_MARK, DECIMAL_DIGIT_NUMBER,
+            LETTER_NUMBER, OTHER_NUMBER, SPACE_SEPARATOR, LINE_SEPARATOR, PARAGRAPH_SEPARATOR,
+            CONTROL, FORMAT, SURROGATE, PRIVATE_USE, CONNECTOR_PUNCTUATION, DASH_PUNCTUATION,
+            START_PUNCTUATION, END_PUNCTUATION, INITIAL_QUOTE_PUNCTUATION, FINAL_QUOTE_PUNCTUATION,
+            OTHER_PUNCTUATION, MATH_SYMBOL, CURRENCY_SYMBOL, MODIFIER_SYMBOL, OTHER_SYMBOL, UNASSIGNED,
+        };
+
+        /// <summary>
+        /// Java <c>Character.getType(int)</c>: the general category of a code point. The .NET
+        /// Unicode tables are used, so code points whose category changed between Unicode versions
+        /// can differ from the JDK's.
+        /// </summary>
+        public static int GetType(int codePoint)
+        {
+            if (codePoint < 0 || codePoint > 0x10FFFF)
+            {
+                return UNASSIGNED;
+            }
+            if (codePoint >= 0xD800 && codePoint <= 0xDFFF)
+            {
+                return SURROGATE;
+            }
+            UnicodeCategory cat = codePoint < 0x10000
+                ? CharUnicodeInfo.GetUnicodeCategory((char) codePoint)
+                : CharUnicodeInfo.GetUnicodeCategory(char.ConvertFromUtf32(codePoint), 0);
+            return CategoryMap[(int) cat];
+        }
+
+        /// <summary>Java <c>Character.getType(char)</c>.</summary>
+        public static int GetType(char c)
+        {
+            return GetType((int) c);
+        }
+
+        /// <summary>Java <c>Character.valueOf(char)</c>.</summary>
+        public static char? ValueOf(char c)
+        {
+            return c;
+        }
+
         /// <summary>Java <c>Character.isWhitespace</c>.</summary>
         public static bool IsWhitespace(char c)
         {

@@ -1,0 +1,5 @@
+<letter xmlns:xml="http://www.w3.org/XML/1998/namespace">&#xA;  <address>&#xA;    <street>&#xA;        <streetNum></streetNum>&#xA;        <streetName></streetName>&#xA;    </street>&#xA;    <city></city>&#xA;    <country xml:base="http://country.com"></country>&#xA;  </address>&#xA;  <body xml:base="http://paragraph.com">&#xA;    <p1>&#xA;      <header>Abstract</header>&#xA;      <text></text>&#xA;      <header xml:base="http://paragraph.com2">Introduction</header>&#xA;      <text></text>&#xA;    </p1>&#xA;  </body>&#xA;</letter>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unit:A attr="typeX" xmlns:unit="xslt.unittests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="xslt.unittests otherNamespace.xsd">
+</unit:A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -1,0 +1,5 @@
+<itemList>&#xA;   <item uniqueAttr="ONE">1</item>&#xA;   <item uniqueAttr="ONE">2</item>&#xA;   <item uniqueAttr="TWO">2</item>&#xA;   <itemRef>3</itemRef>&#xA;</itemList>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -1,0 +1,5 @@
+<A>&#xA;  <B fixedAttr="hello">howdy</B>&#xA;  <D>hey</D>&#xA;</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

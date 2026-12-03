@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Xerces.Util
     /// </summary>
     public class ParserConfigurationSettings : XMLComponentManager
     {
-        protected internal const string PARSER_SETTINGS = Constants.XERCES_FEATURE_PREFIX + Constants.PARSER_SETTINGS;
+        protected internal static readonly string PARSER_SETTINGS = Constants.XERCES_FEATURE_PREFIX + Constants.PARSER_SETTINGS;
 
         //
         // Data

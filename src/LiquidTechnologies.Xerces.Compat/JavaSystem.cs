@@ -33,6 +33,34 @@ namespace LiquidTechnologies.Xerces.Compat
         private static readonly Dictionary<string, string> fProperties = CreateDefaults();
         private static readonly Stopwatch fNanoClock = Stopwatch.StartNew();
         private static readonly long fNanoBase = DateTime.UtcNow.Ticks * 100L;
+        private static Stream fOut;
+
+        /// <summary>
+        /// Java's <c>System.out</c> where it is used as an <c>OutputStream</c> (the samples pass it to
+        /// <c>setOutput(OutputStream, String)</c>): standard output, unless replaced with <see cref="SetOut"/>.
+        /// Text written with <c>System.out.println</c> maps to <see cref="Console.Out"/> instead.
+        /// </summary>
+        public static Stream Out
+        {
+            get
+            {
+                lock (fLock)
+                {
+                    return fOut ?? (fOut = Console.OpenStandardOutput());
+                }
+            }
+        }
+
+        /// <summary>
+        /// Java's <c>System.setOut</c> for <see cref="Out"/>; <c>null</c> restores standard output.
+        /// </summary>
+        public static void SetOut(Stream stream)
+        {
+            lock (fLock)
+            {
+                fOut = stream;
+            }
+        }
 
         private static Dictionary<string, string> CreateDefaults()
         {
@@ -133,6 +161,58 @@ namespace LiquidTechnologies.Xerces.Compat
         public static int IdentityHashCode(object o)
         {
             return o == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
+        }
+    }
+
+    /// <summary>Java <c>java.lang.Boolean</c> statics.</summary>
+    public static class JavaBoolean
+    {
+        /// <summary>Java <c>Boolean.getBoolean(name)</c>: whether the system property is "true" (any case).</summary>
+        public static bool GetBoolean(string name)
+        {
+            string v = name == null || name.Length == 0 ? null : JavaSystem.GetProperty(name);
+            return v != null && string.Equals(v, "true", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    /// <summary>Java <c>java.util.Locale</c> statics (Locale maps to CultureInfo).</summary>
+    public static class JavaLocale
+    {
+        /// <summary>Java <c>Locale.getISOLanguages()</c>: the two-letter ISO 639 language codes known to .NET.</summary>
+        public static string[] GetISOLanguages()
+        {
+            var codes = new System.Collections.Generic.SortedSet<string>(StringComparer.Ordinal);
+            foreach (System.Globalization.CultureInfo c in System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.NeutralCultures))
+            {
+                string n = c.TwoLetterISOLanguageName;
+                if (n.Length == 2)
+                {
+                    codes.Add(n);
+                }
+            }
+            string[] result = new string[codes.Count];
+            codes.CopyTo(result);
+            return result;
+        }
+
+        /// <summary>
+        /// Java <c>Locale.getCountry()</c>: the two-letter region code, or "" for a language-only
+        /// (neutral) or the invariant culture.
+        /// </summary>
+        public static string GetCountry(System.Globalization.CultureInfo locale)
+        {
+            if (locale.IsNeutralCulture || locale.Name.Length == 0)
+            {
+                return "";
+            }
+            try
+            {
+                return new System.Globalization.RegionInfo(locale.Name).TwoLetterISORegionName;
+            }
+            catch (ArgumentException)
+            {
+                return "";
+            }
         }
     }
 }

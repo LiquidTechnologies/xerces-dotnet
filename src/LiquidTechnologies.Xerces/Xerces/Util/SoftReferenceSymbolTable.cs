@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Xerces.Util
         /*
         * This variable masks the fBuckets variable used by SymbolTable.
         */
-        protected new internal SREntry[] fBuckets = null;
+        protected internal new SREntry[] fBuckets = null;
 
         private readonly ReferenceQueue fReferenceQueue;
 

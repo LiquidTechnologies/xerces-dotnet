@@ -46,10 +46,10 @@ namespace LiquidTechnologies.Xerces.Parsers
         
         // properties
         /// <summary>Property identifier: entity resolver.</summary>
-        protected internal const string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
+        protected internal static readonly string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
 
         /// <summary>Property identifier: error handler.</summary>
-        protected internal const string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
+        protected internal static readonly string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
 
         /// <summary>Recognized properties.</summary>
         private static readonly string[] RECOGNIZED_PROPERTIES = {

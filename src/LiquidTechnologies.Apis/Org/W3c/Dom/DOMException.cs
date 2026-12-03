@@ -41,6 +41,15 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
             this.code = code;
         }
 
+        /// <summary>
+        /// PORT: .NET only. Java sets the cause after construction with <c>initCause</c>
+        /// (Xerces DOMUtil.createDOMException/createLSException); .NET exceptions take it here.
+        /// </summary>
+        public DOMException(short code, string message, Exception cause) : base(message, cause)
+        {
+            this.code = code;
+        }
+
         public short code;
 
         // ExceptionCode

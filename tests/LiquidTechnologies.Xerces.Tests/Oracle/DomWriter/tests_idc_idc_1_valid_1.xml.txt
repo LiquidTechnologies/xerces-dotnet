@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <nffg deployTime="1999-11-12T21:00:12" nffgName="nffg1">
+        <nodes>
+            <node functionalType="func1">
+                <nodeName>node1</nodeName>
+            </node>
+            <node functionalType="func2">
+                <nodeName>node3</nodeName>
+            </node>
+            <node functionalType="func2">
+                <nodeName>node4</nodeName>
+            </node>
+        </nodes>
+        <links>
+            <link>
+                <sourceNode>node1</sourceNode>
+                <destNode>node3</destNode>
+            </link>
+        </links>
+    </nffg>
+    <nffg deployTime="1999-11-12T22:00:12" nffgName="nffg2">
+        <nodes>
+            <node functionalType="func2">
+                <nodeName>node2</nodeName>
+            </node>
+            <node functionalType="func2">
+	        <nodeName>node3</nodeName>
+            </node>
+        </nodes>
+        <links>
+            <link>
+                <sourceNode>node3</sourceNode>
+                <destNode>node2</destNode>
+            </link>
+        </links>
+    </nffg>
+</root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

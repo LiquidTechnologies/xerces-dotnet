@@ -109,4 +109,46 @@ namespace LiquidTechnologies.Xerces.Compat
             return new StreamReader(input, ForName(charsetName), false);
         }
     }
+
+    /// <summary>
+    /// Java <c>java.nio.charset.CharsetEncoder.canEncode(char)</c> for a named charset: whether a
+    /// character can be written in the encoding without substitution. A lone surrogate cannot be
+    /// encoded, as in Java.
+    /// </summary>
+    public sealed class JavaCharsetEncoder
+    {
+        private readonly Encoding encoding;
+
+        private JavaCharsetEncoder(Encoding encoding)
+        {
+            this.encoding = encoding;
+        }
+
+        /// <summary>The encoder for a Java or IANA charset name.</summary>
+        /// <exception cref="ArgumentException">if .NET does not know the encoding.</exception>
+        public static JavaCharsetEncoder ForName(string name)
+        {
+            Encoding e = (Encoding)JavaCharset.ForName(name).Clone();
+            e.EncoderFallback = EncoderFallback.ExceptionFallback;
+            return new JavaCharsetEncoder(e);
+        }
+
+        /// <summary>Whether <paramref name="c"/> can be encoded.</summary>
+        public bool CanEncode(char c)
+        {
+            if (char.IsSurrogate(c))
+            {
+                return false;
+            }
+            try
+            {
+                encoding.GetByteCount(new[] { c });
+                return true;
+            }
+            catch (EncoderFallbackException)
+            {
+                return false;
+            }
+        }
+    }
 }

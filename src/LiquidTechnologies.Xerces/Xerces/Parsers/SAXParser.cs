@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         
         // features
         /// <summary>Feature identifier: notify built-in refereces.</summary>
-        protected internal const string NOTIFY_BUILTIN_REFS = Constants.XERCES_FEATURE_PREFIX + Constants.NOTIFY_BUILTIN_REFS_FEATURE;
+        protected internal static readonly string NOTIFY_BUILTIN_REFS = Constants.XERCES_FEATURE_PREFIX + Constants.NOTIFY_BUILTIN_REFS_FEATURE;
 
         /// <summary>Recognized features.</summary>
         private static readonly string[] RECOGNIZED_FEATURES = {
@@ -49,10 +49,10 @@ namespace LiquidTechnologies.Xerces.Parsers
 
         // properties
         /// <summary>Property identifier: symbol table.</summary>
-        protected internal const string SYMBOL_TABLE = Constants.XERCES_PROPERTY_PREFIX + Constants.SYMBOL_TABLE_PROPERTY;
+        protected internal static readonly string SYMBOL_TABLE = Constants.XERCES_PROPERTY_PREFIX + Constants.SYMBOL_TABLE_PROPERTY;
 
         /// <summary>Property identifier: XML grammar pool.</summary>
-        protected internal const string XMLGRAMMAR_POOL = Constants.XERCES_PROPERTY_PREFIX+Constants.XMLGRAMMAR_POOL_PROPERTY;
+        protected internal static readonly string XMLGRAMMAR_POOL = Constants.XERCES_PROPERTY_PREFIX+Constants.XMLGRAMMAR_POOL_PROPERTY;
 
         /// <summary>Recognized properties.</summary>
         private static readonly string[] RECOGNIZED_PROPERTIES = {

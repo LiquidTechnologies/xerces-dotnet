@@ -24,9 +24,8 @@ using LiquidTechnologies.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Samples.Sax.Helpers;
-// PORT: Java imports sax.helpers.AttributesImpl by name, which hides org.xml.sax.helpers.AttributesImpl
-using AttributesImpl = LiquidTechnologies.Samples.Sax.Helpers.AttributesImpl;
 using LiquidTechnologies.Xerces.Compat;
+using AttributesImpl = LiquidTechnologies.Samples.Sax.Helpers.AttributesImpl;
 
 namespace LiquidTechnologies.Samples.Sax
 {
@@ -43,47 +42,47 @@ namespace LiquidTechnologies.Samples.Sax
         
         // feature ids
         /// <summary>Namespaces feature id (http://xml.org/sax/features/namespaces).</summary>
-        protected internal const string NAMESPACES_FEATURE_ID = "http://xml.org/sax/features/namespaces";
+        protected internal static readonly string NAMESPACES_FEATURE_ID = "http://xml.org/sax/features/namespaces";
 
         /// <summary>Namespace prefixes feature id (http://xml.org/sax/features/namespace-prefixes).</summary>
-        protected internal const string NAMESPACE_PREFIXES_FEATURE_ID = "http://xml.org/sax/features/namespace-prefixes";
+        protected internal static readonly string NAMESPACE_PREFIXES_FEATURE_ID = "http://xml.org/sax/features/namespace-prefixes";
 
         /// <summary>Validation feature id (http://xml.org/sax/features/validation).</summary>
-        protected internal const string VALIDATION_FEATURE_ID = "http://xml.org/sax/features/validation";
+        protected internal static readonly string VALIDATION_FEATURE_ID = "http://xml.org/sax/features/validation";
 
         /// <summary>Schema validation feature id (http://apache.org/xml/features/validation/schema).</summary>
-        protected internal const string SCHEMA_VALIDATION_FEATURE_ID = "http://apache.org/xml/features/validation/schema";
+        protected internal static readonly string SCHEMA_VALIDATION_FEATURE_ID = "http://apache.org/xml/features/validation/schema";
 
         /// <summary>Schema full checking feature id (http://apache.org/xml/features/validation/schema-full-checking).</summary>
-        protected internal const string SCHEMA_FULL_CHECKING_FEATURE_ID = "http://apache.org/xml/features/validation/schema-full-checking";
+        protected internal static readonly string SCHEMA_FULL_CHECKING_FEATURE_ID = "http://apache.org/xml/features/validation/schema-full-checking";
 
         /// <summary>Honour all schema locations feature id (http://apache.org/xml/features/honour-all-schemaLocations).</summary>
-        protected internal const string HONOUR_ALL_SCHEMA_LOCATIONS_ID = "http://apache.org/xml/features/honour-all-schemaLocations";
+        protected internal static readonly string HONOUR_ALL_SCHEMA_LOCATIONS_ID = "http://apache.org/xml/features/honour-all-schemaLocations";
 
         /// <summary>Validate schema annotations feature id (http://apache.org/xml/features/validate-annotations)</summary>
-        protected internal const string VALIDATE_ANNOTATIONS_ID = "http://apache.org/xml/features/validate-annotations";
+        protected internal static readonly string VALIDATE_ANNOTATIONS_ID = "http://apache.org/xml/features/validate-annotations";
 
         /// <summary>Generate synthetic schema annotations feature id (http://apache.org/xml/features/generate-synthetic-annotations).</summary>
-        protected internal const string GENERATE_SYNTHETIC_ANNOTATIONS_ID = "http://apache.org/xml/features/generate-synthetic-annotations";
+        protected internal static readonly string GENERATE_SYNTHETIC_ANNOTATIONS_ID = "http://apache.org/xml/features/generate-synthetic-annotations";
 
         /// <summary>Dynamic validation feature id (http://apache.org/xml/features/validation/dynamic).</summary>
-        protected internal const string DYNAMIC_VALIDATION_FEATURE_ID = "http://apache.org/xml/features/validation/dynamic";
+        protected internal static readonly string DYNAMIC_VALIDATION_FEATURE_ID = "http://apache.org/xml/features/validation/dynamic";
 
         /// <summary>Load external DTD feature id (http://apache.org/xml/features/nonvalidating/load-external-dtd).</summary>
-        protected internal const string LOAD_EXTERNAL_DTD_FEATURE_ID = "http://apache.org/xml/features/nonvalidating/load-external-dtd";
+        protected internal static readonly string LOAD_EXTERNAL_DTD_FEATURE_ID = "http://apache.org/xml/features/nonvalidating/load-external-dtd";
 
         /// <summary>XInclude feature id (http://apache.org/xml/features/xinclude).</summary>
-        protected internal const string XINCLUDE_FEATURE_ID = "http://apache.org/xml/features/xinclude";
+        protected internal static readonly string XINCLUDE_FEATURE_ID = "http://apache.org/xml/features/xinclude";
 
         /// <summary>XInclude fixup base URIs feature id (http://apache.org/xml/features/xinclude/fixup-base-uris).</summary>
-        protected internal const string XINCLUDE_FIXUP_BASE_URIS_FEATURE_ID = "http://apache.org/xml/features/xinclude/fixup-base-uris";
+        protected internal static readonly string XINCLUDE_FIXUP_BASE_URIS_FEATURE_ID = "http://apache.org/xml/features/xinclude/fixup-base-uris";
 
         /// <summary>XInclude fixup language feature id (http://apache.org/xml/features/xinclude/fixup-language).</summary>
-        protected internal const string XINCLUDE_FIXUP_LANGUAGE_FEATURE_ID = "http://apache.org/xml/features/xinclude/fixup-language";
+        protected internal static readonly string XINCLUDE_FIXUP_LANGUAGE_FEATURE_ID = "http://apache.org/xml/features/xinclude/fixup-language";
 
         // property ids
         /// <summary>Lexical handler property id (http://xml.org/sax/properties/lexical-handler).</summary>
-        protected internal const string LEXICAL_HANDLER_PROPERTY_ID = "http://xml.org/sax/properties/lexical-handler";
+        protected internal static readonly string LEXICAL_HANDLER_PROPERTY_ID = "http://xml.org/sax/properties/lexical-handler";
 
         // default settings
         /// <summary>Default parser name.</summary>
@@ -804,7 +803,7 @@ namespace LiquidTechnologies.Samples.Sax
                 if (writer == null) {
                     writer = new Writer();
                     try {
-                        writer.SetOutput(Console.OpenStandardOutput(), "UTF8"); // PORT: Java passes System.out as the OutputStream
+                        writer.SetOutput(JavaSystem.Out, "UTF8"); // PORT: Java passes System.out as the OutputStream
                     }
                     catch (ArgumentException) {
                         Console.Error.WriteLine("error: Unable to set output. Exiting.");

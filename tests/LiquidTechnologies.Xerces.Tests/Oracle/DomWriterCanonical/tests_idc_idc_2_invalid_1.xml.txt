@@ -1,0 +1,5 @@
+<root>&#xA;   <item>&#xA;      <val>3</val>&#xA;   </item>&#xA;   <item>&#xA;      <val>4</val>&#xA;   </item>&#xA;   <item>&#xA;      <val>3</val>&#xA;   </item>&#xA;   <item>&#xA;      <val>6</val>&#xA;   </item>&#xA;</root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

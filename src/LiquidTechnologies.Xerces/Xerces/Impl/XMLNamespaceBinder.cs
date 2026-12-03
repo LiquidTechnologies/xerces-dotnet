@@ -19,6 +19,7 @@
 
 using System;
 using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Msg;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -48,14 +49,14 @@ namespace LiquidTechnologies.Xerces.Impl
         
         // feature identifiers
         /// <summary>Feature identifier: namespaces.</summary>
-        protected internal const string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
+        protected internal static readonly string NAMESPACES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;
 
         // property identifiers
         /// <summary>Property identifier: symbol table.</summary>
-        protected internal const string SYMBOL_TABLE = Constants.XERCES_PROPERTY_PREFIX + Constants.SYMBOL_TABLE_PROPERTY;
+        protected internal static readonly string SYMBOL_TABLE = Constants.XERCES_PROPERTY_PREFIX + Constants.SYMBOL_TABLE_PROPERTY;
 
         /// <summary>Property identifier: error reporter.</summary>
-        protected internal const string ERROR_REPORTER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_REPORTER_PROPERTY;
+        protected internal static readonly string ERROR_REPORTER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_REPORTER_PROPERTY;
 
         // recognized features and properties
         /// <summary>Recognized features.</summary>

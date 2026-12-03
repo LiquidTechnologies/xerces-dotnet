@@ -1,0 +1,5 @@
+<X>&#xA;  <Y>&#xA;    <a>5</a>&#xA;    <a>6</a>&#xA;    <a>7</a>&#xA;  </Y>&#xA;  <b>8</b>&#xA;  <b>7</b>&#xA;  <b>10</b>&#xA;</X>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

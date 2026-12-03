@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<include href="invalid.xml" xmlns="http://www.w3.org/2001/XInclude">
+	<fallback><child3 name="kid3" xmlns=""><desc><include href="../include10.txt" parse="text" xmlns="http://www.w3.org/2001/XInclude">
+	<fallback>
+		<!-- this fallback won't be used -->
+		<child4 name="kid4" xmlns="">
+			<desc>Text4</desc>
+		</child4>
+	</fallback></include></desc></child3></fallback>
+</include>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

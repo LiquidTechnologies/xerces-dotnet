@@ -1,0 +1,5 @@
+<personnel>&#xA;    <person id="111">&#xA;        <name>name</name>&#xA;        <ref>1</ref>&#xA;    </person>&#xA;    <person id="222">&#xA;        <name>name</name>&#xA;        <ref>2</ref>&#xA;    </person>&#xA;    <person id="333">&#xA;        <name>name</name>&#xA;    </person>&#xA;</personnel>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

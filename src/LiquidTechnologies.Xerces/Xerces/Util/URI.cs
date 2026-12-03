@@ -60,12 +60,6 @@ namespace LiquidTechnologies.Xerces.Util
     [Serializable]
     public class URI
     {
-        // PORT: Java overrides equals but not hashCode; keep the identity hash code.
-        public override int GetHashCode()
-        {
-            return base.GetHashCode();
-        }
-
         /// <summary>
         /// ****************************************************************
         /// MalformedURIExceptions are thrown in the process of building a URI
@@ -2296,6 +2290,12 @@ namespace LiquidTechnologies.Xerces.Util
               }
             }
             return true;
+        }
+
+        /// <summary>PORT: Java overrides equals(Object) only and keeps Object.hashCode().</summary>
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
         }
     }
 }

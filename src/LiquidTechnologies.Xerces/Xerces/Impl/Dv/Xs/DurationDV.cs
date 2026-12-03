@@ -1,0 +1,388 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+// Ported to C# by Liquid Technologies from Apache Xerces-J
+// (org/apache/xerces/impl/dv/xs/DurationDV.java, commit d1046958).
+
+using System;
+using System.Numerics;
+using System.Text;
+using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl.Dv;
+
+namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
+{
+    /// <summary>Validator for &lt;duration&gt; datatype (W3C Schema Datatypes)</summary>
+    public class DurationDV : AbstractDateTimeDV
+    {
+        public const int DURATION_TYPE = 0;
+
+        public const int YEARMONTHDURATION_TYPE = 1;
+
+        public const int DAYTIMEDURATION_TYPE = 2;
+
+        // order-relation on duration is a partial order. The dates below are used to
+        // for comparison of 2 durations, based on the fact that
+        // duration x and y is x<=y iff s+x<=s+y
+        // see 3.2.6 duration W3C schema datatype specs
+        //
+        // the dates are in format: {CCYY,MM,DD, H, S, M, MS, timezone}
+        private static readonly DateTimeData[] DATETIMES = {
+        new DateTimeData(1696, 9, 1, 0, 0, 0, 'Z', null, true, null),
+        new DateTimeData(1697, 2, 1, 0, 0, 0, 'Z', null, true, null),
+        new DateTimeData(1903, 3, 1, 0, 0, 0, 'Z', null, true, null),
+        new DateTimeData(1903, 7, 1, 0, 0, 0, 'Z', null, true, null)};
+
+        public override object GetActualValue(string content, ValidationContext context)
+        {
+            try{
+                return Parse(content, DURATION_TYPE);
+            } catch (Exception) {
+                throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "duration"});
+            }
+        }
+
+        /// <summary>Parses, validates and computes normalized version of duration object</summary>
+        /// <param name="str">The lexical representation of duration object PnYn MnDTnH nMnS</param>
+        /// <param name="durationType"></param>
+        /// <returns>normalized date representation</returns>
+        /// <exception cref="SchemaDateTimeException">Invalid lexical representation</exception>
+        protected internal virtual DateTimeData Parse(string str, int durationType)
+        {
+            int len = str.Length;
+            DateTimeData date= new DateTimeData(str, this);
+
+            int start = 0;
+            char c=str[start++];
+            if ( c!='P' && c!='-' ) {
+                throw new SchemaDateTimeException();
+            }
+            else {
+                date.utc=(c=='-')?'-':0;
+                if ( c=='-' && str[start++]!='P' ) {
+                    throw new SchemaDateTimeException();
+                }
+            }
+
+            int negate = 1;
+            //negative duration
+            if ( date.utc=='-' ) {
+                negate = -1;
+
+            }
+            //at least one number and designator must be seen after P
+            bool designator = false;
+
+            int endDate = IndexOf(str, start, len, 'T');
+            if ( endDate == -1 ) {
+                endDate = len;
+            }
+            else if (durationType == YEARMONTHDURATION_TYPE) {
+                throw new SchemaDateTimeException();
+            }
+
+            //find 'Y'
+            int end = IndexOf(str, start, endDate, 'Y');
+            if ( end!=-1 ) {
+
+                if (durationType == DAYTIMEDURATION_TYPE) {
+                    throw new SchemaDateTimeException();
+                }
+
+                //scan year
+                date.year=negate * ParseInt(str,start,end);
+                start = end+1;
+                designator = true;
+            }
+
+            end = IndexOf(str, start, endDate, 'M');
+            if ( end!=-1 ) {
+
+                if (durationType == DAYTIMEDURATION_TYPE) {
+                    throw new SchemaDateTimeException();
+                }
+
+                //scan month
+                date.month=negate * ParseInt(str,start,end);
+                start = end+1;
+                designator = true;
+            }
+
+            end = IndexOf(str, start, endDate, 'D');
+            if ( end!=-1 ) {
+
+                if(durationType == YEARMONTHDURATION_TYPE) {
+                    throw new SchemaDateTimeException();
+                }
+
+                //scan day
+                date.day=negate * ParseInt(str,start,end);
+                start = end+1;
+                designator = true;
+            }
+
+            if ( len == endDate && start!=len ) {
+                throw new SchemaDateTimeException();
+            }
+            if ( len !=endDate ) {
+
+                //scan hours, minutes, seconds
+                //REVISIT: can any item include a decimal fraction or only seconds?
+                //
+
+                end = IndexOf(str, ++start, len, 'H');
+                if ( end!=-1 ) {
+                    //scan hours
+                    date.hour=negate * ParseInt(str,start,end);
+                    start=end+1;
+                    designator = true;
+                }
+
+                end = IndexOf(str, start, len, 'M');
+                if ( end!=-1 ) {
+                    //scan min
+                    date.minute=negate * ParseInt(str,start,end);
+                    start=end+1;
+                    designator = true;
+                }
+
+                end = IndexOf(str, start, len, 'S');
+                if ( end!=-1 ) {
+                    //scan seconds
+                    date.second = negate * ParseSecond(str, start, end);
+                    start=end+1;
+                    designator = true;
+                }
+                // no additional data shouls appear after last item
+                // P1Y1M1DT is illigal value as well
+                if ( start != len || str[--start]=='T' ) {
+                    throw new SchemaDateTimeException();
+                }
+            }
+
+            if ( !designator ) {
+                throw new SchemaDateTimeException();
+            }
+
+            return date;
+        }
+
+        /// <summary>Compares 2 given durations. (refer to W3C Schema Datatypes "3.2.6 duration")</summary>
+        /// <param name="date1">Unnormalized duration</param>
+        /// <param name="date2">Unnormalized duration</param>
+        /// <param name="strict">
+        /// (min/max)Exclusive strict == true ( LESS_THAN ) or ( GREATER_THAN )
+        ///               (min/max)Inclusive strict == false (LESS_EQUAL) or (GREATER_EQUAL)
+        /// </param>
+        /// <returns>
+        /// INDETERMINATE if the order relationship between date1 and date2 is indeterminate.
+        /// EQUAL if the order relation between date1 and date2 is EQUAL.
+        /// If the strict parameter is true, return LESS_THAN if date1 is less than date2 and
+        /// return GREATER_THAN if date1 is greater than date2.
+        /// If the strict parameter is false, return LESS_THAN if date1 is less than OR equal to date2 and
+        /// return GREATER_THAN if date1 is greater than OR equal to date2
+        /// </returns>
+        protected internal override short CompareDates(DateTimeData date1, DateTimeData date2, bool strict)
+        {
+
+            //REVISIT: this is unoptimazed vs of comparing 2 durations
+            //         Algorithm is described in 3.2.6.2 W3C Schema Datatype specs
+            //
+
+            //add constA to both durations
+            short resultA, resultB= INDETERMINATE;
+            //try and see if the objects are equal
+            resultA = CompareOrder(date1, date2);
+            if ( resultA == 0 ) {
+                return 0;
+            }
+
+            DateTimeData[] result = new DateTimeData[2];
+            result[0] = new DateTimeData(null, this);
+            result[1] = new DateTimeData(null, this);
+
+            //long comparison algorithm is required
+            DateTimeData tempA = AddDuration(date1, DATETIMES[0], result[0]);
+            DateTimeData tempB = AddDuration(date2, DATETIMES[0], result[1]);
+            resultA =  CompareOrder(tempA, tempB);
+            if ( resultA == INDETERMINATE ) {
+                return INDETERMINATE;
+            }
+
+            tempA = AddDuration(date1, DATETIMES[1], result[0]);
+            tempB = AddDuration(date2, DATETIMES[1], result[1]);
+            resultB = CompareOrder(tempA, tempB);
+            resultA = CompareResults(resultA, resultB, strict);
+            if (resultA == INDETERMINATE) {
+                return INDETERMINATE;
+            }
+
+            tempA = AddDuration(date1, DATETIMES[2], result[0]);
+            tempB = AddDuration(date2, DATETIMES[2], result[1]);
+            resultB = CompareOrder(tempA, tempB);
+            resultA = CompareResults(resultA, resultB, strict);
+            if (resultA == INDETERMINATE) {
+                return INDETERMINATE;
+            }
+
+            tempA = AddDuration(date1, DATETIMES[3], result[0]);
+            tempB = AddDuration(date2, DATETIMES[3], result[1]);
+            resultB = CompareOrder(tempA, tempB);
+            resultA = CompareResults(resultA, resultB, strict);
+
+            return resultA;
+        }
+
+        private short CompareResults(short resultA, short resultB, bool strict)
+        {
+
+            if ( resultB == INDETERMINATE ) {
+                  return INDETERMINATE;
+              }
+              else if ( resultA!=resultB && strict ) {
+                  return INDETERMINATE;
+              }
+              else if ( resultA!=resultB && !strict ) {
+                  if ( resultA!=0 && resultB!=0 ) {
+                      return INDETERMINATE;
+                  }
+                  else {
+                      return (resultA!=0)?resultA:resultB;
+                  }
+              }
+              return resultA;
+        }
+
+        private DateTimeData AddDuration(DateTimeData date, DateTimeData addto, DateTimeData duration)
+        {
+
+            //REVISIT: some code could be shared between normalize() and this method,
+            //         however is it worth moving it? The structures are different...
+            //
+
+            ResetDateObj(duration);
+            //add months (may be modified additionaly below)
+            int temp = addto.month + date.month;
+            duration.month = Modulo(temp, 1, 13);
+            int carry = FQuotient(temp, 1, 13);
+
+            //add years (may be modified additionaly below)
+            duration.year=addto.year + date.year + carry;
+
+            //add seconds
+            double dtemp = addto.second + date.second;
+            carry = (int)Math.Floor(dtemp/60);
+            duration.second = dtemp - carry*60;
+
+            //add minutes
+            temp = addto.minute +date.minute + carry;
+            carry = FQuotient(temp, 60);
+            duration.minute= Mod(temp, 60, carry);
+
+            //add hours
+            temp = addto.hour + date.hour + carry;
+            carry = FQuotient(temp, 24);
+            duration.hour = Mod(temp, 24, carry);
+
+
+            duration.day=addto.day + date.day + carry;
+
+            while ( true ) {
+
+                temp=MaxDayInMonthFor(duration.year, duration.month);
+                if ( duration.day < 1 ) { //original duration was negative
+                    duration.day = duration.day + MaxDayInMonthFor(duration.year, duration.month-1);
+                    carry=-1;
+                }
+                else if ( duration.day > temp ) {
+                    duration.day = duration.day - temp;
+                    carry=1;
+                }
+                else {
+                    break;
+                }
+                temp = duration.month+carry;
+                duration.month = Modulo(temp, 1, 13);
+                duration.year = duration.year+FQuotient(temp, 1, 13);
+            }
+
+            duration.utc='Z';
+            return duration;
+        }
+
+        protected internal override double ParseSecond(string buffer, int start, int end)
+        {
+            int dot = -1;
+            for (int i = start; i < end; i++) {
+                char ch = buffer[i];
+                if (ch == '.')
+                    dot = i;
+                else if (ch > '9' || ch < '0')
+                    throw new FormatException("'" + buffer + "' has wrong format");
+            }
+            if (dot+1 == end) {
+                throw new FormatException("'" + buffer + "' has wrong format");
+            }
+            double value = JavaDouble.Parse(buffer.Substring(start, end - start));
+            if (value == double.PositiveInfinity) {
+                throw new FormatException("'" + buffer + "' has wrong format");
+            }
+            return value;
+        }
+
+        protected internal override string DateToString(DateTimeData date)
+        {
+            StringBuilder message = new StringBuilder(30);
+            if ( date.year<0 || date.month<0 || date.day<0
+                    || date.hour<0 || date.minute<0 || date.second<0) {
+                message.Append('-');
+            }
+            message.Append('P');
+            message.Append((date.year < 0?-1:1) * date.year);
+            message.Append('Y');
+            message.Append((date.month < 0?-1:1) * date.month);
+            message.Append('M');
+            message.Append((date.day < 0?-1:1) * date.day);
+            message.Append('D');
+            message.Append('T');
+            message.Append((date.hour < 0?-1:1) * date.hour);
+            message.Append('H');
+            message.Append((date.minute < 0?-1:1) * date.minute);
+            message.Append('M');
+            Append2(message, (date.second < 0?-1:1) * date.second);
+            message.Append('S');
+
+            return message.ToString();
+        }
+
+        protected internal override Duration GetDuration(DateTimeData date)
+        {
+            int sign = 1;
+            if ( date.year<0 || date.month<0 || date.day<0
+                    || date.hour<0 || date.minute<0 || date.second<0) {
+                sign = -1;
+            }
+            return datatypeFactory.NewDuration(sign == 1,
+                    date.year != DatatypeConstants.FIELD_UNDEFINED?new BigInteger(sign*date.year):null,
+                    date.month != DatatypeConstants.FIELD_UNDEFINED?new BigInteger(sign*date.month):null,
+                    date.day != DatatypeConstants.FIELD_UNDEFINED?new BigInteger(sign*date.day):null,
+                    date.hour != DatatypeConstants.FIELD_UNDEFINED?new BigInteger(sign*date.hour):null,
+                    date.minute != DatatypeConstants.FIELD_UNDEFINED?new BigInteger(sign*date.minute):null,
+                    date.second != DatatypeConstants.FIELD_UNDEFINED?new BigDecimal(JavaString.ValueOf(sign*date.second)):null);
+        }
+    }
+}

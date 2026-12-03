@@ -19,6 +19,7 @@
 
 using System;
 using System.Collections;
+using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Dtd

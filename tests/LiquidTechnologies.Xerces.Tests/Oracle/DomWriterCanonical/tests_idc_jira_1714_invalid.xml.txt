@@ -1,0 +1,5 @@
+<Root xmlns="http://www.example.org/root">&#xA;&#xA;    <Object name="object2">&#xA;        <Members>&#xA;            <Collection name="Collection1">&#xA;                <CollectionMembers>&#xA;                    <CollectionMember name="Collectionmember1" type="object1"></CollectionMember>&#xA;                    <CollectionMember name="Collectionmember2">&#xA;                        <Members>&#xA;                            <String name="string1"></String>&#xA;                        </Members>&#xA;                    </CollectionMember>&#xA;                </CollectionMembers>&#xA;            </Collection>&#xA;        </Members>&#xA;    </Object>&#xA;</Root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

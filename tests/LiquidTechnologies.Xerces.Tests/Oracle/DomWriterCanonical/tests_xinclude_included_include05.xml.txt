@@ -1,0 +1,5 @@
+<xi5:include href="include06.xml" xmlns:abc="asdfasdfasdf" xmlns:xi5="http://www.w3.org/2001/XInclude"></xi5:include>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

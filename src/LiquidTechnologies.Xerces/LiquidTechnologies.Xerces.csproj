@@ -12,6 +12,8 @@
     <!-- Java message bundles, unchanged. File name = Java bundle name + locale suffix + .properties,
          which is the resource name Compat.ResourceBundle looks up. -->
     <EmbeddedResource Include="Resources\*.properties" LogicalName="%(Filename)%(Extension)" />
+    <!-- Other Java class-path resources, unchanged; named <java package>.<file> (HTMLdtd's HTMLEntities.res). -->
+    <EmbeddedResource Include="Resources\*.res" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />

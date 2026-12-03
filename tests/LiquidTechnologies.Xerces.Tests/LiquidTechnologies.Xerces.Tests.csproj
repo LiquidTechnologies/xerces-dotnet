@@ -5,7 +5,9 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>LiquidTechnologies.Xerces.Tests</RootNamespace>
     <!-- ported tests keep the JUnit-shaped ClassicAssert model (PortingConventions §6) -->
-    <NoWarn>$(NoWarn);NUnit2005;NUnit2003;NUnit2004;NUnit2002;NUnit2006;NUnit2015</NoWarn>
+    <NoWarn>$(NoWarn);NUnit2005;NUnit2003;NUnit2004;NUnit2002;NUnit2006;NUnit2015;NUnit2007;NUnit2031</NoWarn>
+    <!-- the ported tests exercise the deprecated Xerces serializer API (XMLSerializer, OutputFormat, DOMSerializerImpl) as Xerces-J does -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />

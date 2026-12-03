@@ -109,7 +109,7 @@ namespace LiquidTechnologies.Xerces.Util
                 Rehash();
                 bucket = hash % fTableSize;
             }
-            else if (collisionCount >= MAX_HASH_COLLISIONS && key is String) {
+            else if (collisionCount >= MAX_HASH_COLLISIONS && key is string) {
                 // Select a new hash function and rehash the table if
                 // MAX_HASH_COLLISIONS is exceeded.
                 Rebalance();
@@ -219,7 +219,7 @@ namespace LiquidTechnologies.Xerces.Util
         /// <param name="key">The key to hash.</param>
         protected internal virtual int Hash(object key)
         {
-            if (fHashMultipliers == null || !(key is String)) {
+            if (fHashMultipliers == null || !(key is string)) {
                 return key.JavaHashCode() & 0x7FFFFFFF;
             }
             return Hash0((string) key);

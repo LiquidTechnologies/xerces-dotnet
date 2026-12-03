@@ -1,0 +1,5 @@
+<A xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">&#xA;   <A idAttr="ONE" xsi:type="idType"></A>&#xA;   <A idAttr="ONE" xsi:type="idType"></A>&#xA;   <A idrefAttr="TWO" xsi:type="idrefType"></A>&#xA;</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

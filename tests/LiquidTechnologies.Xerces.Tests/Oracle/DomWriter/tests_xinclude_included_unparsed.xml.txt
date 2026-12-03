@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE view [
+<!ELEMENT view EMPTY>
+<!NOTATION xjpg SYSTEM 'jpg'>
+<!ENTITY image SYSTEM 'gris.jpg' NDATA xjpg>
+<!ATTLIST view sun ENTITY #IMPLIED>
+]>
+<view sun="image"></view>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

@@ -1,0 +1,5 @@
+<xit:myRoot xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xit="http://www.schemaTest.org/xinclude-test" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">&#xA;	[Warning] test01.xml:8:87&#xA;&#xA;			[Warning] test01.xml:11:47&#xA;&#xA;					<child1 name="kid1" xmlns:test01="http://www.test.org/test02" xmlns:test02="http://www.test.org/TEST02"><desc>Text1</desc></child1>&#xA;				&#xA;		&#xA;	[Warning] test01.xml:22:45&#xA;&#xA;			<child2 name="kid2"><desc>Text2</desc></child2>&#xA;		&#xA;	&#xA;	&#xA;	[Warning] include09.xml:3:69&#xA;<child3 name="kid3" xml:base="../included/dir/include09.xml" xmlns=""><desc>Text3</desc></child3>&#xA;	&#xA;	&#xA;	<select name="kid3"></select>&#xA;	&#xA;	&#xA;	<view sun="image" xml:base="../included/unparsed.xml"></view>&#xA;</xit:myRoot>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

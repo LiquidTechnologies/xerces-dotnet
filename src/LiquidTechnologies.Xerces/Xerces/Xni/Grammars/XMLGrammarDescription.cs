@@ -45,13 +45,13 @@ namespace LiquidTechnologies.Xerces.Xni.Grammars
         /// method returns this constant, the object should be an instance of
         /// the XMLSchemaDescription interface.
         /// </summary>
-        public const string XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
+        public static readonly string XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
 
         /// <summary>
         /// The grammar type constant for DTD grammars. When getGrammarType()
         /// method returns this constant, the object should be an instance of
         /// the XMLDTDDescription interface.
         /// </summary>
-        public const string XML_DTD = "http://www.w3.org/TR/REC-xml";
+        public static readonly string XML_DTD = "http://www.w3.org/TR/REC-xml";
     }
 }

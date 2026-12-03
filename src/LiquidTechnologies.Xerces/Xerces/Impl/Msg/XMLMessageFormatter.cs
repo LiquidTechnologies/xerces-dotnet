@@ -32,9 +32,9 @@ namespace LiquidTechnologies.Xerces.Impl.Msg
     public class XMLMessageFormatter : MessageFormatter
     {
         /// <summary>The domain of messages concerning the XML 1.0 specification.</summary>
-        public const string XML_DOMAIN = "http://www.w3.org/TR/1998/REC-xml-19980210";
+        public static readonly string XML_DOMAIN = "http://www.w3.org/TR/1998/REC-xml-19980210";
 
-        public const string XMLNS_DOMAIN = "http://www.w3.org/TR/1999/REC-xml-names-19990114";
+        public static readonly string XMLNS_DOMAIN = "http://www.w3.org/TR/1999/REC-xml-names-19990114";
 
         // private objects to cache the locale and resource bundle
         private CultureInfo fLocale = null;

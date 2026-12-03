@@ -29,16 +29,16 @@ namespace LiquidTechnologies.Xerces.Impl
         // Constants
         //
         // Schema Types:
-        public const string NS_XMLSCHEMA = "http://www.w3.org/2001/XMLSchema";
+        public static readonly string NS_XMLSCHEMA = "http://www.w3.org/2001/XMLSchema";
 
-        public const string NS_DTD = "http://www.w3.org/TR/REC-xml";
+        public static readonly string NS_DTD = "http://www.w3.org/TR/REC-xml";
 
         // Schema Versions:
-        public const string W3C_XML_SCHEMA10_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.0";
+        public static readonly string W3C_XML_SCHEMA10_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.0";
 
         // sax features
         /// <summary>SAX feature prefix ("http://xml.org/sax/features/").</summary>
-        public const string SAX_FEATURE_PREFIX = "http://xml.org/sax/features/";
+        public static readonly string SAX_FEATURE_PREFIX = "http://xml.org/sax/features/";
 
         /// <summary>Namespaces feature ("namespaces").</summary>
         public const string NAMESPACES_FEATURE = "namespaces";
@@ -90,7 +90,7 @@ namespace LiquidTechnologies.Xerces.Impl
 
         // sax properties
         /// <summary>SAX property prefix ("http://xml.org/sax/properties/").</summary>
-        public const string SAX_PROPERTY_PREFIX = "http://xml.org/sax/properties/";
+        public static readonly string SAX_PROPERTY_PREFIX = "http://xml.org/sax/properties/";
 
         /// <summary>Declaration handler property ("declaration-handler").</summary>
         public const string DECLARATION_HANDLER_PROPERTY = "declaration-handler";
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Xerces.Impl
         // JAXP properties
         //
         /// <summary>JAXP property prefix ("http://java.sun.com/xml/jaxp/properties/").</summary>
-        public const string JAXP_PROPERTY_PREFIX = "http://java.sun.com/xml/jaxp/properties/";
+        public static readonly string JAXP_PROPERTY_PREFIX = "http://java.sun.com/xml/jaxp/properties/";
 
         /// <summary>JAXP schemaSource property: when used internally may include DTD sources (DOM)</summary>
         public const string SCHEMA_SOURCE = "schemaSource";
@@ -199,7 +199,7 @@ namespace LiquidTechnologies.Xerces.Impl
 
         // xerces features
         /// <summary>Xerces features prefix ("http://apache.org/xml/features/").</summary>
-        public const string XERCES_FEATURE_PREFIX = "http://apache.org/xml/features/";
+        public static readonly string XERCES_FEATURE_PREFIX = "http://apache.org/xml/features/";
 
         /// <summary>Schema validation feature ("validation/schema").</summary>
         public const string SCHEMA_VALIDATION_FEATURE = "validation/schema";
@@ -350,7 +350,7 @@ namespace LiquidTechnologies.Xerces.Impl
 
         // xerces properties
         /// <summary>Xerces properties prefix ("http://apache.org/xml/properties/").</summary>
-        public const string XERCES_PROPERTY_PREFIX = "http://apache.org/xml/properties/";
+        public static readonly string XERCES_PROPERTY_PREFIX = "http://apache.org/xml/properties/";
 
         /// <summary>Current element node property ("dom/current-element-node").</summary>
         public const string CURRENT_ELEMENT_NODE_PROPERTY = "dom/current-element-node";

@@ -1,0 +1,5 @@
+<Top xmlns="www.bla.com">&#xA;    <Sub_1>&#xA;        <Sub_2></Sub_2>&#xA;        <Sub_2></Sub_2>&#xA;    </Sub_1>&#xA;    <Sub_1a>&#xA;        <Sub_2a></Sub_2a>&#xA;    </Sub_1a>&#xA;</Top>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

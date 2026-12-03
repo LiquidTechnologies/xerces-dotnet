@@ -1,4 +1,5 @@
 using System;
+using LiquidTechnologies.Xerces.Compat;
 using NUnit.Framework;
 
 namespace LiquidTechnologies.Xerces.Tests
@@ -15,6 +16,16 @@ namespace LiquidTechnologies.Xerces.Tests
         public void SetCurrentDirectory()
         {
             Environment.CurrentDirectory = TestContext.CurrentContext.TestDirectory;
+        }
+
+        /// <summary>
+        /// The ported dom tests load the sample parser wrapper by its Java class name
+        /// (dom.wrappers.Xerces), as the samples executable registers it.
+        /// </summary>
+        [OneTimeSetUp]
+        public void RegisterJavaClasses()
+        {
+            JavaClass.Register("dom.wrappers.Xerces", typeof(LiquidTechnologies.Samples.Dom.Wrappers.Xerces));
         }
     }
 }

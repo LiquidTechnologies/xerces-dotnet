@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
         //
         // Constants
         //
-        protected internal const string DTD_VALIDATOR_PROPERTY = Constants.XERCES_PROPERTY_PREFIX+Constants.DTD_VALIDATOR_PROPERTY;
+        protected internal static readonly string DTD_VALIDATOR_PROPERTY = Constants.XERCES_PROPERTY_PREFIX+Constants.DTD_VALIDATOR_PROPERTY;
 
         //
         // Constructors

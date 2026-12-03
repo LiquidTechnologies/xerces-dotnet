@@ -270,6 +270,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `x.hashCode()` | `x.JavaHashCode()` (Compat; Java's values for `String`, boxed `Boolean`/`Long`/`Double`/`Float`, else `GetHashCode()`) | .NET randomizes string hashes per process, and `SymbolTable` must hash `String` and `char[]` the same way. The converter emits it everywhere |
 | `String.valueOf(x)` / `"" + x` / `sb.append(Object)` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf(x)` where `x` may be null, a `bool` or a `double` | Java prints `null` as `"null"`, `true` not `True`, `1.0` not `1`. C# `+` and `StringBuilder.Append` print null as empty. Check every concatenation of an `object` |
 | `s.getBytes(enc)` / `new String(bytes, enc)` | `Encoding.GetBytes` / `GetString` via `EncodingMap` | |
+| `new String(byte[])` (platform charset) | `JavaString.NewString(bytes)` (Compat, UTF-8) | `byte` is `sbyte` in ported signatures |
+| `s.split(regex)` | `s.JavaSplit(regex)` (Compat) | Java drops trailing empty strings |
+| `s.contains(t)` | `s.IndexOf(t, StringComparison.Ordinal) >= 0` | `string.Contains(string, StringComparison)` is not in net48, and CA1307 flags `Contains(string)` |
 | `s.toCharArray()` / `new String(char[], off, len)` | `ToCharArray()` / `new string(chars, off, len)` | |
 | `StringBuffer` / `StringBuilder` | `StringBuilder` | `setLength(n)` → `Length = n`; `deleteCharAt(i)` → `Remove(i, 1)`; `delete(s, e)` → `Remove(s, e - s)`; `insert` → `Insert` |
 | `Character.isDigit/isLetter/isWhitespace…` | `JavaCharacter.*` (Compat) | Unicode tables and whitespace definitions differ. Xerces mostly uses its own `XMLChar`, which is ported as is |
@@ -298,7 +301,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   low-bits narrowing).
 - `java.math.BigInteger` → `System.Numerics.BigInteger`, a value type: where Java passes or
   returns `null` (the `javax.xml.datatype` API: `Duration`, `XMLGregorianCalendar`,
-  `DatatypeFactory`), use `BigInteger?`. `java.math.BigDecimal` →
+  `DatatypeFactory`), use `BigInteger?`; the converter also declares locals `BigInteger?` in those
+  packages, so a `null` assigned in Java still compiles. `java.math.BigDecimal` →
   `LiquidTechnologies.Xerces.Compat.BigDecimal` (unscaled `BigInteger` + `int` scale, Java
   semantics for `toString`, `toPlainString`, `compareTo`, `scale`, `precision`).
 - `Math.*` → `Math.*`, except `Math.round` (Java rounds half up toward +∞: use `JavaMath.Round`)
@@ -327,6 +331,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `LinkedList` | `LinkedList<T>` or `List<T>` |
 | `Iterator` / `Enumeration` | `IEnumerator<T>` where the type is internal. Where Java API returns them publicly (`XMLAttributes`, `NamespaceContext.getAllPrefixes()`), keep a ported `Iterator`/`Enumeration`-shaped interface in Compat so callers stay 1:1 |
 | `Collections.unmodifiableList` | `ReadOnlyCollection<T>` |
+| `Arrays.asList(a, b, …)` / `new T[a][b]` | `JavaArrays.AsList(a, b, …)` / `JavaArrays.NewArray<T[]>(a, b)` (Compat; a jagged array with every row allocated, as Java's rectangular `new`) |
+| `map.putAll(m)` on a raw map | `map.PutAll(m)` (Compat) |
 | `Arrays.fill` / `Arrays.equals` / `System.arraycopy` / `Arrays.sort` | `JavaArrays.Fill` / `JavaArrays.Equals` / `Array.Copy(src, srcPos, dst, dstPos, len)` / `Array.Sort` (note Java object sort is stable; `Array.Sort` is not, so use `JavaArrays.StableSort` where it matters) |
 | `SoftReference`, `ReferenceQueue` | Compat `SoftReference` / `ReferenceQueue` (value held strongly; `Clear()` enqueues; see §2.2) |
 | `WeakHashMap`, `WeakReference` | `ConditionalWeakTable` / `WeakReference<T>` with sweep-on-access. Record each in §2.2 |
@@ -372,7 +378,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `Directory`, `mkdirs()` → `Create()`, `File.separatorChar` → `Path.DirectorySeparatorChar`,
   `new FileOutputStream(f)` → `new FileStream(f.FullName, FileMode.Create, FileAccess.Write)`).
 - `System.out` / `System.err` → `Console.Out` / `Console.Error`. Where Java passes `System.out` as
-  an `OutputStream`, use `Console.OpenStandardOutput()`.
+  an `OutputStream`, use `JavaSystem.Out` (Compat: standard output, replaced with
+  `JavaSystem.SetOut(stream)` as Java's `System.setOut`, so tests can capture `dom.Writer`).
 - `new PrintWriter(x)` / `new OutputStreamWriter(stream[, charset])` →
   `JavaWriters.PrintWriter(x)` / `JavaWriters.OutputStreamWriter(...)` (Compat). A `PrintWriter`
   around a `TextWriter` is that writer; around a `Stream` it is a `StreamWriter` (UTF-8, no BOM).
@@ -387,7 +394,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 |---|---|
 | `System.getProperty` / `setProperty` / `clearProperty` | `JavaSystem.GetProperty` / `SetProperty` / `ClearProperty` (Compat: process-wide dictionary, seeded with Java's standard keys like `line.separator`, `user.dir`, `file.separator`). Keeps the secure-processing tests 1:1 |
 | `System.currentTimeMillis` / `nanoTime` | `JavaSystem.CurrentTimeMillis` / `NanoTime` |
-| `Class.forName(name)` / `newInstance()` / `ObjectFactory` | `JavaClass.ForName` / `NewInstance` (Compat). Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
+| `Class.forName(name)` / `c.newInstance()` / `ObjectFactory` | `JavaClass.ForName(name)` / `JavaClass.NewInstance(c)` (Compat; the converter and `fix_compile.py` emit both; `NewInstance` rethrows the constructor's exception, as Java does).
+ `X.class.getName()` is the full name: `typeof(X).FullName`, not `Name`. Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
 | `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. `ClassLoader` parameters become `object` and are ignored |
 | `ResourceBundle` + `.properties` | `.properties` files copied unchanged to `src/<project>/Resources/`, named by bundle (`org.apache.xerces.impl.msg.XMLMessages.properties`, `…regex.message_fr.properties`) and embedded with `LogicalName="%(Filename)%(Extension)"`. `ResourceBundle.GetBundle(baseName, culture)` (Compat) searches loaded assemblies, follows Java's candidate chain (`_fr_FR` → `_fr` → default locale → root, but no default-locale step when the root locale is asked for) and parses with Java's rules (UTF-8 with ISO-8859-1 fallback, escapes, continuations, `\uXXXX`) |
 | `MessageFormat.format` | `MessageFormat.Format` (Compat). Java quoting (`''`, `'{…}'`), a missing argument stays `{n}`, `null` prints `null`, numbers as `#,##0.###`. Typed placeholders (`{0,number}`) are not supported and throw `ArgumentException` (none in Xerces' bundles) |
@@ -399,6 +407,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `java -Dkey=value` | the samples executable accepts leading `-Dkey=value` arguments and sets them with `JavaSystem.SetProperty` |
 | `Thread`, `ThreadLocal` | `Thread`, `ThreadLocal<T>` |
 | `java.io.Serializable`, `readObject`/`writeObject`, `serialVersionUID` | keep `[Serializable]` only; drop the rest |
+| `Objects.equals(a, b)` | `object.Equals(a, b)` |
 
 ---
 
@@ -437,10 +446,21 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `suite()` / `TestSuite` | drop |
 | test with `main(String[])` only (smoke/stress programs) | keep `Main` and add a `[Test]` that runs it with the baseline arguments and asserts success |
 | tests that change global state (`JavaSystem` properties) | `[NonParallelizable]`, restoring state in `[TearDown]` (the assembly is not parallel by default; keep it that way) |
-| `new SAXParser()` (default `XIncludeAwareParserConfiguration`, which needs XML Schema) | until Phase 6, `[SetUp]`/`[TearDown]` select `XML11DTDConfiguration` with the test helper `DefaultParserConfiguration` (a `PORT` note on the fixture) |
+| `new SAXParser()` / `new DOMParser()` (default `XIncludeAwareParserConfiguration`) | until XInclude is ported (Phase 8), `[SetUp]`/`[TearDown]` select its base `XML11Configuration` (`DefaultParserConfiguration.Xml11`; `Dtd` for DTD-only fixtures) with the test helper `DefaultParserConfiguration`, on a `[NonParallelizable]` fixture with a `PORT` note. A fixture with its own `[SetUp]` selects it first thing there: NUnit does not order several `[SetUp]` methods of one class |
+| anonymous or local class in a test | private nested class after the method (`// PORT:` note), given the captured locals through its constructor |
+| `getClass().getMethod(javaName, sig)` (tests that call DOM methods by name) | `JavaReflection.GetMethod(type, javaName, sig)` (test helper: the PascalCase method, or the setter of the property for `setX`); `InvocationTargetException` → `TargetInvocationException` |
+| `ByteArrayOutputStream` | `MemoryStream`; `toString("UTF-8")` → `Encoding.UTF8.GetString(s.ToArray())` |
+| `Class.forName("dom.wrappers.Xerces")` (tests using the samples' `ParserWrapper`) | the test project references the samples; `TestSetup` registers the class name with `JavaClass.Register` |
+| JUnit-shaped asserts the NUnit analyzer questions (NUnit2007, NUnit2031) and deprecated serializer API (CS0618) | suppressed in the test project, as the tests keep Xerces-J's shape |
 
 - Each ported class keeps the Java class name and its test method names (PascalCased), so results
   can be checked one-for-one against [JavaBaseline.md](JavaBaseline.md).
+- Tests are drafted once and then maintained by hand (they are not regenerated):
+  `j2cs.py convert --root <xerces-j>/tests` → `ClaudeWork/tools/tests_draft.py <converted> <drafts>`
+  (namespaces under `LiquidTechnologies.Xerces.Tests`, `[TestFixture]`/`[Test]`/`[SetUp]`/`[TearDown]`,
+  JUnit asserts → `ClassicAssert` with the message moved last) → copy into the test project and
+  finish by hand. A test method that needs code out of scope (the HTML DOM) is replaced by a
+  `// PORT:` comment saying so.
 - Classpath resources (`getClass().getResource(...)`) resolve to files under the test output's
   `tests/…` folder via a shared `TestResources.GetUrl(...)` helper.
 
@@ -461,6 +481,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   by name). It does not know types, so check: getter/setter call sites (§2.1), inner-class outer
   references (§3.1), `Vector`/`Hashtable` method calls, and `Number`/`ClassLoader` types. Never
   re-run it over files that have been hand-edited.
+- **Raw-generics hints** `ClaudeWork/tools/raw-generics.txt`: per-Java-file source replacements
+  applied before parsing (`path ||| old ||| new`), for Java code that mixes raw and generic
+  collections in ways C# rejects (a raw `Vector` assigned to a `Vector<T>`, a `List` field that is
+  really `List<Node>`). The converter warns about a hint that no longer matches, so an upstream
+  change shows up. Rebuild the index after changing it.
 - **Analyzers:** `.editorconfig` raises CA1304/CA1305/CA1307/CA1309/CA1310 (culture and ordinal
   string rules) to warnings, and the build must have 0 warnings. `ClaudeWork/tools/fix_analyzers.py`
   reads `dotnet build` output and applies the ordinal/invariant fixes of §4.1–§4.2, removes unused
@@ -468,7 +493,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `internal` (CS0628), rethrows with `throw;` (CA2200), passes `CultureInfo.CurrentCulture` to
   `ResourceBundle.GetBundle(name)` (CA1304; Java's default locale) and wraps fields that are
   assigned but never read, or never assigned, in `#pragma warning disable CS0414`/`CS0649`:
-  `dotnet build <project> 2>&1 | python fix_analyzers.py`.
+  `dotnet build <project> 2>&1 | python fix_analyzers.py`. Java-faithful code that C# warns about
+  (unreachable code CS0162, unused locals CS0219, self-assignment CS1717, sign-extended `|`
+  CS0675) gets a per-line `#pragma warning disable/restore` with a `PORT` reason; `x != x` on a
+  double (CS1718) becomes `double.IsNaN(x)`. The pipeline runs it twice, as one fix can uncover
+  another warning.
 - **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
 - `private const bool DEBUG = false;` guards → `private static readonly bool DEBUG = false;` (avoids
@@ -488,7 +517,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `true.Equals(x)`); `List.remove(int)` (CS1503 → `RemoveAt`/`JavaRemoveAt`); `r.P = v` on a type
   without property `P` → `r.SetP(v)`, and the reverse `r.SetP(v)` → `r.P = v` (or `r.IsP = v`
   for an `isP()`/`setP()` pair); getter statements (CS0201 → `_ = r.P;`); a class-qualified
-  inherited interface constant (CS0117 → `<Interface>Constants.NAME`, §3.2).
+  inherited interface constant (CS0117 → `<Interface>Constants.NAME`, §3.2); Java's implicit
+  narrowing in compound assignments and casts (CS0266/CS0221 → `unchecked((T)(…))`); inner-class
+  constructors (CS7036/CS1729 → the outer `this` passed first); a local hiding a field (CS0844 →
+  `this.X`); an indexer on a class with `charAt`/`elementAt` (CS0021); a static getter used as a
+  property (CS0117 → `X.GetY()`); `c.newInstance()` → `JavaClass.NewInstance(c)`.
   Run it until it fixes nothing (the pipeline runs it six times: declaration errors hide body
   errors).
 - **Pipeline per phase.** Files that need judgement are not hand-edited after conversion: the
@@ -501,15 +534,17 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   (`phaseN/patch_*.py`). `ClaudeWork/tools/samples.sh` does the same for the samples
   (`samples-*.txt`, hand fixes in `samples/ps_*.py`). `ClaudeWork/tools/deps.py` computes a phase's
   file list as the dependency closure of its seed classes.
-- **SAX oracle.** `tools/oracle/sax-oracle.sh` runs the Xerces-J `sax.DocumentTracer` sample on
-  the files in `Oracle/<folder>/files.txt` with the configuration in `configuration.txt` and the
-  sample options in `args.txt`, and stores standard output, then `#stderr` and standard error
-  (warnings and `ErrorHandler` messages); `SaxTracerOracleTest` runs the ported sample and compares
-  every line. Folders: `SaxTracer` (non-validating) and `SaxTracerValidating`
-  (`XML11DTDConfiguration`, `-v`). Normalised: the locator's identity hash, the file URI of the
-  test files, an I/O failure's message and stack trace (`error: Parse error occurred`), and the
-  order of errors reported at one location (they come from iterating a Java `HashSet`, e.g.
-  missing IDREF targets, whose order Java leaves unspecified).
+- **Sample oracle.** `tools/oracle/sample-oracle.sh` runs a Xerces-J sample (`sax.DocumentTracer`,
+  or the one named in `sample.txt`) on the files in `Oracle/<folder>/files.txt` with the
+  configuration in `configuration.txt` and the sample options in `args.txt`, and stores standard
+  output, then `#stderr` and standard error (warnings and `ErrorHandler` messages);
+  `SampleOracleTest` runs the ported sample and compares every line. Folders: `SaxTracer`
+  (non-validating), `SaxTracerValidating` (`XML11DTDConfiguration`, `-v`), `DomWriter` and
+  `DomWriterCanonical` (`dom.Writer` with `XML11Configuration`, plain and `-c`). Normalised: line
+  ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
+  and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
+  (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves
+  unspecified).
 - **Java oracle.** `tools/oracle/XercesOracle.java` runs against the Xerces-J build and writes
   expected results to `tests/LiquidTechnologies.Xerces.Tests/Oracle/*.txt` (all XMLChar classes,
   name checks, URI parsing and RFC 3986 resolution, `EncodingMap`, every message bundle key raw and
@@ -518,4 +553,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `javac -cp <xerces-j>/build/classes -d <tmp> XercesOracle.java`, then
   `java -cp "<xerces-j>/build/classes;<tmp>" XercesOracle <outdir>`.
 - **Test analyzers:** the test project suppresses the NUnit analyzer's "use the constraint model"
-  suggestions (NUnit2002–2006, NUnit2015), because ported tests keep `ClassicAssert` (§6).
+  suggestions (NUnit2002–2006, NUnit2015, NUnit2031) and its argument-order check (NUnit2007),
+  because ported tests keep `ClassicAssert` and Java's argument order (§6), and CS0618, because they
+  use the deprecated serializer API as Xerces-J does. `fix_analyzers.py` also runs on the test
+  project's build output.

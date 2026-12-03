@@ -1,0 +1,5 @@
+<ns1:root xmlns:ns1="http://www.example.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">&#xA;&#xA;<elem2 xmlns:ns2="http://www.ns2.com">&#xA;  <elem3 xmlns="http://www.example.com"><ent1_e domestic="Yes"><ent2_e xmlns:a="http://a.com"><a:elem_a></a:elem_a></ent2_e></ent1_e></elem3>&#xA;  <elem4></elem4>&#xA;</elem2> &#xA;&#xA;<foo:elem6 xmlns:foo="url1:">&#xA;  <bar:branch xmlns:bar="url1:">&#xA;    <bar:leaf xmlns:bar="url2:"></bar:leaf>&#xA;  </bar:branch>&#xA;</foo:elem6>&#xA;&#xA;<elem7 xmlns:y="b:">&#xA;   <elem8 xmlns:x="a:">&#xA;      <baz x:attr="attr" xmlns:x="b:"></baz>&#xA;   </elem8>&#xA;</elem7>&#xA;&#xA;&#xA;</ns1:root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)

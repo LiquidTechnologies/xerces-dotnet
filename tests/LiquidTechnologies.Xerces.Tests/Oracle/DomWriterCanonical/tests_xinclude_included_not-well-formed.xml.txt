@@ -1,0 +1,5 @@
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Fatal Error] not-well-formed.xml:1:10: Attribute name "is" associated with an element type "this" must be followed by the ' = ' character.

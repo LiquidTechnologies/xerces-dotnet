@@ -21,7 +21,15 @@ namespace LiquidTechnologies.Samples
             { "sax.Counter", Sax.Counter.Main },
             { "sax.DocumentTracer", Sax.DocumentTracer.Main },
             { "sax.Writer", Sax.Writer.Main },
+            { "dom.Counter", Dom.Counter.Main },
+            { "dom.Writer", Dom.Writer.Main },
         };
+
+        static Program()
+        {
+            // The dom samples load their parser wrapper by Java class name (-p dom.wrappers.Xerces).
+            JavaClass.Register("dom.wrappers.Xerces", typeof(Dom.Wrappers.Xerces));
+        }
 
         /// <summary>
         /// Runs the sample named by the first argument with the remaining arguments. Leading

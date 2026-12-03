@@ -35,10 +35,10 @@ namespace LiquidTechnologies.Xerces.Util
         // Data
         //
         /// <summary>XML 1.0 type constant according to DOM L3 LS CR spec "http://www.w3.org/TR/2003/CR-DOM-Level-3-LS-20031107"</summary>
-        private const string XML_TYPE = "http://www.w3.org/TR/REC-xml";
+        private static readonly string XML_TYPE = "http://www.w3.org/TR/REC-xml";
 
         /// <summary>XML Schema constant according to DOM L3 LS CR spec "http://www.w3.org/TR/2003/CR-DOM-Level-3-LS-20031107"</summary>
-        private const string XSD_TYPE = "http://www.w3.org/2001/XMLSchema";
+        private static readonly string XSD_TYPE = "http://www.w3.org/2001/XMLSchema";
 
         /// <summary>The DOM entity resolver.</summary>
         protected internal LSResourceResolver fEntityResolver;

@@ -59,10 +59,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
         
         // feature identifiers
         /// <summary>Feature identifier: standard uri conformant feature.</summary>
-        protected internal const string STANDARD_URI_CONFORMANT_FEATURE = Constants.XERCES_FEATURE_PREFIX + Constants.STANDARD_URI_CONFORMANT_FEATURE;
+        protected internal static readonly string STANDARD_URI_CONFORMANT_FEATURE = Constants.XERCES_FEATURE_PREFIX + Constants.STANDARD_URI_CONFORMANT_FEATURE;
 
         /// <summary>Feature identifier: balance syntax trees.</summary>
-        protected internal const string BALANCE_SYNTAX_TREES = Constants.XERCES_FEATURE_PREFIX + Constants.BALANCE_SYNTAX_TREES;
+        protected internal static readonly string BALANCE_SYNTAX_TREES = Constants.XERCES_FEATURE_PREFIX + Constants.BALANCE_SYNTAX_TREES;
 
         // recognized features:
         private static readonly string[] LOADER_RECOGNIZED_FEATURES = {
@@ -76,13 +76,13 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
 
         // property identifiers
         /// <summary>Property identifier: error handler.</summary>
-        protected internal const string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
+        protected internal static readonly string ERROR_HANDLER = Constants.XERCES_PROPERTY_PREFIX + Constants.ERROR_HANDLER_PROPERTY;
 
         /// <summary>Property identifier: entity resolver.</summary>
-        protected internal const string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
+        protected internal static readonly string ENTITY_RESOLVER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_RESOLVER_PROPERTY;
 
         /// <summary>Property identifier: locale.</summary>
-        protected internal const string LOCALE = Constants.XERCES_PROPERTY_PREFIX + Constants.LOCALE_PROPERTY;
+        protected internal static readonly string LOCALE = Constants.XERCES_PROPERTY_PREFIX + Constants.LOCALE_PROPERTY;
 
         /// <summary>Recognized properties.</summary>
         private static readonly string[] LOADER_RECOGNIZED_PROPERTIES = {
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
         protected internal XMLEntityManager fEntityManager;
 
         // what's our Locale?
-        protected new internal CultureInfo fLocale;
+        protected internal new CultureInfo fLocale;
 
         //
         // Constructors

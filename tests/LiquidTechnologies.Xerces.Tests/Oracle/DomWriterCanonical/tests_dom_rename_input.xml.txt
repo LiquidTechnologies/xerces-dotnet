@@ -1,0 +1,5 @@
+<personnel>&#xA;&#xA;  <person contr="false" id="Big.Boss">&#xA;    <name><family>Boss</family> <given>Big</given></name>&#xA;    <email defaultEmailAttr="defaultEmailValue">chief@foo.com</email>&#xA;    <link subordinates="one.worker two.worker"></link>&#xA;  </person>&#xA;&#xA;  <person contr="false" id="one.worker">&#xA;    <name><family>Worker</family> <given>One</given></name>&#xA;    <email defaultEmailAttr="defaultEmailValue">one@foo.com</email>&#xA;    <link manager="Big.Boss"></link>&#xA;  </person>&#xA;&#xA;  <person contr="false" id="two.worker">&#xA;    <name><family>Worker</family> <given>Two</given></name>&#xA;    <email defaultEmailAttr="defaultEmailValue">two@foo.com</email>&#xA;    <link manager="Big.Boss"></link>&#xA;  </person>&#xA;&#xA;</personnel>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
