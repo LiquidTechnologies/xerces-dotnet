@@ -4,3 +4,12 @@ startDocument()
   externalEntityDecl(name="badEntity",publicId=null,systemId="xerces:///x:/this/does/not/exist.xml")
  endDTD()
  startElement(uri="",localName="root",qname="root",attributes={})
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+error: Parse error occurred

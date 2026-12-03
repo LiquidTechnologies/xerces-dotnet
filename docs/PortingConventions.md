@@ -135,6 +135,8 @@ names.
 | `XMLEntityManager.createReader` Java-encoding fallback (`new InputStreamReader(in, javaEncoding)`) | `JavaCharset.NewInputStreamReader(in, ENCODING)` (the IANA name) | .NET looks encodings up by IANA name |
 | `AbstractSAXParser` SAX1 `Parser.setEntityResolver`/`setDTDHandler`/`setErrorHandler` | explicit interface implementations | the SAX2 `XMLReader` members of the same name became properties |
 | fields assigned but never read (`DTDGrammar.fEpsilonIndex`, `DFAContentModel.fTransTableSize`) | kept, inside `#pragma warning disable CS0414` | kept 1:1 with Java |
+| fields never assigned (`XMLDTDProcessor.fPerformValidation`) | kept, inside `#pragma warning disable CS0649` | kept 1:1 with Java |
+| `DTDParser` (abstract) declares `startContentModel(String, short)` but not the interface's `startContentModel(String, Augmentations)` | the latter is declared `public abstract` | §3.1; the overload has the same arity, so the converter compares parameter types |
 | samples package `sax` (`sax.Counter`, `sax.helpers.AttributesImpl`) | `LiquidTechnologies.Samples.Sax` (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
 | `sax.Writer` imports `sax.helpers.AttributesImpl` by name | `using AttributesImpl = …Samples.Sax.Helpers.AttributesImpl;` | the single-type import hides `org.xml.sax.helpers.AttributesImpl` in Java |
 
@@ -187,6 +189,9 @@ allowed.
   one in §2.2.
 - Java classes that use inherited interface constants unqualified get
   `using static <Namespace>.<Name>Constants;`.
+- A constant qualified by a class that inherits it (`XMLDTDDescription.XML_DTD`, from
+  `XMLGrammarDescription`) is qualified by the constants class instead
+  (`XMLGrammarDescriptionConstants.XML_DTD`; `fix_compile.py`, CS0117).
 
 ### 3.3 Statements and expressions
 | Java | C# |
@@ -432,6 +437,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `suite()` / `TestSuite` | drop |
 | test with `main(String[])` only (smoke/stress programs) | keep `Main` and add a `[Test]` that runs it with the baseline arguments and asserts success |
 | tests that change global state (`JavaSystem` properties) | `[NonParallelizable]`, restoring state in `[TearDown]` (the assembly is not parallel by default; keep it that way) |
+| `new SAXParser()` (default `XIncludeAwareParserConfiguration`, which needs XML Schema) | until Phase 6, `[SetUp]`/`[TearDown]` select `XML11DTDConfiguration` with the test helper `DefaultParserConfiguration` (a `PORT` note on the fixture) |
 
 - Each ported class keeps the Java class name and its test method names (PascalCased), so results
   can be checked one-for-one against [JavaBaseline.md](JavaBaseline.md).
@@ -461,7 +467,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   catch variables (CS0168), adds `new` for CS0108, makes `protected` members of sealed classes
   `internal` (CS0628), rethrows with `throw;` (CA2200), passes `CultureInfo.CurrentCulture` to
   `ResourceBundle.GetBundle(name)` (CA1304; Java's default locale) and wraps fields that are
-  assigned but never read in `#pragma warning disable CS0414`:
+  assigned but never read, or never assigned, in `#pragma warning disable CS0414`/`CS0649`:
   `dotnet build <project> 2>&1 | python fix_analyzers.py`.
 - **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
@@ -481,7 +487,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   (CS0160, removed with a `PORT` comment); `bool?` compared with `==` (CS0019 →
   `true.Equals(x)`); `List.remove(int)` (CS1503 → `RemoveAt`/`JavaRemoveAt`); `r.P = v` on a type
   without property `P` → `r.SetP(v)`, and the reverse `r.SetP(v)` → `r.P = v` (or `r.IsP = v`
-  for an `isP()`/`setP()` pair); getter statements (CS0201 → `_ = r.P;`).
+  for an `isP()`/`setP()` pair); getter statements (CS0201 → `_ = r.P;`); a class-qualified
+  inherited interface constant (CS0117 → `<Interface>Constants.NAME`, §3.2).
   Run it until it fixes nothing (the pipeline runs it six times: declaration errors hide body
   errors).
 - **Pipeline per phase.** Files that need judgement are not hand-edited after conversion: the
@@ -495,9 +502,14 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   (`samples-*.txt`, hand fixes in `samples/ps_*.py`). `ClaudeWork/tools/deps.py` computes a phase's
   file list as the dependency closure of its seed classes.
 - **SAX oracle.** `tools/oracle/sax-oracle.sh` runs the Xerces-J `sax.DocumentTracer` sample on
-  the files in `Oracle/SaxTracer/files.txt` with the configuration in `configuration.txt` and
-  stores its output; `SaxTracerOracleTest` runs the ported sample and compares every SAX event
-  (the locator's identity hash and the file URI of the Xerces-J root are normalised).
+  the files in `Oracle/<folder>/files.txt` with the configuration in `configuration.txt` and the
+  sample options in `args.txt`, and stores standard output, then `#stderr` and standard error
+  (warnings and `ErrorHandler` messages); `SaxTracerOracleTest` runs the ported sample and compares
+  every line. Folders: `SaxTracer` (non-validating) and `SaxTracerValidating`
+  (`XML11DTDConfiguration`, `-v`). Normalised: the locator's identity hash, the file URI of the
+  test files, an I/O failure's message and stack trace (`error: Parse error occurred`), and the
+  order of errors reported at one location (they come from iterating a Java `HashSet`, e.g.
+  missing IDREF targets, whose order Java leaves unspecified).
 - **Java oracle.** `tools/oracle/XercesOracle.java` runs against the Xerces-J build and writes
   expected results to `tests/LiquidTechnologies.Xerces.Tests/Oracle/*.txt` (all XMLChar classes,
   name checks, URI parsing and RFC 3986 resolution, `EncodingMap`, every message bundle key raw and

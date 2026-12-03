@@ -1,0 +1,25 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="",localName="x",qname="x",attributes={})
+  characters(text="\n   ")
+  comment(text=" Tests that an invalid control character in element() scheme data is rejected ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+  startElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi:include",attributes={{uri="",localName="href",qname="href",type="CDATA",value="../included/elem.xml"},{uri="",localName="xpointer",qname="xpointer",type="CDATA",value="element(a)"}})
+  endElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi:include")
+  characters(text="\n")
+ endElement(uri="",localName="x",qname="x")
+ endPrefixMapping(prefix="xi")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] test45.xml:2:3: Document is invalid: no grammar found.
+[Error] test45.xml:2:3: Document root element "x", must match DOCTYPE root "null".

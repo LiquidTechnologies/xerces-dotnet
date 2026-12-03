@@ -10,50 +10,75 @@ using NUnit.Framework;
 namespace LiquidTechnologies.Xerces.Tests.Oracle
 {
     /// <summary>
-    /// Runs the ported <c>sax.DocumentTracer</c> sample over the files in <c>Oracle/SaxTracer/files.txt</c>
-    /// and compares its output, line by line, with the Xerces-J sample's output written by
-    /// <c>tools/oracle/sax-oracle.sh</c> (not part of the Xerces-J suite).
+    /// Runs the ported <c>sax.DocumentTracer</c> sample over the files in <c>Oracle/&lt;folder&gt;/files.txt</c>
+    /// and compares its output (standard output, then <c>#stderr</c> and standard error), line by line,
+    /// with the Xerces-J sample's output written by <c>tools/oracle/sax-oracle.sh</c> (not part of the
+    /// Xerces-J suite). Each folder names the parser configuration (<c>configuration.txt</c>) and,
+    /// optionally, the sample options (<c>args.txt</c>).
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // redirects Console.Out and changes the current directory
+    [NonParallelizable] // redirects Console.Out/Error and changes the current directory
     public class SaxTracerOracleTest
     {
         private const string ConfigurationProperty = "org.apache.xerces.xni.parser.XMLParserConfiguration";
 
-        private static string OracleDir
+        /// <summary>What the sample prints, then " - " and the message, when parse() throws.</summary>
+        private const string ParseErrorPrefix = "error: Parse error occurred";
+
+        /// <summary>The oracle folders under Oracle/.</summary>
+        private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating" };
+
+        private static string OracleRoot
         {
-            get { return Path.Combine(TestContext.CurrentContext.TestDirectory, "Oracle", "SaxTracer"); }
+            get { return Path.Combine(Path.GetDirectoryName(typeof(SaxTracerOracleTest).Assembly.Location), "Oracle"); }
         }
 
-        /// <summary>The traced files, relative to the Xerces-J root (and to the test output directory).</summary>
-        public static IEnumerable<string> Files()
+        /// <summary>(folder, traced file relative to the Xerces-J root and to the test output directory).</summary>
+        public static IEnumerable<TestCaseData> Cases()
         {
-            string dir = Path.Combine(Path.GetDirectoryName(typeof(SaxTracerOracleTest).Assembly.Location), "Oracle", "SaxTracer");
-            return File.ReadAllLines(Path.Combine(dir, "files.txt")).Where(l => l.Trim().Length > 0);
+            foreach (string folder in Folders)
+            {
+                foreach (string file in File.ReadAllLines(Path.Combine(OracleRoot, folder, "files.txt")).Where(l => l.Trim().Length > 0))
+                {
+                    yield return new TestCaseData(folder, file).SetName(folder + "(" + file + ")");
+                }
+            }
         }
 
-        [TestCaseSource(nameof(Files))]
-        public void DocumentTracerMatchesJava(string file)
+        [TestCaseSource(nameof(Cases))]
+        public void DocumentTracerMatchesJava(string folder, string file)
         {
-            string[] expected = File.ReadAllLines(Path.Combine(OracleDir, file.Replace('/', '_') + ".txt"), Encoding.UTF8);
-            string configuration = File.ReadAllText(Path.Combine(OracleDir, "configuration.txt")).Trim();
+            string dir = Path.Combine(OracleRoot, folder);
+            string[] expected = File.ReadAllLines(Path.Combine(dir, file.Replace('/', '_') + ".txt"), Encoding.UTF8);
+            string configuration = File.ReadAllText(Path.Combine(dir, "configuration.txt")).Trim();
+            string argsFile = Path.Combine(dir, "args.txt");
+            var args = new List<string>();
+            if (File.Exists(argsFile))
+            {
+                args.AddRange(File.ReadAllText(argsFile).Split(new[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            }
+            args.Add(file);
 
             string testDir = TestContext.CurrentContext.TestDirectory;
             string root = "file:///" + testDir.Replace('\\', '/').TrimStart('/') + "/";
             TextWriter savedOut = Console.Out;
+            TextWriter savedErr = Console.Error;
             string savedDir = Environment.CurrentDirectory;
             string savedConfiguration = JavaSystem.GetProperty(ConfigurationProperty);
             var output = new StringWriter();
+            var error = new StringWriter();
             try
             {
                 Console.SetOut(output);
+                Console.SetError(error);
                 Environment.CurrentDirectory = testDir;
                 JavaSystem.SetProperty(ConfigurationProperty, configuration);
-                DocumentTracer.Main(new[] { file });
+                DocumentTracer.Main(args.ToArray());
             }
             finally
             {
                 Console.SetOut(savedOut);
+                Console.SetError(savedErr);
                 Environment.CurrentDirectory = savedDir;
                 if (savedConfiguration == null)
                 {
@@ -65,30 +90,90 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
                 }
             }
 
-            // StringBuilder.Replace is ordinal (string.Replace(.., StringComparison) is not on net48)
-            string[] actual = new StringBuilder(output.ToString())
-                .Replace("\r\n", "\n")
-                .Replace(root, "file:///ROOT/")
-                .ToString()
-                .Split('\n')
-                .Select(l => l.StartsWith("setDocumentLocator(locator=", StringComparison.Ordinal) ? "setDocumentLocator(locator=*)" : l)
-                .ToArray();
-            if (actual.Length > 0 && actual[actual.Length - 1].Length == 0)
+            var actual = new List<string>(Lines(output.ToString(), root));
+            List<string> errLines = Lines(error.ToString(), root);
+            // An I/O failure: the exception message and stack trace are platform text
+            int parseError = errLines.FindIndex(l => l.StartsWith(ParseErrorPrefix + " - ", StringComparison.Ordinal));
+            if (parseError >= 0)
             {
-                actual = actual.Take(actual.Length - 1).ToArray();
+                errLines.RemoveRange(parseError, errLines.Count - parseError);
+                errLines.Add(ParseErrorPrefix);
+            }
+            if (errLines.Count > 0)
+            {
+                actual.Add("#stderr");
+                actual.AddRange(errLines);
             }
 
+            expected = SortSameLocationErrors(expected.ToList()).ToArray();
+            actual = SortSameLocationErrors(actual);
+
             var diffs = new List<string>();
-            for (int i = 0; i < Math.Max(expected.Length, actual.Length); i++)
+            for (int i = 0; i < Math.Max(expected.Length, actual.Count); i++)
             {
                 string e = i < expected.Length ? expected[i] : "<missing>";
-                string a = i < actual.Length ? actual[i] : "<missing>";
+                string a = i < actual.Count ? actual[i] : "<missing>";
                 if (e != a)
                 {
                     diffs.Add("line " + (i + 1) + "\n  java: " + e + "\n  .net: " + a);
                 }
             }
             Assert.That(diffs, Is.Empty, string.Join("\n", diffs.Take(20)));
+        }
+
+        /// <summary>
+        /// Sorts each run of consecutive error lines reported at one location ("[Error] file:line:col: ").
+        /// Such a run comes from iterating a Java HashSet/HashMap (ValidationState.checkIDRefID: one
+        /// error per missing IDREF target), whose order Java does not specify; it follows Java's string
+        /// hash codes, not anything the port reproduces.
+        /// </summary>
+        private static List<string> SortSameLocationErrors(List<string> lines)
+        {
+            int i = 0;
+            while (i < lines.Count)
+            {
+                string location = ErrorLocation(lines[i]);
+                int j = i + 1;
+                while (location != null && j < lines.Count && ErrorLocation(lines[j]) == location)
+                {
+                    j++;
+                }
+                if (j - i > 1)
+                {
+                    lines.Sort(i, j - i, StringComparer.Ordinal);
+                }
+                i = j;
+            }
+            return lines;
+        }
+
+        /// <summary>"[Type] systemId:line:col: " of an ErrorHandler line, else null.</summary>
+        private static string ErrorLocation(string line)
+        {
+            if (!line.StartsWith("[", StringComparison.Ordinal))
+            {
+                return null;
+            }
+            int end = line.IndexOf(": ", StringComparison.Ordinal);
+            return end < 0 ? null : line.Substring(0, end + 2);
+        }
+
+        /// <summary>The oracle script's normalizations: LF lines, file:///ROOT/, no locator hash code.</summary>
+        private static List<string> Lines(string text, string root)
+        {
+            // StringBuilder.Replace is ordinal (string.Replace(.., StringComparison) is not on net48)
+            List<string> lines = new StringBuilder(text)
+                .Replace("\r\n", "\n")
+                .Replace(root, "file:///ROOT/")
+                .ToString()
+                .Split('\n')
+                .Select(l => l.StartsWith("setDocumentLocator(locator=", StringComparison.Ordinal) ? "setDocumentLocator(locator=*)" : l)
+                .ToList();
+            if (lines.Count > 0 && lines[lines.Count - 1].Length == 0)
+            {
+                lines.RemoveAt(lines.Count - 1);
+            }
+            return lines;
         }
     }
 }

@@ -1,0 +1,16 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="S",qname="S",attributes={})
+  characters(text="-12345")
+ endElement(uri="",localName="S",qname="S")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] simpleType.xml:2:3: Document is invalid: no grammar found.
+[Error] simpleType.xml:2:3: Document root element "S", must match DOCTYPE root "null".

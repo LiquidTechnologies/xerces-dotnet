@@ -1,2 +1,11 @@
 setDocumentLocator(locator=*)
 startDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Fatal Error] not-well-formed.xml:1:10: Attribute name "is" associated with an element type "this" must be followed by the ' = ' character.

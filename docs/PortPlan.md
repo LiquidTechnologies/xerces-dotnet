@@ -316,6 +316,24 @@ cases in `jaxp`. (Phase 3 already converted the DTD grammar and its declaration 
 `impl.dtd.models`, `impl.dv.dtd` and `impl.validation`; Phase 4 adds `XMLDTDValidator`,
 `XMLDTDProcessor`/`XMLDTDLoader`, `XML11DTDValidator`/`Processor` and the DTD configurations.)
 
+**Status: done.** 16 files converted (`ClaudeWork/tools/phase4.txt`, the dependency closure of the
+DTD validators, `XMLDTDLoader`, the DTD configurations and `DTDParser`): `XMLDTDValidator`,
+`XMLNSDTDValidator`, `XML11DTDValidator`, `XML11NSDTDValidator`, `XMLDTDProcessor`,
+`XML11DTDProcessor`, `XMLDTDLoader`, `DTDGrammarBucket`, `BalancedDTDGrammar`,
+`RevalidationHandler`, `XMLNamespaceBinder`, `DTDConfiguration`, `XML11DTDConfiguration`,
+`DTDParser`, `XMLGrammarParser`, `XMLGrammarPreparser` (its XML Schema loader is found by class name
+once Phase 6 ports it). No hand-fix scripts were needed: the converter learned to compare parameter
+types when declaring an abstract class's unimplemented interface members, `ClassLoader` maps to
+`object`, `fix_compile.py` qualifies class-qualified interface constants and `fix_analyzers.py`
+handles CS0649. Tests: `CachedDTDEntityTest` and `DTDContentModelDepthTest` ported (`new SAXParser()`
+selects `XML11DTDConfiguration` until Phase 6). The JAXP tests (`JAXP12Tests`, `JAXPSpecTest`,
+`PropertyTest`, `ValidatorDoctypeTest`, `JAXPSecureProcessingTest`) need the `jaxp` package and the
+DOM or schema: Phase 5/6/7. The SAX oracle now also compares standard error and has a validating
+folder: `DocumentTracer -v` with `XML11DTDConfiguration` gives the same events, warnings and
+validation errors as Xerces-J for all 155 files. 448 tests pass on net48 and net8.0.
+`DTDContentModelDepthTest` (a 5000-deep content model) takes 20 s in a Release build (9 s in Java;
+81 s in Debug), so it is the slowest test.
+
 ### Phase 5 — DOM
 `org.apache.xerces.dom` (+`events`), deferred DOM, `DOMParser`, DOM L3 LS (`DOMParserImpl`,
 `LSParser`), traversal and ranges, `org.apache.xml.serialize` (needed as the `LSSerializer`).

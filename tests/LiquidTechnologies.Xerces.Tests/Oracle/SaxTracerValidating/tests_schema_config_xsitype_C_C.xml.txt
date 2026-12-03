@@ -1,0 +1,21 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xsi",uri="http://www.w3.org/2001/XMLSchema-instance")
+ startElement(uri="",localName="C",qname="C",attributes={{uri="",localName="attr",qname="attr",type="CDATA",value="typeY"},{uri="http://www.w3.org/2001/XMLSchema-instance",localName="type",qname="xsi:type",type="CDATA",value="Y"}})
+  characters(text="\n   ")
+  startElement(uri="",localName="C",qname="C",attributes={{uri="",localName="attr",qname="attr",type="CDATA",value="typeY"},{uri="http://www.w3.org/2001/XMLSchema-instance",localName="type",qname="xsi:type",type="CDATA",value="Y"}})
+  endElement(uri="",localName="C",qname="C")
+  characters(text="\n")
+ endElement(uri="",localName="C",qname="C")
+ endPrefixMapping(prefix="xsi")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] xsitype_C_C.xml:2:3: Document is invalid: no grammar found.
+[Error] xsitype_C_C.xml:2:3: Document root element "C", must match DOCTYPE root "null".

@@ -1,0 +1,16 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="note",qname="note",attributes={})
+  characters(text="nested content")
+ endElement(uri="",localName="note",qname="note")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validation/schema-full-checking)
+warning: Parser does not recognize feature (http://apache.org/xml/features/honour-all-schemaLocations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/validate-annotations)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] xpointer-cycle-c.xml:1:6: Document is invalid: no grammar found.
+[Error] xpointer-cycle-c.xml:1:6: Document root element "note", must match DOCTYPE root "null".
