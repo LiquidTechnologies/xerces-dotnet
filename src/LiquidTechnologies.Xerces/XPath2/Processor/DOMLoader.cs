@@ -1,0 +1,24 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/DOMLoader.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.IO;
+using LiquidTechnologies.Apis.Org.W3c.Dom;
+
+namespace LiquidTechnologies.XPath2.Processor
+{
+    /// <summary>The DOM loader loads the XML document.</summary>
+    public interface DOMLoader
+    {
+        /// <summary>The DOM loader loads the XML docuemnt</summary>
+        /// <param name="in">is the input stream.</param>
+        /// <exception cref="DOMLoaderException">DOM loader exception.</exception>
+        /// <returns>The loaded document. The document is always loaded as namespace-aware</returns>
+        Document Load(Stream @in);
+
+        // XXX: default is false ?! [document it ?]
+        /// <summary>Set validating boolean.</summary>
+        /// <param name="val">is the validating boolean.</param>
+        void Set_validating(bool val);
+    }
+}

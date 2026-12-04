@@ -43,7 +43,7 @@ def remove_class(path, header, last):
 
 # --- DOMSerializerImpl ------------------------------------------------------------------------
 P = X + r'Xml\Serialize\DOMSerializerImpl.cs'
-old = span(P, '                Method versionChanged;\n', '''                    //ignore the exception
+old = span(P, '                System.Reflection.MethodInfo versionChanged;\n', '''                    //ignore the exception
                 }
 ''')
 edit(P, [(old, '''                // PORT: Java looks up a method named "isXMLVersionChanged()" (parentheses included) by

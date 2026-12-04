@@ -1,0 +1,24 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/ast/PlusExpr.java, xercesj/xpath20 commit be006f92).
+
+using System;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Ast
+{
+    /// <summary>Class for Plus expression support.</summary>
+    public class PlusExpr : UnExpr
+    {
+        /// <summary>Constructor for PlusExpr.</summary>
+        /// <param name="arg">Arguments.</param>
+        public PlusExpr(Expr arg) : base(arg)
+        {
+        }
+
+        /// <summary>Support for Visitor interface.</summary>
+        /// <returns>Result of Visitor operation.</returns>
+        public override object Accept(XPathVisitor v)
+        {
+            return v.Visit(this);
+        }
+    }
+}

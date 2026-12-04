@@ -1,0 +1,177 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FnIDREF.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Runtime.CompilerServices;
+using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    public class FnIDREF : Function
+    {
+        private static ICollection _expected_args = null;
+
+        /// <summary>Constructor for FnInsertBefore.</summary>
+        public FnIDREF() : base(new QName("idref"), 1, 2)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            return Idref(args, Dynamic_context());
+        }
+
+        /// <summary>Insert-Before operation.</summary>
+        /// <param name="args">Result from the expressions evaluation.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of fn:insert-before operation.</returns>
+        public static ResultSequence Idref(ICollection args, DynamicContext context)
+        {
+            ICollection cargs = Function.Convert_arguments(args, Expected_args());
+
+            ResultSequence rs = ResultSequenceFactory.Create_new();
+
+            Iterator argIt = cargs.ToIterator();
+            ResultSequence idrefRS = (ResultSequence) argIt.Next();
+            string[] idst = idrefRS.First().String_value().JavaSplit(" ");
+
+            ArrayList ids = CreateIDs(idst);
+            ResultSequence nodeArg = null;
+            NodeType nodeType = null;
+            if (argIt.HasNext()) {
+                nodeArg = (ResultSequence) argIt.Next();
+                nodeType = (NodeType)nodeArg.First();
+            } else {
+                if (context.Context_item() == null) {
+                    throw DynamicError.ContextUndefined();
+                }
+                if (!(context.Context_item() is NodeType)) {
+                    throw new DynamicError(TypeError.Invalid_type(null));
+                }
+                nodeType = (NodeType) context.Context_item();
+                if (nodeType.Node_value().OwnerDocument == null) {
+                    throw DynamicError.ContextUndefined();
+                }
+            }
+
+            Node node = nodeType.Node_value();
+            if (node.OwnerDocument == null) {
+                // W3C test suite seems to want XPDY0002 here
+                throw DynamicError.ContextUndefined();
+                //throw DynamicError.noContextDoc();
+            }
+
+            if (HasID(ids, node)) {
+                ElementType element = new ElementType((Element) node);
+                rs.Add(element);
+            }
+
+            rs = ProcessAttributes(node, ids, rs);
+            rs = ProcessChildNodes(node, ids, rs);
+
+            return rs;
+        }
+
+        private static ArrayList CreateIDs(string[] idtokens)
+        {
+            ArrayList xsid = new ArrayList();
+            for (int i = 0; i < idtokens.Length; i++) {
+                XSID id = new XSID(idtokens[i]);
+                xsid.Add(id);
+            }
+            return xsid;
+        }
+
+        private static ResultSequence ProcessChildNodes(Node node, IList ids, ResultSequence rs)
+        {
+            if (!node.HasChildNodes()) {
+                return rs;
+            }
+
+            NodeList nodeList = node.ChildNodes;
+            for (int nodecnt = 0; nodecnt < nodeList.Length; nodecnt++) {
+                Node childNode = nodeList.Item(nodecnt);
+                if (childNode.NodeType == NodeConstants.ELEMENT_NODE && !IsDuplicate(childNode, rs)) {
+                    ElementType element = new ElementType((Element)childNode);
+                    if (element.IsIDREF) {
+                        if (HasID(ids, childNode)) {
+                            rs.Add(element);
+                        }
+                    }
+                    rs = ProcessAttributes(childNode, ids, rs);
+                    rs = ProcessChildNodes(childNode, ids, rs);
+                }
+            }
+
+            return rs;
+        }
+
+        private static ResultSequence ProcessAttributes(Node node, IList idrefs, ResultSequence rs)
+        {
+            if (!node.HasAttributes()) {
+                return rs;
+            }
+
+            NamedNodeMap attributeList = node.Attributes;
+            for (int atsub = 0; atsub < attributeList.Length; atsub++) {
+                Attr atNode = (Attr) attributeList.Item(atsub);
+                NodeType atType = new AttrType(atNode);
+                if (atType.IsID) {
+                    if (HasID(idrefs, atNode)) {
+                        if (!IsDuplicate(node, rs)) {
+                            ElementType element = new ElementType((Element)node);
+                            rs.Add(element);
+                        }
+                    }
+                }
+            }
+            return rs;
+        }
+
+        private static bool HasID(IList ids, Node node)
+        {
+            for (int i = 0; i < ids.Count; i++) {
+                XSID idref = (XSID) ids[i];
+                if (idref.String_value().Equals(node.NodeValue, StringComparison.Ordinal)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsDuplicate(Node node, ResultSequence rs)
+        {
+            Iterator it = rs.Iterator();
+            while (it.HasNext()) {
+                if (it.Next().Equals(node)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Obtain a list of expected arguments.</summary>
+        /// <returns>Result of operation.</returns>
+        [MethodImpl(MethodImplOptions.Synchronized)]
+        public static ICollection Expected_args()
+        {
+            if (_expected_args == null) {
+                _expected_args = new ArrayList();
+                SeqType arg = new SeqType(new XSString(), SeqType.OCC_STAR);
+                _expected_args.Add(arg);
+                _expected_args.Add(new SeqType(SeqType.OCC_NONE));
+            }
+
+            return _expected_args;
+        }
+    }
+}

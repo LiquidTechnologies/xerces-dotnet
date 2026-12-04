@@ -86,7 +86,6 @@ edit(R + r'Impl\Dv\ValidatedInfo.cs', [
 P = R + r'Dom\XPathCollationSupport.cs'
 edit(P, [
     ('DEFAULT_UCA_LOCALE.GetCountry()', 'JavaLocale.GetCountry(DEFAULT_UCA_LOCALE)'),
-    ('uriQueryStr.Split(UCA_QUERY_STRING_PARTS_DELIM)', 'uriQueryStr.JavaSplit(UCA_QUERY_STRING_PARTS_DELIM)'),
     ('integerList.Add(JavaInteger.ValueOf(intArr[idx]));', 'integerList.Add(intArr[idx]);'),
 ])
 

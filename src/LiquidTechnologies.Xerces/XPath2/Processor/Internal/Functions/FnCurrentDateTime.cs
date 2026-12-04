@@ -1,0 +1,50 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FnCurrentDateTime.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Diagnostics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    /// <summary>
+    /// Returns the xs:dateTime (with timezone) from the dynamic context. (See
+    /// Section C.2 Dynamic Context ComponentsXP.) This is a xs:dateTime that is
+    /// current at some time during the evaluation of a query or transformation in
+    /// which fn:current-dateTime() is executed. This function is stable. The precise
+    /// instant during the query or transformation represented by the value of
+    /// fn:current-dateTime() is implementation dependent.
+    /// </summary>
+    public class FnCurrentDateTime : Function
+    {
+        /// <summary>Constructor for FnCurrentDateTime.</summary>
+        public FnCurrentDateTime() : base(new QName("current-dateTime"), 0)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            return Current_dateTime(args, Dynamic_context());
+        }
+
+        /// <summary>Current-Date-Time operation.</summary>
+        /// <param name="args">Result from the expressions evaluation.</param>
+        /// <param name="dc">Result of dynamic context operation.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of fn:current-dateTime operation.</returns>
+        public static ResultSequence Current_dateTime(ICollection args, DynamicContext dc)
+        {
+            Debug.Assert(args.Count == 0);
+
+            AnyType res = new XSDateTime(dc.Current_date_time(), dc.Tz());
+
+            return ResultSequenceFactory.Create_new(res);
+        }
+    }
+}

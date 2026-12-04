@@ -1,0 +1,73 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FnAvg.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Numerics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.XPath2.Processor.Internal.Utils;
+using LiquidTechnologies.Xerces.Compat;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    /// <summary>
+    /// Returns the average of the values in the input sequence $arg, that is, the
+    /// sum of the values divided by the number of values.
+    /// </summary>
+    public class FnAvg : Function
+    {
+        /// <summary>Constructor for FnAvg.</summary>
+        public FnAvg() : base(new QName("avg"), 1)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            return Avg(args);
+        }
+
+        /// <summary>Average value operation.</summary>
+        /// <param name="args">Result from the expressions evaluation.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of fn:avg operation.</returns>
+        public static ResultSequence Avg(ICollection args)
+        {
+
+            ResultSequence arg = (ResultSequence)args.ToIterator().Next();
+
+            if (arg.Empty())
+                return ResultSequenceFactory.Create_new();
+
+            int elems = 0;
+
+            MathPlus total = null;
+
+            TypePromoter tp = new ScalarTypePromoter();
+            tp.ConsiderSequence(arg);
+
+            for (Iterator i = arg.Iterator(); i.HasNext();) {
+                ++elems;
+                AnyAtomicType conv = tp.Promote((AnyType) i.Next());
+
+                if (conv is XSDouble && ((XSDouble)conv).Nan() || conv is XSFloat && ((XSFloat)conv).Nan()) {
+                    return ResultSequenceFactory.Create_new(tp.Promote(new XSFloat(float.NaN)));
+                }
+                if (total == null) {
+                    total = (MathPlus)conv;
+                } else {
+                    total = (MathPlus)total.Plus(ResultSequenceFactory.Create_new(conv)).First();
+                }
+            }
+
+            if (!(total is MathDiv))
+                DynamicError.Throw_type_error();
+
+            return ((MathDiv)total).Div(ResultSequenceFactory.Create_new(new XSInteger(new BigInteger(elems))));
+        }
+    }
+}

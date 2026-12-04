@@ -149,6 +149,13 @@ names.
 | `XMLDTDProcessor.fNDataDeclNotations`/`fNotationEnumVals`, `ValidationState.fIdRefTable` and `checkIDRefID`'s `HashSet` | Compat `JavaHashMap` (the `HashSet` as its keys) | their iteration order decides which error is reported first (Phase 11) |
 | `XSDComplexTypeTraverser.ComplexTypeRecoverableError.getMessage()` | field `msgKey` | Java's message is null after the no-arg constructor; .NET's `Message` never is |
 | `sax.Writer` imports `sax.helpers.AttributesImpl` by name | `using AttributesImpl = …Samples.Sax.Helpers.AttributesImpl;` | the single-type import hides `org.xml.sax.helpers.AttributesImpl` in Java |
+| XPath2 `DefaultStaticContext.set_variable` (`protected`), widened to `public` in `DefaultDynamicContext` | both `public` (`xD_visibility.py`) | C# cannot change the accessibility of an override |
+| XPath2 `FnCompare.compare_string` returns a `BigInteger` or `null` | `BigInteger?` (callers in `FnCompare`, `FnCodepointEqual`, `XSString` adapted; `xE_misc.py`, `xD_misc.py`) | `System.Numerics.BigInteger` is a struct |
+| XPath2 anonymous classes (`XSCtrLibrary`, `DOMBuilder`, `XercesLoader`, `NodeType`, `DefaultDynamicContext`) | private nested classes `AnyAtomicTypeStandIn`, `ThrowingErrorHandler`, `NodeComparator`, `CodepointComparator` (`xD_anon.py`) | C# has no anonymous classes |
+| XPath2 `XPath20TypeHelper` calls `ValidationState.setTypeValidatorHelper(TypeValidatorHelper.getInstance(1.1))` | removed, `PORT` note (`xD_misc.py`) | XSD 1.1-branch API, not in Xerces 2.12.3; the Java oracle build removes it the same way (docs/XPath2JavaBaseline.md) |
+| XPath2 `FnNormalizeUnicode` probes the context class loader for ICU | the ICU normalizer is always used (`xE_misc.py`) | the ICU shims are always present (§4.6); no class loaders |
+| XPath2 `XPathFlex(InputStream)`: `new InputStreamReader(in)` (platform default charset) | `JavaCharset.NewInputStreamReader(in, "UTF-8")` (`xD_misc.py`) | no platform default charset; the engine parses strings, this constructor is unused |
+| XPath2 `FunctionLibrary`: `Function.signature(...)` | `global::…Functions.Function.Signature(...)` (`xE_misc.py`) | the method `Function(QName, int)` hides the type name in C# |
 
 ---
 
@@ -469,6 +476,15 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | ICU4J `UCharacter`, `UTF16`, `Normalizer` | Compat shims with the members the engine calls (code points, surrogates, NFC/NFD/NFKC/NFKD via `string.Normalize`) |
 | the engine's `processor.regex` package (Oracle's `java.util.regex` with XPath changes) | not ported: hand-written `Pattern`, `Matcher`, `MatchResult`, `PatternSyntaxException` in `XPath2/Processor/Regex` translate the pattern to a .NET `Regex` (see the class comment of `PatternTranslator`). `RegexOracleTest` compares compilation, `find`, `matches`/`lookingAt` and `replaceAll` with the Java package on 81,829 cases (`tools/oracle/xpath2/regex-oracle.sh`) |
 | `assert c;` / `assert c : d;` | `Debug.Assert(c)` / `Debug.Assert(c, Convert.ToString(d))` |
+| `java.lang.reflect.Method`, `InvocationTargetException`, `NoSuchMethodException` | `System.Reflection.MethodInfo` (only in files that import it, `IMPORT_TYPE_MAP`: Xerces has `OutputFormat.Method`; Xerces' `DOMSerializerImpl` and the `dom.Writer` sample hand fixes match the mapped name), `TargetInvocationException` (`GetTargetException()` → Compat extension), `MissingMethodException` (type map) |
+| `Class.getMethod(javaName, types)` | Compat `Type.GetJavaMethod(javaName, types)`: the PascalCase method, public instance or static, inherited included; throws `MissingMethodException` (hand fix `xE_reflect.py`). `Class.isInstance` → Compat `Type.IsInstance` |
+| `java.nio.charset.Charset.forName(n).encode(s)` → `ByteBuffer` (`limit()`, `get(i)`) | Compat `Charset`/`ByteBuffer` (`JavaNioCharset.cs`): `JavaCharset`'s encodings, unmappable characters become `?` as in Java |
+| `List.listIterator([i])` | Compat `ListIterator` extension on `IList` (`JavaListIterator.cs`) |
+| `Collection.clear()` on a raw `Collection`/`Set` (`ICollection`) | Compat `Clear(this ICollection)` (a `TreeSet`, `IList` or `IDictionary`) |
+| `Collections.shuffle(list)` | Compat `JavaCollections.Shuffle` (random, not Java's sequence) |
+| `String.replaceAll`/`replaceFirst(regex, repl)`, `getBytes()` | Compat `ReplaceAll`/`ReplaceFirst` (.NET regex, Java replacement syntax `$n`/`\x`), `GetBytes()` (UTF-8, `?` for unpaired surrogates) |
+| `String.split(regex)` | Compat `JavaSplit` (converter rule; also used by Xerces, which had a hand fix for it) |
+| `Double.isInfinite`, `Double.compare`, `new Double(String)` | `double.IsInfinity`, `JavaDouble.Compare`, `JavaDouble.Parse` (same for `Float`); a boxed `Double`'s `intValue()`/`longValue()` → `.Value.ToJavaInt()`/`.ToJavaLong()` (Java's narrowing: truncate, NaN → 0, saturate) |
 
 ---
 
@@ -558,6 +574,19 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   after the prefix become properties (`get_documents()` stays a method); `new foo(` keeps a
   lower-case type name (`virtual_parse_stack`). None of these occur in Xerces, whose output is
   unchanged.
+- **Converter rules added for the XPath2 engine** (Xerces still regenerates byte-identical):
+  an imported type hidden by a type of the same simple name in the file's own package or an
+  ancestor package (C# looks there before `using` directives) is written fully qualified with
+  `global::` (the engine's `XSConstants` vs Xerces', `internal.Normalizer` vs the ICU shim);
+  `new String("literal")` → the literal; `s.string()`/`s.namespace()` → `s.String()`/`s.Namespace()`;
+  an unqualified `hashCode()` → `GetHashCode()`; `assert (c);` is recognised as a statement; Java
+  names with `@` keyword segments are accepted in qualified names; a mapped type name followed
+  by `(` that is not after `new` is a method (`error(` stays `Error(`, not `Exception(`).
+- **`fix_compile.py` rules added for the XPath2 engine:** `IDictionary.ContainsKey` → `Contains`;
+  `ToIterator()` on a type that declares a Java `iterator()` → `Iterator()`; `double?`/`float?`
+  `IntValue`/`LongValue` → `.Value.ToJavaInt()`/`.ToJavaLong()`; `new double?(string)` →
+  `JavaDouble.Parse` (and `float?`); `new string(sbyte[])` → `JavaString.NewString`; a
+  `map.remove(k) == null` test (CS0019 on `void`) → `JavaRemove`.
 - **Raw-generics hints** `tools/port/xerces/raw-generics.txt`: per-Java-file source replacements
   applied before parsing (`path ||| old ||| new`), for Java code that mixes raw and generic
   collections in ways C# rejects (a raw `Vector` assigned to a `Vector<T>`, a `List` field that is

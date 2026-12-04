@@ -1,0 +1,51 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FsGt.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Diagnostics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    /// <summary>Class for the Greater than function.</summary>
+    public class FsGt : Function
+    {
+        /// <summary>Constructor for FsGt.</summary>
+        public FsGt() : base(new QName("gt"), 2)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+
+            return Fs_gt_value(args, Dynamic_context());
+        }
+
+        /// <summary>Operation on the values of the arguments.</summary>
+        /// <param name="args">input arguments.</param>
+        /// <param name="dynamic">Dynamic contexet</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of the operation.</returns>
+        public static ResultSequence Fs_gt_value(ICollection args, DynamicContext dynamic)
+        {
+            return FsEq.Do_cmp_value_op(args, typeof(CmpGt), "gt", dynamic);
+        }
+
+        /// <summary>General operation on the arguments.</summary>
+        /// <param name="args">input arguments.</param>
+        /// <param name="dc">The dynamic context</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of the operation.</returns>
+        public static ResultSequence Fs_gt_general(ICollection args, DynamicContext dc)
+        {
+            return FsEq.Do_cmp_general_op(args, typeof(FsGt), "fs_gt_value", dc);
+        }
+    }
+}

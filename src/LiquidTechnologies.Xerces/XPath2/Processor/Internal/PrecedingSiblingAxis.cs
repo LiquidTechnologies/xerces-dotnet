@@ -1,0 +1,61 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/PrecedingSiblingAxis.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal
+{
+    /// <summary>
+    /// the preceding axis contains all nodes that are descendants of the root of the
+    /// tree in which the context node is found including the context node itself
+    /// </summary>
+    public class PrecedingSiblingAxis : ReverseAxis
+    {
+        // XXX again, unify with following
+        /// <summary>returns preceding nodes of the context node</summary>
+        /// <param name="node">is the node type.</param>
+        /// <exception cref="dc">is the Dynamic context.</exception>
+        /// <returns>the descendants and the context node</returns>
+        public override ResultSequence Iterate(NodeType node, DynamicContext dc)
+        {
+            bool found = false;
+            // XXX check for attribute / namespace node... if so return
+            // empty sequence
+
+            // get the parent
+            ParentAxis pa = new ParentAxis();
+            ResultSequence rs = pa.Iterate(node, dc);
+
+            // XXX: if no parent, out of luck i guess
+            if (rs.Size() == 0)
+                return rs;
+
+            // get the children of the parent [siblings]
+            ChildAxis ca = new ChildAxis();
+            NodeType parent = (NodeType) rs.Get(0);
+            rs = ca.Iterate(parent, dc);
+
+            // get the preceding siblings
+            for (Iterator i = rs.Iterator(); i.HasNext();) {
+                NodeType n = (NodeType) i.Next();
+
+                // ok we passed the node, so just erase the rest of the
+                // results
+                if (found) {
+                    i.Remove();
+                    continue;
+                }
+
+                if (n.Node_value() == node.Node_value()) {
+                    i.Remove();
+                    found = true;
+                }
+            }
+
+            return rs;
+        }
+    }
+}

@@ -1,0 +1,44 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FnTrue.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Diagnostics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    /// <summary>Returns the xs:boolean value true. Equivalent to xs:boolean("1").</summary>
+    public class FnTrue : Function
+    {
+        /// <summary>Constructor for FnTrue.</summary>
+        public FnTrue() : base(new QName("true"), 0)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            return Fn_true(args);
+        }
+
+        /// <summary>True operation.</summary>
+        /// <param name="args">Result from the expressions evaluation.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of fn:true operation.</returns>
+        public static ResultSequence Fn_true(ICollection args)
+        {
+            Debug.Assert(args.Count == 0);
+
+            ResultSequence rs = ResultSequenceFactory.Create_new();
+
+            rs.Add(new XSBoolean(true));
+
+            return rs;
+        }
+    }
+}

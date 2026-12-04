@@ -27,7 +27,7 @@ def edit_re(path, pattern, repl, expect, flags=0):
 # implementations; the Apis Document interface has it (PortingConventions: reflection fallbacks for
 # old JDK/DOM levels become direct calls).
 edit_re(S + r'Dom\Writer.cs',
-        r'string version = null;\n\s*Method getXMLVersion = null;.*?return version;',
+        r'string version = null;\n\s*System\.Reflection\.MethodInfo getXMLVersion = null;.*?return version;',
         '// PORT: Java calls getXmlVersion() by reflection (DOM Level 2 fallback); Document has it.\n'
         '            return document.XmlVersion;', 1, re.S)
 edit(S + r'Dom\Writer.cs', [

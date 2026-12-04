@@ -40,6 +40,12 @@ Rules (see docs/PortingConventions.md §4.3):
   CS0201 'r.P;' (getter called for side effects)                    _ = r.P;
   CS1503 List<T>.Remove(int)                                         RemoveAt / JavaRemoveAt
   CS1503 new IndexOutOfRangeException(int)                           Java's message
+  CS1503 new double?(string) / new float?(string) (Java new Double(String))  JavaDouble.Parse / JavaFloat.Parse
+  CS1503 new string(sbyte[]) (Java new String(byte[]))               JavaString.NewString
+  CS0019 map.Remove(k) == null (Java Map.remove returns the value)   map.JavaRemove(k)
+  CS1061 double?/float? IntValue()/LongValue()                       .Value.ToJavaInt() / .ToJavaLong()
+  CS1061 'IDictionary' ... 'ContainsKey'                             m.ContainsKey(k) -> m.Contains(k)
+  CS1061/CS1929 'T' has no 'ToIterator' (T declares a Java iterator())  x.ToIterator() -> x.Iterator()
 Anything else is left for a manual fix. Prints what it changed and what it skipped.
 """
 import os
@@ -180,6 +186,10 @@ def fix(text, err):
 
     if code == 'CS1061' and t.endswith('[]') and n == 'length':
         return text[:dot] + '.Length' + text[name_end:], 'length'
+    if code == 'CS1061' and t in ('double?', 'float?') and n in ('IntValue', 'LongValue'):
+        # Java's narrowing (int)/(long) of a double: truncate, NaN -> 0, saturate
+        ADD_USINGS.add('LiquidTechnologies.Xerces.Compat')
+        return replace_call(lambda a, k, c: ('.Value.ToJavaInt()' if n == 'IntValue' else '.Value.ToJavaLong()') if not a else None), 'boxed narrowing'
     if code == 'CS1061' and t.endswith('?') and n in ('IntValue', 'LongValue', 'ShortValue', 'DoubleValue', 'FloatValue', 'ByteValue'):
         return replace_call(lambda a, k, c: '.Value' if not a else None), 'boxed value'
     if code == 'CS1061' and t in ('int', 'long', 'short', 'double', 'float', 'sbyte', 'bool', 'char') and \
@@ -191,6 +201,12 @@ def fix(text, err):
         java = {'Add': 'AddElement', 'RemoveAt': 'RemoveElementAt', 'Clear': 'RemoveAllElements'}[n]
         if re.search(r'\b%s\s*\(' % java, type_and_outer_source(t, text)):
             return text[:dot] + '.' + java + text[name_end:], 'Vector-style method of %s' % t
+    if code == 'CS1061' and t == 'IDictionary' and n == 'ContainsKey':
+        return text[:dot] + '.Contains' + text[name_end:], 'IDictionary.Contains'
+    if code == 'CS1061' and n == 'ToIterator':
+        # j2cs maps x.iterator() to the Compat extension; a non-collection type declares its own
+        # Java iterator() (the XPath 2.0 engine's ResultSequence, AST nodes)
+        return text[:dot] + '.Iterator' + text[name_end:], 'own iterator()'
     if code == 'CS1061' and n == 'IsEmpty':
         return text[:dot] + '.JavaIsEmpty()' + text[name_end:], 'IsEmpty'
     # phase5/patch_fixc_p5f.py
@@ -578,16 +594,30 @@ def fix_bool_eq(text, err):
 
 
 def fix_args(text, err):
-    """CS1503 on List<T>.Remove(int) and new IndexOutOfRangeException(int)."""
-    m = re.match(r"Argument 1: cannot convert from 'int' to '([^']+)'", err['msg'])
-    if not m:
-        return None, 'CS1503 other'
+    """CS1503 on List<T>.Remove(int) and new IndexOutOfRangeException(int); Java's
+    new Double(String)/new Float(String) and new String(byte[])."""
     offs = line_offsets(text)
     pos = offs[err['line'] - 1] + err['col'] - 1
     op = unmatched_open_paren(text, pos + 1)
     if op < 0:
         return None, 'CS1503: no call'
     before = text[:op]
+    m = re.match(r"Argument 1: cannot convert from 'string' to '(double|float)'", err['msg'])
+    if m:
+        nm = re.search(r'\bnew\s+%s\?\s*$' % m.group(1), before)
+        if nm:
+            ADD_USINGS.add('LiquidTechnologies.Xerces.Compat')
+            return text[:nm.start()] + ('JavaDouble.Parse' if m.group(1) == 'double' else 'JavaFloat.Parse') + text[op:], 'new Double(String)'
+        return None, 'CS1503 string to number'
+    if err['msg'].startswith("Argument 1: cannot convert from 'sbyte[]' to 'char*'"):
+        nm = re.search(r'\bnew\s+string\s*$', before)
+        if nm:
+            ADD_USINGS.add('LiquidTechnologies.Xerces.Compat')
+            return text[:nm.start()] + 'JavaString.NewString' + text[op:], 'new String(byte[])'
+        return None, 'CS1503 bytes'
+    m = re.match(r"Argument 1: cannot convert from 'int' to '([^']+)'", err['msg'])
+    if not m:
+        return None, 'CS1503 other'
     if m.group(1) == 'string' and re.search(r'new\s+IndexOutOfRangeException\s*$', before):
         cp = match_paren(text, op)
         arg = text[op + 1:cp]
@@ -1096,6 +1126,8 @@ def main():
                 new, what = fix_hides(text, e)
             elif e['code'] == 'CS0507':
                 new, what = fix_cross_assembly_override(text, e)
+            elif e['code'] == 'CS0019' and "type 'void' and '<null>'" in e['msg']:
+                new, what = fix_void_remove(text, e)  # map.remove(k) == null
             elif e['code'] == 'CS0019':
                 new, what = fix_bool_eq(text, e)
             elif e['code'] == 'CS0201':

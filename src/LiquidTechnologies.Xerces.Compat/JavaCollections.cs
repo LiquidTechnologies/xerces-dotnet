@@ -24,6 +24,22 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>
+        /// Java <c>Collections.shuffle(list)</c>: a random permutation. The order is not Java's
+        /// (Java's generator differs), only random, as Java specifies.
+        /// </summary>
+        public static void Shuffle(IList list)
+        {
+            var random = new Random();
+            for (int i = list.Count; i > 1; i--)
+            {
+                int j = random.Next(i);
+                object t = list[i - 1];
+                list[i - 1] = list[j];
+                list[j] = t;
+            }
+        }
+
+        /// <summary>
         /// Java <c>Collections.sort(List, Comparator)</c>: a stable sort (merge sort, as Java's;
         /// <c>ArrayList.Sort</c> is not stable).
         /// </summary>

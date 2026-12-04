@@ -170,5 +170,25 @@ namespace LiquidTechnologies.Xerces.Compat
                     throw new NotSupportedException("add on " + collection.GetType().FullName);
             }
         }
+
+        /// <summary>Java <c>Collection.clear()</c> on an <see cref="ICollection"/> (see <see cref="Add"/>).</summary>
+        /// <exception cref="NotSupportedException">another kind of collection.</exception>
+        public static void Clear(this ICollection collection)
+        {
+            switch (collection)
+            {
+                case TreeSet set:
+                    set.Clear();
+                    break;
+                case IList list:
+                    list.Clear();
+                    break;
+                case IDictionary map:
+                    map.Clear();
+                    break;
+                default:
+                    throw new NotSupportedException("clear on " + collection.GetType().FullName);
+            }
+        }
     }
 }

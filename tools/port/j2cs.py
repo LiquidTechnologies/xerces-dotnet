@@ -120,12 +120,21 @@ TYPE_MAP = {
     'IllegalAccessException': 'MemberAccessException',
     'LinkageError': 'TypeLoadException',
     'EOFException': 'EndOfStreamException',
+    # raw Collection in bodies and Collection.class (signatures: map_type)
+    'Collection': 'ICollection',
+    # java.lang.reflect (the engine's Fs* operators); Class.getMethod -> Compat Type.GetJavaMethod
+    # (hand fix: the Java method name maps to the C# one), getTargetException() -> Compat extension.
+    # Method itself is in IMPORT_TYPE_MAP (Xerces has OutputFormat.Method)
+    'InvocationTargetException': 'System.Reflection.TargetInvocationException',
+    'NoSuchMethodException': 'MissingMethodException',
 }
 
 # Java types mapped only in files that import them (Emitter.emit_file): the engine uses java.net.URI,
 # Xerces its own org.apache.xerces.util.URI under the same short name.
 IMPORT_TYPE_MAP = {
     'java.net.URI': ('URI', 'JavaUri'),
+    # Xerces' serializer has its own OutputFormat.Method
+    'java.lang.reflect.Method': ('Method', 'System.Reflection.MethodInfo'),
 }
 
 # Static member rewrites
@@ -223,6 +232,12 @@ STATIC_MAP = [
     (r'\bCharacter\.isSupplementaryCodePoint\s*\(', 'JavaCharacter.IsSupplementaryCodePoint('),
     (r'\bCharacter\.toChars\s*\(', 'JavaCharacter.ToChars('),
     (r'\bThread\.currentThread\s*\(\s*\)', 'System.Threading.Thread.CurrentThread'),
+    # the XPath 2.0 engine's numeric types and fn:unordered
+    (r'\bDouble\.isInfinite\s*\(', 'double.IsInfinity('),
+    (r'\bFloat\.isInfinite\s*\(', 'float.IsInfinity('),
+    (r'\bDouble\.compare\s*\(', 'JavaDouble.Compare('),
+    (r'\bFloat\.compare\s*\(', 'JavaFloat.Compare('),
+    (r'\bCollections\.shuffle\s*\(', 'JavaCollections.Shuffle('),
 ]
 
 # Instance method rewrites: java name -> replacement, applied as ".name(" patterns
@@ -250,6 +265,7 @@ SIMPLE_CALL_MAP = {
     'removeAllElements': 'Clear',
     'containsKey': 'ContainsKey',
     'printStackTrace': 'PrintStackTrace',
+    'split': 'JavaSplit',   # Compat: Java regex split (string.Split is a literal split)
     'getMessage': None,   # handled as property
     'nextInt': 'Next',   # java.util.Random
     'getObject': 'GetObject',
@@ -443,7 +459,7 @@ NULLABLE_BIGINTEGER_PACKAGES = ('org.apache.xerces.jaxp.datatype',)
 def map_qualified(text):
     """Rewrite fully qualified Java names (org.w3c.dom.Node) to C# namespaces."""
     def rep(m):
-        full = m.group(0)
+        full = m.group(0).replace('@', '')  # a segment that is a C# keyword was already escaped
         parts = full.split('.')
         # find first capitalised segment = type
         for i, p in enumerate(parts):
@@ -456,7 +472,7 @@ def map_qualified(text):
         if full.startswith('java_cup.runtime.'):
             return map_package('java_cup.runtime') + full[len('java_cup.runtime'):]
         return full
-    return re.sub(r'\b(?:java_cup\.runtime\.\w+(?:\.\w+)*|(?:org\.(?:w3c|xml|apache|eclipse\.wst\.xml\.xpath2)|javax\.xml|java\.(?:util|io|net|math|lang))(?:\.[a-z_][a-z0-9_]*)*\.[A-Z]\w*(?:\.\w+)*)', rep, text)
+    return re.sub(r'\b(?:java_cup\.runtime\.\w+(?:\.\w+)*|(?:org\.(?:w3c|xml|apache|eclipse\.wst\.xml\.xpath2)|javax\.xml|java\.(?:util|io|net|math|lang))(?:\.@?[a-z_][a-z0-9_]*)*\.[A-Z]\w*(?:\.\w+)*)', rep, text)
 
 
 # ---------------------------------------------------------------------------
@@ -657,8 +673,11 @@ def _assert_statements(text):
     """Java 'assert cond;' / 'assert cond : detail;' -> Debug.Assert(cond[, detail])."""
     out = []
     pos = 0
-    for m in re.finditer(r'(?<![\w.$@\u0001])assert\b(?=\s*[^\s=;.(])', text):
+    for m in re.finditer(r'(?<![\w.$@\u0001])assert\b(?=\s*[^\s=;.])', text):
         if m.start() < pos:
+            continue
+        # 'assert (c);' is a statement only where a statement starts (else a call of a method 'assert')
+        if re.match(r'\s*\(', text[m.end():]) and not re.search(r'(?:^|[;{}])(?:\s|\u0001\d+\u0001)*$', text[max(0, m.start() - 300):m.start()]):
             continue
         depth = 0
         ternary = 0
@@ -980,6 +999,8 @@ def translate_code(code, ctx, setter_param=None):
     # statics
     for pat, rep in STATIC_MAP:
         text = re.sub(pat, rep, text)
+    # new String("literal") -> "literal" (C# has no string(string) constructor; literals are placeholders here)
+    text = re.sub(r'\bnew\s+String\s*\(\s*(\u0001\d+\u0001)\s*\)', r'\1', text)
 
     # interface constants Foo.BAR -> FooConstants.BAR
     for iface, info in ctx.index.get('mixed_constants', {}).items():
@@ -1087,8 +1108,11 @@ def translate_code(code, ctx, setter_param=None):
         if name in JAVA_KEYWORDS_CALLLIKE:
             return m.group(0)
         return pre + ctx.index.get('renames', {}).get(name, pascal(name)) + '('
-    text = re.sub(r'(\.\s*)([a-z]\w*)\s*\(', call_rep, text)
-    text = re.sub(r'()(?<![\w.$\u0001@])(?<!new )([a-z]\w*)\s*\(', lambda m: call_rep(m) if not re.match(r'(new|return|throw|else|case|is|as|in|out|ref)$', m.group(2)) else m.group(0), text)
+    # (a Java method named like a C# keyword was escaped: 's.@string(' -> 's.String(')
+    text = re.sub(r'(\.\s*)@?([a-z]\w*)\s*\(', call_rep, text)
+    # an unqualified call of the object's own hashCode() is GetHashCode() (j2cs declares hashCode so)
+    text = re.sub(r'(?<![\w.$\u0001@])hashCode\s*\(\s*\)', 'GetHashCode()', text)
+    text = re.sub(r'()(?<![\w.$\u0001@])@?(?<!new )(?<!new @)([a-z]\w*)\s*\(', lambda m: call_rep(m) if not re.match(r'(new|return|throw|else|case|is|as|in|out|ref)$', m.group(2)) else m.group(0), text)
     # (not on 'new foo(': a lowercase type name, as java_cup.runtime.virtual_parse_stack)
 
     # generic collections in bodies: List<String> x = new ArrayList<>(); -> List<string> x = new();
@@ -1106,6 +1130,9 @@ def translate_code(code, ctx, setter_param=None):
         # 'Locale = x' assigns the property Locale (from setLocale), it is not the type
         if re.match(r'\s*(?:=(?!=)|[;,]|\)(?!\s*[\w(@\u0001]))', text[m.end():m.end() + 40]) and name in ctx.props.values() \
                 and not re.search(r'\b(?:is|as|new)\s+$', text[max(0, m.start() - 8):m.start()]):
+            return name
+        # a method named like a mapped type ('void Error(SAXParseException e)', from Java error())
+        if re.match(r'\s*\(', text[m.end():m.end() + 3]) and not re.search(r'\bnew\s+$', text[max(0, m.start() - 8):m.start()]):
             return name
         # generic collections were already mapped by rewrite_generics (List<T> stays List<T>)
         if name in GENERIC_BASES and re.match(r'\s*<', text[m.end():m.end() + 3]):
@@ -1885,7 +1912,11 @@ class Emitter:
         lines.extend(body)
         lines.append('}')
         text = '\n'.join(lines) + '\n'
+        self.qualify = {}
         usings = self.compute_usings(pf, ns, text)
+        for simple, full in self.qualify.items():
+            pat = re.compile(r'(?<![\w.@:])%s\b' % re.escape(simple))
+            lines = lines[:usings_pos] + [l if l.lstrip().startswith('//') else pat.sub(full, l) for l in lines[usings_pos:]]
         text = '\n'.join(lines[:usings_pos] + usings + ([''] if usings else []) + lines[usings_pos:]) + '\n'
         return text
 
@@ -1899,7 +1930,7 @@ class Emitter:
             (r'\b(StringBuilder|Encoding)\b', 'System.Text'),
             (r'\bCultureInfo\b', 'System.Globalization'),
             (r'\bBigInteger\b', 'System.Numerics'),
-            (r'\b(Java\w+|CharConversionException|StringTokenizer|URLConnection|HttpURLConnection|BigDecimal|Iterator|ListIterator|Comparator|MapEntry|AbstractList|AbstractSet|AbstractMap|Enumeration|ResourceBundle|PropertyResourceBundle|MissingResourceException|MessageFormat|SoftReference|ReferenceQueue|Reference|CharacterIterator|StringCharacterIterator|Collator|MalformedURLException)\b|\.(SetCharAt|DeleteCharAt|SubList|GetBytes|CodePoints|CompareToOrdinal|CodePointAt|Clone|Signum|IntValue|LongValue|Negate|Mod|Remainder|JavaTrim|Intern|EqualsIgnoreCase|PrintStackTrace|GetChars|ToEnumeration|ToIterator|OpenConnection|GetProtocol|GetPath|JavaHashCode|JavaIndexOf|JavaLastIndexOf|JavaSubstring|Skip|Available|Mark|Reset|MarkSupported|Ready)\(', 'LiquidTechnologies.Xerces.Compat'),
+            (r'\b(Java\w+|CharConversionException|StringTokenizer|URLConnection|HttpURLConnection|BigDecimal|Iterator|ListIterator|Comparator|MapEntry|AbstractList|AbstractSet|AbstractMap|Enumeration|ResourceBundle|PropertyResourceBundle|MissingResourceException|MessageFormat|SoftReference|ReferenceQueue|Reference|CharacterIterator|StringCharacterIterator|Collator|MalformedURLException)\b|\.(SetCharAt|DeleteCharAt|SubList|GetBytes|CodePoints|CompareToOrdinal|CodePointAt|Clone|Signum|IntValue|LongValue|Negate|Mod|Remainder|JavaTrim|Intern|EqualsIgnoreCase|PrintStackTrace|GetChars|ToEnumeration|ToIterator|OpenConnection|GetProtocol|GetPath|JavaHashCode|JavaIndexOf|JavaLastIndexOf|JavaSubstring|Skip|Available|Mark|Reset|MarkSupported|Ready|ReplaceAll|ReplaceFirst|IsInstance)\(', 'LiquidTechnologies.Xerces.Compat'),
             (r'\[MethodImpl', 'System.Runtime.CompilerServices'),
             (r'\bDebug\.Assert\(', 'System.Diagnostics'),
         ]
@@ -1952,9 +1983,23 @@ class Emitter:
         for imp in single:
             imported_pkgs.add(imp.rsplit('.', 1)[0])
         aliases = {}
+        # C# looks in the file's namespace and its parents before any using directive
+        own_chain = []
+        p = pf['package']
+        while p:
+            own_chain.append(p)
+            p = p.rpartition('.')[0]
+
+        def hidden(simple, pkg):
+            return any(simple in self._pkg_types.get(q, ()) for q in own_chain if q != pkg)
         for imp in single:
-            if imp.startswith('java.') or (imp.startswith('javax.') and not imp.startswith('javax.xml')) \
-                    or imp.startswith('com.ibm.icu.'):
+            if imp.startswith('com.ibm.icu.'):
+                # ICU4J shims live in Compat (compute_usings)
+                simple = imp.rsplit('.', 1)[1]
+                if hidden(simple, None) and re.search(r'(?<![\w.])%s\b' % re.escape(simple), code):
+                    self.qualify[simple] = 'global::LiquidTechnologies.Xerces.Compat.' + simple
+                continue
+            if imp.startswith('java.') or (imp.startswith('javax.') and not imp.startswith('javax.xml')):
                 continue
             parts = imp.split('.')
             first_cap = next((i for i, p in enumerate(parts) if p[:1].isupper()), None)
@@ -1969,7 +2014,11 @@ class Emitter:
                 aliases[simple] = target  # nested type
                 continue
             others = [p for p in imported_pkgs if p != pkg and simple in self._pkg_types.get(p, ())]
-            if others or simple in SYSTEM_CLASHES:
+            if hidden(simple, pkg):
+                # the file's own package (or a parent) has a type of that name: C# finds it before
+                # any alias, so write the imported type's full name (Java: a single-type import shadows it)
+                self.qualify[simple] = 'global::' + target
+            elif others or simple in SYSTEM_CLASHES:
                 aliases[simple] = target
         return aliases
 

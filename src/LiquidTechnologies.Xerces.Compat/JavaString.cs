@@ -72,6 +72,82 @@ namespace LiquidTechnologies.Xerces.Compat
             return result;
         }
 
+        /// <summary>Java <c>String.getBytes()</c>: the default charset, UTF-8 (Java 18+), unpaired surrogates as <c>?</c>.</summary>
+        public static sbyte[] GetBytes(this string s)
+        {
+            byte[] b = System.Text.Encoding.GetEncoding("utf-8", new System.Text.EncoderReplacementFallback("?"),
+                                                         System.Text.DecoderFallback.ReplacementFallback).GetBytes(s);
+            sbyte[] r = new sbyte[b.Length];
+            Buffer.BlockCopy(b, 0, r, 0, b.Length);
+            return r;
+        }
+
+        /// <summary>
+        /// Java <c>String.replaceAll(regex, replacement)</c>. The regex is run by .NET (the patterns
+        /// the port meets are plain); the replacement has Java's syntax: <c>$n</c> is group n,
+        /// <c>\x</c> is a literal x.
+        /// </summary>
+        /// <exception cref="ArgumentException">a malformed replacement (Java IllegalArgumentException).</exception>
+        public static string ReplaceAll(this string s, string regex, string replacement)
+        {
+            var re = new System.Text.RegularExpressions.Regex(regex, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            return re.Replace(s, m => JavaReplacement(m, replacement));
+        }
+
+        /// <summary>
+        /// Java <c>String.replaceFirst(regex, replacement)</c>: as <see cref="ReplaceAll"/>, for the
+        /// first match only.
+        /// </summary>
+        /// <exception cref="ArgumentException">a malformed replacement (Java IllegalArgumentException).</exception>
+        public static string ReplaceFirst(this string s, string regex, string replacement)
+        {
+            var re = new System.Text.RegularExpressions.Regex(regex, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            return re.Replace(s, m => JavaReplacement(m, replacement), 1);
+        }
+
+        private static string JavaReplacement(System.Text.RegularExpressions.Match m, string replacement)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < replacement.Length; i++)
+            {
+                char c = replacement[i];
+                if (c == '\\')
+                {
+                    if (++i >= replacement.Length)
+                    {
+                        throw new ArgumentException("character to be escaped is missing");
+                    }
+                    sb.Append(replacement[i]);
+                }
+                else if (c == '$')
+                {
+                    if (++i >= replacement.Length || replacement[i] < '0' || replacement[i] > '9')
+                    {
+                        throw new ArgumentException("Illegal group reference");
+                    }
+                    int g = replacement[i] - '0';
+                    while (i + 1 < replacement.Length && replacement[i + 1] >= '0' && replacement[i + 1] <= '9'
+                           && g * 10 + (replacement[i + 1] - '0') < m.Groups.Count)
+                    {
+                        g = g * 10 + (replacement[++i] - '0');
+                    }
+                    if (g >= m.Groups.Count)
+                    {
+                        throw new ArgumentOutOfRangeException("No group " + g, (Exception)null);
+                    }
+                    if (m.Groups[g].Success)
+                    {
+                        sb.Append(m.Groups[g].Value);
+                    }
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.ToString();
+        }
+
         /// <summary>Java <c>String.getBytes(charsetName)</c> (Java byte is C# sbyte).</summary>
         /// <exception cref="ArgumentException">if the charset is unknown (Java UnsupportedEncodingException).</exception>
         public static sbyte[] GetBytes(this string s, string charsetName)

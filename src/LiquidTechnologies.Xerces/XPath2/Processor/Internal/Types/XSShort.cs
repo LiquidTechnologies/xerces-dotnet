@@ -1,0 +1,78 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/types/XSShort.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Numerics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.Xerces.Compat;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Types
+{
+    public class XSShort : XSInt
+    {
+        private const string XS_SHORT = "xs:short";
+
+        /// <summary>Initializes a representation of 0</summary>
+        public XSShort() : this(new BigInteger(0))
+        {
+        }
+
+        /// <summary>Initializes a representation of the supplied short value</summary>
+        /// <param name="x">Short to be stored</param>
+        public XSShort(BigInteger x) : base(x)
+        {
+        }
+
+        /// <summary>Retrieves the datatype's full pathname</summary>
+        /// <returns>"xs:short" which is the datatype's full pathname</returns>
+        public override string String_type()
+        {
+            return XS_SHORT;
+        }
+
+        /// <summary>Retrieves the datatype's name</summary>
+        /// <returns>"short" which is the datatype's name</returns>
+        public override string Type_name()
+        {
+            return "short";
+        }
+
+        /// <summary>
+        /// Creates a new ResultSequence consisting of the extractable 'short' in the
+        /// supplied ResultSequence
+        /// </summary>
+        /// <param name="arg">The ResultSequence from which the short is to be extracted</param>
+        /// <returns>New ResultSequence consisting of the 'short' supplied</returns>
+        /// <exception cref="DynamicError"></exception>
+        public override ResultSequence Constructor(ResultSequence arg)
+        {
+            ResultSequence rs = ResultSequenceFactory.Create_new();
+
+            if (arg.Empty())
+                return rs;
+
+            // the function conversion rules apply here too. Get the argument
+            // and convert it's string value to a short.
+            AnyType aat = arg.First();
+
+            try {
+                BigInteger bigInt = JavaBigInteger.Parse(aat.String_value());
+
+                // doing the range checking
+                BigInteger min = new BigInteger(-32768L);
+                BigInteger max = new BigInteger(32767L);
+
+                if (bigInt.CompareTo(min) < 0 || bigInt.CompareTo(max) > 0) {
+                   // invalid input
+                   DynamicError.Throw_type_error();
+                }
+
+                rs.Add(new XSShort(bigInt));
+
+                return rs;
+            } catch (FormatException) {
+                throw DynamicError.Cant_cast(null);
+            }
+        }
+    }
+}

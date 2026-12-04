@@ -1,0 +1,59 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/ast/SchemaElemTest.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Ast
+{
+    /// <summary>Support for Schema Element Test.</summary>
+    public class SchemaElemTest : KindTest
+    {
+        private QName _arg;
+
+        /// <summary>Constructor for SchemaElemTest.</summary>
+        /// <param name="arg">QName argument.</param>
+        public SchemaElemTest(QName arg)
+        {
+            _arg = arg;
+        }
+
+        /// <summary>Support for Visitor interface.</summary>
+        /// <returns>Result of Visitor operation.</returns>
+        public override object Accept(XPathVisitor v)
+        {
+            return v.Visit(this);
+        }
+
+        /// <summary>Support for QName interface.</summary>
+        /// <returns>Result of QName operation.</returns>
+        public override QName Name()
+        {
+            return _arg;
+        }
+
+        public override AnyType CreateTestType(ResultSequence rs)
+        {
+            // TODO Auto-generated method stub
+            return null;
+        }
+
+        public override bool IsWild
+        {
+            get
+            {
+                return false;
+            }
+        }
+
+        public override Type XDMClassType
+        {
+            get
+            {
+                // TODO Auto-generated method stub
+                return null;
+            }
+        }
+    }
+}

@@ -1,0 +1,29 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/StaticNsNameError.java, xercesj/xpath20 commit be006f92).
+
+using System;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal
+{
+    /// <summary>Static namespace name error class.</summary>
+    public class StaticNsNameError : StaticNameError
+    {
+        public StaticNsNameError(string reason) : base(PREFIX_NOT_FOUND, reason)
+        {
+        }
+
+        /// <summary>Constructor.</summary>
+        /// <param name="pref">is the unknown prefix.</param>
+        /// <returns>the error.</returns>
+        public static StaticNsNameError Unknown_prefix(string pref)
+        {
+            string error = "Unknown prefix";
+
+            if (pref != null)
+                error += ": " + pref;
+            error += ".";
+
+            return new StaticNsNameError(error);
+        }
+    }
+}

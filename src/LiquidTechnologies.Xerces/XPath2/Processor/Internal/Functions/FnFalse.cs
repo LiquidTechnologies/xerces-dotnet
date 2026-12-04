@@ -1,0 +1,40 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/function/FnFalse.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using System.Collections;
+using System.Diagnostics;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
+{
+    /// <summary>Returns the xs:boolean value false. Equivalent to xs:boolean("0").</summary>
+    public class FnFalse : Function
+    {
+        /// <summary>Constructor for FnFalse.</summary>
+        public FnFalse() : base(new QName("false"), 0)
+        {
+        }
+
+        /// <summary>Evaluate arguments.</summary>
+        /// <param name="args">argument expressions.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of evaluation.</returns>
+        public override ResultSequence Evaluate(ICollection args)
+        {
+            return Fn_false(args);
+        }
+
+        /// <summary>False operation.</summary>
+        /// <param name="args">Result from the expressions evaluation.</param>
+        /// <exception cref="DynamicError">Dynamic error.</exception>
+        /// <returns>Result of fn:false operation.</returns>
+        public static ResultSequence Fn_false(ICollection args)
+        {
+            Debug.Assert(args.Count == 0);
+
+            return ResultSequenceFactory.Create_new(new XSBoolean(false));
+        }
+    }
+}

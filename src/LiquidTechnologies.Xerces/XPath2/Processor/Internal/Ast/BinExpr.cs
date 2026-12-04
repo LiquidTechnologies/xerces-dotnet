@@ -1,0 +1,54 @@
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/internal/ast/BinExpr.java, xercesj/xpath20 commit be006f92).
+
+using System;
+
+namespace LiquidTechnologies.XPath2.Processor.Internal.Ast
+{
+    /// <summary>Abstract class for a Binary operation.</summary>
+    public abstract class BinExpr : Expr
+    {
+        // XXX: review hierarchy - strictly should be Expr
+        // or rename to binop
+        private XPathNode _left;
+
+        private XPathNode _right;
+
+        /// <summary>Constructor for BinExpr.</summary>
+        /// <param name="l">left xpath node for the operation.</param>
+        /// <param name="r">right xpath node for the operation.</param>
+        public BinExpr(XPathNode l, XPathNode r)
+        {
+            _left = l;
+            _right = r;
+        }
+
+        /// <summary>Left xpath node.</summary>
+        /// <returns>Left node.</returns>
+        public virtual XPathNode Left()
+        {
+            return _left;
+        }
+
+        /// <summary>Right xpath node.</summary>
+        /// <returns>Right node.</returns>
+        public virtual XPathNode Right()
+        {
+            return _right;
+        }
+
+        /// <summary>Set the left xpath node.</summary>
+        /// <param name="n">Left node.</param>
+        public virtual void Set_left(XPathNode n)
+        {
+            _left = n;
+        }
+
+        /// <summary>Set the right xpath node.</summary>
+        /// <param name="n">Right node.</param>
+        public virtual void Set_right(XPathNode n)
+        {
+            _right = n;
+        }
+    }
+}

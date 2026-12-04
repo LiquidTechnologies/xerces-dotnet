@@ -584,6 +584,18 @@ namespace LiquidTechnologies.Xerces.Compat
             return ToInt(Math.Floor(f + 0.5f));
         }
 
+        /// <summary>Java <c>Double.intValue()</c>/<c>Float.intValue()</c>: <see cref="ToInt"/>.</summary>
+        public static int ToJavaInt(this double d)
+        {
+            return ToInt(d);
+        }
+
+        /// <summary>Java <c>Double.longValue()</c>/<c>Float.longValue()</c>: <see cref="ToLong"/>.</summary>
+        public static long ToJavaLong(this double d)
+        {
+            return ToLong(d);
+        }
+
         /// <summary>Java <c>(int) d</c>: truncates, NaN → 0, saturates at the int range.</summary>
         public static int ToInt(double d)
         {
