@@ -465,6 +465,34 @@ alone). The build has 0 warnings; 1537 tests pass (2 skipped) on net48 and net8.
 The remaining samples and the thread stress test (`thread.Test`). HTML/WML DOM, `dom3.as` and
 `XMLCatalogResolver` are out of scope (see §8).
 
+**Status: done** (Swing samples and `jaxp.InlineSchemaValidator` pending a decision, below). 25 more
+samples through `samples.sh` (lists `samples-dom/xni/simpletype/socket/xs.txt`): `dom.DOM3`,
+`DOMAddLines`, `DOMGenerate`, `ElementPrinter`, `GetElementsByTagName`, `traversal.NameNodeFilter`;
+`simpletype.DatatypeInterfaceUsage`, `SimpleTypeUsage`; `socket.DelayedInput`, `KeepSocketOpen`,
+`io.WrappedInputStream`, `io.WrappedOutputStream`; `xni.Counter`, `DocumentTracer`, `PSVIWriter`,
+`PassThroughFilter`, `UpperCaseFilter`, `XMLGrammarBuilder` and `xni.parser.*` (the CSV, PSVI and
+non-validating configurations and parsers, registered for `-p` by Java class name); `xs.QueryXS`.
+`samples.sh` now converts with an index that includes the samples, so overrides of sample base
+classes and the `ParserWrapper.getDocumentInfo()` collision come out right without hand fixes.
+Converter: `FilterOutputStream`, `DataInputStream`/`DataOutputStream`, `ServerSocket`/`Socket`,
+`Runnable` and `in.read()` in a stream subclass (`phase9/patch_socketio.py`); `fix_compile.py`
+handles CS0507 and `fix_analyzers.py` `IndexOf(char)`. Compat gained `JavaOutputStream`,
+`JavaFilterOutputStream`, `JavaDataInputStream`, `JavaDataOutputStream`, `JavaServerSocket`,
+`JavaSocket` and `JavaRunnable`. Every deterministic sample gives Java's output byte for byte (the
+socket samples differ only in timings and the end-of-input result, 0 for Java's -1); nine new
+sample-oracle folders keep them that way, including `xni.DocumentTracer` over the 155 `SaxTracer`
+files. `thread.Test` is ported with an NUnit wrapper (`ThreadStressTest`) running `build.xml`'s two
+invocations (20 threads, 10 s, DOM and SAX); `System.exit` and the never-ending worker threads are
+replaced by a returned status and a stop flag. The build has 0 warnings; 1712 tests pass (2 skipped,
+as in Phase 8) on net48 and net8.0.
+
+Not ported yet:
+- the Swing samples `ui.*` (`TreeViewer`, `DOMTree`, `DOMTreeFull`, `TreeView`, `DefaultImages`,
+  `DOMParserSaveEncoding`) and `dom.traversal.IteratorView` / `TreeWalkerView`: they need a GUI
+  toolkit (WinForms would make the samples project Windows-only);
+- `jaxp.InlineSchemaValidator`: it selects the schemas with `javax.xml.xpath`, which Java gets
+  from the JDK (Xalan), not Xerces; the port has no XPath API or engine.
+
 ### Phase 10 — .NET integration (non-1:1 additions)
 - `XmlReader` source for the validator and schema loading, `XmlResolver` adapter
 - `XmlDocument` ↔ Xerces DOM conversion

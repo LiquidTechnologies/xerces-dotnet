@@ -1,0 +1,40 @@
+null:<?xml version="1.0" encoding="UTF-8"?>
+3:<personnel>
+
+  5:<person contr="false" id="Big.Boss">
+    6:<name>6:<family>Boss</family> 6:<given>Big</given></name>
+    7:<email>chief@foo.com</email>
+    8:<link subordinates="one.worker two.worker three.worker four.worker five.worker"></link>
+  </person>
+
+  11:<person contr="false" id="one.worker">
+    12:<name>12:<family>Worker</family> 12:<given>One</given></name>
+    13:<email>one@foo.com</email>
+    14:<link manager="Big.Boss"></link>
+  </person>
+
+  17:<person contr="false" id="two.worker">
+    18:<name>18:<family>Worker</family> 18:<given>Two</given></name>
+    19:<email>two@foo.com</email>
+    20:<link manager="Big.Boss"></link>
+  </person>
+
+  23:<person contr="false" id="three.worker">
+    24:<name>24:<family>Worker</family> 24:<given>Three</given></name>
+    25:<email>three@foo.com</email>
+    26:<link manager="Big.Boss"></link>
+  </person>
+
+  29:<person contr="false" id="four.worker">
+    30:<name>30:<family>Worker</family> 30:<given>Four</given></name>
+    31:<email>four@foo.com</email>
+    32:<link manager="Big.Boss"></link>
+  </person>
+
+  35:<person contr="false" id="five.worker">
+    36:<name>36:<family>Worker</family> 36:<given>Five</given></name>
+    37:<email>five@foo.com</email>
+    38:<link manager="Big.Boss"></link>
+  </person>
+
+</personnel>

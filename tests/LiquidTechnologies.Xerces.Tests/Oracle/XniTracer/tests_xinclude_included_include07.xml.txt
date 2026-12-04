@@ -1,0 +1,6 @@
+startDocument(locator={publicId=null,literal systemId="tests/xinclude/included/include07.xml",baseSystemId="file:///ROOT/tests/xinclude/included/include07.xml",expanded systemId="file:///ROOT/tests/xinclude/included/include07.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding=null,standalone=null)
+ declaredPrefix(prefix="xi7",uri="http://www.w3.org/2001/XInclude")
+ emptyElement(element={prefix="xi7",localpart="include",rawname="xi7:include",uri="http://www.w3.org/2001/XInclude"},attributes={name={prefix="xmlns",localpart="xi7",rawname="xmlns:xi7",uri="http://www.w3.org/2000/xmlns/"},type="CDATA",value="http://www.w3.org/2001/XInclude",nonNormalizedValue="http://www.w3.org/2001/XInclude",augs={}},name={prefix=null,localpart="href",rawname="href",uri=null},type="CDATA",value="include08.xml",nonNormalizedValue="include08.xml",augs={}}})
+ endPrefix(prefix="xi7")
+endDocument()

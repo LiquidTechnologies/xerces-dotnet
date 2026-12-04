@@ -1,0 +1,6 @@
+startDocument(locator={publicId=null,literal systemId="tests/xinclude/included/elem.xml",baseSystemId="file:///ROOT/tests/xinclude/included/elem.xml",expanded systemId="file:///ROOT/tests/xinclude/included/elem.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding=null,standalone=null)
+ declaredPrefix(prefix="",uri="http://www.schemaTest.org/xinclude-test")
+ emptyElement(element={prefix="",localpart="elem",rawname="elem",uri="http://www.schemaTest.org/xinclude-test"},attributes={name={prefix=null,localpart="xmlns",rawname="xmlns",uri="http://www.w3.org/2000/xmlns/"},type="CDATA",value="http://www.schemaTest.org/xinclude-test",nonNormalizedValue="http://www.schemaTest.org/xinclude-test",augs={}}})
+ endPrefix(prefix="")
+endDocument()

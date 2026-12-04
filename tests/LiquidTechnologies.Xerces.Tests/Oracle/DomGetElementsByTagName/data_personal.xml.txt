@@ -1,0 +1,6 @@
+<person contr="false" id="Big.Boss">
+<person contr="false" id="one.worker">
+<person contr="false" id="two.worker">
+<person contr="false" id="three.worker">
+<person contr="false" id="four.worker">
+<person contr="false" id="five.worker">

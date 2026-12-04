@@ -23,17 +23,36 @@ namespace LiquidTechnologies.Samples
             { "sax.Writer", Sax.Writer.Main },
             { "dom.Counter", Dom.Counter.Main },
             { "dom.Writer", Dom.Writer.Main },
+            { "dom.DOM3", Dom.DOM3.Main },
+            { "dom.DOMAddLines", Dom.DOMAddLines.Main },
+            { "dom.DOMGenerate", Dom.DOMGenerate.Main },
+            { "dom.ElementPrinter", Dom.ElementPrinter.Main },
+            { "dom.GetElementsByTagName", Dom.GetElementsByTagName.Main },
             { "jaxp.DatatypeAPIUsage", Jaxp.DatatypeAPIUsage.Main },
             { "jaxp.ParserAPIUsage", Jaxp.ParserAPIUsage.Main },
             { "jaxp.SourceValidator", Jaxp.SourceValidator.Main },
             { "jaxp.TypeInfoWriter", Jaxp.TypeInfoWriter.Main },
+            { "simpletype.DatatypeInterfaceUsage", Simpletype.DatatypeInterfaceUsage.Main },
+            { "simpletype.SimpleTypeUsage", Simpletype.SimpleTypeUsage.Main },
+            { "socket.DelayedInput", Socket.DelayedInput.Main },
+            { "socket.KeepSocketOpen", Socket.KeepSocketOpen.Main },
+            { "xni.Counter", Xni.Counter.Main },
+            { "xni.DocumentTracer", Xni.DocumentTracer.Main },
             { "xni.Writer", Xni.Writer.Main },
+            { "xni.XMLGrammarBuilder", Xni.XMLGrammarBuilder.Main },
+            { "xs.QueryXS", Xs.QueryXS.Main },
         };
 
         static Program()
         {
-            // The dom samples load their parser wrapper by Java class name (-p dom.wrappers.Xerces).
+            // The dom samples load their parser wrapper by Java class name (-p dom.wrappers.Xerces);
+            // the sax and xni samples take the xni sample parsers and configurations the same way.
             JavaClass.Register("dom.wrappers.Xerces", typeof(Dom.Wrappers.Xerces));
+            JavaClass.Register("xni.parser.CSVParser", typeof(Xni.Parser.CSVParser));
+            JavaClass.Register("xni.parser.CSVConfiguration", typeof(Xni.Parser.CSVConfiguration));
+            JavaClass.Register("xni.parser.PSVIParser", typeof(Xni.Parser.PSVIParser));
+            JavaClass.Register("xni.parser.PSVIConfiguration", typeof(Xni.Parser.PSVIConfiguration));
+            JavaClass.Register("xni.parser.NonValidatingParserConfiguration", typeof(Xni.Parser.NonValidatingParserConfiguration));
         }
 
         /// <summary>

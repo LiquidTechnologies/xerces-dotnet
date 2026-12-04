@@ -1,0 +1,6 @@
+startDocument(locator={publicId=null,literal systemId="tests/schema/config/base.xml",baseSystemId="file:///ROOT/tests/schema/config/base.xml",expanded systemId="file:///ROOT/tests/schema/config/base.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding=null,standalone=null)
+ startElement(element={prefix=null,localpart="A",rawname="A",uri=null},attributes={name={prefix=null,localpart="attr",rawname="attr",uri=null},type="CDATA",value="typeX",nonNormalizedValue="typeX",augs={}}})
+  characters(text="\n")
+ endElement(element={prefix=null,localpart="A",rawname="A",uri=null})
+endDocument()

@@ -1,0 +1,18 @@
+#stderr
+
+Properties information of 'Simple Type' definiton schema component
+
+'name' 				: NMTOKENS
+'target namespace' 		: http://www.w3.org/2001/XMLSchema
+'variety' 			: LIST
+'base type definition' name 	: null
+'base type definition' target namespace : http://www.w3.org/2001/XMLSchema
+'facets' present 		: 
+				 MINLENGTH
+				 WHITESPACE
+'final' values 			: 
+				 EMPTY
+'ordered' 				: false
+'bounded' 				: false
+'cardinality' 				: countably infinite
+'numeric' 				: false

@@ -13,7 +13,7 @@
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
-    <!-- Oracle/SaxTracerOracleTest runs the ported sax.DocumentTracer sample. -->
+    <!-- Oracle/SampleOracleTest runs the ported samples. -->
     <ProjectReference Include="..\..\samples\LiquidTechnologies.Samples\LiquidTechnologies.Samples.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -21,8 +21,8 @@
          because the ported tests use paths relative to the repository root. -->
     <None Remove="TestFiles\**" />
     <None Include="TestFiles\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Xerces-J results written by tools/oracle/XercesOracle.java and tools/oracle/sax-oracle.sh
-         (see Oracle/XercesOracleTest.cs, Oracle/SaxTracerOracleTest.cs). -->
+    <!-- Xerces-J results written by tools/oracle/XercesOracle.java and tools/oracle/sample-oracle.sh
+         (see Oracle/XercesOracleTest.cs, Oracle/SampleOracleTest.cs). -->
     <None Update="Oracle\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

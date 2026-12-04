@@ -57,7 +57,6 @@ namespace LiquidTechnologies.Samples.Dom
         void SetFeature(string featureId, bool state);
 
         /// <summary>Returns the document information.</summary>
-        // PORT: a method, as the property DocumentInfo would collide with the nested interface
         DocumentInfo GetDocumentInfo();
 
         //

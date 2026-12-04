@@ -1,0 +1,5 @@
+startDocument(locator={publicId=null,literal systemId="tests/xinclude/tests/xpointer-cycle-c.xml",baseSystemId="file:///ROOT/tests/xinclude/tests/xpointer-cycle-c.xml",expanded systemId="file:///ROOT/tests/xinclude/tests/xpointer-cycle-c.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ startElement(element={prefix=null,localpart="note",rawname="note",uri=null},attributes={})
+  characters(text="nested content")
+ endElement(element={prefix=null,localpart="note",rawname="note",uri=null})
+endDocument()

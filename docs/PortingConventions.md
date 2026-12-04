@@ -137,7 +137,8 @@ names.
 | fields assigned but never read (`DTDGrammar.fEpsilonIndex`, `DFAContentModel.fTransTableSize`) | kept, inside `#pragma warning disable CS0414` | kept 1:1 with Java |
 | fields never assigned (`XMLDTDProcessor.fPerformValidation`) | kept, inside `#pragma warning disable CS0649` | kept 1:1 with Java |
 | `DTDParser` (abstract) declares `startContentModel(String, short)` but not the interface's `startContentModel(String, Augmentations)` | the latter is declared `public abstract` | §3.1; the overload has the same arity, so the converter compares parameter types |
-| samples package `sax` (`sax.Counter`, `sax.helpers.AttributesImpl`) | `LiquidTechnologies.Samples.Sax` (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
+| samples packages `sax`, `dom`, `jaxp`, `xni`, `simpletype`, `socket`, `xs` (`sax.Counter`, `xni.parser.CSVConfiguration`) | `LiquidTechnologies.Samples.Sax`, `.Dom`, … (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
+| sample `xni.ObjectFactory`/`SecuritySupport` (a fourth copy) | not ported: the xni samples load a configuration with `JavaClass.NewInstance(JavaClass.ForName(name))` (hand fix) | the shared copy is internal to the library |
 | `sax.Writer` imports `sax.helpers.AttributesImpl` by name | `using AttributesImpl = …Samples.Sax.Helpers.AttributesImpl;` | the single-type import hides `org.xml.sax.helpers.AttributesImpl` in Java |
 
 ---
@@ -377,7 +378,18 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `JavaFilterReader` (every call forwarded to the protected `@in`, as Java's do); in a stream
   subclass `super.read()` is `base.ReadByte()` (converter). `BufferedInputStream` → Compat
   `JavaBufferedInputStream` (Java's buffer with mark/reset over any stream). `new InputStreamReader(s,
-  javaName)` → `JavaCharset.NewInputStreamReader(s, ianaName)` (hand fix).
+  javaName)` → `JavaCharset.NewInputStreamReader(s, ianaName)` (hand fix). In an input stream
+  subclass, `in.read()` on the wrapped stream is `@in.ReadByte()` (converter).
+- `FilterOutputStream` subclasses extend Compat `JavaFilterOutputStream` (base `JavaOutputStream`:
+  override `Write(int)` as Java's `write(int)`; the bulk write calls it byte by byte unless
+  overridden; `Close()` flushes, then closes `@out`). The converter marks `write`/`flush`/`close`
+  `override`; `byte[]` parameters and buffers are hand fixes (the converter maps `byte` to `sbyte`).
+  `DataInputStream.readInt()` / `DataOutputStream.writeInt()` → Compat `JavaDataInputStream` /
+  `JavaDataOutputStream` (big-endian; `ReadInt` throws `EndOfStreamException` at the end).
+- `java.net.ServerSocket` / `Socket` → Compat `JavaServerSocket` (a `TcpListener` on every local
+  address, `Accept()`) / `JavaSocket` (a `TcpClient`; `InputStream`/`OutputStream` properties), used
+  by the socket samples. `new FileInputStream(name)` in the samples → `new FileStream(name,
+  FileMode.Open, FileAccess.Read)` (hand fix).
 - `java.net.URL` → `Uri`; `url.openConnection()` → `url.OpenConnection()` returning Compat
   `URLConnection` / `HttpURLConnection` (same member names as Java: `InputStream`, `OutputStream`,
   `URL`, `SetRequestProperty`, `SetInstanceFollowRedirects`, `SetRequestMethod`…). `file:` URLs
@@ -431,6 +443,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `Runtime.getRuntime().freeMemory()`/`totalMemory()` | `JavaRuntime` (Compat; total = process working set, free = the part the managed heap does not use) |
 | `java -Dkey=value` | the samples executable accepts leading `-Dkey=value` arguments and sets them with `JavaSystem.SetProperty` |
 | `Thread`, `ThreadLocal` | `Thread`, `ThreadLocal<T>` |
+| `Runnable`; `new Thread(r).start()`; a `Thread` subclass | Compat `JavaRunnable`; `new System.Threading.Thread(r.Run).Start()`; a class that owns a `System.Threading.Thread` running its `Run()` (hand fixes; `Thread.sleep` → `System.Threading.Thread.Sleep`) |
+| `System.gc()` | `GC.Collect()` |
 | `java.io.Serializable`, `readObject`/`writeObject`, `serialVersionUID` | keep `[Serializable]` only; drop the rest |
 | `Objects.equals(a, b)` | `object.Equals(a, b)` |
 
@@ -469,7 +483,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `assertEquals(double, double, delta)` | `ClassicAssert.AreEqual(exp, act, delta)` |
 | `@Test(expected = X.class)` / try-fail-catch | `Assert.Throws<X>(() => …)` or keep the try/fail/catch shape |
 | `suite()` / `TestSuite` | drop |
-| test with `main(String[])` only (smoke/stress programs) | keep `Main` and add a `[Test]` that runs it with the baseline arguments and asserts success |
+| test with `main(String[])` only (smoke/stress programs) | keep it and add a `[Test]` that runs it with `build.xml`'s arguments and asserts success. `main` is `RunMain` returning the exit code (a `Main` would be a second entry point of the test assembly); `System.exit(n)` throws an `ExitException(n)` that `RunMain` returns, and threads Java leaves for `System.exit` to kill stop on a flag and are joined (`thread.Test`, run by `ThreadStressTest`) |
 | tests that change global state (`JavaSystem` properties) | `[NonParallelizable]`, restoring state in `[TearDown]` (the assembly is not parallel by default; keep it that way) |
 | `new SAXParser()` / `new DOMParser()` / JAXP factories | the default `XIncludeAwareParserConfiguration`, as in Java (Phases 3–7 selected `XML11Configuration` per fixture with a test helper until Phase 8 ported it; that workaround is gone) |
 | JUnit 3 `suite()` that adds one generated test per data file (`xinclude.Test`: `test01`…`test41`) | one `[TestCaseSource]` method whose cases carry the Java names (`SetName("Test01")`) |
@@ -531,8 +545,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `dotnet build <project> 2>&1 | python fix_analyzers.py`. Java-faithful code that C# warns about
   (unreachable code CS0162, unused locals CS0219, self-assignment CS1717, sign-extended `|`
   CS0675) gets a per-line `#pragma warning disable/restore` with a `PORT` reason; `x != x` on a
-  double (CS1718) becomes `double.IsNaN(x)`. The pipeline runs it twice, as one fix can uncover
-  another warning.
+  double (CS1718) becomes `double.IsNaN(x)`. In a `net48;net8.0` project, CA1307 on `IndexOf('c')`
+  becomes `IndexOf("c", StringComparison.Ordinal)` (net48 has no `IndexOf(char, StringComparison)`).
+  The pipeline runs it twice, as one fix can uncover another warning.
 - **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
 - `private const bool DEBUG = false;` guards → `private static readonly bool DEBUG = false;` (avoids
@@ -557,7 +572,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   narrowing in compound assignments and casts (CS0266/CS0221 → `unchecked((T)(…))`); inner-class
   constructors (CS7036/CS1729 → the outer `this` passed first); a local hiding a field (CS0844 →
   `this.X`); an indexer on a class with `charAt`/`elementAt` (CS0021); a static getter used as a
-  property (CS0117 → `X.GetY()`); `c.newInstance()` → `JavaClass.NewInstance(c)`.
+  property (CS0117 → `X.GetY()`); `c.newInstance()` → `JavaClass.NewInstance(c)`; an override of a
+  `protected internal` library member in another assembly, the samples (CS0507 → `protected`).
   Run it until it fixes nothing (the pipeline runs it six times: declaration errors hide body
   errors). It reads a type's members from the `.cs` file named after it; where two types share a
   short name (`dom.TextImpl`, `impl.xs.opti.TextImpl`), the one in the fixed file's folder wins,
@@ -570,7 +586,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   phase's scripts (`ClaudeWork/tools/phaseN/pN_*.py`) in order; files containing
   `PORT-HANDWRITTEN` are never deleted. The converter's own rule changes are kept as patch scripts
   (`phaseN/patch_*.py`). `ClaudeWork/tools/samples.sh` does the same for the samples
-  (`samples-*.txt`, hand fixes in `samples/ps_*.py`). `ClaudeWork/tools/deps.py` computes a phase's
+  (`samples-*.txt`, hand fixes in `samples/ps_*.py`); it converts with an index that also holds the
+  samples (`ClaudeTemp/samples-index.json`: the library index plus the sample sources), because
+  samples extend other samples (`xni.UpperCaseFilter : PassThroughFilter`). `ClaudeWork/tools/deps.py` computes a phase's
   file list as the dependency closure of its seed classes.
 - **Sample oracle.** `tools/oracle/sample-oracle.sh` runs a Xerces-J sample (`sax.DocumentTracer`,
   or the one named in `sample.txt`) on the files in `Oracle/<folder>/files.txt` with the
@@ -583,7 +601,13 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   schema checking), `JaxpTypeInfoWriter` (`jaxp.TypeInfoWriter -a data/personal.xsd -i`: the
   JAXP validator's type information), `SaxTracerXInclude` (`-xi` with
   `XIncludeAwareParserConfiguration` over `tests/xinclude/tests`; an XInclude resource error whose
-  reason is the platform's file-not-found text is written as `Reason: <file not found>`). Normalised: line
+  reason is the platform's file-not-found text is written as `Reason: <file not found>`), and from
+  Phase 9 one folder per remaining file-based sample: `DomDOM3`, `DomAddLines`, `DomElementPrinter`,
+  `DomGetElementsByTagName` (`-e person -a id`), `XniTracer` (`xni.DocumentTracer` over the
+  `SaxTracer` files), `XniPSVIWriter` (`xni.Writer -p xni.parser.PSVIConfiguration`), `XniCSV`
+  (`xni.DocumentTracer -p xni.parser.CSVConfiguration` over `TestFiles/port/sample.csv`, an input
+  Xerces-J has no file for), `XsQueryXS` and `SimpleTypeUsage` (a built-in type name in place of the
+  file). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

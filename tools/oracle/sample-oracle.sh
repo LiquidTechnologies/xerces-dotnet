@@ -11,8 +11,19 @@
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomWriterCanonical
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriter
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/SaxTracerXInclude
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomDOM3
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomAddLines
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomElementPrinter
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomGetElementsByTagName
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XniTracer
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XniPSVIWriter
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XniCSV
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XsQueryXS
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/SimpleTypeUsage
 #
-# The listed files (paths relative to tests/LiquidTechnologies.Xerces.Tests/TestFiles, the Java layout)
+# The listed files (paths relative to tests/LiquidTechnologies.Xerces.Tests/TestFiles, the Java layout;
+# TestFiles/port holds inputs Xerces-J has no file for, e.g. the CSV for xni.parser.CSVConfiguration;
+# simpletype.SimpleTypeUsage takes a built-in type name instead of a file)
 # are parsed from TestFiles itself, so Java reads exactly the bytes the .NET test reads (a Xerces-J
 # checkout with core.autocrlf has CRLF line ends). Each is run with the parser configuration named
 # in <out-dir>/configuration.txt and the sample options in <out-dir>/args.txt (optional, one line),

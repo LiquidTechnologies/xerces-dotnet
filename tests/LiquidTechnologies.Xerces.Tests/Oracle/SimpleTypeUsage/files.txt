@@ -1,0 +1,6 @@
+decimal
+string
+boolean
+dateTime
+anyURI
+NMTOKENS

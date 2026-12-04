@@ -1,0 +1,5 @@
+startDocument(locator={publicId=null,literal systemId="tests/dom/dom3/both.xml",baseSystemId="file:///ROOT/tests/dom/dom3/both.xml",expanded systemId="file:///ROOT/tests/dom/dom3/both.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding="UTF-8",standalone=null)
+ doctypeDecl(rootElement="personnel",publicId=null,systemId="personal.dtd")
+#stderr
+error: Parse error occurred

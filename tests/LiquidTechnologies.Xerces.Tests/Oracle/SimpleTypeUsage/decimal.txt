@@ -1,0 +1,17 @@
+#stderr
+
+Properties information of 'Simple Type' definiton schema component
+
+'name' 				: decimal
+'target namespace' 		: http://www.w3.org/2001/XMLSchema
+'variety' 			: ATOMIC
+'base type definition' name 	: anySimpleType
+'base type definition' target namespace : http://www.w3.org/2001/XMLSchema
+'facets' present 		: 
+				 WHITESPACE
+'final' values 			: 
+				 EMPTY
+'ordered' 				: total
+'bounded' 				: false
+'cardinality' 				: countably infinite
+'numeric' 				: true

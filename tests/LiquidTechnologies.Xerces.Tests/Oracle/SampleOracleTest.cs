@@ -28,7 +28,9 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
         /// <summary>The oracle folders under Oracle/.</summary>
         private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating", "DomWriter", "DomWriterCanonical",
                                                      "SaxTracerSchema", "DomWriterSchema", "JaxpTypeInfoWriter",
-                                                     "SaxTracerXInclude" };
+                                                     "SaxTracerXInclude", "DomDOM3", "DomAddLines", "DomElementPrinter",
+                                                     "DomGetElementsByTagName", "XniTracer", "XniPSVIWriter", "XniCSV",
+                                                     "XsQueryXS", "SimpleTypeUsage" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)
@@ -36,7 +38,23 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
             { "sax.DocumentTracer", LiquidTechnologies.Samples.Sax.DocumentTracer.Main },
             { "dom.Writer", LiquidTechnologies.Samples.Dom.Writer.Main },
             { "jaxp.TypeInfoWriter", LiquidTechnologies.Samples.Jaxp.TypeInfoWriter.Main },
+            { "dom.DOM3", LiquidTechnologies.Samples.Dom.DOM3.Main },
+            { "dom.DOMAddLines", LiquidTechnologies.Samples.Dom.DOMAddLines.Main },
+            { "dom.ElementPrinter", LiquidTechnologies.Samples.Dom.ElementPrinter.Main },
+            { "dom.GetElementsByTagName", LiquidTechnologies.Samples.Dom.GetElementsByTagName.Main },
+            { "xni.DocumentTracer", LiquidTechnologies.Samples.Xni.DocumentTracer.Main },
+            { "xni.Writer", LiquidTechnologies.Samples.Xni.Writer.Main },
+            { "xs.QueryXS", LiquidTechnologies.Samples.Xs.QueryXS.Main },
+            { "simpletype.SimpleTypeUsage", LiquidTechnologies.Samples.Simpletype.SimpleTypeUsage.Main },
         };
+
+        static SampleOracleTest()
+        {
+            // the xni samples take their parser configuration by Java class name (-p), as the samples
+            // executable registers them (Program.cs)
+            JavaClass.Register("xni.parser.CSVConfiguration", typeof(LiquidTechnologies.Samples.Xni.Parser.CSVConfiguration));
+            JavaClass.Register("xni.parser.PSVIConfiguration", typeof(LiquidTechnologies.Samples.Xni.Parser.PSVIConfiguration));
+        }
 
         private static string OracleRoot
         {

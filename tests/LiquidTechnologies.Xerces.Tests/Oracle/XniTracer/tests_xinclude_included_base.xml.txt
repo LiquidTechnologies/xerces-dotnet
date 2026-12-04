@@ -1,0 +1,7 @@
+startDocument(locator={publicId=null,literal systemId="tests/xinclude/included/base.xml",baseSystemId="file:///ROOT/tests/xinclude/included/base.xml",expanded systemId="file:///ROOT/tests/xinclude/included/base.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding=null,standalone=null)
+ comment(text=" redundant path structure ")
+ declaredPrefix(prefix="",uri="http://www.w3.org/2001/XInclude")
+ emptyElement(element={prefix="",localpart="include",rawname="include",uri="http://www.w3.org/2001/XInclude"},attributes={name={prefix="xml",localpart="base",rawname="xml:base",uri="http://www.w3.org/XML/1998/namespace"},type="CDATA",value="../included/",nonNormalizedValue="../included/",augs={}},name={prefix=null,localpart="xmlns",rawname="xmlns",uri="http://www.w3.org/2000/xmlns/"},type="CDATA",value="http://www.w3.org/2001/XInclude",nonNormalizedValue="http://www.w3.org/2001/XInclude",augs={}},name={prefix=null,localpart="href",rawname="href",uri=null},type="CDATA",value="../included/elem_base.xml",nonNormalizedValue="../included/elem_base.xml",augs={}}})
+ endPrefix(prefix="")
+endDocument()

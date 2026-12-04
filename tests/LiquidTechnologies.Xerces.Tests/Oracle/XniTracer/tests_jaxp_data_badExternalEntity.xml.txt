@@ -1,0 +1,9 @@
+startDocument(locator={publicId=null,literal systemId="tests/jaxp/data/badExternalEntity.xml",baseSystemId="file:///ROOT/tests/jaxp/data/badExternalEntity.xml",expanded systemId="file:///ROOT/tests/jaxp/data/badExternalEntity.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding="UTF-8",standalone=null)
+ doctypeDecl(rootElement="root",publicId=null,systemId=null)
+,augs={DTD_INTERNAL_SUBSET#true} startDTD(locator={publicId=null,literal systemId="tests/jaxp/data/badExternalEntity.xml",baseSystemId="file:///ROOT/tests/jaxp/data/badExternalEntity.xml",expanded systemId="file:///ROOT/tests/jaxp/data/badExternalEntity.xml",lineNumber=2,columnNumber=17})
+  externalEntityDecl(name="badEntity",publicId=null,systemId="xerces:///x:/this/does/not/exist.xml",baseSystemId="file:///ROOT/tests/jaxp/data/badExternalEntity.xml")
+ endDTD()
+ startElement(element={prefix=null,localpart="root",rawname="root",uri=null},attributes={})
+#stderr
+error: Parse error occurred

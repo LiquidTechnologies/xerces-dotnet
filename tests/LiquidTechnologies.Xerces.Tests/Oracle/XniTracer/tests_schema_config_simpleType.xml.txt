@@ -1,0 +1,6 @@
+startDocument(locator={publicId=null,literal systemId="tests/schema/config/simpleType.xml",baseSystemId="file:///ROOT/tests/schema/config/simpleType.xml",expanded systemId="file:///ROOT/tests/schema/config/simpleType.xml",lineNumber=1,columnNumber=1},encoding="UTF-8")
+ xmlDecl(version="1.0",encoding=null,standalone=null)
+ startElement(element={prefix=null,localpart="S",rawname="S",uri=null},attributes={})
+  characters(text="-12345")
+ endElement(element={prefix=null,localpart="S",rawname="S",uri=null})
+endDocument()
