@@ -27,7 +27,7 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | `tests/LiquidTechnologies.XPath2.Tests` | (in progress) ported XPath 2.0 engine tests and XQTS data |
 | `docs/PortingConventions.md` | Java → C# translation rules |
 | `tools/port` | The Java → C# converter and the hand-fix scripts that regenerate the converted code |
-| `tools/oracle` | Java programs that record Xerces-J results for the oracle tests |
+| `tools/oracle` | Java programs that record Xerces-J results for the oracle tests (`xpath2/`: the XPath 2.0 engine tests; see [docs/XPath2JavaBaseline.md](docs/XPath2JavaBaseline.md)) |
 
 ## Building
 
