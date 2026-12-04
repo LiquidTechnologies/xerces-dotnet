@@ -537,6 +537,43 @@ net48 and net8.0.
 W3C XML Conformance suite and the W3C XSTS schema suite (`get-conftests`/`run-conftests` targets
 download these), run against both Java and .NET to compare.
 
+**Status: done.** The suites are `xmlts20130923.tar.gz` (XML 1.0/1.1 conformance, 2,585 tests) and
+`xsts-2007-06-20.tar.gz` (XSTS 2006-11-06, 39,420 schema and instance tests), from www.w3.org; they
+are not in the repository (unpacked locally in `ClaudeWork\conformance`). The comparison is for
+parity with Xerces-J, not for conformance: Xerces-J's own results, right or wrong, are the oracle.
+- `tools/oracle/ConformanceOracle.java` runs both suites through Xerces-J and writes
+  `tests/…/Oracle/Conformance/xmlconf.txt` (each test parsed with `SAXParser` non-validating, with
+  a hash of the SAX event stream, and validating) and `xsts.txt` (`XMLSchemaFactory` and
+  `Validator`), one line per test: error and fatal-error counts and the first message of each.
+- `Conformance/ConformanceTest` does the same in .NET and compares line by line (report:
+  `conformance-<suite>.diff.txt`, .NET exception traces in `conformance-<suite>.exceptions.txt`).
+  It is `[Explicit]` and needs `XERCES_CONFORMANCE_DIR`; about a minute per framework. Four XSTS
+  instance tests with `maxOccurs` in the millions exhaust the Java stack/heap (`crash` in the
+  oracle); .NET skips them, because a .NET stack overflow ends the process. The .NET side runs on a
+  512 MB-stack thread.
+- Result: every test matches Xerces-J on net48 and net8.0.
+
+Bugs found and fixed (the first run had 3 XML and 23 XSTS differences):
+- `ComplexTypeRecoverableError()` without a message: Java's `getMessage()` is null, .NET's
+  `Message` is not, and was used as a message key (`MissingResourceException`; 17 XSTS tests).
+  `phase5/p5_fix6.py`.
+- `ListDV.ListData.toString()` printed boolean items as `True` (fixed/default value constraints
+  of boolean lists failed). `phase5/p5_fix6.py`, `JavaString.ValueOf`.
+- `new URL(s)` became `new Uri(s)`, whose `UriFormatException` is not an `IOException`, so an
+  unusable `schemaLocation` escaped instead of being a warning. Converter rule
+  (`phase11/patch_url.py`): `JavaUrl.NewUrl(s)`, throwing Compat `MalformedURLException : IOException`.
+- Compat `URLConnection`: a `file:` directory reads as its sorted name listing (Java's
+  `FileURLConnection`), and access denied is a `FileNotFoundException`.
+- `HashMap` iteration order reached the error messages: which undeclared notation
+  (`XMLDTDProcessor`, `phase4/p4_fix1.py`) or missing ID (`ValidationState.checkIDRefID`,
+  `phase3/p3_fix3.py`) is reported first. New Compat `JavaHashMap`, a `Hashtable` that enumerates in
+  Java `HashMap` order (String/boxed keys use Java's hash codes). Elsewhere, `HashMap` iteration
+  order does not reach output: the other iterated maps hold features, properties, HTTP headers or
+  identity-hashed keys.
+
+1770 tests pass (1 skipped: `SurrogatePairLengthTest` in the shared run) on net48 and net8.0, plus the
+two explicit conformance tests.
+
 ### Dependencies
 0 → 1 → 2 → 3 → (4, 5 in parallel) → 6 → 7 → 8 → 9 / 10 / 11.
 Phases 4 and 5 can overlap, as can 6a and 5.

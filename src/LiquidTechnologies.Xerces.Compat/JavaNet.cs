@@ -14,6 +14,28 @@ namespace LiquidTechnologies.Xerces.Compat
     /// </summary>
     public static class JavaUrl
     {
+        /// <summary>
+        /// Java <c>new URL(spec)</c>: an absolute URI. A string .NET cannot parse as one (a relative
+        /// reference, no scheme) throws <see cref="MalformedURLException"/>, an <see cref="IOException"/>
+        /// as in Java, rather than <see cref="UriFormatException"/>.
+        /// </summary>
+        /// <exception cref="MalformedURLException">if <paramref name="spec"/> is not an absolute URI.</exception>
+        public static Uri NewUrl(string spec)
+        {
+            if (spec == null)
+            {
+                throw new MalformedURLException("null");
+            }
+            try
+            {
+                return new Uri(spec, UriKind.Absolute);
+            }
+            catch (UriFormatException e)
+            {
+                throw new MalformedURLException("no protocol: " + spec, e);
+            }
+        }
+
         /// <summary>Java <c>URL.openConnection()</c>: an <see cref="HttpURLConnection"/> for http(s), otherwise a <see cref="URLConnection"/>.</summary>
         public static URLConnection OpenConnection(this Uri url)
         {
@@ -119,8 +141,36 @@ namespace LiquidTechnologies.Xerces.Compat
             {
                 if (input == null && url.IsFile)
                 {
-                    // Java FileURLConnection: a missing file is a FileNotFoundException
-                    input = new FileStream(url.LocalPath, FileMode.Open, FileAccess.Read);
+                    string path = url.LocalPath;
+                    if (Directory.Exists(path))
+                    {
+                        // Java FileURLConnection: a directory reads as its sorted file names, one per line
+                        var names = new System.Collections.Generic.List<string>();
+                        foreach (string entry in Directory.GetFileSystemEntries(path))
+                        {
+                            names.Add(Path.GetFileName(entry));
+                        }
+                        names.Sort(StringComparer.Ordinal);
+                        var listing = new System.Text.StringBuilder();
+                        foreach (string name in names)
+                        {
+                            listing.Append(name).Append('\n');
+                        }
+                        input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(listing.ToString()));
+                    }
+                    else
+                    {
+                        try
+                        {
+                            // Java FileURLConnection: a missing file is a FileNotFoundException
+                            input = new FileStream(path, FileMode.Open, FileAccess.Read);
+                        }
+                        catch (UnauthorizedAccessException e)
+                        {
+                            // Java: FileNotFoundException "(Access is denied)", an IOException
+                            throw new FileNotFoundException(path + " (Access is denied)", path, e);
+                        }
+                    }
                 }
                 if (input == null)
                 {

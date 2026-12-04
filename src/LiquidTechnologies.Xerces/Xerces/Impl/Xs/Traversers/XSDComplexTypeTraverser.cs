@@ -135,12 +135,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             internal Element errorElem = null;
 
+            // PORT: Java's getMessage() is null after the no-arg constructor; .NET's Message is not.
+            internal string msgKey = null;
+
             internal ComplexTypeRecoverableError() : base()
             {
             }
 
             internal ComplexTypeRecoverableError(string msgKey, object[] args, Element e) : base(msgKey)
             {
+                this.msgKey = msgKey;
 
                 errorSubstText=args;
                 errorElem = e;
@@ -327,7 +331,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             }
             catch (ComplexTypeRecoverableError e) {
-                HandleComplexTypeError(e.Message, e.errorSubstText,
+                HandleComplexTypeError(e.msgKey, e.errorSubstText,
                         e.errorElem);
             }
 

@@ -909,7 +909,7 @@ namespace LiquidTechnologies.Xerces.Parsers
                         }
                         else {
                             string systemId = resourceIdentifier.ExpandedSystemId;
-                            Uri url = new Uri(systemId);
+                            Uri url = JavaUrl.NewUrl(systemId);
                             stream = url.OpenStream();
                             source.ByteStream = new InputStreamMonitor(this, stream, isPE);
                         }

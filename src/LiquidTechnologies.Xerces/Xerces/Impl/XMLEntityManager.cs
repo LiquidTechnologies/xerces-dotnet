@@ -958,7 +958,7 @@ namespace LiquidTechnologies.Xerces.Impl
             if (reader == null) {
                 stream = xmlInputSource.ByteStream;
                 if (stream == null) {
-                    Uri location = new Uri(expandedSystemId);
+                    Uri location = JavaUrl.NewUrl(expandedSystemId);
                     URLConnection connect = location.OpenConnection();
                     if (!(connect is HttpURLConnection)) {
                         stream = connect.InputStream;
@@ -1857,7 +1857,7 @@ namespace LiquidTechnologies.Xerces.Impl
         {
             // URI was specified. Handle relative URIs.
             string expanded = XMLEntityManager.ExpandSystemId(uri, null, true);
-            Uri url = new Uri(expanded != null ? expanded : uri);
+            Uri url = JavaUrl.NewUrl(expanded != null ? expanded : uri);
             Stream @out = null;
             string protocol = url.GetProtocol();
             string host = url.Host;

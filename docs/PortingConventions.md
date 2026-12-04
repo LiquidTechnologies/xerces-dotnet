@@ -144,6 +144,8 @@ names.
 | `DTDParser` (abstract) declares `startContentModel(String, short)` but not the interface's `startContentModel(String, Augmentations)` | the latter is declared `public abstract` | §3.1; the overload has the same arity, so the converter compares parameter types |
 | samples packages `sax`, `dom`, `jaxp`, `xni`, `simpletype`, `socket`, `xs` (`sax.Counter`, `xni.parser.CSVConfiguration`) | `LiquidTechnologies.Samples.Sax`, `.Dom`, … (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
 | sample `xni.ObjectFactory`/`SecuritySupport` (a fourth copy) | not ported: the xni samples load a configuration with `JavaClass.NewInstance(JavaClass.ForName(name))` (hand fix) | the shared copy is internal to the library |
+| `XMLDTDProcessor.fNDataDeclNotations`/`fNotationEnumVals`, `ValidationState.fIdRefTable` and `checkIDRefID`'s `HashSet` | Compat `JavaHashMap` (the `HashSet` as its keys) | their iteration order decides which error is reported first (Phase 11) |
+| `XSDComplexTypeTraverser.ComplexTypeRecoverableError.getMessage()` | field `msgKey` | Java's message is null after the no-arg constructor; .NET's `Message` never is |
 | `sax.Writer` imports `sax.helpers.AttributesImpl` by name | `using AttributesImpl = …Samples.Sax.Helpers.AttributesImpl;` | the single-type import hides `org.xml.sax.helpers.AttributesImpl` in Java |
 
 ---
@@ -251,7 +253,7 @@ allowed.
 | `ClassCastException` | `InvalidCastException` |
 | `NumberFormatException` | `FormatException` |
 | `IOException`, `FileNotFoundException`, `UnsupportedEncodingException` | `IOException`, `FileNotFoundException`, `ArgumentException` from encoding lookup → wrap into Xerces' own exception exactly where Java does |
-| `MalformedURLException` | `UriFormatException` |
+| `MalformedURLException` | Compat `MalformedURLException` (an `IOException`, as in Java), thrown by `JavaUrl.NewUrl` |
 | `CloneNotSupportedException` | `NotSupportedException` |
 | `Error` subclasses | not caught (Java `catch (Exception e)` doesn't catch `Error`; C# `catch (Exception)` catches more, which is acceptable) |
 | `catch (VirtualMachineError e) { throw e; }` / `catch (ThreadDeath e) { throw e; }` before a catch-all | `catch (OutOfMemoryException e)` / `catch (System.Threading.ThreadAbortException e)`, rethrown (a .NET stack overflow cannot be caught) |
@@ -343,7 +345,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `java.util.Properties` | Compat `JavaProperties` (a `Hashtable` with `GetProperty`/`SetProperty`/`Load`; `Load(Stream)` reads ISO-8859-1, as Java). Mapped in the hand-fix scripts, not by the converter (`Properties` is also a common property name) |
 | `StringBuffer.delete(start, end)` | `sb.Delete(start, end)` (Compat extension; `end` may be past the length, as in Java) |
 | setting a value while iterating a map's keys (legal in Java) | .NET throws (the enumerator is invalidated): iterate a copy, `new ArrayList(table.Keys)`, with a `PORT` note |
-| `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
+| `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET** (and .NET Core string hashes vary per process). Where order reaches output (messages, serialization, test asserts), construct the map as Compat `JavaHashMap` (a `Hashtable` that enumerates in Java `HashMap` order; a Java `HashSet` becomes its key set) in a hand fix, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
 | `Stack` / `Stack<T>` | `JavaStack` / `JavaStack<T>` (Compat: an `ArrayList`/`List<T>` with `Push`/`Pop`/`Peek`/`Empty`; indexable, index 0 is the bottom, as in Java). Not `System.Collections.Stack`, which enumerates top first and has no indexer |
 | `c.iterator()` | `c.ToIterator()` (Compat, any `IEnumerable`) |
@@ -395,10 +397,13 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   address, `Accept()`) / `JavaSocket` (a `TcpClient`; `InputStream`/`OutputStream` properties), used
   by the socket samples. `new FileInputStream(name)` in the samples → `new FileStream(name,
   FileMode.Open, FileAccess.Read)` (hand fix).
-- `java.net.URL` → `Uri`; `url.openConnection()` → `url.OpenConnection()` returning Compat
+- `java.net.URL` → `Uri`; `new URL(s)` → `JavaUrl.NewUrl(s)` (Compat: an absolute `Uri`, or
+  `MalformedURLException`, an `IOException`, as Java; `new Uri(s)` would throw
+  `UriFormatException`, which Xerces' `catch (IOException)` misses); `url.openConnection()` → `url.OpenConnection()` returning Compat
   `URLConnection` / `HttpURLConnection` (same member names as Java: `InputStream`, `OutputStream`,
   `URL`, `SetRequestProperty`, `SetInstanceFollowRedirects`, `SetRequestMethod`…). `file:` URLs
-  open a `FileStream` (a missing file is a `FileNotFoundException`, as in Java); other schemes use
+  open a `FileStream` (a missing file is a `FileNotFoundException`, as in Java; a directory reads as
+  its sorted entry names, one per line, as Java's `FileURLConnection`); other schemes use
   `WebRequest`, and `URL` reports the redirected address after the input is read. An unknown scheme
   is an `IOException("unknown protocol: …")` (Java: `MalformedURLException`). `url.getProtocol()` /
   `getPath()` / `openStream()` → `GetProtocol()` / `GetPath()` / `OpenStream()` (Compat).

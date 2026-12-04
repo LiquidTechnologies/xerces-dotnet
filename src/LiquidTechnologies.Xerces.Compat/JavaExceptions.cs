@@ -32,4 +32,29 @@ namespace LiquidTechnologies.Xerces.Compat
         {
         }
     }
+
+    /// <summary>
+    /// Java <c>java.net.MalformedURLException</c>: an <see cref="IOException"/>, thrown by
+    /// <see cref="JavaUrl.NewUrl"/> (Java <c>new URL(spec)</c>), so callers that report I/O failures
+    /// also report an unusable URL, as in Java.
+    /// </summary>
+    public class MalformedURLException : IOException
+    {
+        /// <summary>Creates an exception with no detail message.</summary>
+        public MalformedURLException()
+        {
+        }
+
+        /// <summary>Creates an exception with a detail message.</summary>
+        public MalformedURLException(string message)
+            : base(message)
+        {
+        }
+
+        /// <summary>Creates an exception with a detail message and its cause.</summary>
+        public MalformedURLException(string message, Exception cause)
+            : base(message, cause)
+        {
+        }
+    }
 }

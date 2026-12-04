@@ -407,10 +407,10 @@ namespace LiquidTechnologies.Samples.Xni.Parser
             if (stream == null) {
                 string systemId = source.SystemId;
                 try {
-                    Uri url = new Uri(systemId);
+                    Uri url = JavaUrl.NewUrl(systemId);
                     stream = url.OpenStream();
                 }
-                catch (UriFormatException) {
+                catch (MalformedURLException) {
                     stream = new FileStream(systemId, FileMode.Open, FileAccess.Read); // PORT: Java FileInputStream
                 }
                 source.ByteStream = stream;

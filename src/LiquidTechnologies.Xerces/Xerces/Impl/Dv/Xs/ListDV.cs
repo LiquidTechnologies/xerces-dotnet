@@ -69,11 +69,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     int len = data.Length;
                     StringBuilder buf = new StringBuilder();
                     if (len > 0) {
-                        buf.Append(data[0].ToString());
+                        buf.Append(LiquidTechnologies.Xerces.Compat.JavaString.ValueOf(data[0]));
                     }
                     for (int i = 1; i < len; i++) {
                         buf.Append(' ');
-                        buf.Append(data[i].ToString());
+                        buf.Append(LiquidTechnologies.Xerces.Compat.JavaString.ValueOf(data[i]));
                     }
                     canonical = buf.ToString();
                 }

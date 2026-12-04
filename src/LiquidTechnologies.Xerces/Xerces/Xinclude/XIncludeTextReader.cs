@@ -105,7 +105,7 @@ namespace LiquidTechnologies.Xerces.Xinclude
                 else {
                     string expandedSystemId = XMLEntityManager.ExpandSystemId(source.SystemId, source.BaseSystemId, false);
 
-                    Uri url = new Uri(expandedSystemId);
+                    Uri url = JavaUrl.NewUrl(expandedSystemId);
                     URLConnection urlCon = url.OpenConnection();
 
                     // If this is an HTTP connection attach any request properties to the request.

@@ -196,7 +196,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
         private readonly XMLEntityDecl fEntityDecl = new XMLEntityDecl();
 
         /// <summary>Notation declaration hash.</summary>
-        private readonly Hashtable fNDataDeclNotations = new Hashtable();
+        private readonly Hashtable fNDataDeclNotations = new LiquidTechnologies.Xerces.Compat.JavaHashMap(); // PORT: Java HashMap order
 
         /// <summary>DTD element declaration name.</summary>
         private string fDTDElementDeclName = null;
@@ -322,7 +322,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
             if (fValidation) {
 
                 if (fNotationEnumVals == null) {
-                    fNotationEnumVals = new Hashtable();
+                    fNotationEnumVals = new LiquidTechnologies.Xerces.Compat.JavaHashMap(); // PORT: Java HashMap order
                 }
                 fNotationEnumVals.Clear();
 

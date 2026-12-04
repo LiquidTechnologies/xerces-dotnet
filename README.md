@@ -37,6 +37,20 @@ dotnet test Xerces.sln
 
 The libraries target `netstandard2.0`; the tests run on `net48` and `net8.0`.
 
+### W3C conformance suites
+
+`ConformanceTest` compares the port with Xerces-J on the W3C XML Conformance suite
+(`xmlts20130923.tar.gz`) and the XML Schema test suite (`xsts-2007-06-20.tar.gz`), both from
+www.w3.org. Unpack them into one folder (giving `xmlts/xmlconf/xmlconf.xml` and
+`xsts/xmlschema2006-11-06/suite.xml`), then:
+
+```
+set XERCES_CONFORMANCE_DIR=<that folder>
+dotnet test tests/LiquidTechnologies.Xerces.Tests --filter "FullyQualifiedName~ConformanceTest" -- NUnit.Explicit=true
+```
+
+The expected results (`Oracle/Conformance`) come from `tools/oracle/ConformanceOracle.java`.
+
 ## License
 
 Apache License 2.0, as for Apache Xerces-J. See `LICENSE` and `NOTICE`. The W3C DOM interface

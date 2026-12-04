@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         //REVISIT: Should replace with a lighter structure.
         private readonly Hashtable fIdTable = new Hashtable();
 
-        private readonly Hashtable fIdRefTable = new Hashtable();
+        private readonly Hashtable fIdRefTable = new LiquidTechnologies.Xerces.Compat.JavaHashMap(); // PORT: Java HashMap order
 
         private static readonly object fNullValue = new object();
 
@@ -105,19 +105,19 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         /// </summary>
         public virtual Iterator CheckIDRefID()
         {
-            HashSet<object> missingIDs = null;
+            Hashtable missingIDs = null; // PORT: a Java HashSet, in its order
             Iterator iter = fIdRefTable.Keys.ToIterator();
             string key;
             while (iter.HasNext()) {
                 key = (string) iter.Next();
                 if (!fIdTable.ContainsKey(key)) {
                     if (missingIDs == null) {
-                        missingIDs = new HashSet<object>();
+                        missingIDs = new LiquidTechnologies.Xerces.Compat.JavaHashMap();
                     }
-                    missingIDs.Add(key);
+                    missingIDs[key] = key;
                 }
             }
-            return (missingIDs != null) ? missingIDs.ToIterator() : null;
+            return (missingIDs != null) ? missingIDs.Keys.ToIterator() : null;
         }
 
         public virtual void Reset()
