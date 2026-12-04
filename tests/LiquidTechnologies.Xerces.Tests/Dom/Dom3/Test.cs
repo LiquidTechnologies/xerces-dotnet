@@ -31,7 +31,7 @@ using LiquidTechnologies.Xerces.Xs;
 namespace LiquidTechnologies.Xerces.Tests.Dom.Dom3
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
+    [NonParallelizable] // PORT: sets the DOMImplementationRegistry system property
     public class Test :DOMErrorHandler, LSResourceResolver
     {
         private int errorCount = 0;
@@ -42,13 +42,10 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Dom3
 
         private string originalDOMImplementationRegistry;
 
-        private string savedConfiguration;
-
         [SetUp]
 
         public void SetUp()
         {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
             originalDOMImplementationRegistry = JavaSystem.GetProperty(DOMImplementationRegistry.PROPERTY);
             JavaSystem.SetProperty(DOMImplementationRegistry.PROPERTY,
                 "org.apache.xerces.dom.DOMImplementationSourceImpl org.apache.xerces.dom.DOMXSImplementationSourceImpl");
@@ -67,7 +64,6 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Dom3
             } else {
                 JavaSystem.SetProperty(DOMImplementationRegistry.PROPERTY, originalDOMImplementationRegistry);
             }
-            DefaultParserConfiguration.Restore(savedConfiguration);
         }
 
         [Test]

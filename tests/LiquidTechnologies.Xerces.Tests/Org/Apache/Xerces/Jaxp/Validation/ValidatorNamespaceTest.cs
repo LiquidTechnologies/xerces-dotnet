@@ -32,23 +32,8 @@ using LiquidTechnologies.Xerces.Jaxp.Validation;
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Jaxp.Validation
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class ValidatorNamespaceTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         private static readonly string SCHEMA = "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'"
             + " targetNamespace='urn:inventory' elementFormDefault='qualified'>"
             + "<xs:element name='inventory'><xs:complexType><xs:sequence>"

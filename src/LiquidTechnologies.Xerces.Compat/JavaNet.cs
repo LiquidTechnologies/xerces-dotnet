@@ -24,6 +24,13 @@ namespace LiquidTechnologies.Xerces.Compat
             return new URLConnection(url);
         }
 
+        /// <summary>Java <c>URL.openStream()</c>: <c>openConnection().getInputStream()</c>.</summary>
+        /// <exception cref="IOException">if the resource cannot be opened.</exception>
+        public static Stream OpenStream(this Uri url)
+        {
+            return OpenConnection(url).InputStream;
+        }
+
         /// <summary>Java <c>URL.getProtocol()</c>: the scheme.</summary>
         public static string GetProtocol(this Uri url)
         {
@@ -46,6 +53,7 @@ namespace LiquidTechnologies.Xerces.Compat
         private Uri url;
         private WebRequest request;
         private Stream input;
+        private string contentType;
 
         /// <summary>A connection to the given URL (Java <c>URL.openConnection()</c>).</summary>
         public URLConnection(Uri url)
@@ -126,9 +134,67 @@ namespace LiquidTechnologies.Xerces.Compat
                         throw new IOException(e.Message, e);
                     }
                     url = response.ResponseUri ?? url;
+                    contentType = response.ContentType;
                     input = response.GetResponseStream();
                 }
                 return input;
+            }
+        }
+
+        /// <summary>
+        /// Java <c>getContentType()</c>. For a <c>file:</c> URL it is guessed from the file name, as
+        /// Java's file connection does (<c>application/xml</c> for .xml, <c>text/plain</c> for .txt,
+        /// <c>content/unknown</c> when not known); otherwise it is the response's Content-Type header
+        /// (the request is made if it has not been), or null.
+        /// </summary>
+        public virtual string ContentType
+        {
+            get
+            {
+                if (url.IsFile)
+                {
+                    return GuessContentTypeFromName(url.LocalPath);
+                }
+                if (input == null)
+                {
+                    try
+                    {
+                        _ = InputStream;
+                    }
+                    catch (IOException)
+                    {
+                        return null;
+                    }
+                }
+                return string.IsNullOrEmpty(contentType) ? null : contentType;
+            }
+        }
+
+        /// <summary>
+        /// The content type for a file name, from the extension (a subset of the JDK's
+        /// <c>content-types.properties</c>); <c>content/unknown</c> when not known.
+        /// </summary>
+        public static string GuessContentTypeFromName(string fname)
+        {
+            if (Directory.Exists(fname))
+            {
+                return "text/plain"; // Java lists a directory as text
+            }
+            string ext = Path.GetExtension(fname ?? string.Empty).TrimStart('.').ToLowerInvariant();
+            switch (ext)
+            {
+                case "xml": return "application/xml";
+                case "txt": case "text": case "java": case "c": case "cc": case "c++": case "h": case "pl": return "text/plain";
+                case "htm": case "html": return "text/html";
+                case "css": return "text/css";
+                case "js": return "text/javascript";
+                case "json": return "application/json";
+                case "gif": return "image/gif";
+                case "jpg": case "jpeg": case "jpe": return "image/jpeg";
+                case "png": return "image/png";
+                case "pdf": return "application/pdf";
+                case "zip": return "application/zip";
+                default: return "content/unknown";
             }
         }
 

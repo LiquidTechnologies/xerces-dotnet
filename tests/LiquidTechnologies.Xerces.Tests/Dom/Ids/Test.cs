@@ -32,23 +32,8 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Ids
     /// This test takes as input input.xml file
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class Test
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         //
         // Constants
         //

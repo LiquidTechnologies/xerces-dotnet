@@ -434,6 +434,33 @@ and net8.0.
 `xinclude`, `xpointer`. Tests: `tests/xinclude` (byte-for-byte expected outputs, so line-ending
 handling matters on Windows). `XMLCatalogResolver` is out of scope.
 
+**Status: done.** 21 files (`ClaudeWork/tools/phase8.txt`): `xinclude` (6), `xpointer` (7), the
+configurations built on XInclude (`XIncludeAwareParserConfiguration`, `XIncludeParserConfiguration`,
+`XPointerParserConfiguration`, `SecurityConfiguration`, `SecureProcessingConfiguration`,
+`XMLGrammarCachingConfiguration`, `SoftReferenceSymbolTableConfiguration`) and
+`XML11NamespaceBinder`. The per-package `ObjectFactory`/`SecuritySupport` copies of `dom`,
+`xinclude` and `xml.serialize` are covered by the shared hand-written one, which gained the file
+helpers `SecureProcessingConfiguration` uses. `new SAXParser()`/`new DOMParser()` and the JAXP
+factories now get Java's default `XIncludeAwareParserConfiguration`: the tests' per-fixture
+`XML11Configuration` workaround (20 fixtures, the `DefaultParserConfiguration` helper) is removed, and
+the samples no longer need `-D…XMLParserConfiguration`. Converter additions (`phase8/patch_*.py`):
+`File.separator`, `FilterInputStream`/`FilterReader`/`BufferedInputStream`, `super.read()` in a
+stream subclass, `System.getSecurityManager()`, `Boolean.valueOf`; `fix_compile.py` picks the right
+overload for CS0122. Hand fixes: the two anonymous XPointer `Scanner` subclasses (`p8_anon.py`),
+and in `p8_fix1.py` `java.util.Properties`, `VirtualMachineError`/`ThreadDeath`, the text reader's byte
+buffers, `InputStreamReader` and end-of-input loop, the `return` in a `finally` block, and a
+`catch` block that reported a fatal error: on .NET that overflowed the stack at the 100-level include
+limit, so the error is now reported after the `try` statement. Compat gained `JavaFilterInputStream`,
+`JavaBufferedInputStream`, `JavaFilterReader`, `JavaProperties` (the resource-bundle parser is now
+`PropertiesParser`), `URLConnection.ContentType`, `OpenStream`, `GetSecurityManager`,
+`JavaBoolean.ValueOf` and `StringBuilder.Delete`. Sample `xni.Writer` is ported now (the XInclude
+tests drive it; the other xni samples are Phase 9). Tests ported: `xinclude.Test` (41 files),
+`MalformedXPointerTest`, `XIncludeCycleTest`, `XPointerIncludeCycleTest` and `XIncludeDepthTest`, 51 tests
+as in the Java baseline; `JAXPSecureProcessingTest` (38, deferred from Phase 7) runs and passes. The
+sample oracle gained `SaxTracerXInclude` (50 files, identical to Xerces-J). Still skipped: the StAX
+case of `ValidatorDoctypeTest` (Phase 10) and `SurrogatePairLengthTest` in the shared run (passes
+alone). The build has 0 warnings; 1537 tests pass (2 skipped) on net48 and net8.0.
+
 ### Phase 9 — Remaining samples
 The remaining samples and the thread stress test (`thread.Test`). HTML/WML DOM, `dom3.as` and
 `XMLCatalogResolver` are out of scope (see §8).

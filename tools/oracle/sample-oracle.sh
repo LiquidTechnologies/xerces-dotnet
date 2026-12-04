@@ -10,6 +10,7 @@
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomWriter
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomWriterCanonical
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriter
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/SaxTracerXInclude
 #
 # The listed files (paths relative to tests/LiquidTechnologies.Xerces.Tests/TestFiles, the Java layout)
 # are parsed from TestFiles itself, so Java reads exactly the bytes the .NET test reads (a Xerces-J
@@ -22,6 +23,8 @@
 #   - the file: URI of the TestFiles folder is written as file:///ROOT/
 #   - the sample's 'error: Parse error occurred - <message>' line and the stack trace after it (an
 #     I/O failure; message and trace are platform text) are written as 'error: Parse error occurred'
+#   - an XInclude resource error whose reason is the platform's file-not-found text is written as
+#     'Reason: <file not found>'
 # Output is UTF-8 so that every character survives (the console code page would not).
 set -e
 XJ="$(cd "$1" && (pwd -W 2>/dev/null || pwd))"
@@ -35,7 +38,8 @@ cd "$(dirname "$0")/../../tests/LiquidTechnologies.Xerces.Tests/TestFiles"
 ROOT="file:///$(pwd -W 2>/dev/null || pwd)/"
 ROOT="${ROOT/file:\/\/\/\//file:///}"
 ERR="$(mktemp)"
-norm() { tr -d '\r' | sed -e 's/^setDocumentLocator(locator=.*)$/setDocumentLocator(locator=*)/' -e "s|$ROOT|file:///ROOT/|g"; }
+norm() { tr -d '\r' | sed -e 's/^setDocumentLocator(locator=.*)$/setDocumentLocator(locator=*)/' -e "s|$ROOT|file:///ROOT/|g" \
+    -e 's/\(Reason: \).*\(cannot find the\|No such file\|Could not find\).*$/\1<file not found>/'; }
 for f in $(tr -d '\r' < "$OUT/files.txt"); do
   dst="$OUT/$(echo "$f" | tr '/' '_').txt"
   java -cp "$CP" -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 \

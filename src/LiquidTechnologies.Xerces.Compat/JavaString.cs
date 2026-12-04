@@ -27,6 +27,24 @@ namespace LiquidTechnologies.Xerces.Compat
     /// </summary>
     public static class JavaStringExtensions
     {
+        /// <summary>
+        /// Java <c>StringBuffer.delete(start, end)</c>: removes the characters from start up to
+        /// (not including) end, which may be past the length.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">if start is negative, past the length or greater than end.</exception>
+        public static System.Text.StringBuilder Delete(this System.Text.StringBuilder sb, int start, int end)
+        {
+            if (end > sb.Length)
+            {
+                end = sb.Length;
+            }
+            if (start < 0 || start > end)
+            {
+                throw new ArgumentOutOfRangeException(nameof(start));
+            }
+            return sb.Remove(start, end - start);
+        }
+
         /// <summary>Java <c>String.codePointAt(index)</c>.</summary>
         public static int CodePointAt(this string s, int index)
         {

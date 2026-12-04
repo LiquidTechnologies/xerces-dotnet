@@ -27,7 +27,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema
 {
     /// <summary>Test Schema processing</summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class Test
     {
         // feature ids
@@ -48,20 +47,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema
 
         // Default data source location
         protected internal const string SOURCE_LOC_ID = "./tests/schema/";
-
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
 
         [Test]
 

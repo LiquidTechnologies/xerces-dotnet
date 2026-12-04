@@ -1,0 +1,14 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="",uri="http://www.schemaTest.org/xinclude-test")
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startPrefixMapping(prefix="xsi",uri="http://www.w3.org/2001/XMLSchema-instance")
+ startElement(uri="http://www.schemaTest.org/xinclude-test",localName="x",qname="x",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="schemaLocation",qname="xsi:schemaLocation",type="CDATA",value="http://www.schemaTest.org/xinclude-test tests.xsd"},{uri="http://www.w3.org/XML/1998/namespace",localName="base",qname="xml:base",type="CDATA",value="../"}})
+  characters(text="\n   ")
+  comment(text=" using xml:base on both parent element to move to wrong directory ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+#stderr
+[Warning] test39.xml:10:45: Include operation failed, reverting to fallback. Resource error reading file as XML (href='../included/elem.xml'). Reason: <file not found>
+[Fatal Error] test39.xml:10:45: An 'include' failed, and no 'fallback' element was found.

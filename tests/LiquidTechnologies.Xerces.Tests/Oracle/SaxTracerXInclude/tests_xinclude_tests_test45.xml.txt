@@ -1,0 +1,12 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="",localName="x",qname="x",attributes={})
+  characters(text="\n   ")
+  comment(text=" Tests that an invalid control character in element() scheme data is rejected ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+#stderr
+[Warning] test45.xml:6:44: Include operation failed, reverting to fallback. Resource error reading file as XML (href='../included/elem.xml'). Reason: InvalidElementSchemeXPointer: The Element Scheme XPointer expression 'a' is invalid.
+[Fatal Error] test45.xml:6:44: An 'include' failed, and no 'fallback' element was found.

@@ -31,26 +31,11 @@ using LiquidTechnologies.Xerces.Util;
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Dtd
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class CachedDTDEntityTest
     {
         private const string DTD = "<!ELEMENT root (#PCDATA)><!ENTITY sample \"123\">";
         private const string XML =
             "<?xml version=\"1.0\"?><!DOCTYPE root SYSTEM \"root.dtd\"><root>&sample;</root>";
-
-        private string savedConfiguration;
-
-        [SetUp]
-        public void SetUp()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Dtd);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
 
         [Test]
         public void TestInternalEntityResolvedWithCachedDTD()

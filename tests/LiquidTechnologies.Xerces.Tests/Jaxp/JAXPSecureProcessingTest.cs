@@ -36,7 +36,6 @@ namespace LiquidTechnologies.Xerces.Tests.Jaxp
     /// <summary>Tests for JAXP secure processing features.</summary>
     [TestFixture]
     [NonParallelizable] // PORT: sets system properties and the culture
-    [Ignore("Phase 8: selects SecureProcessingConfiguration, which is built on XIncludeAwareParserConfiguration")]
     public class JAXPSecureProcessingTest
     {
         private const string ENTITY_EXPANSION_LIMIT_PROPERTY_NAME = "jdk.xml.entityExpansionLimit";

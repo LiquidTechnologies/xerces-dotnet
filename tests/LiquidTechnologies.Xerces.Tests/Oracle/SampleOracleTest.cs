@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using LiquidTechnologies.Xerces.Compat;
 using NUnit.Framework;
 
@@ -26,7 +27,8 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
 
         /// <summary>The oracle folders under Oracle/.</summary>
         private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating", "DomWriter", "DomWriterCanonical",
-                                                     "SaxTracerSchema", "DomWriterSchema", "JaxpTypeInfoWriter" };
+                                                     "SaxTracerSchema", "DomWriterSchema", "JaxpTypeInfoWriter",
+                                                     "SaxTracerXInclude" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)
@@ -171,9 +173,12 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
             return end < 0 ? null : line.Substring(0, end + 2);
         }
 
+        /// <summary>An XInclude resource error's reason when it is the platform's file-not-found text.</summary>
+        private static readonly Regex FileNotFoundReason = new Regex(@"(Reason: ).*(cannot find the|No such file|Could not find).*$");
+
         /// <summary>
         /// The oracle script's normalizations: no CR (LF lines), file:///ROOT/ (unless root is null),
-        /// no locator hash code.
+        /// no locator hash code, an XInclude file-not-found reason as "Reason: &lt;file not found&gt;".
         /// </summary>
         private static List<string> Lines(string text, string root)
         {
@@ -187,6 +192,7 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
                 .ToString()
                 .Split('\n')
                 .Select(l => l.StartsWith("setDocumentLocator(locator=", StringComparison.Ordinal) ? "setDocumentLocator(locator=*)" : l)
+                .Select(l => FileNotFoundReason.Replace(l, "$1<file not found>"))
                 .ToList();
             if (lines.Count > 0 && lines[lines.Count - 1].Length == 0)
             {

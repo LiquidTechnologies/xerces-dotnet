@@ -31,23 +31,8 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Util
 {
     /// <summary>Tests <see cref="DOMUtil.CopyInto(Node,">Node)</see>.</summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class DOMUtilTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [Test]
         public void TestCopyFirstChildWithoutChildren()
         {

@@ -41,23 +41,8 @@ namespace LiquidTechnologies.Xerces.Tests.Jaxp
     ///  feature is set to false.
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class JAXPSpecTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         /// <summary>
         /// Schema Language property should be ignored if
         /// validation feature is set to false

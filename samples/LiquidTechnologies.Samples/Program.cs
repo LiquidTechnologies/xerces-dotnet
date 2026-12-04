@@ -27,6 +27,7 @@ namespace LiquidTechnologies.Samples
             { "jaxp.ParserAPIUsage", Jaxp.ParserAPIUsage.Main },
             { "jaxp.SourceValidator", Jaxp.SourceValidator.Main },
             { "jaxp.TypeInfoWriter", Jaxp.TypeInfoWriter.Main },
+            { "xni.Writer", Xni.Writer.Main },
         };
 
         static Program()

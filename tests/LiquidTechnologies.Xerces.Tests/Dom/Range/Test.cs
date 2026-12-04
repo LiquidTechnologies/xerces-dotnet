@@ -41,11 +41,8 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Range
     /// corner cases.
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class Test
     {
-        private string savedConfiguration;
-
         internal static readonly bool DEBUG = false;
 
         internal static readonly string[] tests = {
@@ -128,17 +125,10 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Range
 
         private DOMParser parser;
 
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [SetUp]
 
         public void SetUp()
         {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
             parser = new DOMParser();
         }
 

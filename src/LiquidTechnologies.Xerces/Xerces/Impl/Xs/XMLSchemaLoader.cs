@@ -829,7 +829,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 string escapedURI = FilePathToURI.Filepath2URI(file.FullName);
                 Stream @is = null;
                 try {
-                    @is = new BufferedStream(file.OpenRead()); // PORT: Java BufferedInputStream(FileInputStream)
+                    @is = new JavaBufferedInputStream(file.OpenRead()); // PORT: Java FileInputStream
                 }
                 catch (FileNotFoundException) {
                     fErrorReporter.ReportError(XSMessageFormatter.SCHEMA_DOMAIN,

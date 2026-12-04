@@ -29,17 +29,8 @@ namespace LiquidTechnologies.Xerces.Tests.Jaxp
 {
     /// <summary>Test JAXP 1.2 specific features</summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class JAXP12Tests
     {
-        private string savedConfiguration;
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         protected internal DocumentBuilderFactory dbf;
 
         protected internal DocumentBuilder db;
@@ -108,7 +99,6 @@ namespace LiquidTechnologies.Xerces.Tests.Jaxp
         [SetUp]
         public void SetUp()
         {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
             dbf = DocumentBuilderFactory.NewInstance();
             db = dbf.NewDocumentBuilder();  // non-namespaceAware version
             dbf.IsNamespaceAware = true;

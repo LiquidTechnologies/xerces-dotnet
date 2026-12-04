@@ -259,13 +259,13 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <summary>Reads a bundle from a stream.</summary>
         public PropertyResourceBundle(Stream stream)
         {
-            lookup = JavaProperties.Load(stream);
+            lookup = PropertiesParser.Load(stream);
         }
 
         /// <summary>Reads a bundle from a reader.</summary>
         public PropertyResourceBundle(TextReader reader)
         {
-            lookup = JavaProperties.Load(reader.ReadToEnd());
+            lookup = PropertiesParser.Load(reader.ReadToEnd());
         }
 
         internal PropertyResourceBundle(Dictionary<string, string> lookup)
@@ -287,7 +287,7 @@ namespace LiquidTechnologies.Xerces.Compat
     }
 
     /// <summary>Parser for the Java <c>.properties</c> format (<c>java.util.Properties.load</c>).</summary>
-    public static class JavaProperties
+    public static class PropertiesParser
     {
         /// <summary>Loads properties from a stream (UTF-8, else ISO-8859-1).</summary>
         public static Dictionary<string, string> Load(Stream stream)

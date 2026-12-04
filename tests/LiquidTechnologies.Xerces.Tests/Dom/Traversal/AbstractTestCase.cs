@@ -27,27 +27,16 @@ using LiquidTechnologies.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.Xerces.Tests.Dom.Traversal
 {
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public abstract class AbstractTestCase
     {
         private DocumentBuilder fDocumentBuilder;
 
-        private string savedConfiguration;
-
         [SetUp]
         public virtual void SetUp()
         {
-            // PORT: DocumentBuilderFactory's DOMParser names XIncludeAwareParserConfiguration (Phase 8)
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
             DocumentBuilderFactory dbf = DocumentBuilderFactory.NewInstance();
             dbf.IsNamespaceAware = true;
             fDocumentBuilder = dbf.NewDocumentBuilder();
-        }
-
-        [TearDown]
-        public virtual void TearDown()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
         }
 
         protected internal ElementTraversal Parse(string input)

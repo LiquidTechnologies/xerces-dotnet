@@ -157,6 +157,12 @@ namespace LiquidTechnologies.Xerces.Compat
             return fNanoBase + (long)(fNanoClock.ElapsedTicks * (1.0e9 / Stopwatch.Frequency));
         }
 
+        /// <summary>Java <c>System.getSecurityManager()</c>: always null (.NET has no Java security manager).</summary>
+        public static object GetSecurityManager()
+        {
+            return null;
+        }
+
         /// <summary>The identity hash code of an object (<c>System.identityHashCode</c>).</summary>
         public static int IdentityHashCode(object o)
         {
@@ -172,6 +178,18 @@ namespace LiquidTechnologies.Xerces.Compat
         {
             string v = name == null || name.Length == 0 ? null : JavaSystem.GetProperty(name);
             return v != null && string.Equals(v, "true", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Java <c>Boolean.valueOf(s)</c>: whether s is "true" (any case); Java <c>Boolean</c> is <c>bool?</c>.</summary>
+        public static bool? ValueOf(string s)
+        {
+            return s != null && string.Equals(s, "true", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Java <c>Boolean.valueOf(b)</c>.</summary>
+        public static bool? ValueOf(bool b)
+        {
+            return b;
         }
     }
 

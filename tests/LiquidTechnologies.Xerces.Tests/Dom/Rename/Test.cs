@@ -35,11 +35,8 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Rename
     /// This test takes as input input.xml file
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class Test :UserDataHandler
     {
-        private string savedConfiguration;
-
         //
         // Constants
         //
@@ -71,17 +68,10 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Rename
 
         private Document document;
 
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [SetUp]
 
         public void SetUp()
         {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
             ParserWrapper parser = (ParserWrapper)
                 JavaClass.NewInstance(JavaClass.ForName(DEFAULT_PARSER_NAME));
             parser.SetFeature(NAMESPACES_FEATURE_ID, DEFAULT_NAMESPACES);

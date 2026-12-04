@@ -1,0 +1,13 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="",uri="http://www.schemaTest.org/xinclude-test")
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startPrefixMapping(prefix="xsi",uri="http://www.w3.org/2001/XMLSchema-instance")
+ startElement(uri="http://www.schemaTest.org/xinclude-test",localName="x",qname="x",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="schemaLocation",qname="xsi:schemaLocation",type="CDATA",value="http://www.schemaTest.org/xinclude-test tests.xsd"}})
+  characters(text="\n   ")
+  comment(text=" tests that values for parse other than \"xml\" or \"text\" are invalid ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+#stderr
+[Fatal Error] test07.xml:9:45: Invalid value for 'parse' attribute on 'include' element: 'xxx'.

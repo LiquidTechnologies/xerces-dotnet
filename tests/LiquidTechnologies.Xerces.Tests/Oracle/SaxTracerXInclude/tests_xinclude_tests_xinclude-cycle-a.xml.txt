@@ -1,0 +1,20 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="",localName="root",qname="root",attributes={})
+  characters(text="\n    ")
+  startElement(uri="",localName="title",qname="title",attributes={})
+   characters(text="A")
+  endElement(uri="",localName="title",qname="title")
+  characters(text="\n    ")
+  startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+  startElement(uri="",localName="root",qname="root",attributes={{uri="http://www.w3.org/XML/1998/namespace",localName="base",qname="xml:base",type="CDATA",value="xinclude-cycle-b.xml"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="title",qname="title",attributes={})
+    characters(text="B")
+   endElement(uri="",localName="title",qname="title")
+   characters(text="\n    ")
+#stderr
+[Fatal Error] xinclude-cycle-a.xml:1:1: Recursive include detected.  Document 'file:///ROOT/tests/xinclude/tests/xinclude-cycle-a.xml' was already processed.
+[Fatal Error] xinclude-cycle-b.xml:3:46: Error attempting to parse XML file (href='xinclude-cycle-a.xml').
+[Fatal Error] xinclude-cycle-a.xml:3:46: Error attempting to parse XML file (href='xinclude-cycle-b.xml').

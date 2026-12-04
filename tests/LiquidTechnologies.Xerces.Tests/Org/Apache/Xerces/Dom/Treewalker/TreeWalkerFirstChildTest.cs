@@ -32,23 +32,8 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom.Treewalker
     /// The class generates simple XML document and traverses it.
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class TreeWalkerFirstChildTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [Test]
         public void TestTreeWalkerFirstChild()
         {

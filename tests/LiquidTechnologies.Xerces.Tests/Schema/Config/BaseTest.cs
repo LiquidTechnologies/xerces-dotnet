@@ -37,7 +37,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Config
 {
     using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
 
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public abstract class BaseTest
     {
         protected internal static readonly string ROOT_TYPE = Constants.XERCES_PROPERTY_PREFIX
@@ -80,8 +79,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Config
 
         protected internal abstract string XMLDocument { get; }
 
-        private string savedConfiguration;
-
         protected BaseTest()
         {
             fErrorHandler = new SpecialCaseErrorHandler(RelevantErrorIDs);
@@ -90,9 +87,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Config
         [SetUp]
         public virtual void SetUp()
         {
-            // PORT: DocumentBuilderFactory's DOMParser names XIncludeAwareParserConfiguration (Phase 8)
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
-
             DocumentBuilderFactory docFactory = DocumentBuilderFactory
             .NewInstance();
             docFactory.SetAttribute(DOCUMENT_CLASS_NAME,
@@ -127,7 +121,6 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Config
         [TearDown]
         public virtual void TearDown()
         {
-            DefaultParserConfiguration.Restore(savedConfiguration);
             fValidator = null;
             fDocument = null;
             fRootNode = null;

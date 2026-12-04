@@ -33,23 +33,8 @@ using LiquidTechnologies.Xerces.Dom;
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class DOMNormalizerTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         private readonly List<string> errors = new List<string>();
 
         [Test]

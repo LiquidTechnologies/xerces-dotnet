@@ -30,24 +30,9 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Dtd
     /// Tests that deeply nested DTD content models do not exhaust the stack.
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class DTDContentModelDepthTest
     {
         private const int DEPTH = 5000;
-
-        private string savedConfiguration;
-
-        [SetUp]
-        public void SetUp()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Dtd);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
 
         [Test]
         public void TestDeeplyNestedContentModelDoesNotOverflowStack()

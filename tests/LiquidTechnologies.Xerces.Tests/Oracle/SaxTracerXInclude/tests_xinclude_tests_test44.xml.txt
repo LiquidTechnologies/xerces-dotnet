@@ -1,0 +1,12 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="",localName="x",qname="x",attributes={})
+  characters(text="\n   ")
+  comment(text=" Tests an invalid control character in an xpointer is rejected ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+#stderr
+[Warning] test44.xml:6:45: Include operation failed, reverting to fallback. Resource error reading file as XML (href='../included/elem.xml'). Reason: InvalidXPointerExpression: The XPointer expression 'element(/1)' is invalid.
+[Fatal Error] test44.xml:6:45: An 'include' failed, and no 'fallback' element was found.

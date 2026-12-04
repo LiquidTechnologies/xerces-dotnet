@@ -30,23 +30,8 @@ using LiquidTechnologies.Xerces.Parsers;
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Parsers
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class CDATABufferingTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [Test]
         public void TestCdataChunksAreBuffered()
         {

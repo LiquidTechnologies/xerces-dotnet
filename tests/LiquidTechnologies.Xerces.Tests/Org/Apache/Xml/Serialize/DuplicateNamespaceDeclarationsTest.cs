@@ -35,23 +35,8 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xml.Serialize
     /// serialized. Otherwise the output is not namespace well-formed.
     /// </summary>
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class DuplicateNamespaceDeclarationsTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11);
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         private static readonly string XMLNS_URI = "http://www.w3.org/2000/xmlns/";
 
         private static readonly string URL_URI = "http://url";

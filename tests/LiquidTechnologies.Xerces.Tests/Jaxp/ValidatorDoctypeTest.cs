@@ -38,23 +38,8 @@ using LiquidTechnologies.Xerces.Parsers;
 namespace LiquidTechnologies.Xerces.Tests.Jaxp
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class ValidatorDoctypeTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         private static readonly string DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
 
         private static readonly string SCHEMA = "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>"

@@ -1,0 +1,6 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="note",qname="note",attributes={})
+  characters(text="nested content")
+ endElement(uri="",localName="note",qname="note")
+endDocument()

@@ -1,0 +1,12 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="",localName="x",qname="x",attributes={})
+  characters(text="\n   ")
+  comment(text=" Tests an unbalanced open parenthesis in an xpointer is rejected ")
+  characters(text="\n   ")
+  comment(text=" EXPECT FAILURE ")
+  characters(text="\n   ")
+#stderr
+[Warning] test42.xml:6:41: Include operation failed, reverting to fallback. Resource error reading file as XML (href='../included/elem.xml'). Reason: InvalidXPointerExpression: The XPointer expression 'element(/1)(' is invalid.
+[Fatal Error] test42.xml:6:41: An 'include' failed, and no 'fallback' element was found.

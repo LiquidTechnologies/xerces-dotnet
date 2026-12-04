@@ -127,7 +127,7 @@ names.
 | `XNIException.fException = this` field initialiser | set in the constructor (converter rule, §3.1); `Cause` is a non-override `virtual` | C# field initialisers cannot use `this` |
 | `SoftReference` / `ReferenceQueue` (`SoftReferenceSymbolTable`) | Compat `SoftReference` holds its value **strongly**; `Clear()` enqueues | a JVM may keep soft references until memory runs out, so this is valid Java behaviour; no GC-driven eviction |
 | anonymous classes (`ErrorHandlerWrapper` `XMLLocator`, `XMLErrorReporter` `ErrorHandler`) | private nested classes (`SAXExceptionLocator`, `SAXErrorHandlerProxy`) | C# has no anonymous classes |
-| `parsers.ObjectFactory`/`SecuritySupport`, `impl.dv.ObjectFactory`/`SecuritySupport` (one copy per package) | one shared internal hand-written copy in `LiquidTechnologies.Xerces` (`Xerces/ObjectFactory.cs`): system property, then the fallback class | class loaders, `xerces.properties` and `META-INF/services` are dropped (§4.5) |
+| `parsers.ObjectFactory`/`SecuritySupport`, `impl.dv.ObjectFactory`/`SecuritySupport` (one copy per package; also `dom`, `xinclude`, `xml.serialize`) | one shared internal hand-written copy in `LiquidTechnologies.Xerces` (`Xerces/ObjectFactory.cs`): system property, then the fallback class; `SecuritySupport` also has the file helpers `SecureProcessingConfiguration` uses (`GetFileExists`, `GetLastModified`, `GetFileInputStream`) | class loaders, `xerces.properties` and `META-INF/services` are dropped (§4.5) |
 | `XMLDTDDescription.setPossibleRoots(Vector)` | removed; `SetPossibleRoots(ArrayList)` remains | `Vector` and `ArrayList` both map to `ArrayList` |
 | `DTDGrammar.endDTD` local `ArrayList<String> elements` | raw `ArrayList` | passed to `setPossibleRoots(ArrayList)` |
 | `XMLEntityManager` `GET_USER_DIR_SYSTEM_PROPERTY` (`PrivilegedAction`) | `JavaSystem.GetProperty("user.dir")` called directly | no security manager (§4.5) |
@@ -218,6 +218,8 @@ allowed.
 | `assert` | `Debug.Assert` |
 | `throws` clauses | drop (keep them as `<exception>` doc tags) |
 | `try`-with-resources | `using` |
+| `return` in a `finally` block (CS0157) | set a flag in the `finally` block and return after the `try` statement, with a `PORT` note (`XIncludeHandler`) |
+| a `catch` block that throws (or calls a method that reports a fatal error) in code that recurses deeply | record the failure and throw after the `try` statement, with a `PORT` note. .NET runs a `catch` block on top of the stack of the exception it handles, so a throw from it at each level of a 100-deep XInclude chain overflows the stack (Java unwinds first) |
 | `catch (A \| B e)` | `catch (Exception e) when (e is A \|\| e is B)`; plain `catch (Exception e)` when one of them is `Exception`, `RuntimeException`, `Error` or `Throwable` |
 | catch order | .NET hierarchies differ: `MissingMethodException` derives from `MemberAccessException` (Java's `InstantiationException`/`IllegalAccessException` are siblings), so order the `catch` blocks derived-first (CS0160) |
 | integer overflow | unchecked, same as Java (never enable `CheckForOverflowUnderflow`) |
@@ -246,6 +248,7 @@ allowed.
 | `MalformedURLException` | `UriFormatException` |
 | `CloneNotSupportedException` | `NotSupportedException` |
 | `Error` subclasses | not caught (Java `catch (Exception e)` doesn't catch `Error`; C# `catch (Exception)` catches more, which is acceptable) |
+| `catch (VirtualMachineError e) { throw e; }` / `catch (ThreadDeath e) { throw e; }` before a catch-all | `catch (OutOfMemoryException e)` / `catch (System.Threading.ThreadAbortException e)`, rethrown (a .NET stack overflow cannot be caught) |
 | Xerces/API exceptions (`SAXException`, `SAXParseException`, `DOMException`, `XNIException`, `LSException`, …) | ported 1:1 as classes deriving from `Exception` (Java checked → C# unchecked) |
 | `e.getMessage()` / `getCause()` / `initCause()` | `Message` / `InnerException` / pass to constructor (add a ctor overload if needed) |
 | `super.getMessage() == null` tests | **`Exception.Message` is never null in .NET** (it falls back to "Exception of type … was thrown."). Store the constructor's message in a field and test that instead (`SAXException`, both `FactoryConfigurationError`s). Java exceptions created without a message keep `Message == null` |
@@ -331,6 +334,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | raw `Hashtable` `put`/`remove` whose result is used | `table.JavaPut(k, v)` / `table.JavaRemove(k)` (Compat; return the old value, as in Java) |
 | `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys. A raw `new TreeMap(comparator)` → `new SortedList(JavaCollections.ToComparer(comparator))` |
 | `Collections.EMPTY_LIST` / `EMPTY_MAP` | `JavaCollections.EMPTY_LIST` / `EMPTY_MAP` (Compat, read-only) |
+| `java.util.Properties` | Compat `JavaProperties` (a `Hashtable` with `GetProperty`/`SetProperty`/`Load`; `Load(Stream)` reads ISO-8859-1, as Java). Mapped in the hand-fix scripts, not by the converter (`Properties` is also a common property name) |
+| `StringBuffer.delete(start, end)` | `sb.Delete(start, end)` (Compat extension; `end` may be past the length, as in Java) |
 | setting a value while iterating a map's keys (legal in Java) | .NET throws (the enumerator is invalidated): iterate a copy, `new ArrayList(table.Keys)`, with a `PORT` note |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
@@ -368,13 +373,21 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   (`b < 0`, `b1 >= byte0`) is rewritten as `b >= 0x80` in the hand-fix scripts, with a `PORT` note.
 - `mark`/`reset`/`markSupported` don't exist on .NET streams. Port Xerces'
   `RewindableInputStream` as is; anywhere else, wrap in `MarkableStream` (Compat).
+- `FilterInputStream` / `FilterReader` subclasses extend Compat `JavaFilterInputStream` /
+  `JavaFilterReader` (every call forwarded to the protected `@in`, as Java's do); in a stream
+  subclass `super.read()` is `base.ReadByte()` (converter). `BufferedInputStream` → Compat
+  `JavaBufferedInputStream` (Java's buffer with mark/reset over any stream). `new InputStreamReader(s,
+  javaName)` → `JavaCharset.NewInputStreamReader(s, ianaName)` (hand fix).
 - `java.net.URL` → `Uri`; `url.openConnection()` → `url.OpenConnection()` returning Compat
   `URLConnection` / `HttpURLConnection` (same member names as Java: `InputStream`, `OutputStream`,
   `URL`, `SetRequestProperty`, `SetInstanceFollowRedirects`, `SetRequestMethod`…). `file:` URLs
   open a `FileStream` (a missing file is a `FileNotFoundException`, as in Java); other schemes use
   `WebRequest`, and `URL` reports the redirected address after the input is read. An unknown scheme
   is an `IOException("unknown protocol: …")` (Java: `MalformedURLException`). `url.getProtocol()` /
-  `getPath()` → `GetProtocol()` / `GetPath()` (Compat). Path/URI resolution uses Xerces' own
+  `getPath()` / `openStream()` → `GetProtocol()` / `GetPath()` / `OpenStream()` (Compat).
+  `URLConnection.ContentType` guesses a `file:` URL's type from its extension as Java's file
+  connection does (`application/xml`, `text/plain`, `content/unknown`): XInclude's `parse="text"`
+  picks the encoding from it. Path/URI resolution uses Xerces' own
   `util.URI` class (ported), **not** `System.Uri`.
 - In any namespace under `LiquidTechnologies.Apis.Javax.Xml`, write `System.IO.Stream`: plain
   `Stream` resolves to the namespace `Javax.Xml.Stream`. In `Javax.Xml.Stream`, the StAX event
@@ -385,7 +398,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `FilePathToURI.Filepath2URI` (ported, shared internal copy) makes the `file:` URI.
 - `File` → `System.IO.File`/`Path`/`FileInfo` (`exists()` → `Exists`, `getParentFile()` →
   `Directory`, `mkdirs()` → `Create()`, `File.separatorChar` → `Path.DirectorySeparatorChar`,
-  `new FileOutputStream(f)` → `new FileStream(f.FullName, FileMode.Create, FileAccess.Write)`).
+  `new FileOutputStream(f)` → `new FileStream(f.FullName, FileMode.Create, FileAccess.Write)`,
+  `File.separator` → `Path.DirectorySeparatorChar`, a `FileInputStream` local → `FileStream`).
 - `System.out` / `System.err` → `Console.Out` / `Console.Error`. Where Java passes `System.out` as
   an `OutputStream`, use `JavaSystem.Out` (Compat: standard output, replaced with
   `JavaSystem.SetOut(stream)` as Java's `System.setOut`, so tests can capture `dom.Writer`).
@@ -403,9 +417,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 |---|---|
 | `System.getProperty` / `setProperty` / `clearProperty` | `JavaSystem.GetProperty` / `SetProperty` / `ClearProperty` (Compat: process-wide dictionary, seeded with Java's standard keys like `line.separator`, `user.dir`, `file.separator`). Keeps the secure-processing tests 1:1 |
 | `System.currentTimeMillis` / `nanoTime` | `JavaSystem.CurrentTimeMillis` / `NanoTime` |
+| `System.getSecurityManager()` | `JavaSystem.GetSecurityManager()`: always null (no Java security manager) |
+| `Boolean.valueOf(s)` | `JavaBoolean.ValueOf(s)` (Compat; `bool?`, true for "true" in any case) |
 | `Class.forName(name)` / `c.newInstance()` / `ObjectFactory` | `JavaClass.ForName(name)` / `JavaClass.NewInstance(c)` (Compat; the converter and `fix_compile.py` emit both; `NewInstance` rethrows the constructor's exception, as Java does).
  `X.class.getName()` is the full name: `typeof(X).FullName`, not `Name`. Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
-| `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. `ClassLoader` parameters become `object` and are ignored |
+| `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. `ClassLoader` parameters become `object` and are ignored. `SecureProcessingConfiguration` keeps its `${java.home}/lib/jaxp.properties` lookup, which finds nothing unless the `java.home` system property is set |
 | `ResourceBundle` + `.properties` | `.properties` files copied unchanged to `src/<project>/Resources/`, named by bundle (`org.apache.xerces.impl.msg.XMLMessages.properties`, `…regex.message_fr.properties`) and embedded with `LogicalName="%(Filename)%(Extension)"`. `ResourceBundle.GetBundle(baseName, culture)` (Compat) searches loaded assemblies, follows Java's candidate chain (`_fr_FR` → `_fr` → default locale → root, but no default-locale step when the root locale is asked for) and parses with Java's rules (UTF-8 with ISO-8859-1 fallback, escapes, continuations, `\uXXXX`) |
 | `MessageFormat.format` | `MessageFormat.Format` (Compat). Java quoting (`''`, `'{…}'`), a missing argument stays `{n}`, `null` prints `null`, numbers as `#,##0.###`. Typed placeholders (`{0,number}`) are not supported and throw `ArgumentException` (none in Xerces' bundles) |
 | `Locale` | `CultureInfo`; `Locale.getDefault()` → `CultureInfo.CurrentUICulture` for message lookup only |
@@ -455,7 +471,10 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `suite()` / `TestSuite` | drop |
 | test with `main(String[])` only (smoke/stress programs) | keep `Main` and add a `[Test]` that runs it with the baseline arguments and asserts success |
 | tests that change global state (`JavaSystem` properties) | `[NonParallelizable]`, restoring state in `[TearDown]` (the assembly is not parallel by default; keep it that way) |
-| `new SAXParser()` / `new DOMParser()` (default `XIncludeAwareParserConfiguration`) | until XInclude is ported (Phase 8), `[SetUp]`/`[TearDown]` select its base `XML11Configuration` (`DefaultParserConfiguration.Xml11`; `Dtd` for DTD-only fixtures) with the test helper `DefaultParserConfiguration`, on a `[NonParallelizable]` fixture with a `PORT` note. A fixture with its own `[SetUp]` selects it first thing there: NUnit does not order several `[SetUp]` methods of one class |
+| `new SAXParser()` / `new DOMParser()` / JAXP factories | the default `XIncludeAwareParserConfiguration`, as in Java (Phases 3–7 selected `XML11Configuration` per fixture with a test helper until Phase 8 ported it; that workaround is gone) |
+| JUnit 3 `suite()` that adds one generated test per data file (`xinclude.Test`: `test01`…`test41`) | one `[TestCaseSource]` method whose cases carry the Java names (`SetName("Test01")`) |
+| `FutureTask` on a daemon thread with `get(timeout)` | `Task.Run(...)` and `Wait(timeout)` (thread-pool threads are background threads); the cause is `AggregateException.InnerException` |
+
 | anonymous or local class in a test | private nested class after the method (`// PORT:` note), given the captured locals through its constructor |
 | a new `TestCase` instance per test method (state in field initializers) | NUnit's `[assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]` (`TestSetup.cs`), so the tests keep JUnit's lifecycle |
 | shared abstract test base (`schema/config/BaseTest`, `XercesAbstractTestCase`) | `abstract` class with `virtual` `[SetUp]`/`[TearDown]`; abstract getters become properties that subclasses `override`; JUnit's `(String name)` constructors are dropped |
@@ -527,7 +546,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `CopyInto`; `Keys()`/`Values()`; generic `new List<T>`/`Dictionary` assigned to a raw field;
   outer-member access in inner classes (CS0038/CS0120 → `outer.`); `Read()` with arguments on a
   stream → `ReadByte()`; shadowing locals (CS0136, renamed `name1`); private members used from the
-  outer class (CS0122 → `internal`) and private nested types used by wider members (CS0050–52);
+  outer class (CS0122 → `internal`; among overloads, or a nested type and its constructor, the one
+  whose parameter types match the message) and private nested types used by wider members (CS0050–52);
   switch fall-out/fall-through (CS8070 `break;`, CS0163 `goto case`); unreachable `catch` clauses
   (CS0160, removed with a `PORT` comment); `bool?` compared with `==` (CS0019 →
   `true.Equals(x)`); `List.remove(int)` (CS1503 → `RemoveAt`/`JavaRemoveAt`); `r.P = v` on a type
@@ -561,7 +581,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `DomWriterCanonical` (`dom.Writer` with `XML11Configuration`, plain and `-c`), `SaxTracerSchema`
   and `DomWriterSchema` (`XML11Configuration`, `-v -s -f`: DTD and XML Schema validation with full
   schema checking), `JaxpTypeInfoWriter` (`jaxp.TypeInfoWriter -a data/personal.xsd -i`: the
-  JAXP validator's type information). Normalised: line
+  JAXP validator's type information), `SaxTracerXInclude` (`-xi` with
+  `XIncludeAwareParserConfiguration` over `tests/xinclude/tests`; an XInclude resource error whose
+  reason is the platform's file-not-found text is written as `Reason: <file not found>`). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

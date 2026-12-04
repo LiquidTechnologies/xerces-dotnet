@@ -31,23 +31,8 @@ using LiquidTechnologies.Xml.Serialize;
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xml.Serialize
 {
     [TestFixture]
-    [NonParallelizable] // PORT: sets the default parser configuration (DefaultParserConfiguration)
     public class XMLSerializerTest
     {
-        private string savedConfiguration;
-
-        [SetUp]
-        public void UseConfiguration()
-        {
-            savedConfiguration = DefaultParserConfiguration.Use(DefaultParserConfiguration.Xml11); // PORT: the parsers name XIncludeAwareParserConfiguration (Phase 8)
-        }
-
-        [TearDown]
-        public void RestoreConfiguration()
-        {
-            DefaultParserConfiguration.Restore(savedConfiguration);
-        }
-
         [Test]
         public void TestEmptyAttributeQNameUsesNonemptyPrefixForElementNamespace()
         {
