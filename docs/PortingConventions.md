@@ -161,7 +161,10 @@ names.
 | `Outer.this.x` (non-static inner class) | nested class with a `private readonly Outer outer` field. Every constructor takes `Outer outer` first (a default constructor is added if Java has none); `new Inner(...)` → `new Inner(this, ...)` (or `outer` inside another inner class), `X.this` → `outer`. Unqualified uses of outer members get `outer.` from `fix_compile.py` (CS0038/CS0120). All automatic |
 | field initializer that uses `this`, reads an instance member, or sits in an inner class | moved to the start of every constructor that does not chain to `this(...)` (C# initializers cannot use `this`; Java runs them after the base constructor). Array initializers stay |
 | override of a base member | keeps the base member's access (C# requires it), with a `PORT` comment when it differs from Java. A setter that overrides the setter half of a base property becomes `override T P { set {...} }` |
-| `abstract class` that leaves interface methods unimplemented | declares them `public abstract`; subclasses `override` them |
+| `abstract class` that leaves interface methods unimplemented | declares them `public abstract`; subclasses `override` them. The file gets usings for the types in their signatures (`AbstractXMLSchema` → `XMLGrammarPool`) |
+| package-private class extended by a `public` class of the same package (stax `XMLEventImpl`, `ElementImpl`) | `public`, with a `PORT` note (CS0060: a base class must be at least as accessible as its subclass) |
+| `extends p.q.Name` written package-qualified (`SAXParserImpl extends javax.xml.parsers.SAXParser`, a short name shared with `org.apache.xerces.parsers.SAXParser`) | the base is the qualified type; its members are looked up there for `override` |
+| single-type import of a name that clashes with a `System` type (`javax.xml.stream.events.Attribute`) | an alias using (`using Attribute = <namespace>.Attribute;`), so `Attribute` does not bind to `System.Attribute` |
 | nested type used by a wider member | its access is raised to the widest signature that uses it (CS0050–CS0052) |
 | outer class using a nested class's `private` member (legal in Java) | make that member `internal` |
 | anonymous class | private nested class named after its role (`EntityScannerListener`). Use a lambda only where the target is a .NET delegate |
@@ -189,6 +192,9 @@ allowed.
   one in §2.2.
 - Java classes that use inherited interface constants unqualified get
   `using static <Namespace>.<Name>Constants;`.
+- Where two interfaces share a short name (`javax.xml.namespace.NamespaceContext`, xni
+  `NamespaceContext`), the `using static` is resolved from the file's imports, and added only if
+  that interface declares constants.
 - A constant qualified by a class that inherits it (`XMLDTDDescription.XML_DTD`, from
   `XMLGrammarDescription`) is qualified by the constants class instead
   (`XMLGrammarDescriptionConstants.XML_DTD`; `fix_compile.py`, CS0117).
@@ -212,13 +218,13 @@ allowed.
 | `assert` | `Debug.Assert` |
 | `throws` clauses | drop (keep them as `<exception>` doc tags) |
 | `try`-with-resources | `using` |
-| `catch (A \| B e)` | `catch (Exception e) when (e is A \|\| e is B)` |
+| `catch (A \| B e)` | `catch (Exception e) when (e is A \|\| e is B)`; plain `catch (Exception e)` when one of them is `Exception`, `RuntimeException`, `Error` or `Throwable` |
 | catch order | .NET hierarchies differ: `MissingMethodException` derives from `MemberAccessException` (Java's `InstantiationException`/`IllegalAccessException` are siblings), so order the `catch` blocks derived-first (CS0160) |
 | integer overflow | unchecked, same as Java (never enable `CheckForOverflowUnderflow`) |
 | `(int) doubleValue` | Java saturates and maps NaN → 0; C# does not. Use `JavaMath.ToInt(double)`/`ToLong(double)` (Compat) wherever the value can be out of range or NaN |
 | `byte` (signed) | `sbyte` when sign matters; otherwise `byte` with explicit masking. In stream code, `int b = stream.ReadByte()` is already 0–255 or -1, like Java's `read()` |
 | `char` arithmetic | same, but add explicit `(char)` casts where C# requires them |
-| `long` literal `10L`, float `1.0f`, double `1d` | same suffixes |
+| `long` literal `10L`, float `1.0f`, double `1d` | same suffixes (a lowercase long suffix `10l` → `10L`, CS0078) |
 | octal literal `010` | write as decimal or hex (C# has no octal) |
 | `varargs T...` | `params T[]` |
 | generics with raw types | Use the concrete generic type if obvious; otherwise `object`/non-generic collections |
@@ -244,6 +250,7 @@ allowed.
 | `e.getMessage()` / `getCause()` / `initCause()` | `Message` / `InnerException` / pass to constructor (add a ctor overload if needed) |
 | `super.getMessage() == null` tests | **`Exception.Message` is never null in .NET** (it falls back to "Exception of type … was thrown."). Store the constructor's message in a field and test that instead (`SAXException`, both `FactoryConfigurationError`s). Java exceptions created without a message keep `Message == null` |
 | wrapped exception (`SAXException(Exception)` etc.) | also pass it to `base(message, e)` so `InnerException` is set |
+| `e.addSuppressed(x)` / `e.getSuppressed()` | `e.AddSuppressed(x)` / `e.GetSuppressed()` (Compat extensions; kept in `Exception.Data`) |
 | `e.printStackTrace()` / `printStackTrace(PrintWriter)` | `e.PrintStackTrace()` / `e.PrintStackTrace(writer)` (Compat extensions, write `e.ToString()`). Java's `PrintStream` and `PrintWriter` overloads both map to `TextWriter`: keep one |
 
 ---
@@ -322,7 +329,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | generic `Vector<T>`, `ArrayList<T>`, `List<T>` | `List<T>` (`elementAt(i)`/`get(i)` → `[i]`, `addElement`/`add` → `Add`, `removeElementAt` → `RemoveAt`, `size()` → `Count`, `setSize(n)` → `SetSize` (Compat)). `new X<>()` → `new()` |
 | generic `Hashtable<K,V>`, `HashMap<K,V>`, `Map<K,V>` | `Dictionary<K,V>`. `map.get(k)` → `map.Get(k)` (Compat; `default` if missing), `map.put(k, v)` → `map.Put(k, v)` (Compat; returns the old value), `map.remove(k)` → `map.JavaRemove(k)` |
 | raw `Hashtable` `put`/`remove` whose result is used | `table.JavaPut(k, v)` / `table.JavaRemove(k)` (Compat; return the old value, as in Java) |
-| `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys |
+| `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys. A raw `new TreeMap(comparator)` → `new SortedList(JavaCollections.ToComparer(comparator))` |
+| `Collections.EMPTY_LIST` / `EMPTY_MAP` | `JavaCollections.EMPTY_LIST` / `EMPTY_MAP` (Compat, read-only) |
+| setting a value while iterating a map's keys (legal in Java) | .NET throws (the enumerator is invalidated): iterate a copy, `new ArrayList(table.Keys)`, with a `PORT` note |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET.** Where order reaches output (messages, serialization, test asserts), keep Java's order explicitly, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
 | `HashSet`, `Set` | `HashSet<T>` |
 | `Stack` / `Stack<T>` | `JavaStack` / `JavaStack<T>` (Compat: an `ArrayList`/`List<T>` with `Push`/`Pop`/`Peek`/`Empty`; indexable, index 0 is the bottom, as in Java). Not `System.Collections.Stack`, which enumerates top first and has no indexer |
@@ -448,6 +457,10 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | tests that change global state (`JavaSystem` properties) | `[NonParallelizable]`, restoring state in `[TearDown]` (the assembly is not parallel by default; keep it that way) |
 | `new SAXParser()` / `new DOMParser()` (default `XIncludeAwareParserConfiguration`) | until XInclude is ported (Phase 8), `[SetUp]`/`[TearDown]` select its base `XML11Configuration` (`DefaultParserConfiguration.Xml11`; `Dtd` for DTD-only fixtures) with the test helper `DefaultParserConfiguration`, on a `[NonParallelizable]` fixture with a `PORT` note. A fixture with its own `[SetUp]` selects it first thing there: NUnit does not order several `[SetUp]` methods of one class |
 | anonymous or local class in a test | private nested class after the method (`// PORT:` note), given the captured locals through its constructor |
+| a new `TestCase` instance per test method (state in field initializers) | NUnit's `[assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]` (`TestSetup.cs`), so the tests keep JUnit's lifecycle |
+| shared abstract test base (`schema/config/BaseTest`, `XercesAbstractTestCase`) | `abstract` class with `virtual` `[SetUp]`/`[TearDown]`; abstract getters become properties that subclasses `override`; JUnit's `(String name)` constructors are dropped |
+| nested class named like a method of the class (`XercesAbstractTestCase.Error` vs `ErrorHandler.error`) | renamed (`ErrorFailure`), with a `PORT` note |
+| test that Ant runs in its own JVM because it reads a static set at class load (`SurrogatePairLengthTest`) | ignores itself (`Assert.Ignore`) when the static already has another value; run it alone |
 | `getClass().getMethod(javaName, sig)` (tests that call DOM methods by name) | `JavaReflection.GetMethod(type, javaName, sig)` (test helper: the PascalCase method, or the setter of the property for `setX`); `InvocationTargetException` → `TargetInvocationException` |
 | `ByteArrayOutputStream` | `MemoryStream`; `toString("UTF-8")` → `Encoding.UTF8.GetString(s.ToArray())` |
 | `Class.forName("dom.wrappers.Xerces")` (tests using the samples' `ParserWrapper`) | the test project references the samples; `TestSetup` registers the class name with `JavaClass.Register` |
@@ -547,7 +560,8 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   (non-validating), `SaxTracerValidating` (`XML11DTDConfiguration`, `-v`), `DomWriter` and
   `DomWriterCanonical` (`dom.Writer` with `XML11Configuration`, plain and `-c`), `SaxTracerSchema`
   and `DomWriterSchema` (`XML11Configuration`, `-v -s -f`: DTD and XML Schema validation with full
-  schema checking). Normalised: line
+  schema checking), `JaxpTypeInfoWriter` (`jaxp.TypeInfoWriter -a data/personal.xsd -i`: the
+  JAXP validator's type information). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

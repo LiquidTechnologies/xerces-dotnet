@@ -162,6 +162,114 @@ namespace LiquidTechnologies.Xerces.Compat
             return old;
         }
 
+        /// <summary>Java <c>Collections.EMPTY_LIST</c>: an immutable empty raw list.</summary>
+        public static readonly IList EMPTY_LIST = ArrayList.ReadOnly(new ArrayList());
+
+        /// <summary>Java <c>Collections.EMPTY_MAP</c>: an immutable empty raw map.</summary>
+        public static readonly IDictionary EMPTY_MAP = new EmptyMap();
+
+        /// <summary>
+        /// A Java <see cref="Comparator"/> as an <see cref="IComparer"/>, e.g. for a
+        /// <see cref="SortedList"/> standing in for a raw <c>TreeMap(Comparator)</c>.
+        /// </summary>
+        public static IComparer ToComparer(Comparator c)
+        {
+            return new ComparatorComparer(c);
+        }
+
+        private sealed class ComparatorComparer : IComparer
+        {
+            private readonly Comparator c;
+
+            internal ComparatorComparer(Comparator c)
+            {
+                this.c = c ?? throw new ArgumentNullException(nameof(c));
+            }
+
+            public int Compare(object x, object y)
+            {
+                return c.Compare(x, y);
+            }
+        }
+
+        private sealed class EmptyMap : IDictionary
+        {
+            public object this[object key]
+            {
+                get { return null; }
+                set { throw new NotSupportedException(); }
+            }
+
+            public ICollection Keys
+            {
+                get { return EMPTY_LIST; }
+            }
+
+            public ICollection Values
+            {
+                get { return EMPTY_LIST; }
+            }
+
+            public bool IsReadOnly
+            {
+                get { return true; }
+            }
+
+            public bool IsFixedSize
+            {
+                get { return true; }
+            }
+
+            public int Count
+            {
+                get { return 0; }
+            }
+
+            public object SyncRoot
+            {
+                get { return this; }
+            }
+
+            public bool IsSynchronized
+            {
+                get { return false; }
+            }
+
+            public void Add(object key, object value)
+            {
+                throw new NotSupportedException();
+            }
+
+            public void Clear()
+            {
+                throw new NotSupportedException();
+            }
+
+            public bool Contains(object key)
+            {
+                return false;
+            }
+
+            public IDictionaryEnumerator GetEnumerator()
+            {
+                return new Hashtable().GetEnumerator();
+            }
+
+            public void Remove(object key)
+            {
+                throw new NotSupportedException();
+            }
+
+            public void CopyTo(Array array, int index)
+            {
+            }
+
+            IEnumerator IEnumerable.GetEnumerator()
+            {
+                return GetEnumerator();
+            }
+        }
+
         /// <summary>Java <c>Collection.isEmpty()</c> for any collection.</summary>
         public static bool JavaIsEmpty(this System.Collections.IEnumerable c)
         {

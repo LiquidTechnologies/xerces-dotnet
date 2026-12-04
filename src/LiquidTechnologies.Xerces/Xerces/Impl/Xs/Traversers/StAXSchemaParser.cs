@@ -26,8 +26,8 @@ using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Xs.Opti;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
-using ProcessingInstruction = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.ProcessingInstruction;
 using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
+using ProcessingInstruction = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.ProcessingInstruction;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 {

@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dtd
                 string localpart = attributes.GetLocalName(i);
                 string prefix1 = attributes.GetPrefix(i);
                 // when it's of form xmlns="..." or xmlns:prefix1="...",
-                // it's a namespace declaration. but prefix:xmlns="..." isn't.
+                // it's a namespace declaration. but prefix1:xmlns="..." isn't.
                 if (prefix1 == XMLSymbols.PREFIX_XMLNS || prefix1 == XMLSymbols.EMPTY_STRING
                     && localpart == XMLSymbols.PREFIX_XMLNS) {
 

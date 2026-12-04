@@ -9,6 +9,7 @@
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/SaxTracerValidating
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomWriter
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/DomWriterCanonical
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriter
 #
 # The listed files (paths relative to tests/LiquidTechnologies.Xerces.Tests/TestFiles, the Java layout)
 # are parsed from TestFiles itself, so Java reads exactly the bytes the .NET test reads (a Xerces-J

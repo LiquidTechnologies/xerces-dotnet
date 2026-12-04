@@ -23,6 +23,10 @@ namespace LiquidTechnologies.Samples
             { "sax.Writer", Sax.Writer.Main },
             { "dom.Counter", Dom.Counter.Main },
             { "dom.Writer", Dom.Writer.Main },
+            { "jaxp.DatatypeAPIUsage", Jaxp.DatatypeAPIUsage.Main },
+            { "jaxp.ParserAPIUsage", Jaxp.ParserAPIUsage.Main },
+            { "jaxp.SourceValidator", Jaxp.SourceValidator.Main },
+            { "jaxp.TypeInfoWriter", Jaxp.TypeInfoWriter.Main },
         };
 
         static Program()

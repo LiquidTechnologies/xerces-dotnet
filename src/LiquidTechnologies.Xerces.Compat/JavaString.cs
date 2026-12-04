@@ -281,6 +281,37 @@ namespace LiquidTechnologies.Xerces.Compat
         {
             writer.WriteLine(e);
         }
+
+        private const string SuppressedKey = "LiquidTechnologies.Xerces.Compat.Suppressed";
+
+        /// <summary>
+        /// Java <c>Throwable.addSuppressed</c>: .NET exceptions have no suppressed list, so it is kept
+        /// in <see cref="Exception.Data"/> (read it back with <see cref="GetSuppressed"/>).
+        /// </summary>
+        public static void AddSuppressed(this Exception e, Exception exception)
+        {
+            if (exception == e)
+            {
+                throw new ArgumentException("Self-suppression not permitted", nameof(exception));
+            }
+            if (exception == null)
+            {
+                throw new ArgumentNullException(nameof(exception), "Cannot suppress a null exception.");
+            }
+            if (!(e.Data[SuppressedKey] is System.Collections.Generic.List<Exception> list))
+            {
+                list = new System.Collections.Generic.List<Exception>();
+                e.Data[SuppressedKey] = list;
+            }
+            list.Add(exception);
+        }
+
+        /// <summary>Java <c>Throwable.getSuppressed</c>.</summary>
+        public static Exception[] GetSuppressed(this Exception e)
+        {
+            return e.Data[SuppressedKey] is System.Collections.Generic.List<Exception> list
+                ? list.ToArray() : new Exception[0];
+        }
     }
 
     /// <summary>Static <c>java.lang.String</c> helpers.</summary>

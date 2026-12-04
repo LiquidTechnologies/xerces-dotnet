@@ -2,6 +2,11 @@ using System;
 using LiquidTechnologies.Xerces.Compat;
 using NUnit.Framework;
 
+// JUnit 3 runs each test method on a new instance of its TestCase, so the ported tests keep state in
+// instance fields initialised by their declarations (e.g. DOMNormalizerTest's error list). NUnit's
+// default is one instance per fixture; this gives the ported tests JUnit's lifecycle.
+[assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
+
 namespace LiquidTechnologies.Xerces.Tests
 {
     /// <summary>

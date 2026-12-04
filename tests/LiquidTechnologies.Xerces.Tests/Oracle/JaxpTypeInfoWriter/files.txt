@@ -1,0 +1,4 @@
+data/personal-schema.xml
+data/personal.xml
+tests/jaxp/data/personal-schema.xml
+tests/jaxp/data/personal-schema-err.xml

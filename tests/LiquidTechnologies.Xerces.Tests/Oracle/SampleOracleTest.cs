@@ -26,13 +26,14 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
 
         /// <summary>The oracle folders under Oracle/.</summary>
         private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating", "DomWriter", "DomWriterCanonical",
-                                                     "SaxTracerSchema", "DomWriterSchema" };
+                                                     "SaxTracerSchema", "DomWriterSchema", "JaxpTypeInfoWriter" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)
         {
             { "sax.DocumentTracer", LiquidTechnologies.Samples.Sax.DocumentTracer.Main },
             { "dom.Writer", LiquidTechnologies.Samples.Dom.Writer.Main },
+            { "jaxp.TypeInfoWriter", LiquidTechnologies.Samples.Jaxp.TypeInfoWriter.Main },
         };
 
         private static string OracleRoot

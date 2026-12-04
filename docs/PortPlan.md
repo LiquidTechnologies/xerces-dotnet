@@ -402,6 +402,34 @@ Schema test suite (Phase 11). The build has 0 warnings; 1225 tests pass on net48
 - Tests: `tests/jaxp`, `jaxp/datatype`, `jaxp/validation`, secure-processing tests (these mutate
   global settings, so they need test isolation as in Java).
 
+**Status: done.** Phase 5 had already converted `jaxp` and `jaxp.datatype` (the DOM and
+`XMLGregorianCalendar` code depend on them), so Phase 7 converted the 54 files left
+(`ClaudeWork/tools/phase7.txt`): `jaxp.validation` (25) and `stax`/`stax.events` (29). The StAX
+code is ported 1:1 against the ported `javax.xml.stream` interfaces; .NET has no StAX parser, so
+`StAXSource` validation works only with a caller-supplied `XMLStreamReader`/`XMLEventReader` until
+Phase 10 adds an `XmlReader`-backed one. Converter additions (`phase7/patch_*.py`): Java
+multi-catch, constants of interfaces that share a short name, package-qualified base classes,
+`public` for package-private bases of public classes, an alias for `Attribute`, usings for abstract
+interface members, `Collections.EMPTY_*`, the lowercase long suffix. Hand fixes: anonymous classes
+(`p7_anon.py`) and three small ones (`p7_fix1.py`). Compat gained `AddSuppressed`/`GetSuppressed`,
+`JavaCollections.EMPTY_LIST`/`EMPTY_MAP`/`ToComparer`. Samples: `jaxp.DatatypeAPIUsage`,
+`ParserAPIUsage`, `SourceValidator` and `TypeInfoWriter` (output identical to Xerces-J, apart from
+`SourceValidator`'s timings; until Phase 8 they need
+`-Dorg.apache.xerces.xni.parser.XMLParserConfiguration=org.apache.xerces.parsers.XML11Configuration`).
+`InlineSchemaValidator` is not ported: it needs `javax.xml.xpath` (out of scope). The sample oracle
+gained `JaxpTypeInfoWriter`. Tests ported: `tests/jaxp` (`JAXP12Tests`, `JAXPSpecTest`,
+`PropertyTest`, `ValidatorDoctypeTest`, `JAXPSecureProcessingTest`), `schema/config/*`,
+`dom/traversal`, and the JUnit 4 tests deferred from Phases 5 and 6 (`DOMNormalizerTest`,
+`TreeWalkerFirstChildTest`, `impl/xs/identity/*`, `XSDAbstractParticleTraverserDepthTest`,
+`XMLGregorianCalendarTest`, `SoftReferenceGrammarPoolTest`, `ValidatorNamespaceTest`, `DOMUtilTest`,
+`XMLSerializerTest`): 209 tests (Java baseline 201, plus the 8 of `JAXP12Tests`, which `ant test` skips: its name does not match `**/*Test.class`).
+Deferred: `JAXPSecureProcessingTest` (38 tests) to Phase 8, as
+`SecureProcessingConfiguration` is built on `XIncludeAwareParserConfiguration`; the StAX case of
+`ValidatorDoctypeTest` to Phase 10 (needs a StAX parser). `SurrogatePairLengthTest` reads a static
+set when `TypeValidator` loads (Ant runs it in its own JVM), so in the shared test run it ignores
+itself; it passes when run alone. The build has 0 warnings; 1398 tests pass (40 skipped) on net48
+and net8.0.
+
 ### Phase 8 — XInclude, XPointer
 `xinclude`, `xpointer`. Tests: `tests/xinclude` (byte-for-byte expected outputs, so line-ending
 handling matters on Windows). `XMLCatalogResolver` is out of scope.
