@@ -16,7 +16,7 @@ method, and what each tool fixes, is described in
 | `edit.py` | `edit(path, [(old, new), ...])`: the exact-match replacement the hand-fix scripts use |
 | `portenv.py` | the locations below |
 | `xerces/` | Xerces-J configuration: scopes, phase lists, hand-fix scripts, `pipeline.sh`, `samples.sh` |
-| `xpath2/` | (XPath 2.0 engine port) the same for xercesj/xpath20 |
+| `xpath2/` | the same for xercesj/xpath20 (the XPath 2.0 engine) and the CUP runtime |
 
 Per library (`xerces/`):
 
@@ -41,6 +41,8 @@ WORK holds the Java reference sources, which are not in this repository:
 - `xerces-j/` — Xerces-J 2.12.3 (`src/`, `samples/`, `tests/`), the tree the port was made from.
 - `xml-apis-src/` — the xml-commons-external API sources (`org.w3c.dom`, `org.xml.sax`, `javax.xml`).
 - `xpath20-j/` — xercesj/xpath20 (see `SOURCE.txt` there for the commit).
+- `cup-j/` — the CUP 0.10k runtime sources (`java_cup/runtime`, from the
+  `edu.princeton.cup:java-cup:10k` sources jar; see `SOURCE.txt` and the licence there).
 
 TEMP receives the index, the converted files and build logs; it can be emptied at any time.
 
@@ -51,7 +53,14 @@ From Git Bash (Python 3 and the .NET SDK on the path), in the repository root:
 ```sh
 bash tools/port/xerces/pipeline.sh          # the library (all phases; or name some: 5 6)
 bash tools/port/xerces/samples.sh           # the samples, after the library
+bash tools/port/xpath2/pipeline.sh          # the CUP runtime and the XPath 2.0 engine, after the library
 git status                                  # nothing under src/ or samples/ should change
 ```
+
+`xpath2/` holds `xpath2-scope.txt` and `cup-scope.txt` (indexed with the Xerces scope, so engine
+code can refer to Xerces types; `check_index.py` fails the run if that would change a Xerces naming
+decision), `lists/cup.txt` and `lists/phase<P>.txt` (the engine files each phase converts), the hand
+fixes `cup/x_cup_*.py` and `phase<P>/x<P>_*.py`, and `UnicodeBlocksGen.java` (writes the Unicode
+block table of the hand-written regex from the JDK).
 
 Files containing `PORT-HANDWRITTEN` are never deleted or overwritten by the pipeline.

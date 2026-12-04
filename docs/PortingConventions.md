@@ -21,6 +21,8 @@ acceptance target is [JavaBaseline.md](JavaBaseline.md).
 | `javax.xml.parsers` | `LiquidTechnologies.Apis.Javax.Xml.Parsers` | prefix `LiquidTechnologies.Apis` |
 | test package `dom.events` | `LiquidTechnologies.Xerces.Tests.Dom.Events` | prefix `LiquidTechnologies.Xerces.Tests` |
 | test package `org.apache.xerces.util` | `LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Util` | prefix `LiquidTechnologies.Xerces.Tests` |
+| `org.eclipse.wst.xml.xpath2.processor.internal.function` | `LiquidTechnologies.XPath2.Processor.Internal.Functions` | `org.eclipse.wst.xml.xpath2` → `LiquidTechnologies.XPath2`; the segment `function` → `Functions` (it clashes with the class `Function` there) |
+| `java_cup.runtime` | `LiquidTechnologies.JavaCup.Runtime` | the CUP parser runtime the XPath 2.0 parser uses |
 
 - PascalCase upper-cases **only the first letter** of each segment: `w3c` → `W3c`, `xpath` →
   `Xpath`, `dv` → `Dv`. Segments are never split into words.
@@ -341,6 +343,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | generic `Hashtable<K,V>`, `HashMap<K,V>`, `Map<K,V>` | `Dictionary<K,V>`. `map.get(k)` → `map.Get(k)` (Compat; `default` if missing), `map.put(k, v)` → `map.Put(k, v)` (Compat; returns the old value), `map.remove(k)` → `map.JavaRemove(k)` |
 | raw `Hashtable` `put`/`remove` whose result is used | `table.JavaPut(k, v)` / `table.JavaRemove(k)` (Compat; return the old value, as in Java) |
 | `TreeMap` / `TreeSet` | `SortedDictionary` / `SortedSet` with `StringComparer.Ordinal` for string keys. A raw `new TreeMap(comparator)` → `new SortedList(JavaCollections.ToComparer(comparator))` |
+| raw `TreeSet` (the XPath 2.0 engine's) | Compat `TreeSet` (an `ICollection` kept sorted by a Java `Comparator` or natural order: ordinal for strings; `First`/`Last` throw `InvalidOperationException` when empty). `c.add(x)` on a raw `Collection` → the Compat `Add` extension (`TreeSet` or `IList`) |
 | `Collections.EMPTY_LIST` / `EMPTY_MAP` | `JavaCollections.EMPTY_LIST` / `EMPTY_MAP` (Compat, read-only) |
 | `java.util.Properties` | Compat `JavaProperties` (a `Hashtable` with `GetProperty`/`SetProperty`/`Load`; `Load(Stream)` reads ISO-8859-1, as Java). Mapped in the hand-fix scripts, not by the converter (`Properties` is also a common property name) |
 | `StringBuffer.delete(start, end)` | `sb.Delete(start, end)` (Compat extension; `end` may be past the length, as in Java) |
@@ -458,6 +461,15 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `java.io.Serializable`, `readObject`/`writeObject`, `serialVersionUID` | keep `[Serializable]` only; drop the rest |
 | `Objects.equals(a, b)` | `object.Equals(a, b)` |
 
+### 4.6 XPath 2.0 engine additions
+| Java | C# |
+|---|---|
+| `java.net.URI` | Compat `JavaUri` (the JDK's parser, `resolve` and `normalize`, checked against JDK 25 in `JavaUriTest`/`Oracle/jdk-uri.txt`, including the JDK 19+ rule that an empty base path under an authority resolves as `/`). The converter maps `URI` to it only in files that import `java.net.URI` (`IMPORT_TYPE_MAP`): Xerces has its own `org.apache.xerces.util.URI` |
+| `java.text.DecimalFormat`, `DecimalFormatSymbols`, `FieldPosition` | Compat classes of the same names (Java's pattern syntax, rounding and formatting; checked against JDK 25 in `JavaDecimalFormatTest`/`Oracle/decimalformat.txt`) |
+| ICU4J `UCharacter`, `UTF16`, `Normalizer` | Compat shims with the members the engine calls (code points, surrogates, NFC/NFD/NFKC/NFKD via `string.Normalize`) |
+| the engine's `processor.regex` package (Oracle's `java.util.regex` with XPath changes) | not ported: hand-written `Pattern`, `Matcher`, `MatchResult`, `PatternSyntaxException` in `XPath2/Processor/Regex` translate the pattern to a .NET `Regex` (see the class comment of `PatternTranslator`). `RegexOracleTest` compares compilation, `find`, `matches`/`lookingAt` and `replaceAll` with the Java package on 81,829 cases (`tools/oracle/xpath2/regex-oracle.sh`) |
+| `assert c;` / `assert c : d;` | `Debug.Assert(c)` / `Debug.Assert(c, Convert.ToString(d))` |
+
 ---
 
 ## 5. Comments and documentation
@@ -540,6 +552,12 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   by name). It does not know types, so check: getter/setter call sites (§2.1), inner-class outer
   references (§3.1), `Vector`/`Hashtable` method calls, and `Number`/`ClassLoader` types. Never
   re-run it over files that have been hand-edited.
+- **Converter rules for generated Java** (the engine's CUP parser and JFlex lexer, and the CUP
+  runtime): `$` in identifiers becomes `_` (`CUP$XPathCup$actions` → `CUP_XPathCup_actions`); octal
+  escapes in literals become `\uXXXX` (`\0` stays); only `getX`/`isX` with an upper-case letter
+  after the prefix become properties (`get_documents()` stays a method); `new foo(` keeps a
+  lower-case type name (`virtual_parse_stack`). None of these occur in Xerces, whose output is
+  unchanged.
 - **Raw-generics hints** `tools/port/xerces/raw-generics.txt`: per-Java-file source replacements
   applied before parsing (`path ||| old ||| new`), for Java code that mixes raw and generic
   collections in ways C# rejects (a raw `Vector` assigned to a `Vector<T>`, a `List` field that is

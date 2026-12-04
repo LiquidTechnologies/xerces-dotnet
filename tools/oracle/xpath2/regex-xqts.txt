@@ -1,0 +1,101 @@
+(ab)|(a)		abcd	[1=$1][2=$2]
+(ab)|(a)		abracadabra	
+(input)		input	thisIsInvalid$
+**%%		abracadabra	
+,\u005cs*		1, 15, 24, 50	
+.*?		abracadabra	$1
+.?		abba	
+A+		AAAA	b
+A+?		AAAA	b
+ABC	i	abc	
+K	i	K	
+This is a characte		This is a characte	
+This is a characte		This is a characte	This is a characte
+[A-Z-[OI]]	i	O	
+[A-Z-[OI]]	i	X	
+[A-Z-[OI]]	i	i	
+[A-Z-[OI]]	i	x	
+[A-Z]	i	K	
+[A-Z]*	i	abZ	
+[^Q]	i	Q	
+[^Q]	i	q	
+[^a-f]		abc𝅗def	###
+[a-z]	i	K	
+[a-z]*	i	abZ	
+[𝅐-𝅘𝅥]		abc𝅚def	𝅘𝅥
+\u005c(		abracadabra(abracadabra	
+\u005c(		abracadabra(abracadabra	with
+\u005c)		abracadabra)abracadabra	
+\u005c)		abracadabra)abracadabra	with
+\u005c*		abracadabra*abracadabra	
+\u005c*		abracadabra*abracadabra	with
+\u005c+		abracadabra+abracadabra	
+\u005c+		abracadabra+abracadabra	with
+\u005c-		abracadabra-abracadabra	
+\u005c-		abracadabra-abracadabra	with
+\u005c.		abracadabra.abracadabra	
+\u005c.		abracadabra.abracadabra	with
+\u005c?		abracadabra?abracadabra	
+\u005c?		abracadabra?abracadabra	with
+\u005cP{Lu}	i	m	
+\u005c[		abracadabra[abracadabra	
+\u005c[		abracadabra[abracadabra	with
+\u005c\u005c		abracadabra\u005cabracadabra	
+\u005c\u005c		abracadabra\u005cabracadabra	with
+\u005c]		abracadabra]abracadabra	
+\u005c]		abracadabra]abracadabra	with
+\u005c^		abracadabra^abracadabra	
+\u005c^		abracadabra^abracadabra	with
+\u005cn		abracadabra\u000aabracadabra	
+\u005cn		abracadabra\u000aabracadabra	with
+\u005cp{Lu}	i	m	
+\u005cs*<br>\u005cs*		Some unparsed <br> HTML <BR> text	
+\u005cs*<br>\u005cs*	i	Some unparsed <br> HTML <BR> text	
+\u005cs+			
+\u005cs+		The cat sat on the mat	
+\u005cs+	t	The cat sat on the mat	
+\u005ct		abracadabra\u0009abracadabra	
+\u005ct		abracadabra\u0009abracadabra	with
+\u005c{		abracadabra{abracadabra	
+\u005c{		abracadabra{abracadabra	with
+\u005c|		abracadabra|abracadabra	
+\u005c|		abracadabra|abracadabra	with
+\u005c}		abracadabra}abracadabra	
+\u005c}		abracadabra}abracadabra	with
+^$	m	\u000aabcd\u000adefg\u000a	
+^$	m	abcd\u000a\u000adefg\u000a	
+^$	m	abcd\u000adefg\u000a	
+^(.*?)d(.*)$		darted	$1c$2
+^a		abracadabra	
+^a		abracadabra	with
+^a.*a$		abracadabra	
+^bra		()	
+^bra		abracadabra	
+a		abracadabra	
+a(.)		abracadabra	a$1$1
+a.*?a		abracadabra	*
+a.*a		abracadabra	*
+aa{1,2}		abracadabraabracadabraabracadabra	
+aa{1,2}		abracadabraabracadabraabracadabra	with
+aa{1,}		abracadabraabracadabraabracadabra	
+aa{1,}		abracadabraabracadabraabracadabra	with
+aa{1}		abracadabraabracadabra	
+aa{1}		abracadabraabracadabra	with
+abc.def		abc𝅗def	
+abc[𝅖-𝅘]def		abc𝅗def	
+bra		abracadabra	
+bra		abracadabra	$y
+bra		abracadabra	*
+bra		abracadabra	\u005c
+bra	p	abracadabra	
+bra	p	abracadabra	*
+in		input	thisIsInvalid$ 
+in		input	thisIsInvalid\u005c
+in		input	thisIsInvalid\u005c 
+k	i	K	
+pattern	 	input	
+pattern	 	input	replacement
+pattern	X	input	
+pattern	X	input	replacement
+ww		abracadabra	
+ww		abracadabra	with

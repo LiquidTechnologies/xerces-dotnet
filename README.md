@@ -21,6 +21,7 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | `src/LiquidTechnologies.Xerces.Compat` | Java runtime shims used by the port |
 | `src/LiquidTechnologies.Xerces` | The Xerces parser |
 | `src/LiquidTechnologies.Xerces/XPath2` | (in progress) the XPath 2.0 engine for XML Schema 1.1, port of xercesj/xpath20 (EPL) |
+| `src/LiquidTechnologies.Xerces/JavaCup` | the CUP 0.10k parser runtime the XPath 2.0 parser uses (CUP licence) |
 | `src/LiquidTechnologies.Xerces.SystemXml` | System.Xml bridges: `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
 | `src/LiquidTechnologies.Xerces.Package` | The NuGet package `LiquidTechnologies.Xerces` (all four assemblies; `dotnet pack`) |
 | `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data |

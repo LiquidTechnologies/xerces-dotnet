@@ -71,7 +71,7 @@ TYPE_MAP = {
     'PrintStream': 'TextWriter',
     'StringBuffer': 'StringBuilder',
     'URL': 'Uri',
-    # 'URI' is not mapped: Xerces has its own org.apache.xerces.util.URI (java.net.URI is unused)
+    # 'URI' is not mapped: Xerces has its own org.apache.xerces.util.URI (see IMPORT_TYPE_MAP)
     'File': 'FileInfo',
     'Locale': 'CultureInfo',
     'Date': 'JavaDate',
@@ -120,6 +120,12 @@ TYPE_MAP = {
     'IllegalAccessException': 'MemberAccessException',
     'LinkageError': 'TypeLoadException',
     'EOFException': 'EndOfStreamException',
+}
+
+# Java types mapped only in files that import them (Emitter.emit_file): the engine uses java.net.URI,
+# Xerces its own org.apache.xerces.util.URI under the same short name.
+IMPORT_TYPE_MAP = {
+    'java.net.URI': ('URI', 'JavaUri'),
 }
 
 # Static member rewrites
@@ -270,8 +276,32 @@ def esc_ident(name):
     return '@' + name if name in CS_ONLY_KEYWORDS else name
 
 
+def source_origin(pkg):
+    """(origin, version) named in a converted file's header comment."""
+    if pkg == XPATH2_PREFIX or pkg.startswith(XPATH2_PREFIX + '.'):
+        return 'the Eclipse PsychoPath XPath 2.0 processor', 'xercesj/xpath20 commit be006f92'
+    if pkg == 'java_cup.runtime':
+        return 'the CUP parser generator runtime', 'version 0.10k'
+    return 'Apache Xerces-J', 'commit d1046958'
+
+
+# XPath 2.0 engine (xercesj/xpath20): org.eclipse.wst.xml.xpath2.processor.internal.types ->
+# LiquidTechnologies.XPath2.Processor.Internal.Types; the CUP parser runtime java_cup.runtime ->
+# LiquidTechnologies.JavaCup.Runtime. Both compile into LiquidTechnologies.Xerces.
+XPATH2_PREFIX = 'org.eclipse.wst.xml.xpath2'
+# Package segments whose plain Pascal form would clash with a type: the engine's
+# processor.internal.function.Function (a namespace and a type named Function cannot be told apart).
+XPATH2_SEGMENTS = {'function': 'Functions'}
+
+
 def map_package(pkg, tests=False):
     segs = pkg.split('.')
+    if pkg == XPATH2_PREFIX or pkg.startswith(XPATH2_PREFIX + '.'):
+        rest = segs[len(XPATH2_PREFIX.split('.')):]
+        return '.'.join(['LiquidTechnologies.XPath2' + ('.Tests' if tests else '')]
+                        + [XPATH2_SEGMENTS.get(s, pascal(s)) for s in rest])
+    if pkg == 'java_cup.runtime':
+        return 'LiquidTechnologies.JavaCup.Runtime'
     if tests:
         return 'LiquidTechnologies.Xerces.Tests.' + '.'.join(pascal(s) for s in segs)
     if pkg.startswith('org.apache.'):
@@ -423,8 +453,10 @@ def map_qualified(text):
                 if pkg.startswith('java.') or pkg.startswith('javax.xml.') is False and pkg.startswith('javax.'):
                     return TYPE_MAP.get(parts[i], parts[i]) + ('.' + '.'.join(parts[i + 1:]) if i + 1 < len(parts) else '')
                 return map_package(pkg) + '.' + rest
+        if full.startswith('java_cup.runtime.'):
+            return map_package('java_cup.runtime') + full[len('java_cup.runtime'):]
         return full
-    return re.sub(r'\b(?:org\.(?:w3c|xml|apache)|javax\.xml|java\.(?:util|io|net|math|lang))(?:\.[a-z_][a-z0-9_]*)*\.[A-Z]\w*(?:\.\w+)*', rep, text)
+    return re.sub(r'\b(?:java_cup\.runtime\.\w+(?:\.\w+)*|(?:org\.(?:w3c|xml|apache|eclipse\.wst\.xml\.xpath2)|javax\.xml|java\.(?:util|io|net|math|lang))(?:\.[a-z_][a-z0-9_]*)*\.[A-Z]\w*(?:\.\w+)*)', rep, text)
 
 
 # ---------------------------------------------------------------------------
@@ -595,10 +627,69 @@ def restore(text, table, convert_comment=None):
 
 
 def fix_literal(lit):
-    if lit.startswith("'"):
-        # Java octal escapes in char literals are rare; \u escapes are identical in C#
+    """Java literal -> C#. \\u escapes are identical; Java octal escapes (\\0 to \\377, used by the
+    generated CUP/JFlex tables) have no C# form except \\0, so they become \\uXXXX."""
+    if '\\' not in lit:
         return lit
-    return lit
+    out = []
+    i, n = 0, len(lit)
+    while i < n:
+        c = lit[i]
+        if c == '\\' and i + 1 < n:
+            j = i + 1
+            if lit[j] in '01234567':
+                k = j + 1
+                limit = j + (3 if lit[j] in '0123' else 2)
+                while k < limit and k < n and lit[k] in '01234567':
+                    k += 1
+                out.append('\\0' if lit[j:k] == '0' else '\\u%04x' % int(lit[j:k], 8))
+                i = k
+                continue
+            out.append(lit[i:i + 2])
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return ''.join(out)
+
+
+def _assert_statements(text):
+    """Java 'assert cond;' / 'assert cond : detail;' -> Debug.Assert(cond[, detail])."""
+    out = []
+    pos = 0
+    for m in re.finditer(r'(?<![\w.$@\u0001])assert\b(?=\s*[^\s=;.(])', text):
+        if m.start() < pos:
+            continue
+        depth = 0
+        ternary = 0
+        colon = -1
+        i = m.end()
+        while i < len(text):
+            c = text[i]
+            if c in '([{':
+                depth += 1
+            elif c in ')]}':
+                depth -= 1
+            elif depth == 0 and c == '?':
+                ternary += 1
+            elif depth == 0 and c == ':':
+                if ternary:
+                    ternary -= 1
+                elif colon < 0:
+                    colon = i
+            elif depth == 0 and c == ';':
+                break
+            i += 1
+        if colon >= 0:
+            cond, detail = text[m.end():colon].strip(), text[colon + 1:i].strip()
+            call = 'Debug.Assert(%s, Convert.ToString(%s))' % (cond, detail)
+        else:
+            call = 'Debug.Assert(%s)' % text[m.end():i].strip()
+        out.append(text[pos:m.start()])
+        out.append(call)
+        pos = i
+    out.append(text[pos:])
+    return ''.join(out)
 
 
 def parse_args_at(text, open_idx):
@@ -865,6 +956,7 @@ def translate_code(code, ctx, setter_param=None):
     text = re.sub(r'\bcatch\s*\(\s*((?:final\s+)?[\w.]+(?:\s*\|\s*[\w.]+)+)\s+(\w+)\s*\)',
                   _multi_catch, text)  # phase7/patch_multicatch.py
     text = rewrite_inner(text, ctx)
+    text = _assert_statements(text)
 
     # identifiers that are C# keywords (must run before rewrites introduce real C# keywords)
     text = re.sub(r'(?<![\w$@\u0001])(' + '|'.join(sorted(CS_ONLY_KEYWORDS)) + r')\b', r'@\1', text)
@@ -996,8 +1088,8 @@ def translate_code(code, ctx, setter_param=None):
             return m.group(0)
         return pre + ctx.index.get('renames', {}).get(name, pascal(name)) + '('
     text = re.sub(r'(\.\s*)([a-z]\w*)\s*\(', call_rep, text)
-    text = re.sub(r'()(?<![\w.$\u0001@])([a-z]\w*)\s*\(', lambda m: call_rep(m) if not re.match(r'(new|return|throw|else|case|is|as|in|out|ref)$', m.group(2)) else m.group(0), text)
-    # undo PascalCase on 'new foo(' (shouldn't happen) and on declared lowercase generic names
+    text = re.sub(r'()(?<![\w.$\u0001@])(?<!new )([a-z]\w*)\s*\(', lambda m: call_rep(m) if not re.match(r'(new|return|throw|else|case|is|as|in|out|ref)$', m.group(2)) else m.group(0), text)
+    # (not on 'new foo(': a lowercase type name, as java_cup.runtime.virtual_parse_stack)
 
     # generic collections in bodies: List<String> x = new ArrayList<>(); -> List<string> x = new();
     text = rewrite_generics(text)
@@ -1316,8 +1408,31 @@ def apply_raw_hints(path, src):
     return src
 
 
+def read_java(path):
+    """Java source text: UTF-8, or Windows-1252 for a file that is not valid UTF-8 (xpath20's FsEq,
+    LiteralUtils and TestBugs; Eclipse on Windows compiled them as Cp1252)."""
+    raw = open(path, 'rb').read()
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        return raw.decode('cp1252', errors='replace')
+
+
+def replace_dollar_identifiers(src):
+    """C# identifiers cannot contain '$'. Generated Java (the CUP parser: CUP$XPathCup$actions,
+    CUP$XPathCup$result, ...) uses it, so every '$' in code (not in comments or literals) becomes
+    '_'. No Xerces source has one, so their output is unchanged."""
+    if '$' not in src:
+        return src
+    masked = mask_source(src)
+    if '$' not in masked:
+        return src
+    return ''.join('_' if c == '$' and masked[i] == '$' else c for i, c in enumerate(src))
+
+
 def parse_file(path):
-    src = open(path, encoding='utf-8', errors='replace').read().replace('\r\n', '\n')
+    src = read_java(path).replace('\r\n', '\n')
+    src = replace_dollar_identifiers(src)
     src = apply_raw_hints(path, src)
     mask = mask_source(src)
     pm = re.search(r'^\s*package\s+([\w.]+)\s*;', mask, re.M)
@@ -1360,7 +1475,7 @@ def parse_file(path):
 
 def is_getter(m):
     return (m.kind == 'method' and not m.params and m.ret and m.ret != 'void'
-            and re.match(r'^(get|is)[A-Z_]', m.name) and 'static' not in m.mods
+            and re.match(r'^(get|is)[A-Z]', m.name) and 'static' not in m.mods
             and 'private' not in m.mods and m.name not in KEEP_METHOD_GETTERS)
 
 
@@ -1377,9 +1492,9 @@ def is_const_field(m, iface):
 def setter_getter_names(name):
     """Getter names whose property a 'void name(T)' method can be the setter of: setX -> getX/isX;
     a Java flag setter isX(boolean) -> isX."""
-    if re.match(r'^set[A-Z_]', name):
+    if re.match(r'^set[A-Z]', name):
         return ('get' + name[3:], 'is' + name[3:])
-    if re.match(r'^is[A-Z_]', name):
+    if re.match(r'^is[A-Z]', name):
         return (name,)
     return ()
 
@@ -1470,8 +1585,11 @@ def index_type(idx, pkg, td, outer, outer_kind=None):
 
 def compute_collisions(idx):
     """idx['dropped_props'] and idx['renames']: see phase5/patch_collide.py."""
+    # every indexed type: idx['types'] keeps only the last of two types with the same short name
+    # (the engine's ast.XPath would hide Xerces' impl.xpath.XPath)
+    all_types = [(q[len(i['package']) + 1:] if i['package'] else q, i) for q, i in idx.get('qualified', {}).items()]
     drop = set()
-    for full, info in idx['types'].items():
+    for full, info in all_types:
         nested = set(info.get('nested', ()))
         if not nested:
             continue
@@ -1491,7 +1609,7 @@ def compute_collisions(idx):
             seen.add(b)
             t = lookup_type(idx, b, full)
     renames = {}
-    for full, info in idx['types'].items():
+    for full, info in all_types:
         set_current_file(info)
         props = set()
         t, seen = info, set()
@@ -1516,7 +1634,7 @@ def compute_collisions(idx):
     idx['renames'] = renames
     # setters of a get-only base property stay methods (phase5/patch_getonly.py)
     getonly = set()
-    for full, info in idx['types'].items():
+    for full, info in all_types:
         if info['kind'] != 'class' or not info['extends']:
             continue
         set_current_file(info)
@@ -1741,12 +1859,19 @@ class Emitter:
     def emit_file(self, pf, java_rel):
         CURRENT_FILE.clear()
         CURRENT_FILE.update(package=pf['package'], imports=pf['imports'])
+        # types mapped only where the file imports them (URI is Xerces' own util.URI elsewhere)
+        for imp, (name, mapped) in IMPORT_TYPE_MAP.items():
+            if (False, imp) in pf['imports']:
+                TYPE_MAP[name] = mapped
+            else:
+                TYPE_MAP.pop(name, None)
         ns = map_package(pf['package'], self.tests)
         lines = []
         if pf['header']:
             lines.append(pf['header'])
-        lines.append('// Ported to C# by Liquid Technologies from Apache Xerces-J')
-        lines.append('// (%s, commit d1046958).' % java_rel.replace('\\', '/'))
+        origin, version = source_origin(pf['package'])
+        lines.append('// Ported to C# by Liquid Technologies from ' + origin)
+        lines.append('// (%s, %s).' % (java_rel.replace('\\', '/'), version))
         lines.append('')
         usings_pos = len(lines)
         lines.append('namespace %s' % ns)
@@ -1776,6 +1901,7 @@ class Emitter:
             (r'\bBigInteger\b', 'System.Numerics'),
             (r'\b(Java\w+|CharConversionException|StringTokenizer|URLConnection|HttpURLConnection|BigDecimal|Iterator|ListIterator|Comparator|MapEntry|AbstractList|AbstractSet|AbstractMap|Enumeration|ResourceBundle|PropertyResourceBundle|MissingResourceException|MessageFormat|SoftReference|ReferenceQueue|Reference|CharacterIterator|StringCharacterIterator|Collator|MalformedURLException)\b|\.(SetCharAt|DeleteCharAt|SubList|GetBytes|CodePoints|CompareToOrdinal|CodePointAt|Clone|Signum|IntValue|LongValue|Negate|Mod|Remainder|JavaTrim|Intern|EqualsIgnoreCase|PrintStackTrace|GetChars|ToEnumeration|ToIterator|OpenConnection|GetProtocol|GetPath|JavaHashCode|JavaIndexOf|JavaLastIndexOf|JavaSubstring|Skip|Available|Mark|Reset|MarkSupported|Ready)\(', 'LiquidTechnologies.Xerces.Compat'),
             (r'\[MethodImpl', 'System.Runtime.CompilerServices'),
+            (r'\bDebug\.Assert\(', 'System.Diagnostics'),
         ]
         for pat, nsname in checks:
             if re.search(pat, code):
@@ -1786,6 +1912,10 @@ class Emitter:
             if is_static:
                 continue
             if imp.startswith('java.') or (imp.startswith('javax.') and not imp.startswith('javax.xml')):
+                continue
+            if imp.startswith('com.ibm.icu.'):
+                # ICU4J (the engine's UCharacter, UTF16, Normalizer): Compat shims
+                u.add('LiquidTechnologies.Xerces.Compat')
                 continue
             pkg = imp[:-2] if imp.endswith('.*') else imp.rsplit('.', 1)[0]
             # nested type import a.b.Outer.Inner -> package is up to first capital
@@ -1823,7 +1953,8 @@ class Emitter:
             imported_pkgs.add(imp.rsplit('.', 1)[0])
         aliases = {}
         for imp in single:
-            if imp.startswith('java.') or (imp.startswith('javax.') and not imp.startswith('javax.xml')):
+            if imp.startswith('java.') or (imp.startswith('javax.') and not imp.startswith('javax.xml')) \
+                    or imp.startswith('com.ibm.icu.'):
                 continue
             parts = imp.split('.')
             first_cap = next((i for i, p in enumerate(parts) if p[:1].isupper()), None)
