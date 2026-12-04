@@ -32,6 +32,10 @@ namespace LiquidTechnologies.Samples
             { "jaxp.ParserAPIUsage", Jaxp.ParserAPIUsage.Main },
             { "jaxp.SourceValidator", Jaxp.SourceValidator.Main },
             { "jaxp.TypeInfoWriter", Jaxp.TypeInfoWriter.Main },
+            // PORT: jaxp.InlineSchemaValidator is not ported: it selects its schemas and validation
+            // roots with javax.xml.xpath, which Java gets from the JDK (Xalan), not from Xerces, and
+            // the port has no XPath API. The Swing samples (ui.*, dom.traversal.IteratorView and
+            // TreeWalkerView) are outside the scope of the port.
             { "simpletype.DatatypeInterfaceUsage", Simpletype.DatatypeInterfaceUsage.Main },
             { "simpletype.SimpleTypeUsage", Simpletype.SimpleTypeUsage.Main },
             { "socket.DelayedInput", Socket.DelayedInput.Main },

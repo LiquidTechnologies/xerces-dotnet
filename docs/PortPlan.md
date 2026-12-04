@@ -465,7 +465,7 @@ alone). The build has 0 warnings; 1537 tests pass (2 skipped) on net48 and net8.
 The remaining samples and the thread stress test (`thread.Test`). HTML/WML DOM, `dom3.as` and
 `XMLCatalogResolver` are out of scope (see §8).
 
-**Status: done** (Swing samples and `jaxp.InlineSchemaValidator` pending a decision, below). 25 more
+**Status: done.** 25 more
 samples through `samples.sh` (lists `samples-dom/xni/simpletype/socket/xs.txt`): `dom.DOM3`,
 `DOMAddLines`, `DOMGenerate`, `ElementPrinter`, `GetElementsByTagName`, `traversal.NameNodeFilter`;
 `simpletype.DatatypeInterfaceUsage`, `SimpleTypeUsage`; `socket.DelayedInput`, `KeepSocketOpen`,
@@ -486,10 +486,10 @@ invocations (20 threads, 10 s, DOM and SAX); `System.exit` and the never-ending 
 replaced by a returned status and a stop flag. The build has 0 warnings; 1712 tests pass (2 skipped,
 as in Phase 8) on net48 and net8.0.
 
-Not ported yet:
+Left out (decided 2026-12-04):
 - the Swing samples `ui.*` (`TreeViewer`, `DOMTree`, `DOMTreeFull`, `TreeView`, `DefaultImages`,
-  `DOMParserSaveEncoding`) and `dom.traversal.IteratorView` / `TreeWalkerView`: they need a GUI
-  toolkit (WinForms would make the samples project Windows-only);
+  `DOMParserSaveEncoding`) and `dom.traversal.IteratorView` / `TreeWalkerView`: Swing is outside
+  the scope of the port;
 - `jaxp.InlineSchemaValidator`: it selects the schemas with `javax.xml.xpath`, which Java gets
   from the JDK (Xalan), not Xerces; the port has no XPath API or engine.
 
@@ -527,7 +527,7 @@ Phases 4 and 5 can overlap, as can 6a and 5.
 |---|---|---|
 | 1 | Parser front end | **Port the Xerces scanner 1:1.** `XmlReader` is used where Java uses StAX (validator source, schema loading). |
 | 2 | Naming | **PascalCase + properties.** See the rules below. |
-| 3 | Optional scope | **In:** all samples, W3C conformance suites (Phase 11). **Out:** HTML DOM + WML DOM, `dom3.as`, `XMLCatalogResolver`. |
+| 3 | Optional scope | **In:** all samples except the Swing samples and `jaxp.InlineSchemaValidator`, W3C conformance suites (Phase 11). **Out:** HTML DOM + WML DOM, `dom3.as`, `XMLCatalogResolver`, Swing samples, `jaxp.InlineSchemaValidator`. |
 | 4 | Test framework | **NUnit.** |
 
 ### Effects of the scope decision
@@ -542,6 +542,9 @@ Phases 4 and 5 can overlap, as can 6a and 5.
 - **Out:** `XMLCatalogResolver`. No tests or samples use it, so `xml-commons-resolver` is not
   needed.
 - Phase 9 is reduced to the remaining samples and `thread.Test`.
+- **Out (decided in Phase 9):** the Swing samples (`ui.*`, `dom.traversal.IteratorView`/
+  `TreeWalkerView`), and `jaxp.InlineSchemaValidator`, which needs `javax.xml.xpath` (provided by
+  the JDK, not Xerces).
 
 ### Property-mapping rules (decision 2)
 - `T getX()` / `boolean isX()` with no parameters becomes a property `X`. A matching

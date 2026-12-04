@@ -61,6 +61,9 @@ requires:
 Do not port: `org.apache.html.dom`, `org.apache.wml.*`, `org.apache.xerces.dom3.as` (and
 `dom/ASDOMImplementationImpl`, `dom/ASModelImpl`, `parsers/DOMASBuilderImpl`),
 `util/XMLCatalogResolver`, Java serialization code, and `ClassLoaderUtil`'s html/wml prefixes.
+Samples left out: the Swing samples (`ui.*`, `dom.traversal.IteratorView`/`TreeWalkerView`) and
+`jaxp.InlineSchemaValidator`, which selects its schemas with `javax.xml.xpath` (the JDK's XPath,
+not part of Xerces); a `PORT` note in the samples `Program.cs` records it.
 `org.w3c.dom.html` contributes only the `HTMLDocument` interface (used by `OutputFormat`).
 
 ---
