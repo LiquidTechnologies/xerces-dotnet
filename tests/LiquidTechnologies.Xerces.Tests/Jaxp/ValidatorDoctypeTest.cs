@@ -140,7 +140,6 @@ namespace LiquidTechnologies.Xerces.Tests.Jaxp
         }
 
         [Test]
-        [Ignore("PORT: needs a StAX parser (XMLInputFactory); Java uses the JDK's. .NET has none: Phase 10 adds an XmlReader-backed one.")]
         public void TestStaxSourceRejectsDeliveredDtdEvents()
         {
             XMLInputFactory factory = XMLInputFactory.NewInstance();

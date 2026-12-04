@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phase 10: System.Xml bridges (not ported from Xerces-J). StAX over XmlReader/XmlWriter, the
+       XmlResolver adapters, XmlDocument <-> Xerces DOM conversion and an XmlReader over the Xerces
+       pipeline. Namespaces LiquidTechnologies.Xerces.SystemXml.*. -->
+  <PropertyGroup>
+    <RootNamespace>LiquidTechnologies.Xerces.SystemXml</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+  </ItemGroup>
+</Project>

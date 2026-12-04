@@ -7,5 +7,12 @@
     <!-- CS0618: the libraries implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J
          does (javac does not warn about that by default). -->
     <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <!-- XML documentation for IntelliSense (packed with the assemblies). The ported Javadoc has
+         malformed XML and cref targets that do not resolve in C#; a member with a malformed comment
+         gets no documentation. CS1570/1572/1573/1574/1584/1587/1658/0419 are those comment checks. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1570;CS1572;CS1573;CS1574;CS1584;CS1587;CS1658;CS0419</NoWarn>
+    <!-- Only LiquidTechnologies.Xerces.Package makes a NuGet package (all four assemblies in one). -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 </Project>

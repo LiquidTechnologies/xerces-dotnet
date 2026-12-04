@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
     <!-- Oracle/SampleOracleTest runs the ported samples. -->
     <ProjectReference Include="..\..\samples\LiquidTechnologies.Samples\LiquidTechnologies.Samples.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.SystemXml\LiquidTechnologies.Xerces.SystemXml.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Upstream test data, copied to the output keeping the Java layout (tests/..., data/...)

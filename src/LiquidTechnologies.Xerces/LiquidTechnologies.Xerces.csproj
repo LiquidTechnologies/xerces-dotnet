@@ -3,6 +3,9 @@
   <PropertyGroup>
     <!-- Folders mirror the namespace below "LiquidTechnologies." (Xerces/Dom/..., Xml/Serialize/...). -->
     <RootNamespace>LiquidTechnologies</RootNamespace>
+    <!-- Not packed alone: the LiquidTechnologies.Xerces package (LiquidTechnologies.Xerces.Package)
+         holds this assembly. A distinct id keeps NuGet restore from confusing the two. -->
+    <PackageId>LiquidTechnologies.Xerces.Assembly</PackageId>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />

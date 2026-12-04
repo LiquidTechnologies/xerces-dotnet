@@ -44,6 +44,7 @@ namespace LiquidTechnologies.Xerces.Compat
         private static readonly string[] KnownAssemblies =
         {
             "LiquidTechnologies.Xerces", "LiquidTechnologies.Apis", "LiquidTechnologies.Xerces.Compat",
+            "LiquidTechnologies.Xerces.SystemXml",
         };
 
         private static readonly ConcurrentDictionary<string, Func<object>> fFactories =

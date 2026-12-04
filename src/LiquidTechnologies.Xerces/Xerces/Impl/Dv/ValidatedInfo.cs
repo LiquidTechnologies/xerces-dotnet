@@ -94,7 +94,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
                 return normalizedValue;
             }
             else {
-                return actualValue.ToString();
+                return LiquidTechnologies.Xerces.Compat.JavaString.ValueOf(actualValue);
             }
         }
 

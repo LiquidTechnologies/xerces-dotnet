@@ -20,6 +20,8 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | `src/LiquidTechnologies.Apis` | DOM, SAX and JAXP API interfaces (port of xml-commons-external) |
 | `src/LiquidTechnologies.Xerces.Compat` | Java runtime shims used by the port |
 | `src/LiquidTechnologies.Xerces` | The Xerces parser |
+| `src/LiquidTechnologies.Xerces.SystemXml` | System.Xml bridges: `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
+| `src/LiquidTechnologies.Xerces.Package` | The NuGet package `LiquidTechnologies.Xerces` (all four assemblies; `dotnet pack`) |
 | `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data |
 | `docs/PortingConventions.md` | Java → C# translation rules |
 

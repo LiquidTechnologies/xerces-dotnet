@@ -48,7 +48,9 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         private const string PROPERTY_NAME = "javax.xml.stream.XMLInputFactory";
 
-        private const string DEFAULT_FACTORY = "com.ctc.wstx.stax.WstxInputFactory";
+        // PORT: Java falls back to Woodstox (com.ctc.wstx.stax.WstxInputFactory) here, which has no .NET
+        // build; the port falls back to its System.Xml.XmlReader-backed factory (LiquidTechnologies.Xerces.SystemXml).
+        private const string DEFAULT_FACTORY = "LiquidTechnologies.Xerces.SystemXml.Stax.XmlReaderInputFactory";
 
         protected internal XMLInputFactory()
         {

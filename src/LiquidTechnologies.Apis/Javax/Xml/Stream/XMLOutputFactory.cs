@@ -31,7 +31,9 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         private const string PROPERTY_NAME = "javax.xml.stream.XMLOutputFactory";
 
-        private const string DEFAULT_FACTORY = "com.ctc.wstx.stax.WstxOutputFactory";
+        // PORT: Java falls back to Woodstox (com.ctc.wstx.stax.WstxOutputFactory) here, which has no .NET
+        // build; the port falls back to its System.Xml.XmlWriter-backed factory (LiquidTechnologies.Xerces.SystemXml).
+        private const string DEFAULT_FACTORY = "LiquidTechnologies.Xerces.SystemXml.Stax.XmlWriterOutputFactory";
 
         protected internal XMLOutputFactory()
         {
@@ -54,7 +56,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
             try {
                 return (XMLInputFactory) FactoryFinder.Find(factoryId,
-                        classLoader, "com.ctc.wstx.stax.WstxInputFactory");
+                        classLoader, "LiquidTechnologies.Xerces.SystemXml.Stax.XmlReaderInputFactory"); // PORT: see XMLInputFactory.DEFAULT_FACTORY
             }
             catch (FactoryFinder.ConfigurationError e) {
                 throw new FactoryConfigurationError(e.Exception, e.Message);

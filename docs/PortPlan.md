@@ -172,6 +172,7 @@ xerces-dotnet/
     LiquidTechnologies.Xerces.Compat/    ← minimal Java shims: BigDecimal, properties/MessageFormat, Java double formatting, stream helpers
     LiquidTechnologies.Xerces/           ← org.apache.xerces.* + org.apache.xml.serialize (one assembly)
     LiquidTechnologies.Xerces.SystemXml/ ← Phase 10: XmlReader/XmlDocument/XmlResolver bridges
+    LiquidTechnologies.Xerces.Package/   ← Phase 10: the one NuGet package (all four assemblies)
   tests/
     LiquidTechnologies.Xerces.Tests/     ← ported tests/ tree, data files copied as content (NUnit)
   samples/
@@ -498,6 +499,39 @@ Left out (decided 2026-12-04):
 - `XmlDocument` ↔ Xerces DOM conversion
 - optional `XmlReader` facade over the Xerces pipeline
 - NuGet packaging
+
+**Status: done.** Decisions (2026-12-04): build the `XmlReader` facade; ship one NuGet package with
+all four assemblies; `XMLInputFactory.NewInstance()` falls back to an `XmlReader`-backed StAX factory.
+All of it is hand-written in `src/LiquidTechnologies.Xerces.SystemXml` (namespace
+`LiquidTechnologies.Xerces.SystemXml`), outside the converter pipeline:
+- **StAX** (`.Stax`): `XmlReaderInputFactory` (`XmlReaderStreamReader`, `StreamEventReader`,
+  filtered readers; properties `isCoalescing`, `supportDTD`, `isSupportingExternalEntities`,
+  `resolver`, `reporter`, `allocator`; `XmlReader` is always namespace aware, never validating) and
+  `XmlWriterOutputFactory` (`XmlWriterStreamWriter`, `StreamEventWriter`; `isRepairingNamespaces`).
+  The Apis `XMLInputFactory`/`XMLOutputFactory` fall back to them instead of Woodstox (PORT notes on
+  `DEFAULT_FACTORY`), and `JavaClass` searches the SystemXml assembly. `XmlReaderSource` is a
+  `StAXSource` over a caller's `XmlReader`, for `Validator.Validate` and schema loading.
+  `ValidatorDoctypeTest`'s StAX case now runs.
+- **Resolvers**: `XmlResolverEntityResolver` (an `XmlResolver` as Xerces `XMLEntityResolver` and
+  `LSResourceResolver`) and `EntityResolverXmlResolver` (a Xerces resolver as `XmlResolver`).
+- **DOM**: `XmlDocumentConverter` copies `XmlDocument` ↔ Xerces DOM (namespaces, doctype with its
+  entities and notations, XML declaration). A Xerces element keeps attributes in name order.
+- **`XercesXmlReader`**: an `XmlReader` over `XMLPullParserConfiguration.Parse(false)` (XNI events
+  queued as nodes), with DTD/XML Schema validation (`XercesXmlReaderSettings`: a compiled `Schema`,
+  schema location hints, external locations, resolvers, features and properties), XInclude,
+  `ValidationEventHandler` (or `XmlSchemaValidationException`) and PSVI (`ElementPsvi`,
+  `AttributePsvi`). Its node stream is tested against `System.Xml`'s own reader. Differences:
+  no whitespace nodes outside the document element and no internal-subset value (XNI does not report
+  them); the XML declaration value is rebuilt with double quotes.
+- **Package**: `src/LiquidTechnologies.Xerces.Package` packs `LiquidTechnologies.Xerces` with the
+  four assemblies and their XML documentation in `lib/netstandard2.0`, the licenses and `PACKAGE.md`;
+  no other project is packable. XML documentation is generated with the doc-comment warnings of the
+  ported Javadoc suppressed (malformed comments are left out).
+
+Library bug found by the facade tests: `ValidatedInfo.stringValue()` printed a boolean actual value as
+`True`, so a schema `default='true'` failed to load (`phase5/p5_fix5.py`, `JavaString.ValueOf`).
+The build has 0 warnings; 1767 tests pass (1 skipped: `SurrogatePairLengthTest` in the shared run) on
+net48 and net8.0.
 
 ### Phase 11 — Conformance (optional)
 W3C XML Conformance suite and the W3C XSTS schema suite (`get-conftests`/`run-conftests` targets

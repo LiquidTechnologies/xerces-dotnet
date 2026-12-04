@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phase 10: the one NuGet package, LiquidTechnologies.Xerces. It holds the four library
+       assemblies (Compat, Apis, Xerces, SystemXml) in lib/netstandard2.0, with their XML
+       documentation. This project has no code of its own: build with "dotnet pack". -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>LiquidTechnologies.Xerces</PackageId>
+    <Title>LiquidTechnologies.Xerces</Title>
+    <Description>A C# port of Apache Xerces-J 2.12: XML parsing, DOM (Levels 1-3), SAX 2, DTD and XML Schema 1.0 validation with PSVI, XInclude, JAXP (parsers, validation, StAX sources) and the Xerces XNI/XS APIs, for .NET Framework 4.8 and .NET 8+. Includes System.Xml bridges: an XmlReader over the Xerces parser, StAX over XmlReader/XmlWriter, XmlResolver adapters and XmlDocument conversion.</Description>
+    <PackageTags>xml;xerces;xml-schema;xsd;validation;dom;sax;dtd;xinclude;jaxp;stax;psvi</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- the package carries the library assemblies, not this project's (empty) one -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackLibraryAssemblies</TargetsForTfmSpecificContentInPackage>
+    <!-- lib/netstandard2.0 holds assemblies this project does not build -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- PrivateAssets: the assemblies are in this package, so they are not package dependencies -->
+    <ProjectReference Include="..\LiquidTechnologies.Xerces.SystemXml\LiquidTechnologies.Xerces.SystemXml.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" PrivateAssets="all" />
+    <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" PrivateAssets="all" />
+    <!-- Compat's package dependency, declared here because the project references are private -->
+    <PackageReference Include="System.Text.Encoding.CodePages" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
+    <None Include="..\..\NOTICE" Pack="true" PackagePath="" />
+    <None Include="..\..\LICENSE.DOM-documentation.html" Pack="true" PackagePath="" />
+    <None Include="..\..\LICENSE.DOM-software.html" Pack="true" PackagePath="" />
+  </ItemGroup>
+  <Target Name="PackLibraryAssemblies" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_LibraryAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' And '%(Extension)' == '.dll'" />
+      <!-- each assembly's XML documentation, beside it in its project's output -->
+      <_LibraryDocumentation Include="@(_LibraryAssembly->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <TfmSpecificPackageFile Include="@(_LibraryAssembly)" PackagePath="lib/$(TargetFramework)" />
+      <TfmSpecificPackageFile Include="@(_LibraryDocumentation)" Condition="Exists('%(FullPath)')" PackagePath="lib/$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+</Project>
