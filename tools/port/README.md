@@ -1,0 +1,57 @@
+# tools/port — the Java → C# conversion tooling
+
+These scripts regenerate the converted (not hand-written) C# files from the Java sources. The
+method, and what each tool fixes, is described in
+[docs/PortingConventions.md §8](../../docs/PortingConventions.md#8-tools-analyzers-and-build-rules).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `j2cs.py` | the converter: `index` (symbol index over the Java sources) and `convert` |
+| `fix_compile.py` | compiler-driven fixer: reads `dotnet build` output, fixes what needs type information |
+| `fix_analyzers.py` | analyzer/warning fixer: reads `dotnet build` output |
+| `diag.py`, `errsum.py` | summaries of build diagnostics |
+| `deps.py` | a phase's file list as the dependency closure of seed classes |
+| `edit.py` | `edit(path, [(old, new), ...])`: the exact-match replacement the hand-fix scripts use |
+| `portenv.py` | the locations below |
+| `xerces/` | Xerces-J configuration: scopes, phase lists, hand-fix scripts, `pipeline.sh`, `samples.sh` |
+| `xpath2/` | (XPath 2.0 engine port) the same for xercesj/xpath20 |
+
+Per library (`xerces/`):
+
+- `xerces-scope.txt`, `apis-port.txt`: the Java files that are ported (they make up the index).
+- `apis-scope.txt`: the full API (xml-commons) file list, for reference.
+- `raw-generics.txt`: per-Java-file source replacements applied before parsing.
+- `lists/phaseN.txt`, `lists/samples-*.txt`: the files each phase converts.
+- `phaseN/pN_*.py`, `samples/ps_*.py`: the hand fixes, applied in name order after conversion.
+  Each is an exact before/after replacement against the converter output, so a fix that no
+  longer matches fails loudly. Never hand-edit a converted file: add or change a script.
+
+## Locations
+
+| Name | Default | Override |
+|---|---|---|
+| REPO | the checkout containing this folder | — |
+| WORK | `../ClaudeWork` next to the repo | `XERCES_PORT_WORK` |
+| TEMP | `../ClaudeTemp` next to the repo | `XERCES_PORT_TEMP` |
+
+WORK holds the Java reference sources, which are not in this repository:
+
+- `xerces-j/` — Xerces-J 2.12.3 (`src/`, `samples/`, `tests/`), the tree the port was made from.
+- `xml-apis-src/` — the xml-commons-external API sources (`org.w3c.dom`, `org.xml.sax`, `javax.xml`).
+- `xpath20-j/` — xercesj/xpath20 (see `SOURCE.txt` there for the commit).
+
+TEMP receives the index, the converted files and build logs; it can be emptied at any time.
+
+## Regenerating
+
+From Git Bash (Python 3 and the .NET SDK on the path), in the repository root:
+
+```sh
+bash tools/port/xerces/pipeline.sh          # the library (all phases; or name some: 5 6)
+bash tools/port/xerces/samples.sh           # the samples, after the library
+git status                                  # nothing under src/ or samples/ should change
+```
+
+Files containing `PORT-HANDWRITTEN` are never deleted or overwritten by the pipeline.

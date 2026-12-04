@@ -1,0 +1,39 @@
+# Java source hints applied by j2cs.py parse_file before conversion (phase5/patch_rawhints.py).
+# Each line: path relative to xerces-j/src ||| exact old text ||| new text   (all occurrences)
+# Java mixes raw and generic collections; C# ArrayList/Hashtable do not convert to List<T>/
+# Dictionary<K,V>. These hints make the declarations agree with the objects actually stored.
+
+# ImportedGrammars holds whatever Vector XSDHandler built (it reuses a Vector of namespace strings,
+# overwriting them with grammars), so the field and the local copies stay raw.
+org/apache/xerces/impl/xs/SchemaGrammar.java ||| Vector<Grammar> fImported = null; ||| Vector fImported = null;
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| final Vector<Grammar> src = srcGrammar.getImportedGrammars(); ||| final Vector src = srcGrammar.getImportedGrammars();
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Vector<Grammar> dst = dstGrammar.getImportedGrammars(); ||| Vector dst = dstGrammar.getImportedGrammars();
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Vector<Grammar> isgs = sg.getImportedGrammars(); ||| Vector isgs = sg.getImportedGrammars();
+# fDependencyMap is Hashtable<XSDocumentInfo, Vector<XSDocumentInfo>>: its raw local Vectors are typed.
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Vector dependencies = new Vector(); ||| Vector<XSDocumentInfo> dependencies = new Vector<>();
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Vector currSchemaDepends = (Vector)fDependencyMap.get(currSchemaDoc); ||| Vector<XSDocumentInfo> currSchemaDepends = fDependencyMap.get(currSchemaDoc);
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Vector dependingSchemas = (Vector)fDependencyMap.get(startSchema); ||| Vector<XSDocumentInfo> dependingSchemas = fDependencyMap.get(startSchema);
+# The location pairs passed in are Hashtable<String, LocationArray> (XMLSchemaLoader's private
+# class), which a Hashtable<String, Object> cannot hold in C#: the tables are raw maps.
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| private Hashtable<String, Object> fLocationPairs = null; ||| private Map fLocationPairs = null;
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| private static final Hashtable<String, Object> EMPTY_TABLE = new Hashtable<>(); ||| private static final Map EMPTY_TABLE = new Hashtable();
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Hashtable<String, Object> pairs = usePairs ? fLocationPairs : EMPTY_TABLE; ||| Map pairs = usePairs ? fLocationPairs : EMPTY_TABLE;
+org/apache/xerces/impl/xs/traversers/XSDHandler.java ||| Hashtable pairs = usePairs ? fLocationPairs : EMPTY_TABLE; ||| Map pairs = usePairs ? fLocationPairs : EMPTY_TABLE;
+# NamedNodeMapImpl.nodes is a raw List that always holds ArrayList<Node> (AttributeMap creates raw ones).
+org/apache/xerces/dom/NamedNodeMapImpl.java ||| protected List nodes; ||| protected List<Node> nodes;
+org/apache/xerces/dom/AttributeMap.java ||| nodes = new ArrayList(5); ||| nodes = new ArrayList<Node>(5);
+# setPossibleRoots is called with an ArrayList<String>.
+org/apache/xerces/impl/dtd/XMLDTDDescription.java ||| protected ArrayList fPossibleRoots = null; ||| protected List fPossibleRoots = null;
+# CoreDocumentImpl keeps user data and node numbers in raw Maps that always hold a WeakHashMap.
+org/apache/xerces/dom/CoreDocumentImpl.java ||| protected Map userData; ||| protected WeakHashMap<Node, Object> userData;
+org/apache/xerces/dom/CoreDocumentImpl.java ||| private Map nodeTable; ||| private WeakHashMap<Node, Object> nodeTable;
+org/apache/xerces/dom/CoreDocumentImpl.java ||| userData = new WeakHashMap(); ||| userData = new WeakHashMap<>();
+org/apache/xerces/dom/CoreDocumentImpl.java ||| nodeTable = new WeakHashMap(); ||| nodeTable = new WeakHashMap<>();
+# NamedNodeMapImpl.cloneMap(ArrayList) fills and returns the list it is given (DOMNormalizer's
+# fAttributeList, which holds an ArrayList<Node>): typed as the List interface.
+org/apache/xerces/dom/NamedNodeMapImpl.java ||| protected ArrayList cloneMap(ArrayList list) { ||| protected List cloneMap(List list) {
+# WeakReferenceXMLSchema's raw WeakReference always holds the grammar pool (JavaWeakReference is generic).
+org/apache/xerces/jaxp/validation/WeakReferenceXMLSchema.java ||| private WeakReference fGrammarPool = new WeakReference(null); ||| private WeakReference<XMLGrammarPool> fGrammarPool = new WeakReference<XMLGrammarPool>(null);
+org/apache/xerces/jaxp/validation/WeakReferenceXMLSchema.java ||| fGrammarPool = new WeakReference(grammarPool); ||| fGrammarPool = new WeakReference<XMLGrammarPool>(grammarPool);
+# A raw ReferenceQueue (Compat) polls SoftReferences.
+org/apache/xerces/jaxp/validation/SoftReferenceGrammarPool.java ||| Reference ref = fReferenceQueue.poll(); ||| SoftReference ref = fReferenceQueue.poll();

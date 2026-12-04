@@ -1,0 +1,16 @@
+org/apache/xerces/impl/RevalidationHandler.java
+org/apache/xerces/impl/XMLNamespaceBinder.java
+org/apache/xerces/impl/dtd/BalancedDTDGrammar.java
+org/apache/xerces/impl/dtd/DTDGrammarBucket.java
+org/apache/xerces/impl/dtd/XML11DTDProcessor.java
+org/apache/xerces/impl/dtd/XML11DTDValidator.java
+org/apache/xerces/impl/dtd/XML11NSDTDValidator.java
+org/apache/xerces/impl/dtd/XMLDTDLoader.java
+org/apache/xerces/impl/dtd/XMLDTDProcessor.java
+org/apache/xerces/impl/dtd/XMLDTDValidator.java
+org/apache/xerces/impl/dtd/XMLNSDTDValidator.java
+org/apache/xerces/parsers/DTDConfiguration.java
+org/apache/xerces/parsers/DTDParser.java
+org/apache/xerces/parsers/XML11DTDConfiguration.java
+org/apache/xerces/parsers/XMLGrammarParser.java
+org/apache/xerces/parsers/XMLGrammarPreparser.java

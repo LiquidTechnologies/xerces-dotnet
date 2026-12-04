@@ -1,0 +1,10 @@
+dom/Counter.java
+dom/Writer.java
+dom/ParserWrapper.java
+dom/wrappers/Xerces.java
+dom/DOM3.java
+dom/DOMAddLines.java
+dom/DOMGenerate.java
+dom/ElementPrinter.java
+dom/GetElementsByTagName.java
+dom/traversal/NameNodeFilter.java

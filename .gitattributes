@@ -1,8 +1,10 @@
-# Test data must stay byte-identical to upstream Xerces-J (tests compare output literally)
+# Test data must stay byte-identical to upstream (Xerces-J, XQTS) (tests compare output literally)
 tests/LiquidTechnologies.Xerces.Tests/TestFiles/** -text
+tests/LiquidTechnologies.XPath2.Tests/TestFiles/** -text
 
 *.cs text eol=crlf
 *.csproj text eol=crlf
 *.props text eol=crlf
 *.sln text eol=crlf
 *.md text
+*.sh text eol=lf

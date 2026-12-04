@@ -1,0 +1,13 @@
+xni/Writer.java
+xni/Counter.java
+xni/DocumentTracer.java
+xni/PSVIWriter.java
+xni/PassThroughFilter.java
+xni/UpperCaseFilter.java
+xni/XMLGrammarBuilder.java
+xni/parser/AbstractConfiguration.java
+xni/parser/CSVConfiguration.java
+xni/parser/CSVParser.java
+xni/parser/NonValidatingParserConfiguration.java
+xni/parser/PSVIConfiguration.java
+xni/parser/PSVIParser.java

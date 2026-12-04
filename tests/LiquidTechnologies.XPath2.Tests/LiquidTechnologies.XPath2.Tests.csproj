@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Port of the xercesj/xpath20 test suite (org.eclipse.wst.xml.xpath2.processor.tests): the
+       generated XQTS tests and the hand-written engine tests. EPL, like the engine. -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>LiquidTechnologies.XPath2.Tests</RootNamespace>
+    <!-- ported tests keep the JUnit-shaped ClassicAssert model (PortingConventions §6) -->
+    <NoWarn>$(NoWarn);NUnit2005;NUnit2003;NUnit2004;NUnit2002;NUnit2006;NUnit2015;NUnit2007;NUnit2031</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- XQTS test data (Phase B), copied to the output keeping the upstream layout. -->
+    <None Remove="TestFiles\**" />
+    <None Include="TestFiles\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit.Analyzers">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+</Project>

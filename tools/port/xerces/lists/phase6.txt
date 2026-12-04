@@ -1,0 +1,9 @@
+org/apache/xerces/impl/dv/xs/BaseDVFactory.java
+org/apache/xerces/impl/dv/xs/ExtendedSchemaDVFactoryImpl.java
+org/apache/xerces/impl/dv/xs/FullDVFactory.java
+org/apache/xerces/impl/xs/opti/DefaultText.java
+org/apache/xerces/impl/xs/opti/TextImpl.java
+org/apache/xerces/parsers/CachingParserPool.java
+org/apache/xerces/parsers/IntegratedParserConfiguration.java
+org/apache/xerces/parsers/StandardParserConfiguration.java
+org/apache/xerces/parsers/XMLDocumentParser.java

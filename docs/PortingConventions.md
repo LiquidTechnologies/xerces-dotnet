@@ -512,7 +512,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 - Each ported class keeps the Java class name and its test method names (PascalCased), so results
   can be checked one-for-one against [JavaBaseline.md](JavaBaseline.md).
 - Tests are drafted once and then maintained by hand (they are not regenerated):
-  `j2cs.py convert --root <xerces-j>/tests` → `ClaudeWork/tools/tests_draft.py <converted> <drafts>`
+  `j2cs.py convert --root <xerces-j>/tests` → `tests_draft.py <converted> <drafts>` (kept outside the repository in `ClaudeWork/tools`; the tests are not regenerated)
   (namespaces under `LiquidTechnologies.Xerces.Tests`, `[TestFixture]`/`[Test]`/`[SetUp]`/`[TearDown]`,
   JUnit asserts → `ClassicAssert` with the message moved last) → copy into the test project and
   finish by hand. A package with its own `TestCase` base (`schema.annotations`) keeps it as the
@@ -536,17 +536,17 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 
 ## 8. Tools, analyzers and build rules
 
-- **Converter** `ClaudeWork/tools/j2cs.py` does the first mechanical pass (§2–§4 rules it can apply
+- **Converter** `tools/port/j2cs.py` does the first mechanical pass (§2–§4 rules it can apply
   by name). It does not know types, so check: getter/setter call sites (§2.1), inner-class outer
   references (§3.1), `Vector`/`Hashtable` method calls, and `Number`/`ClassLoader` types. Never
   re-run it over files that have been hand-edited.
-- **Raw-generics hints** `ClaudeWork/tools/raw-generics.txt`: per-Java-file source replacements
+- **Raw-generics hints** `tools/port/xerces/raw-generics.txt`: per-Java-file source replacements
   applied before parsing (`path ||| old ||| new`), for Java code that mixes raw and generic
   collections in ways C# rejects (a raw `Vector` assigned to a `Vector<T>`, a `List` field that is
   really `List<Node>`). The converter warns about a hint that no longer matches, so an upstream
   change shows up. Rebuild the index after changing it.
 - **Analyzers:** `.editorconfig` raises CA1304/CA1305/CA1307/CA1309/CA1310 (culture and ordinal
-  string rules) to warnings, and the build must have 0 warnings. `ClaudeWork/tools/fix_analyzers.py`
+  string rules) to warnings, and the build must have 0 warnings. `tools/port/fix_analyzers.py`
   reads `dotnet build` output and applies the ordinal/invariant fixes of §4.1–§4.2, removes unused
   catch variables (CS0168), adds `new` for CS0108, makes `protected` members of sealed classes
   `internal` (CS0628), rethrows with `throw;` (CA2200), passes `CultureInfo.CurrentCulture` to
@@ -564,7 +564,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   CS0162 unreachable-code warnings while keeping the code).
 - Labeled `break L;` / `continue L;` → `goto L_break;` / `goto L_continue;` with the labels
   placed after the loop / at the end of its body (the converter does this).
-- **Compile fixer** `ClaudeWork/tools/fix_compile.py` reads `dotnet build` output and fixes the
+- **Compile fixer** `tools/port/fix_compile.py` reads `dotnet build` output and fixes the
   errors that need type information the converter lacks: array `length` → `Length`;
   `Hashtable`/`IDictionary` `Get`/`Put`/`Elements`/`KeySet`; `ArrayList`/`IList`/`List<T>`
   `Get`/`ElementAt`/`Set`/`SetElementAt`/`InsertElementAt`/`Elements`/`RemoveElement`/`AddAll`/
@@ -592,13 +592,12 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   fixes are kept as small Python scripts (exact before/after text against the converter output)
   so the whole phase can be re-generated after a converter fix. Order: `j2cs.py convert` →
   hand-fix scripts → build + `fix_compile.py` (repeat) → build + `fix_analyzers.py` → build.
-  `ClaudeWork/tools/pipeline.sh [phases]` regenerates every phase's files and replays each
-  phase's scripts (`ClaudeWork/tools/phaseN/pN_*.py`) in order; files containing
-  `PORT-HANDWRITTEN` are never deleted. The converter's own rule changes are kept as patch scripts
-  (`phaseN/patch_*.py`). `ClaudeWork/tools/samples.sh` does the same for the samples
-  (`samples-*.txt`, hand fixes in `samples/ps_*.py`); it converts with an index that also holds the
+  `tools/port/xerces/pipeline.sh [phases]` (see [tools/port/README.md](../tools/port/README.md)) regenerates every phase's files and replays each
+  phase's scripts (`tools/port/xerces/phaseN/pN_*.py`) in order; files containing
+  `PORT-HANDWRITTEN` are never deleted. `tools/port/xerces/samples.sh` does the same for the samples
+  (`lists/samples-*.txt`, hand fixes in `samples/ps_*.py`); it converts with an index that also holds the
   samples (`ClaudeTemp/samples-index.json`: the library index plus the sample sources), because
-  samples extend other samples (`xni.UpperCaseFilter : PassThroughFilter`). `ClaudeWork/tools/deps.py` computes a phase's
+  samples extend other samples (`xni.UpperCaseFilter : PassThroughFilter`). `tools/port/deps.py` computes a phase's
   file list as the dependency closure of its seed classes.
 - **Sample oracle.** `tools/oracle/sample-oracle.sh` runs a Xerces-J sample (`sax.DocumentTracer`,
   or the one named in `sample.txt`) on the files in `Oracle/<folder>/files.txt` with the
