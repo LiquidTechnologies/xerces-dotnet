@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xi6:include href="include07.xml" xmlns:xi6="http://www.w3.org/2001/XInclude"></xi6:include>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] include06.xml:2:80: cvc-elt.1.a: Cannot find the declaration of element 'xi6:include'.

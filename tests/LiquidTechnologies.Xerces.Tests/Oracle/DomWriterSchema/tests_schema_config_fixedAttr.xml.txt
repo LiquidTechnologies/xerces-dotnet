@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<A>
+  <B fixedAttr="hello">howdy</B>
+  <D>hey</D>
+</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] fixedAttr.xml:2:4: cvc-elt.1.a: Cannot find the declaration of element 'A'.

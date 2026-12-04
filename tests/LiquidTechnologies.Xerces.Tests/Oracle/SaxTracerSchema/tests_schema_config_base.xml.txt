@@ -1,0 +1,11 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startElement(uri="",localName="A",qname="A",attributes={{uri="",localName="attr",qname="attr",type="CDATA",value="typeX"}})
+  characters(text="\n")
+ endElement(uri="",localName="A",qname="A")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] base.xml:2:17: cvc-elt.1.a: Cannot find the declaration of element 'A'.

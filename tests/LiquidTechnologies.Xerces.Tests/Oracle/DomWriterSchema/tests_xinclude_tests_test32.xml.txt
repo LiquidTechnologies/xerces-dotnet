@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE x SYSTEM 'tests.dtd'>
+<x xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- test including document with conflicting unparsed entity -->
+   <!-- Note: this actually fails because of the conflicting notation; I'm not
+        sure how to make a conflicting unparsed entity without having a conflicting
+        notation -->
+   <!-- EXPECT FAILURE -->
+   <elem foo="image"></elem>
+   <xi:include href="../included/ue2.xml" parse="xml"></xi:include>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] test32.xml:6:75: Element type "x" must be declared.
+[Error] test32.xml:12:23: Element type "elem" must be declared.
+[Error] test32.xml:14:44: Element type "xi:include" must be declared.
+[Error] test32.xml:14:44: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://www.w3.org/2001/XInclude":include}'. One of '{"http://www.schemaTest.org/xinclude-test":elem}' is expected.

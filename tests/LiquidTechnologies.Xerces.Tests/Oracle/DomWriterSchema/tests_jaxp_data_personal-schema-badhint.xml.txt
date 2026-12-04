@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<personnel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="a-non-existent-file.xsd">
+
+  <person id="Big.Boss">
+    <name><family>Boss</family> <given>Big</given></name>
+    <email>chief@foo.com</email>
+    <link subordinates="one.worker two.worker three.worker four.worker five.worker"></link>
+  </person>
+
+  <person id="one.worker">
+    <name><family>Worker</family> <given>One</given></name>
+    <email>one@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person id="two.worker">
+    <name><family>Worker</family> <given>Two</given></name>
+    <email>two@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person id="three.worker">
+    <name><family>Worker</family> <given>Three</given></name>
+    <email>three@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person id="four.worker">
+    <name><family>Worker</family> <given>Four</given></name>
+    <email>four@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person id="five.worker">
+    <name><family>Worker</family> <given>Five</given></name>
+    <email>five@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+</personnel>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Warning] personal-schema-badhint.xml:3:61: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Error] personal-schema-badhint.xml:3:61: cvc-elt.1.a: Cannot find the declaration of element 'personnel'.
+[Warning] personal-schema-badhint.xml:5:26: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:5:26: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:40: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:7:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:8:86: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:8:86: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:11:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:11:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:13:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:14:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:14:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:17:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:17:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:19:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:20:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:20:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:23:29: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:23:29: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:25:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:26:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:26:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:29:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:29:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:31:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:32:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:32:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:35:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:35:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:37:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:38:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:38:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.

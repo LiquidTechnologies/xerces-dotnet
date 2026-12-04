@@ -1,0 +1,188 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xsi",uri="http://www.w3.org/2001/XMLSchema-instance")
+ startElement(uri="",localName="personnel",qname="personnel",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="noNamespaceSchemaLocation",qname="xsi:noNamespaceSchemaLocation",type="CDATA",value="a-non-existent-file.xsd"}})
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="Big.Boss"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Boss")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="Big")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="chief@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="subordinates",qname="subordinates",type="CDATA",value="one.worker two.worker three.worker four.worker five.worker"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="one.worker"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Worker")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="One")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="one@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="manager",qname="manager",type="CDATA",value="Big.Boss"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="two.worker"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Worker")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="Two")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="two@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="manager",qname="manager",type="CDATA",value="Big.Boss"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="three.worker"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Worker")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="Three")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="three@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="manager",qname="manager",type="CDATA",value="Big.Boss"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="four.worker"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Worker")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="Four")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="four@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="manager",qname="manager",type="CDATA",value="Big.Boss"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n  ")
+  startElement(uri="",localName="person",qname="person",attributes={{uri="",localName="id",qname="id",type="CDATA",value="five.worker"}})
+   characters(text="\n    ")
+   startElement(uri="",localName="name",qname="name",attributes={})
+    startElement(uri="",localName="family",qname="family",attributes={})
+     characters(text="Worker")
+    endElement(uri="",localName="family",qname="family")
+    characters(text=" ")
+    startElement(uri="",localName="given",qname="given",attributes={})
+     characters(text="Five")
+    endElement(uri="",localName="given",qname="given")
+   endElement(uri="",localName="name",qname="name")
+   characters(text="\n    ")
+   startElement(uri="",localName="email",qname="email",attributes={})
+    characters(text="five@foo.com")
+   endElement(uri="",localName="email",qname="email")
+   characters(text="\n    ")
+   startElement(uri="",localName="link",qname="link",attributes={{uri="",localName="manager",qname="manager",type="CDATA",value="Big.Boss"}})
+   endElement(uri="",localName="link",qname="link")
+   characters(text="\n  ")
+  endElement(uri="",localName="person",qname="person")
+  characters(text="\n\n")
+ endElement(uri="",localName="personnel",qname="personnel")
+ endPrefixMapping(prefix="xsi")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Warning] personal-schema-badhint.xml:3:61: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Error] personal-schema-badhint.xml:3:61: cvc-elt.1.a: Cannot find the declaration of element 'personnel'.
+[Warning] personal-schema-badhint.xml:5:26: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:5:26: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:6:40: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:7:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:8:86: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:8:86: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:11:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:11:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:12:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:13:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:14:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:14:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:17:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:17:27: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:18:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:19:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:20:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:20:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:23:29: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:23:29: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:24:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:25:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:26:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:26:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:29:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:29:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:30:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:31:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:32:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:32:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:35:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:35:28: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:11: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:19: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:36:42: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:37:12: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:38:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] personal-schema-badhint.xml:38:31: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/jaxp/data/a-non-existent-file.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.

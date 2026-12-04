@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE book [
+<!ATTLIST chapter id ID #IMPLIED>
+]>
+<book id="a-book" version="5.0" xmlns="http://docbook.org/ns/docbook" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>A</title>
+    <chapter id="a-chapter">
+        <title>a chapter</title>
+        <para>foo</para>
+    </chapter>
+    <xi:include href="xpointer-cycle-b.xml" xpointer="b-chapter"></xi:include>
+</book>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] xpointer-cycle-a.xml:8:19: Element type "book" must be declared.
+[Error] xpointer-cycle-a.xml:9:12: Element type "title" must be declared.
+[Error] xpointer-cycle-a.xml:10:29: Element type "chapter" must be declared.
+[Error] xpointer-cycle-a.xml:11:16: Element type "title" must be declared.
+[Error] xpointer-cycle-a.xml:12:15: Element type "para" must be declared.
+[Error] xpointer-cycle-a.xml:14:67: Element type "xi:include" must be declared.

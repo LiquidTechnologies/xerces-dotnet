@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<elem xml:base="dir/" xmlns="http://www.schemaTest.org/xinclude-test"></elem>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] elem_base.xml:3:24: cvc-elt.1.a: Cannot find the declaration of element 'elem'.

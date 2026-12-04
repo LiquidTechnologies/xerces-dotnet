@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<A attr="typeY" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="Y">
+   <C attr="typeY" xsi:type="Y"></C>
+</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] xsitype_A_C.xml:4:17: cvc-elt.4.2: Cannot resolve 'Y' to a type definition for element 'A'.
+[Error] xsitype_A_C.xml:5:34: cvc-elt.4.2: Cannot resolve 'Y' to a type definition for element 'C'.

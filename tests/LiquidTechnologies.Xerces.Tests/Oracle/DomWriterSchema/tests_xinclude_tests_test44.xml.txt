@@ -1,0 +1,11 @@
+<?xml version="1.1" encoding="UTF-8"?>
+<x xmlns:xi="http://www.w3.org/2001/XInclude">
+   <!-- Tests an invalid control character in an xpointer is rejected -->
+   <!-- EXPECT FAILURE -->
+   <xi:include href="../included/elem.xml" xpointer="element(&#xB;/1)"></xi:include>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] test44.xml:2:47: cvc-elt.1.a: Cannot find the declaration of element 'x'.

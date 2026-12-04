@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- including document with duplicate unparsed entity -->
+   <elem foo="image"></elem>
+   <elem foo="image" xml:base="../included/ue.xml" xmlns="http://www.schemaTest.org/xinclude-test"></elem>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Warning] test31.xml:2:220: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/xinclude/output/tests.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Error] test31.xml:2:220: cvc-elt.1.a: Cannot find the declaration of element 'x'.
+[Warning] test31.xml:4:23: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/xinclude/output/tests.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Warning] test31.xml:5:101: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/xinclude/output/tests.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.

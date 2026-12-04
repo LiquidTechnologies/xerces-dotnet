@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE elem [
+<!ELEMENT elem EMPTY>
+<!ATTLIST elem xmlns CDATA #FIXED 'http://www.schemaTest.org/xinclude-test'>
+<!ATTLIST elem xml:base CDATA #IMPLIED>
+<!ATTLIST elem foo ENTITY #IMPLIED>
+<!ATTLIST elem bar NOTATION #IMPLIED>
+<!NOTATION jpg SYSTEM 'jpg'>
+]>
+<elem bar="jpg" xmlns="http://www.schemaTest.org/xinclude-test"></elem>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] not2.xml:10:1: Element type "elem" which was declared EMPTY cannot declare attribute "bar" of type NOTATION.

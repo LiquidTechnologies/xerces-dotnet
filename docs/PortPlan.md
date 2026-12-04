@@ -375,6 +375,25 @@ net48 and net8.0 (310 of them the new DOM oracle cases).
   (`SchemaDOMParser`).
 - 6d: Schema validator in the pipeline. Tests: `tests/schema/*`, `idc`, `impl/xs/*`.
 
+**Status: done.** Phase 5 had already converted the datatypes, regex engine and XML Schema code (the
+DOM depends on them), so Phase 6 converted only the 9 files left outside that closure
+(`ClaudeWork/tools/phase6.txt`): the DV factories `BaseDVFactory`, `FullDVFactory` and
+`ExtendedSchemaDVFactoryImpl` (`SchemaGrammar` loads the last by class name), `opti.DefaultText`/
+`TextImpl`, `StandardParserConfiguration`, `IntegratedParserConfiguration`, `XMLDocumentParser` and
+`CachingParserPool`. The configurations built on `XIncludeAwareParserConfiguration`
+(`SecurityConfiguration`, `SecureProcessingConfiguration`, `XMLGrammarCachingConfiguration`,
+`SoftReferenceSymbolTableConfiguration`) wait for Phase 8; `DOMASBuilderImpl` is `dom3.as` (out of
+scope). No hand fixes were needed; `fix_compile.py` learned to tell the two `TextImpl` classes apart
+(`phase6/patch_typesource.py`). Tests ported: `DateDVTest`, `RegexParserDepthTest`,
+`RegularExpressionContextTest`, `schema/Test`, the 11 `schema/annotations` tests and `dom/dom3/Test`
+(which Phase 5 deferred). Deferred to Phase 7, as they go through JAXP: `DOMNormalizerTest`,
+`schema/config/*`, `impl/xs/identity/*` and `XSDAbstractParticleTraverserDepthTest`. The sample
+oracle gained `SaxTracerSchema` and `DomWriterSchema` (`-v -s -f` with `XML11Configuration`): the
+port gives the same events, DOM output, schema warnings and validation errors as Xerces-J for all
+155 files (about 75 of them are validated against a schema; most of the rest report only the
+missing declaration). Deeper schema coverage comes from the JAXP tests (Phase 7) and the W3C XML
+Schema test suite (Phase 11). The build has 0 warnings; 1225 tests pass on net48 and net8.0.
+
 ### Phase 7 — JAXP
 `jaxp` (`DocumentBuilderFactoryImpl`, `SAXParserFactoryImpl`), `jaxp.datatype`
 (`DurationImpl`, `XMLGregorianCalendarImpl`), `jaxp.validation` (`XMLSchemaFactory`, `Validator`,

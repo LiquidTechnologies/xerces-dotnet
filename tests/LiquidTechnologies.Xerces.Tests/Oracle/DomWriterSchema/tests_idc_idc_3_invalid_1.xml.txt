@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+   <item>
+      <val>3</val>
+   </item>
+   <item>
+      <val>4</val>
+   </item>
+   <item>
+      <val>5</val>
+   </item>
+   <item>
+      <val>3</val>
+   </item>
+</root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] idc_3_invalid_1.xml:1:7: cvc-elt.1.a: Cannot find the declaration of element 'root'.

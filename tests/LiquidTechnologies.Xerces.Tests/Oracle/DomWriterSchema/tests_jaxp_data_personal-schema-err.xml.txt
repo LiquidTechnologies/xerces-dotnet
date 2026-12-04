@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<personnel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="personal.xsd">
+
+  <person contr="false" id="Big.Boss">
+    <name><xfamily>Boss</xfamily> <given>Big</given></name>
+    <email>chief@foo.com</email>
+    <link subordinates="one.worker two.worker three.worker four.worker five.worker"></link>
+  </person>
+
+  <person contr="false" id="one.worker">
+    <name><family>Worker</family> <given>One</given></name>
+    <xemail>one@foo.com</xemail>
+    <link xmanager="Big.Boss"></link>
+  </person>
+
+  <person contr="false" id="two.worker">
+    <name><family>Worker</family> <given>Two</given></name>
+    <email>two@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person contr="false" id="three.worker">
+    <name><family>Worker</family> <given>Three</given></name>
+    <email>three@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person contr="false" id="four.worker">
+    <name><family>Worker</family> <given>Four</given></name>
+    <email>four@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+  <person contr="false" id="five.worker">
+    <name><family>Worker</family> <given>Five</given></name>
+    <email>five@foo.com</email>
+    <link manager="Big.Boss"></link>
+  </person>
+
+</personnel>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] personal-schema-err.xml:6:20: cvc-complex-type.2.4.a: Invalid content was found starting with element 'xfamily'. One of '{family, given}' is expected.
+[Error] personal-schema-err.xml:13:13: cvc-complex-type.2.4.a: Invalid content was found starting with element 'xemail'. One of '{email, url, link}' is expected.
+[Error] personal-schema-err.xml:14:32: cvc-complex-type.3.2.2: Attribute 'xmanager' is not allowed to appear in element 'link'.

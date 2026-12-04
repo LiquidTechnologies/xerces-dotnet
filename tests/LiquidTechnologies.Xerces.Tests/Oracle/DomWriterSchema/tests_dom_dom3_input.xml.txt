@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE p:root [
+<!ENTITY ent1 "<ent1_e domestic='Yes'>&ent2;</ent1_e>">
+<!ENTITY ent2 "<ent2_e xmlns:a='http://a.com'><a:elem_a/></ent2_e>">
+]>
+<ns1:root xmlns:ns1="http://www.example.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+<elem2 xmlns:ns2="http://www.ns2.com">
+  <elem3 xmlns="http://www.example.com">&ent1;</elem3>
+  <elem4></elem4>
+</elem2> 
+
+<foo:elem6 xmlns:foo="url1:">
+  <bar:branch xmlns:bar="url1:">
+    <bar:leaf xmlns:bar="url2:"></bar:leaf>
+  </bar:branch>
+</foo:elem6>
+
+<elem7 xmlns:y="b:">
+   <elem8 xmlns:x="a:">
+      <baz x:attr="attr" xmlns:x="b:"></baz>
+   </elem8>
+</elem7>
+
+
+</ns1:root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] input.xml:8:37: Document root element "ns1:root", must match DOCTYPE root "p:root".
+[Error] input.xml:8:37: Element type "ns1:root" must be declared.
+[Error] input.xml:10:39: Element type "elem2" must be declared.
+[Error] input.xml:11:41: Element type "elem3" must be declared.
+[Error] input.xml:11:47: Element type "ent1_e" must be declared.
+[Error] input.xml:11:47: Element type "ent2_e" must be declared.
+[Error] input.xml:11:47: Element type "a:elem_a" must be declared.
+[Error] input.xml:12:11: Element type "elem4" must be declared.
+[Error] input.xml:15:30: Element type "foo:elem6" must be declared.
+[Error] input.xml:16:33: Element type "bar:branch" must be declared.
+[Error] input.xml:17:34: Element type "bar:leaf" must be declared.
+[Error] input.xml:21:21: Element type "elem7" must be declared.
+[Error] input.xml:22:24: Element type "elem8" must be declared.
+[Error] input.xml:23:40: Element type "baz" must be declared.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE root [
+<!ENTITY ent1 'Dallas. &ent3; #5668'>
+<!ENTITY ent2 '1900 Dallas Road<![CDATA[ (East) ]]>'>
+<!ENTITY ent3 'California. &ent4; PO'>
+<!ENTITY ent4 'USA '>
+<!ENTITY ent5 'The Content &ent6; never reached'>
+<!ENTITY ent6 'ends here. <foo/>'>
+]>
+<root>&ent1; &ent2;
+<elem>Home </elem>
+<elem>Test: &ent5;</elem>
+</root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] wholeText.xml:11:7: Element type "root" must be declared.
+[Error] wholeText.xml:12:7: Element type "elem" must be declared.
+[Error] wholeText.xml:13:7: Element type "elem" must be declared.
+[Error] wholeText.xml:13:19: Element type "foo" must be declared.

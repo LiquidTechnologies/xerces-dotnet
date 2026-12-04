@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns="default namespace" xmlns:s="urn:schemas-xmlsoap-org:soap.v1" xmlns:xsi="http://www.w3.org/1999/XMLSchema/instance">
+<s:Body>
+
+<size>3</size>
+
+<!-- xmlns is removed during the modifications -->
+<empty xmlns="">
+ <elem></elem>
+ <elem xmlns="newURI"><a></a></elem>
+</empty>
+
+<!-- both first and second "elem" elements have xmlns="" declaration -->
+<empty xmlns="">
+ <elem xmlns=""></elem>
+ <elem xmlns="newURI"><a></a></elem>
+</empty>
+
+<!-- the second element "good" had declaration xmlns:n1="http://www.w3.org" -->
+<x xmlns="http://www.w3.org" xmlns:n1="http://www.w3.org">
+ <good a="1" b="2"></good>
+ <good a="1" n1:a="2" xmlns:n1="http://www.w3.org"></good>
+</x>
+
+</s:Body>
+
+</s:Envelope>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] input.xml:2:136: cvc-elt.1.a: Cannot find the declaration of element 's:Envelope'.

@@ -1,0 +1,25 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xsi",uri="http://www.w3.org/2001/XMLSchema-instance")
+ startElement(uri="",localName="A",qname="A",attributes={})
+  characters(text="\n   ")
+  startElement(uri="",localName="A",qname="A",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="type",qname="xsi:type",type="CDATA",value="idType"},{uri="",localName="idAttr",qname="idAttr",type="CDATA",value="ONE"}})
+  endElement(uri="",localName="A",qname="A")
+  characters(text="\n   ")
+  startElement(uri="",localName="A",qname="A",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="type",qname="xsi:type",type="CDATA",value="idType"},{uri="",localName="idAttr",qname="idAttr",type="CDATA",value="ONE"}})
+  endElement(uri="",localName="A",qname="A")
+  characters(text="\n   ")
+  startElement(uri="",localName="A",qname="A",attributes={{uri="http://www.w3.org/2001/XMLSchema-instance",localName="type",qname="xsi:type",type="CDATA",value="idrefType"},{uri="",localName="idrefAttr",qname="idrefAttr",type="CDATA",value="TWO"}})
+  endElement(uri="",localName="A",qname="A")
+  characters(text="\n")
+ endElement(uri="",localName="A",qname="A")
+ endPrefixMapping(prefix="xsi")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] idIdref.xml:2:58: cvc-elt.1.a: Cannot find the declaration of element 'A'.
+[Error] idIdref.xml:3:39: cvc-elt.4.2: Cannot resolve 'idType' to a type definition for element 'A'.
+[Error] idIdref.xml:4:39: cvc-elt.4.2: Cannot resolve 'idType' to a type definition for element 'A'.
+[Error] idIdref.xml:5:45: cvc-elt.4.2: Cannot resolve 'idrefType' to a type definition for element 'A'.

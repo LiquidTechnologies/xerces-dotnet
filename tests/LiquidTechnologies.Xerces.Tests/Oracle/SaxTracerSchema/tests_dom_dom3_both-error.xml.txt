@@ -1,0 +1,8 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startDTD(name="personnel",publicId=null,systemId="personal.dtd")
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+error: Parse error occurred

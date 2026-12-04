@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE personnel SYSTEM 'unparsedEntity.dtd'>
+<A attr="blah" unparsedEntityAttr="myUnparsedEntity">
+</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] unparsedEntity.xml:3:54: Document root element "A", must match DOCTYPE root "personnel".
+[Error] unparsedEntity.xml:3:54: Element type "A" must be declared.

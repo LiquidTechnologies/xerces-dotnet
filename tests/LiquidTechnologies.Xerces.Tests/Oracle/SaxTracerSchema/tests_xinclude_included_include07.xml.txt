@@ -1,0 +1,12 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startPrefixMapping(prefix="xi7",uri="http://www.w3.org/2001/XInclude")
+ startElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi7:include",attributes={{uri="",localName="href",qname="href",type="CDATA",value="include08.xml"}})
+ endElement(uri="http://www.w3.org/2001/XInclude",localName="include",qname="xi7:include")
+ endPrefixMapping(prefix="xi7")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] include07.xml:2:80: cvc-elt.1.a: Cannot find the declaration of element 'xi7:include'.

@@ -1,0 +1,6 @@
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] badExternalEntity.xml:5:7: Element type "root" must be declared.
+error: Parse error occurred

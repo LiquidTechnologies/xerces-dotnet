@@ -1,0 +1,18 @@
+setDocumentLocator(locator=*)
+startDocument()
+ startDTD(name="personnel",publicId=null,systemId="unparsedEntity.dtd")
+  startEntity(name="[dtd]")
+   notationDecl(name="myNotation",publicId=null,systemId="file:///ROOT/tests/schema/config/somethingElse")
+   unparsedEntityDecl(name="myUnparsedEntity",publicId=null,systemId="file:///ROOT/tests/schema/config/something",notationName="myNotation")
+  endEntity(name="[dtd]")
+ endDTD()
+ startElement(uri="",localName="A",qname="A",attributes={{uri="",localName="attr",qname="attr",type="CDATA",value="blah"},{uri="",localName="unparsedEntityAttr",qname="unparsedEntityAttr",type="CDATA",value="myUnparsedEntity"}})
+  characters(text="\n")
+ endElement(uri="",localName="A",qname="A")
+endDocument()
+#stderr
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] unparsedEntity.xml:3:54: Document root element "A", must match DOCTYPE root "personnel".
+[Error] unparsedEntity.xml:3:54: Element type "A" must be declared.

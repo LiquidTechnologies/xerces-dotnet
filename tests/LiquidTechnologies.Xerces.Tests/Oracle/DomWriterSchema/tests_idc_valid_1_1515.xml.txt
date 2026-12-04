@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+   <key>xyz</key>
+   <keyref att="xyz"></keyref>
+</root>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] valid_1_1515.xml:1:7: cvc-elt.1.a: Cannot find the declaration of element 'root'.

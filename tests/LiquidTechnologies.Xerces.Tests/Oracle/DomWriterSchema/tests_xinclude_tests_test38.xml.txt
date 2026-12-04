@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x xml:base="../" xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- using xml:base on both parent element and include element -->
+   <xi:include href="elem.xml" parse="xml" xml:base="included/"></xi:include>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] test38.xml:6:19: cvc-complex-type.3.2.2: Attribute 'xml:base' is not allowed to appear in element 'x'.
+[Error] test38.xml:10:33: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://www.w3.org/2001/XInclude":include}'. One of '{"http://www.schemaTest.org/xinclude-test":elem}' is expected.

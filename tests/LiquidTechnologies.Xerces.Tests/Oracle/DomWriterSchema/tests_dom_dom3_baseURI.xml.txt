@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<letter xmlns:xml="http://www.w3.org/XML/1998/namespace">
+  <address>
+    <street>
+        <streetNum></streetNum>
+        <streetName></streetName>
+    </street>
+    <city></city>
+    <country xml:base="http://country.com"></country>
+  </address>
+  <body xml:base="http://paragraph.com">
+    <p1>
+      <header>Abstract</header>
+      <text></text>
+      <header xml:base="http://paragraph.com2">Introduction</header>
+      <text></text>
+    </p1>
+  </body>
+</letter>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] baseURI.xml:2:58: cvc-elt.1.a: Cannot find the declaration of element 'letter'.

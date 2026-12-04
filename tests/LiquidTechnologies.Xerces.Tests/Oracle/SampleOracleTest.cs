@@ -25,7 +25,8 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
         private const string ParseErrorPrefix = "error: Parse error occurred";
 
         /// <summary>The oracle folders under Oracle/.</summary>
-        private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating", "DomWriter", "DomWriterCanonical" };
+        private static readonly string[] Folders = { "SaxTracer", "SaxTracerValidating", "DomWriter", "DomWriterCanonical",
+                                                     "SaxTracerSchema", "DomWriterSchema" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)

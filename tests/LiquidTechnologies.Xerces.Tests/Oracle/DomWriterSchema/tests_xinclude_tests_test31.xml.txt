@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE x SYSTEM 'tests.dtd'>
+<x xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- including document with duplicate unparsed entity -->
+   <elem foo="image"></elem>
+   <xi:include href="../included/ue.xml" parse="xml"></xi:include>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] test31.xml:6:75: Element type "x" must be declared.
+[Error] test31.xml:8:23: Element type "elem" must be declared.
+[Error] test31.xml:10:43: Element type "xi:include" must be declared.
+[Error] test31.xml:10:43: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://www.w3.org/2001/XInclude":include}'. One of '{"http://www.schemaTest.org/xinclude-test":elem}' is expected.

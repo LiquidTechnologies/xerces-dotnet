@@ -459,10 +459,13 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `j2cs.py convert --root <xerces-j>/tests` → `ClaudeWork/tools/tests_draft.py <converted> <drafts>`
   (namespaces under `LiquidTechnologies.Xerces.Tests`, `[TestFixture]`/`[Test]`/`[SetUp]`/`[TearDown]`,
   JUnit asserts → `ClassicAssert` with the message moved last) → copy into the test project and
-  finish by hand. A test method that needs code out of scope (the HTML DOM) is replaced by a
-  `// PORT:` comment saying so.
-- Classpath resources (`getClass().getResource(...)`) resolve to files under the test output's
-  `tests/…` folder via a shared `TestResources.GetUrl(...)` helper.
+  finish by hand. A package with its own `TestCase` base (`schema.annotations`) keeps it as the
+  base class; the draft tool only drops JUnit's. A test method that needs code out of scope (the
+  HTML DOM) is replaced by a `// PORT:` comment saying so.
+- Classpath resources (`getClass().getResource(...)`) are the files under the test output's
+  `tests/…` folder (the Java test classpath root is `tests`): build the path from
+  `TestContext.CurrentContext.TestDirectory` and pass `new Uri(path).AbsoluteUri` where Java passes
+  `url.toExternalForm()` (`schema/annotations/TestCase.GetResourceURL`).
 
 ---
 
@@ -523,7 +526,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `this.X`); an indexer on a class with `charAt`/`elementAt` (CS0021); a static getter used as a
   property (CS0117 → `X.GetY()`); `c.newInstance()` → `JavaClass.NewInstance(c)`.
   Run it until it fixes nothing (the pipeline runs it six times: declaration errors hide body
-  errors).
+  errors). It reads a type's members from the `.cs` file named after it; where two types share a
+  short name (`dom.TextImpl`, `impl.xs.opti.TextImpl`), the one in the fixed file's folder wins,
+  then one whose namespace the file imports.
 - **Pipeline per phase.** Files that need judgement are not hand-edited after conversion: the
   fixes are kept as small Python scripts (exact before/after text against the converter output)
   so the whole phase can be re-generated after a converter fix. Order: `j2cs.py convert` →
@@ -540,7 +545,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   output, then `#stderr` and standard error (warnings and `ErrorHandler` messages);
   `SampleOracleTest` runs the ported sample and compares every line. Folders: `SaxTracer`
   (non-validating), `SaxTracerValidating` (`XML11DTDConfiguration`, `-v`), `DomWriter` and
-  `DomWriterCanonical` (`dom.Writer` with `XML11Configuration`, plain and `-c`). Normalised: line
+  `DomWriterCanonical` (`dom.Writer` with `XML11Configuration`, plain and `-c`), `SaxTracerSchema`
+  and `DomWriterSchema` (`XML11Configuration`, `-v -s -f`: DTD and XML Schema validation with full
+  schema checking). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<A xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+   <A idAttr="ONE" xsi:type="idType"></A>
+   <A idAttr="ONE" xsi:type="idType"></A>
+   <A idrefAttr="TWO" xsi:type="idrefType"></A>
+</A>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Error] idIdref.xml:2:58: cvc-elt.1.a: Cannot find the declaration of element 'A'.
+[Error] idIdref.xml:3:39: cvc-elt.4.2: Cannot resolve 'idType' to a type definition for element 'A'.
+[Error] idIdref.xml:4:39: cvc-elt.4.2: Cannot resolve 'idType' to a type definition for element 'A'.
+[Error] idIdref.xml:5:45: cvc-elt.4.2: Cannot resolve 'idrefType' to a type definition for element 'A'.

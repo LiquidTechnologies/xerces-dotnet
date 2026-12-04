@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x xml:base="../" xmlns="http://www.schemaTest.org/xinclude-test" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.schemaTest.org/xinclude-test tests.xsd">
+   <!-- using xml:base on parent element to move back a directory -->
+   <elem xml:base="included/elem.xml" xmlns="http://www.schemaTest.org/xinclude-test"></elem>
+</x>
+#stderr
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-base-uris)
+warning: Parser does not support feature (http://apache.org/xml/features/xinclude/fixup-language)
+[Warning] test34.xml:2:235: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/xinclude/output/tests.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
+[Error] test34.xml:2:235: cvc-elt.1.a: Cannot find the declaration of element 'x'.
+[Warning] test34.xml:4:88: schema_reference.4: Failed to read schema document 'file:///ROOT/tests/xinclude/output/tests.xsd', because 1) could not find the document; 2) the document could not be read; 3) the root element of the document is not <xsd:schema>.
