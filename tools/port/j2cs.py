@@ -670,7 +670,10 @@ def fix_literal(lit):
 
 
 def _assert_statements(text):
-    """Java 'assert cond;' / 'assert cond : detail;' -> Debug.Assert(cond[, detail])."""
+    """Java 'assert cond;' / 'assert cond : detail;' -> JavaAssert.Assert(cond[, detail]).
+
+    Compat JavaAssert is [Conditional("JAVA_ASSERTIONS")]: off by default, as Java runs without -ea
+    (Debug.Assert would fire in Debug builds where Java goes on, e.g. NodeType.dom_to_xpath)."""
     out = []
     pos = 0
     for m in re.finditer(r'(?<![\w.$@\u0001])assert\b(?=\s*[^\s=;.])', text):
@@ -701,9 +704,9 @@ def _assert_statements(text):
             i += 1
         if colon >= 0:
             cond, detail = text[m.end():colon].strip(), text[colon + 1:i].strip()
-            call = 'Debug.Assert(%s, Convert.ToString(%s))' % (cond, detail)
+            call = 'JavaAssert.Assert(%s, %s)' % (cond, detail)
         else:
-            call = 'Debug.Assert(%s)' % text[m.end():i].strip()
+            call = 'JavaAssert.Assert(%s)' % text[m.end():i].strip()
         out.append(text[pos:m.start()])
         out.append(call)
         pos = i
@@ -1039,7 +1042,21 @@ def translate_code(code, ctx, setter_param=None):
     text = re.sub(r'\.\s*substring\s*\(', '.JavaSubstring(', text)
     text = rewrite_calls(text, 'indexOf', lambda r, a: '%s.JavaIndexOf(%s, %s)' % (r, a[0], a[1]) if len(a) == 2 else None)
     text = rewrite_calls(text, 'lastIndexOf', lambda r, a: '%s.JavaLastIndexOf(%s, %s)' % (r, a[0], a[1]) if len(a) == 2 else None)
-    text = rewrite_calls(text, 'concat', lambda r, a: 'string.Concat(%s, %s)' % (r, a[0]) if len(a) == 1 else None)
+    def concat(r, a):
+        # String.concat only: a receiver variable or field declared with another type (in this text
+        # or anywhere in the Java file) keeps its own concat method (XPath2 ResultSequence.concat;
+        # string.Concat(object, object) compiled silently)
+        if len(a) != 1:
+            return None
+        name = re.sub(r'^this\.', '', r.strip())
+        if re.fullmatch(r'\w+', name):
+            types = set(re.findall(r'\b([A-Za-z_][\w.]*)(?:<[^;(){}]*>)?(?:\[\])*\s+' + name + r'\s*[=;,)]',
+                                   text + '\n' + CURRENT_FILE.get('java', '')))
+            types -= {'return', 'new', 'else', 'case', 'throw'}
+            if types and not types & {'String', 'string'}:
+                return None
+        return 'string.Concat(%s, %s)' % (r, a[0])
+    text = rewrite_calls(text, 'concat', concat)
     text = rewrite_calls(text, 'toLowerCase', lambda r, a: r + '.ToLowerInvariant()' if len(a) == 1 else None)
     text = rewrite_calls(text, 'toUpperCase', lambda r, a: r + '.ToUpperInvariant()' if len(a) == 1 else None)
     text = rewrite_calls(text, 'getMessage', lambda r, a: r + '.Message' if not a else None)
@@ -1493,7 +1510,7 @@ def parse_file(path):
         types.append(td)
         i = close + 1
     return {'path': path, 'package': pkg, 'header': header_comment,
-            'imports': [(bool(s), x) for s, x in imports], 'types': types}
+            'imports': [(bool(s), x) for s, x in imports], 'types': types, 'mask': mask}
 
 
 # ---------------------------------------------------------------------------
@@ -1885,7 +1902,7 @@ class Emitter:
 
     def emit_file(self, pf, java_rel):
         CURRENT_FILE.clear()
-        CURRENT_FILE.update(package=pf['package'], imports=pf['imports'])
+        CURRENT_FILE.update(package=pf['package'], imports=pf['imports'], java=pf.get('mask', ''))
         # types mapped only where the file imports them (URI is Xerces' own util.URI elsewhere)
         for imp, (name, mapped) in IMPORT_TYPE_MAP.items():
             if (False, imp) in pf['imports']:

@@ -60,7 +60,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
             at = new XSDouble(at.String_value());
 
-            int start = (int) ((XSDouble) at).Double_value();
+            int start = ((XSDouble) at).Double_value().ToJavaInt();
             int effectiveNoItems = 0; // no of items beyond index >= 1 that are added to the result
 
             if (length != null) {
@@ -72,7 +72,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                     DynamicError.Throw_type_error();
                 }
                 at = new XSDouble(at.String_value());
-                int len = (int) ((XSDouble) at).Double_value();
+                int len = ((XSDouble) at).Double_value().ToJavaInt();
                 if (len < 0) {
                     DynamicError.Throw_type_error();
                 }

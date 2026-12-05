@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -163,7 +162,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                            converted = ResultSequenceFactory.Create_new(item);
                         }
 
-                        string.Concat(result, converted);
+                        result.Concat(converted);
                     }
                     // xs:anyURI promotion to xs:string
                     else if (item is XSAnyURI && expected_aat is XSString) {
@@ -199,7 +198,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         {
             ICollection result = new ArrayList();
 
-            Debug.Assert(args.Count <= expected.Count);
+            JavaAssert.Assert(args.Count <= expected.Count);
 
             Iterator argi = args.ToIterator();
             Iterator expi = expected.ToIterator();

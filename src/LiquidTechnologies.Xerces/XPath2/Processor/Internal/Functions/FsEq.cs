@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -25,7 +24,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of evaluation.</returns>
         public override ResultSequence Evaluate(ICollection args)
         {
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
 
             return Fs_eq_value(args, Dynamic_context());
         }
@@ -140,11 +139,11 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
             // XXX?
             else if (a is XSUntypedAtomic) {
                 ResultSequence converted = ResultSequenceFactory.Create_new(a);
-                Debug.Assert(converted.Size() == 1);
+                JavaAssert.Assert(converted.Size() == 1);
                 a = converted.First();
             } else if (b is XSUntypedAtomic) {
                 ResultSequence converted = ResultSequenceFactory.Create_new(b);
-                Debug.Assert(converted.Size() == 1);
+                JavaAssert.Assert(converted.Size() == 1);
                 b = converted.First();
             }
 
@@ -164,7 +163,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
             try {
                 result = (ResultSequence) comparator.Invoke(null, margs);
             } catch (MemberAccessException) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
             } catch (System.Reflection.TargetInvocationException err) {
                 Exception ex = err.GetTargetException();
 
@@ -288,10 +287,10 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                 return ResultSequenceFactory.Create_new(new XSBoolean(cmpres
                         .Value));
             } catch (MissingMethodException err) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 throw new Exception("cannot compare using method " + mname, err);
             } catch (MemberAccessException err) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 throw new Exception("cannot compare using method " + mname, err);
             } catch (System.Reflection.TargetInvocationException err) {
                 Exception ex = err.GetTargetException();

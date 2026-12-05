@@ -18,7 +18,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/XPathFlex.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using LiquidTechnologies.JavaCup.Runtime;
@@ -959,7 +958,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                 case 23:
                   { // get rid of quotes
                         string str = Yytext();
-                        Debug.Assert(str.Length >= 2);
+                        JavaAssert.Assert(str.Length >= 2);
                         return Symbol(XpathSym.STRING, LiquidTechnologies.XPath2.Processor.Internal.Utils.LiteralUtils.Unquote(str));
                   }
                 case 102: break;

@@ -584,6 +584,28 @@ namespace LiquidTechnologies.Xerces.Compat
             return ToInt(Math.Floor(f + 0.5f));
         }
 
+        /// <summary>
+        /// Java <c>Math.ceil(double)</c>: a result of zero keeps the argument's sign (-0.5 → -0.0).
+        /// .NET Framework's <see cref="Math.Ceiling(double)"/> returns +0.0 there (.NET Core does not).
+        /// </summary>
+        public static double Ceil(double d)
+        {
+            double r = Math.Ceiling(d);
+            return r == 0 && (d < 0 || IsNegativeZero(d)) ? -0.0d : r;
+        }
+
+        /// <summary>Java <c>Math.floor(double)</c>: <c>floor(-0.0)</c> is -0.0 on every runtime.</summary>
+        public static double Floor(double d)
+        {
+            double r = Math.Floor(d);
+            return r == 0 && IsNegativeZero(d) ? -0.0d : r;
+        }
+
+        private static bool IsNegativeZero(double d)
+        {
+            return d == 0 && BitConverter.DoubleToInt64Bits(d) < 0;
+        }
+
         /// <summary>Java <c>Double.intValue()</c>/<c>Float.intValue()</c>: <see cref="ToInt"/>.</summary>
         public static int ToJavaInt(this double d)
         {

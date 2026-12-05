@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor.Ast;
@@ -162,7 +161,7 @@ namespace LiquidTechnologies.XPath2.Processor
                     throw new DynamicError((TypeError) _err);
 
                 default:
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                     break; // PORT: Java falls out of the switch
                 }
             }
@@ -184,7 +183,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 if (rs == null)
                     rs = result;
                 else
-                    string.Concat(rs, result);
+                    rs.Concat(result);
             }
 
             if (rs == null)
@@ -240,7 +239,7 @@ namespace LiquidTechnologies.XPath2.Processor
                     ResultSequence res = Do_for_quantified_expr(iter, finalexpr,
                             type);
                     _dc.Destroy_scope();
-                    Debug.Assert(res != null);
+                    JavaAssert.Assert(res != null);
 
                     // ok here we got a "real" result, now figure
                     // out what to do with it
@@ -248,7 +247,7 @@ namespace LiquidTechnologies.XPath2.Processor
                     switch (type) {
                     // for expression
                     case 0:
-                        string.Concat(result, res);
+                        result.Concat(res);
                         break;
 
                     // we need the effective boolean value
@@ -259,7 +258,7 @@ namespace LiquidTechnologies.XPath2.Processor
                         break;
 
                     default:
-                        Debug.Assert(false);
+                        JavaAssert.Assert(false);
                         break; // PORT: Java falls out of the switch
                     }
 
@@ -277,13 +276,13 @@ namespace LiquidTechnologies.XPath2.Processor
                             if (effbool.Value())
                                 break;
                         } else
-                            Debug.Assert(false);
+                            JavaAssert.Assert(false);
                     }
                 }
 
                 if (allocated_var) {
                     bool del = _dc.Del_variable(varname);
-                    Debug.Assert(del == true);
+                    JavaAssert.Assert(del == true);
                 }
 
                 iter.Previous();
@@ -324,7 +323,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 break;
 
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null; // unreach
             }
             ResultSequence rs = Do_for_quantified_expr(pairs.ListIterator(), qex
@@ -341,7 +340,7 @@ namespace LiquidTechnologies.XPath2.Processor
             case QuantifiedExpr.ALL:
                 return ResultSequenceFactory.Create_new(new XSBoolean(true));
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null; // unreach
             }
         }
@@ -403,7 +402,7 @@ namespace LiquidTechnologies.XPath2.Processor
         {
             ResultSequence rs = ResultSequenceFactory.Create_new();
 
-            Debug.Assert(args.Count == 2);
+            JavaAssert.Assert(args.Count == 2);
 
             Iterator argsiter = args.ToIterator();
 
@@ -446,7 +445,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 break;
 
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 break; // PORT: Java falls out of the switch
             }
 
@@ -505,7 +504,7 @@ namespace LiquidTechnologies.XPath2.Processor
                     return Node_cmp(cmpex.Type(), args);
 
                 default:
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                     break; // PORT: Java falls out of the switch
                 }
             } catch (DynamicError err) {
@@ -912,7 +911,7 @@ namespace LiquidTechnologies.XPath2.Processor
                         else if (item is NodeType)
                             type = 2;
                         else
-                            Debug.Assert(false);
+                            JavaAssert.Assert(false);
                     }
 
                     // make sure we got coherent types
@@ -932,7 +931,7 @@ namespace LiquidTechnologies.XPath2.Processor
                         break;
 
                     default:
-                        Debug.Assert(false);
+                        JavaAssert.Assert(false);
                         break; // PORT: Java falls out of the switch
                     }
                 }
@@ -978,7 +977,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 ResultSequence nodes = axis.Iterate(item, _dc);
                 nodes = Kind_test(nodes, typeof(NodeType));
 
-                string.Concat(res, nodes);
+                res.Concat(nodes);
             }
 
             return res;
@@ -1061,7 +1060,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 }
                 // the expression is "/"
                 else {
-                    Debug.Assert(xp.Slashes() == 1);
+                    JavaAssert.Assert(xp.Slashes() == 1);
 
                     rs = Root_self_node();
                 }
@@ -1136,7 +1135,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 return nodes1;
             }
 
-            Debug.Assert(axis != null);
+            JavaAssert.Assert(axis != null);
 
             ResultSequence nodes = axis.Iterate(cn, _dc);
             // get all nodes in the axis, and principal node
@@ -1206,7 +1205,7 @@ namespace LiquidTechnologies.XPath2.Processor
 
             QName node_name = node.Node_name();
 
-            Debug.Assert(node_name != null);
+            JavaAssert.Assert(node_name != null);
 
             // make sure namespace matches
             string node_namespace = node_name.Namespace();
@@ -1286,13 +1285,13 @@ namespace LiquidTechnologies.XPath2.Processor
 
             object var = _dc.Get_variable(e.Name());
 
-            Debug.Assert(var != null);
+            JavaAssert.Assert(var != null);
 
             if (var is AnyType) {
                rs.Add((AnyType) var);
             }
             else if (var is ResultSequence) {
-               string.Concat(rs, (ResultSequence) var);
+               rs.Concat((ResultSequence) var);
             }
 
             return rs;
@@ -1524,7 +1523,7 @@ namespace LiquidTechnologies.XPath2.Processor
                     continue;
                 }
 
-                Debug.Assert(elem != null);
+                JavaAssert.Assert(elem != null);
 
                 // setup parameter for element test
                 ResultSequence res = ResultSequenceFactory.Create_new();
@@ -1538,7 +1537,7 @@ namespace LiquidTechnologies.XPath2.Processor
                 else if (type == DocumentTest.SCHEMA_ELEMENT)
                     res = (ResultSequence) e.Schema_elem_test().Accept(this);
                 else
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
 
                 // check if element survived nametest
                 if (res.Size() != 1)
@@ -1760,7 +1759,7 @@ namespace LiquidTechnologies.XPath2.Processor
                         Report_error(err);
 
                         // unreach
-                        Debug.Assert(false);
+                        JavaAssert.Assert(false);
                         return false;
                     }
                 }

@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/XSString.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
@@ -121,7 +120,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
             // XXX im not sure what to do here!!! because eq has to return
             // something i fink....
             if (cmp == 666)
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
 
             return cmp == 0;
         }
@@ -140,7 +139,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         {
             int cmp = Do_compare(arg, context);
 
-            Debug.Assert(cmp != 666);
+            JavaAssert.Assert(cmp != 666);
 
             return cmp > 0;
         }
@@ -159,7 +158,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         {
             int cmp = Do_compare(arg, context);
 
-            Debug.Assert(cmp != 666);
+            JavaAssert.Assert(cmp != 666);
 
             return cmp < 0;
         }

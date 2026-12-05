@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -31,7 +30,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public override ResultSequence Evaluate(ICollection args)
         {
             // 1 argument only!
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
 
             ResultSequence argument = (ResultSequence) args.ToIterator().Next();
 
@@ -54,9 +53,9 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                 }
                 else if (at is NodeType) {
                     NodeType nt = (NodeType) at;
-                    string.Concat(rs, nt.Typed_value());
+                    rs.Concat(nt.Typed_value());
                 } else {
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                 }
             }
 
@@ -80,7 +79,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
                     i.Set(nt.Typed_value().First());
                 } else
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
             }
         }
 
@@ -96,7 +95,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
                 return nt.Typed_value().First();
             } else {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null;
             }
         }

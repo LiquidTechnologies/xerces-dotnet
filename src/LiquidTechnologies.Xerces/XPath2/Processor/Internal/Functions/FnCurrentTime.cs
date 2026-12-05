@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -39,7 +39,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:current-time operation.</returns>
         public static ResultSequence Current_time(ICollection args, DynamicContext dc)
         {
-            Debug.Assert(args.Count == 0);
+            JavaAssert.Assert(args.Count == 0);
 
             AnyType res = new XSTime(dc.Current_date_time(), dc.Tz());
 

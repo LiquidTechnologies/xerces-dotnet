@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -35,7 +34,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
         /// <param name="item">is added to array _seq</param>
         public override void Add(AnyType item)
         {
-            Debug.Assert(item != null);
+            JavaAssert.Assert(item != null);
             _seq.Add(item);
         }
 

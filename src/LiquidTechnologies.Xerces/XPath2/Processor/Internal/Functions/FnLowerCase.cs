@@ -68,7 +68,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
             string str = ((XSString) arg1.First()).Value();
 
-            rs.Add(new XSString(str.ToLowerInvariant()));
+            rs.Add(new XSString(str.ToJavaLowerCase()));
 
             return rs;
         }

@@ -58,6 +58,20 @@ So removing the `TypeValidatorHelper` call changes no result; the one difference
 builds an XSD 1.1 schema (`XMLSchema11Factory`), which 2.12.3 does not have. It becomes a
 passing target when XSD 1.1 is ported.
 
+## Function oracle (Phase E)
+
+Before the XQTS harness is ported, the function library is compared with Java expression by
+expression: `tools/oracle/xpath2/function-oracle.sh` (run after `xpath2-oracle.sh xerces-2.12.3`)
+evaluates the 1,010 expressions of `functions.txt` (every `fn:` function, `xs:` constructor and
+operator, plus the formatting, date/duration, regex, URI and case-mapping hot spots) with
+`FunctionOracle.java` against `TestFiles/Functions/context.xml`, and writes each result's item
+classes and string values, or its error code, to `Oracle/Java-functions.txt`.
+`Functions/FunctionOracleTest` evaluates the same expressions in .NET the same way and expects
+identical lines. Two are engine defects Java shows as exceptions (`fn:round(xs:double('INF'))`:
+`NumberFormatException`; `fn:doc` of a missing file: `NullPointerException`); the .NET test maps
+the equivalent .NET exceptions to those names. `fn:unordered` is only checked through results
+that do not depend on its random order.
+
 ## Failures in Java
 
 The 142 failing tests are upstream behaviour the port keeps (the .NET test expects the same actual

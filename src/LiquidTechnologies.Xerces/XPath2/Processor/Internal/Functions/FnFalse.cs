@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -32,7 +32,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:false operation.</returns>
         public static ResultSequence Fn_false(ICollection args)
         {
-            Debug.Assert(args.Count == 0);
+            JavaAssert.Assert(args.Count == 0);
 
             return ResultSequenceFactory.Create_new(new XSBoolean(false));
         }

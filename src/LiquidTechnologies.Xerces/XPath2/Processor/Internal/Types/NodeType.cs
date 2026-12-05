@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/NodeType.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Utils;
@@ -59,7 +58,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         // a little factory for converting from DOM to our representation
         public static NodeType Dom_to_xpath(Node node)
         {
-            Debug.Assert(node != null);
+            JavaAssert.Assert(node != null);
 
             switch (node.NodeType) {
             case NodeConstants.ELEMENT_NODE:
@@ -82,7 +81,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
 
                 // XXX
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
 
                 break; // PORT: Java falls out of the switch
             }

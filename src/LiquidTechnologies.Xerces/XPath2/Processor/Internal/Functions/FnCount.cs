@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -38,7 +37,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence Count(ICollection args)
         {
 
-            Debug.Assert(args.Count == 1);
+            JavaAssert.Assert(args.Count == 1);
 
             // get args
             Iterator citer = args.ToIterator();

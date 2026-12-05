@@ -2,7 +2,7 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/ast/SequenceType.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Ast
 {
@@ -67,7 +67,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Ast
             case STAR: return true;
             case PLUS: return length >= 1;
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return false;
             }
         }

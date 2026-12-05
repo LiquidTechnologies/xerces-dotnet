@@ -436,7 +436,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         /// </returns>
         public override NumericType Ceiling()
         {
-            return new XSDouble(Math.Ceiling(Double_value()));
+            return new XSDouble(JavaMath.Ceil(Double_value()));
         }
 
         /// <summary>Returns the largest integer smaller than the number stored</summary>
@@ -446,7 +446,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         /// </returns>
         public override NumericType Floor()
         {
-            return new XSDouble(Math.Floor(Double_value()));
+            return new XSDouble(JavaMath.Floor(Double_value()));
         }
 
         /// <summary>Returns the closest integer of the number stored.</summary>

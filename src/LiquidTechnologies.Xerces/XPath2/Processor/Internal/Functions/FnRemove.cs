@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -42,7 +41,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence Remove(ICollection args)
         {
 
-            Debug.Assert(args.Count == 2);
+            JavaAssert.Assert(args.Count == 2);
 
             ResultSequence rs = ResultSequenceFactory.Create_new();
 

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -38,14 +37,14 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:implicit-timezone operation.</returns>
         public static ResultSequence Implicit_timezone(ICollection args, DynamicContext dc)
         {
-            Debug.Assert(args.Count == 0);
+            JavaAssert.Assert(args.Count == 0);
 
             try {
                 AnyType res = (XSDuration) dc.Tz().Clone();
 
                 return ResultSequenceFactory.Create_new(res);
             } catch (NotSupportedException) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null;
             }
         }

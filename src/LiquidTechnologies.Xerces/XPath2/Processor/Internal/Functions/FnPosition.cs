@@ -3,10 +3,10 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -38,7 +38,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:position operation.</returns>
         public static ResultSequence Position(ICollection args, DynamicContext dc)
         {
-            Debug.Assert(args.Count == 0);
+            JavaAssert.Assert(args.Count == 0);
 
             if (dc.Focus().Context_item() == null) {
                 throw DynamicError.ContextUndefined();

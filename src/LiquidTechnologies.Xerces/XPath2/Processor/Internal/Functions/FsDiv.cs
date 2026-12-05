@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -23,7 +23,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of evaluation.</returns>
         public override ResultSequence Evaluate(ICollection args)
         {
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
 
             return Fs_div(args);
         }

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
@@ -48,7 +47,12 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         {
             private IDictionary modeMap = new Hashtable();
 
-            // PORT: Java instance initializer - move into constructors.
+            public ICUNormalizer()
+            {
+                InstanceInit();
+            }
+
+            // PORT: Java instance initializer, called by the constructor.
             private void InstanceInit()
             {
                 // Can't handle "FULLY-NORMALIZED" yet
@@ -130,7 +134,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>The result of normalizing the space in the arguments.</returns>
         public static ResultSequence Normalize_unicode(ICollection args, DynamicContext d_context)
         {
-            Debug.Assert(args.Count >= 1 && args.Count <= 2);
+            JavaAssert.Assert(args.Count >= 1 && args.Count <= 2);
 
             ICollection cargs = Function.Convert_arguments(args, Expected_args());
 

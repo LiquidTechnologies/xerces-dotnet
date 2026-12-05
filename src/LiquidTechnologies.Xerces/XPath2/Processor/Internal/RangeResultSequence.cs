@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/RangeResultSequence.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -31,7 +30,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
         {
             _size = (end - start) + 1;
 
-            Debug.Assert(_size >= 0);
+            JavaAssert.Assert(_size >= 0);
 
             _start = start;
             _end = end;
@@ -50,7 +49,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
         /// <param name="rs">is the range</param>
         public override void Concat(ResultSequence rs)
         {
-            string.Concat(_tail, rs);
+            _tail.Concat(rs);
         }
 
         /// <summary>interate through range.</summary>
@@ -64,7 +63,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                 for (; _start <= _end; _start++)
                     newtail.Add(new XSInteger(new BigInteger(_start)));
 
-                string.Concat(newtail, _tail);
+                newtail.Concat(_tail);
                 _tail.Release();
                 _tail = newtail;
 
@@ -103,7 +102,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
         /// <returns>null</returns>
         public override ResultSequence Create_new()
         {
-            Debug.Assert(false);
+            JavaAssert.Assert(false);
             return null;
         }
 

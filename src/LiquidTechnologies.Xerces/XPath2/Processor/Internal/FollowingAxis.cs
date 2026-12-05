@@ -39,13 +39,13 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                 NodeType followingSiblingTemp = (NodeType) i.Next();
                 result.Add(followingSiblingTemp);
                 ResultSequence desc = da.Iterate(followingSiblingTemp, dc);
-                string.Concat(result, desc);
+                result.Concat(desc);
             }
 
             // if we got a parent, we gotta repeat the story for the parent and add the results
             if (parent != null) {
                 rs = Iterate(parent, dc);
-                string.Concat(result, rs);
+                result.Concat(rs);
             }
 
             return result;

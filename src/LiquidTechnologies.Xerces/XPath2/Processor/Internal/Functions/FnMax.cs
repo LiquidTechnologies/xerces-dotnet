@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.XPath2.Processor.Internal.Utils;
@@ -69,7 +68,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of operation.</returns>
         public static ResultSequence Get_arg(ICollection args, Type op)
         {
-            Debug.Assert(args.Count == 1);
+            JavaAssert.Assert(args.Count == 1);
 
             ResultSequence arg = (ResultSequence) args.ToIterator().Next();
 

@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/XSDateTime.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using System.Numerics;
 using System.Text;
 using LiquidTechnologies.Apis.Javax.Xml.Datatype;
@@ -177,7 +176,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                     break;
 
                 default:
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                     return ret;
                 }
             }
@@ -256,7 +255,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                     break;
 
                 default:
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                     return null;
                 }
             }
@@ -669,9 +668,9 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                 ret += Pad_int(isecond, 2);
             else {
                 if (sec < 10.0)
-                    ret += "0" + sec;
+                    ret += "0" + JavaDouble.ToString(sec);
                 else
-                    ret += sec;
+                    ret += JavaDouble.ToString(sec);
             }
 
             if (Timezoned()) {
@@ -955,7 +954,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                     return null; // unreach
                 }
             } catch (NotSupportedException) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null;
             }
         }

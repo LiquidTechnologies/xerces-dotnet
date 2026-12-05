@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -47,7 +46,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence Reverse(ICollection args)
         {
 
-            Debug.Assert(args.Count == 1);
+            JavaAssert.Assert(args.Count == 1);
 
             ResultSequence rs = ResultSequenceFactory.Create_new();
 

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -38,7 +37,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence String(ICollection args, DynamicContext d_context)
         {
 
-            Debug.Assert((args.Count == 0 || args.Count == 1));
+            JavaAssert.Assert((args.Count == 0 || args.Count == 1));
 
             ResultSequence arg1 = null;
 

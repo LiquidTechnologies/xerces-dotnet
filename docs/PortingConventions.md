@@ -156,6 +156,11 @@ names.
 | XPath2 `FnNormalizeUnicode` probes the context class loader for ICU | the ICU normalizer is always used (`xE_misc.py`) | the ICU shims are always present (§4.6); no class loaders |
 | XPath2 `XPathFlex(InputStream)`: `new InputStreamReader(in)` (platform default charset) | `JavaCharset.NewInputStreamReader(in, "UTF-8")` (`xD_misc.py`) | no platform default charset; the engine parses strings, this constructor is unused |
 | XPath2 `FunctionLibrary`: `Function.signature(...)` | `global::…Functions.Function.Signature(...)` (`xE_misc.py`) | the method `Function(QName, int)` hides the type name in C# |
+| XPath2 `FnNormalizeUnicode.ICUNormalizer`'s instance initializer (fills the form map) | a constructor that calls the converted `InstanceInit()` (`xE_misc.py`) | the converter moves instance initializers to a method for the constructors to call; this class has none |
+| XPath2 `"" + b` / `"" + d` in `XSBoolean`, `XSDateTime`, `XSTime`, `XSDuration` string values | `b ? "true" : "false"`, `JavaDouble.ToString(d)` (`xD_format.py`) | §4.1: C# prints `True` and `0.0001` where Java prints `true` and `1.0E-4` (found by `FunctionOracleTest`) |
+| XPath2 `(int)` of a double that can be infinite (`XSDuration` seconds, `FnSubsequence` start/length) | `.ToJavaInt()` (`xD_format.py`, `xE_misc.py`) | Java saturates; a C# cast does not |
+| XPath2 `Math.ceil`/`floor` in `XSDouble`/`XSFloat` | Compat `JavaMath.Ceil`/`Floor` (`xD_format.py`) | .NET Framework's `Math.Ceiling(-0.5)` is +0, Java's -0 |
+| XPath2 `fn:upper-case`/`fn:lower-case` (`toUpperCase()`/`toLowerCase()`) | Compat `ToJavaUpperCase()`/`ToJavaLowerCase()` (`xE_misc.py`) | §4.1: Java's full case mappings, generated from the JDK (`tools/oracle/JavaCaseGen.java`) |
 
 ---
 
@@ -232,7 +237,7 @@ allowed.
 | `synchronized (o) {}` | `lock (o) {}` |
 | `synchronized` method | `[MethodImpl(MethodImplOptions.Synchronized)]` |
 | `o.wait()` / `notify()` / `notifyAll()` | `Monitor.Wait(o)` / `Pulse(o)` / `PulseAll(o)` |
-| `assert` | `Debug.Assert` |
+| `assert` | Compat `JavaAssert.Assert`, `[Conditional("JAVA_ASSERTIONS")]`: off, as Java runs without `-ea` (only the XPath2 engine and CUP have asserts) |
 | `throws` clauses | drop (keep them as `<exception>` doc tags) |
 | `try`-with-resources | `using` |
 | `return` in a `finally` block (CS0157) | set a flag in the `finally` block and return after the `try` statement, with a `PORT` note (`XIncludeHandler`) |
@@ -286,12 +291,12 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `s.substring(b)` / `s.substring(b, e)` | `s.Substring(b)` / `s.Substring(b, e - b)`; `s.JavaSubstring(b, e)` (Compat) where the converter could not split the arguments | **Common bug source** |
 | `s.indexOf(x)` / `lastIndexOf(x)` | `IndexOf(x, StringComparison.Ordinal)` for string args, plain `IndexOf(char)` for chars | Always ordinal |
 | `s.indexOf(x, from)` / `s.lastIndexOf(x, from)` | `s.JavaIndexOf(x, from)` / `s.JavaLastIndexOf(x, from)` (Compat) | Java clamps `from` (negative → 0, past the end → -1); .NET throws. .NET `LastIndexOf(string, i)` also needs the whole match to end by `i` |
-| `s.concat(t)` | `string.Concat(s, t)` | |
+| `s.concat(t)` | `string.Concat(s, t)` | Only for a `String` receiver: a receiver variable or field the Java file declares with another type keeps its own `concat` (XPath2 `ResultSequence.concat`; `string.Concat(object, object)` compiled silently) |
 | `s.getChars(b, e, dst, d)` | `s.GetChars(b, e, dst, d)` (Compat) | |
 | `s.equals(t)` / `equalsIgnoreCase` | `s.Equals(t, StringComparison.Ordinal)` / `s.EqualsIgnoreCase(t)` (Compat) | The instance call keeps Java's NPE on a null receiver; required by CA1307/CA1309 |
 | `s.compareTo(t)` | `s.CompareToOrdinal(t)` (Compat) | Returns Java's exact value (difference of the first differing chars, else of the lengths); `string.CompareOrdinal`'s magnitude is unspecified |
 | `s.startsWith` / `endsWith` | `StartsWith(x, StringComparison.Ordinal)` | culture-sensitive by default in .NET! |
-| `s.toLowerCase()` / `toUpperCase()` | `ToLowerInvariant()` / `ToUpperInvariant()` | |
+| `s.toLowerCase()` / `toUpperCase()` | `ToLowerInvariant()` / `ToUpperInvariant()` | For names and keywords. Where the result is data, Compat `ToJavaLowerCase()` / `ToJavaUpperCase()` (Java's full case mappings: `ß` → `SS`, final sigma; XPath2 `fn:upper-case`/`fn:lower-case`, hand fix) |
 | `s.trim()` | `s.JavaTrim()` (Compat) | Java trims chars `<= ' '`; .NET trims Unicode whitespace |
 | `s.intern()` | `string.Intern(s)` | |
 | `x.hashCode()` | `x.JavaHashCode()` (Compat; Java's values for `String`, boxed `Boolean`/`Long`/`Double`/`Float`, else `GetHashCode()`) | .NET randomizes string hashes per process, and `SymbolTable` must hash `String` and `char[]` the same way. The converter emits it everywhere |
@@ -475,7 +480,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `java.text.DecimalFormat`, `DecimalFormatSymbols`, `FieldPosition` | Compat classes of the same names (Java's pattern syntax, rounding and formatting; checked against JDK 25 in `JavaDecimalFormatTest`/`Oracle/decimalformat.txt`) |
 | ICU4J `UCharacter`, `UTF16`, `Normalizer` | Compat shims with the members the engine calls (code points, surrogates, NFC/NFD/NFKC/NFKD via `string.Normalize`) |
 | the engine's `processor.regex` package (Oracle's `java.util.regex` with XPath changes) | not ported: hand-written `Pattern`, `Matcher`, `MatchResult`, `PatternSyntaxException` in `XPath2/Processor/Regex` translate the pattern to a .NET `Regex` (see the class comment of `PatternTranslator`). `RegexOracleTest` compares compilation, `find`, `matches`/`lookingAt` and `replaceAll` with the Java package on 81,829 cases (`tools/oracle/xpath2/regex-oracle.sh`) |
-| `assert c;` / `assert c : d;` | `Debug.Assert(c)` / `Debug.Assert(c, Convert.ToString(d))` |
+| `assert c;` / `assert c : d;` | `JavaAssert.Assert(c)` / `JavaAssert.Assert(c, d)` (Compat; compiled only with `JAVA_ASSERTIONS`, like Java's `-ea`: `NodeType.dom_to_xpath` asserts false for a DocumentType node and Java goes on) |
 | `java.lang.reflect.Method`, `InvocationTargetException`, `NoSuchMethodException` | `System.Reflection.MethodInfo` (only in files that import it, `IMPORT_TYPE_MAP`: Xerces has `OutputFormat.Method`; Xerces' `DOMSerializerImpl` and the `dom.Writer` sample hand fixes match the mapped name), `TargetInvocationException` (`GetTargetException()` → Compat extension), `MissingMethodException` (type map) |
 | `Class.getMethod(javaName, types)` | Compat `Type.GetJavaMethod(javaName, types)`: the PascalCase method, public instance or static, inherited included; throws `MissingMethodException` (hand fix `xE_reflect.py`). `Class.isInstance` → Compat `Type.IsInstance` |
 | `java.nio.charset.Charset.forName(n).encode(s)` → `ByteBuffer` (`limit()`, `get(i)`) | Compat `Charset`/`ByteBuffer` (`JavaNioCharset.cs`): `JavaCharset`'s encodings, unmappable characters become `?` as in Java |
@@ -582,6 +587,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   an unqualified `hashCode()` → `GetHashCode()`; `assert (c);` is recognised as a statement; Java
   names with `@` keyword segments are accepted in qualified names; a mapped type name followed
   by `(` that is not after `new` is a method (`error(` stays `Error(`, not `Exception(`).
+  Phase E: `assert` → Compat `JavaAssert.Assert` (conditional, off as in Java) instead of
+  `Debug.Assert`; `x.concat(y)` → `string.Concat(x, y)` only when the Java file does not declare
+  `x` with a type other than `String` (the parsed file keeps its masked source for this lookup).
 - **`fix_compile.py` rules added for the XPath2 engine:** `IDictionary.ContainsKey` → `Contains`;
   `ToIterator()` on a type that declares a Java `iterator()` → `Iterator()`; `double?`/`float?`
   `IntValue`/`LongValue` → `.Value.ToJavaInt()`/`.ToJavaLong()`; `new double?(string)` →

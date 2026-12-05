@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Context document of the function oracle (tools/oracle/xpath2/functions.txt). -->
+<!DOCTYPE root [
+  <!ATTLIST item id ID #IMPLIED ref IDREF #IMPLIED refs IDREFS #IMPLIED>
+]>
+<root xmlns:p="http://example.com/p" xml:base="http://example.com/base/" xml:lang="en-GB">
+  <items>
+    <item id="a1" ref="a2" price="10.50" qty="3">Apple</item>
+    <item id="a2" ref="a1" price="2" qty="10" xml:lang="fr">Pomme</item>
+    <item id="a3" refs="a1 a2" price="7.25" qty="1">  Pear   tree  </item>
+  </items>
+  <p:named p:attr="x">prefixed</p:named>
+  <empty/>
+  <mixed>one<b>two</b>three<!-- note --><?pi data?></mixed>
+  <nums><n>1</n><n>2.5</n><n>-3</n><n>4e2</n></nums>
+</root>

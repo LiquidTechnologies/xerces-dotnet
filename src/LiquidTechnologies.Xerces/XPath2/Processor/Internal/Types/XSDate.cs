@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/XSDate.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using LiquidTechnologies.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
@@ -488,7 +487,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                     return null; // unreach
                 }
             } catch (NotSupportedException) {
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 return null;
             }
         }

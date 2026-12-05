@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -33,7 +32,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence Convert_operand(ICollection args)
         {
 
-            Debug.Assert(args.Count == 2);
+            JavaAssert.Assert(args.Count == 2);
 
             Iterator iter = args.ToIterator();
 
@@ -70,7 +69,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                         result.Add(new XSDouble(item.String_value()));
                     // c
                     else {
-                        Debug.Assert(exp_aat is CtrType);
+                        JavaAssert.Assert(exp_aat is CtrType);
 
                         CtrType cons = (CtrType) exp_aat;
 
@@ -78,7 +77,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                                 .Create_new(new XSString(item.String_value()));
 
                         ResultSequence converted = cons.Constructor(tmp);
-                        string.Concat(result, converted);
+                        result.Concat(converted);
 
                         tmp.Release();
                     }

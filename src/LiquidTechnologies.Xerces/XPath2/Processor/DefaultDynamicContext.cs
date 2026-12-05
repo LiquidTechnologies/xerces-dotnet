@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.IO;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor.Internal;
@@ -136,7 +135,7 @@ namespace LiquidTechnologies.XPath2.Processor
         {
             Function funct = Function(name, args.Count);
 
-            Debug.Assert(funct != null);
+            JavaAssert.Assert(funct != null);
 
             return funct.Evaluate(args);
         }

@@ -3,10 +3,10 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Numerics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -38,7 +38,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:last operation.</returns>
         public static ResultSequence Last(ICollection args, DynamicContext dc)
         {
-            Debug.Assert(args.Count == 0);
+            JavaAssert.Assert(args.Count == 0);
 
             if (dc.Focus() == null || dc.Context_item() == null) {
                 throw DynamicError.ContextUndefined();
@@ -46,7 +46,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
             int last = dc.Last();
 
-            Debug.Assert(last != 0);
+            JavaAssert.Assert(last != 0);
 
             return ResultSequenceFactory.Create_new(new XSInteger(new BigInteger(last)));
         }

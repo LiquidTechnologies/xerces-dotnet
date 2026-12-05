@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.Apis.Javax.Xml;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Functions;
@@ -394,7 +393,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                         if (Prefix_exists(pre)) {
                             et.Set_namespace(Resolve_prefix(pre));
                         } else
-                            Debug.Assert(false);
+                            JavaAssert.Assert(false);
                     } else
                         et.Set_namespace(Default_namespace());
                 }

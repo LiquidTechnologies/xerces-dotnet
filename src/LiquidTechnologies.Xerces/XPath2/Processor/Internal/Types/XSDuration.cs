@@ -61,7 +61,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
             }
 
             if (_seconds >= 60) {
-                int isec = (int) _seconds;
+                int isec = _seconds.ToJavaInt();
                 double rem = _seconds - (isec);
 
                 _minutes += isec / 60;
@@ -146,7 +146,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
                     // 7S.
                     tret += doubStr.Substring(0, doubStr.IndexOf(".0", StringComparison.Ordinal)) + "S";
                 } else {
-                    tret += seconds + "S";
+                    tret += doubStr + "S";
                 }
                 did_something = true;
             } else if (!did_something) {

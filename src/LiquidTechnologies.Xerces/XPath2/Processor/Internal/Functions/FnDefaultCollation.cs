@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -35,7 +35,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
         public override ResultSequence Evaluate(ICollection args)
         {
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
             ResultSequence rs = ResultSequenceFactory.Create_new();
             rs.Add(new XSString(Dynamic_context().Default_collation_name()));
             return rs;

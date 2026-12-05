@@ -1,0 +1,1067 @@
+# Function oracle corpus: one XPath 2.0 expression per line, evaluated by FunctionOracle.java with
+# the context document tests/LiquidTechnologies.XPath2.Tests/TestFiles/Functions/context.xml as the
+# context item. Covers every fn: function, every xs: constructor, the operators (Fs*/Op*) and the
+# behaviour hot spots (number formatting, dates/durations, collation, regex, URIs).
+# Lines starting with # and blank lines are ignored.
+
+# ---- accessors ----
+fn:node-name(/root)
+fn:node-name(//p:named)
+fn:node-name(//p:named/@p:attr)
+fn:node-name(//comment())
+fn:node-name(//processing-instruction())
+fn:node-name(())
+fn:nilled(/root)
+fn:nilled(//text()[1])
+fn:data(//item[1]/@price)
+fn:data(//item)
+fn:data((1, 'a', //n[2]))
+fn:string(//item[1])
+fn:string(//mixed)
+fn:string(1.5e0)
+fn:string(())
+fn:string(//item[3])
+fn:base-uri(/root)
+fn:base-uri(//item[1])
+fn:base-uri(())
+fn:static-base-uri()
+fn:document-uri(/)
+fn:document-uri(/root)
+fn:root(//item[1]) is /
+fn:root()
+fn:count(fn:root(//n[1])/*)
+
+# ---- error / trace ----
+fn:error()
+fn:error(xs:QName('fn:FOER0000'))
+fn:error(fn:QName('http://example.com/err', 'err:E1'), 'custom')
+fn:error(fn:QName('http://example.com/err', 'err:E1'), 'custom', (1,2))
+fn:trace((1,2,3), 'label')
+
+# ---- numeric ----
+fn:abs(-5)
+fn:abs(5.5)
+fn:abs(-0.0e0)
+fn:abs(xs:float('-INF'))
+fn:abs(())
+fn:abs(xs:byte(-3))
+fn:ceiling(1.1)
+fn:ceiling(-1.1)
+fn:ceiling(-0.5e0)
+fn:ceiling(xs:float('NaN'))
+fn:ceiling(10)
+fn:ceiling(xs:float(-0.5))
+fn:ceiling(-0e0)
+fn:floor(-0e0)
+fn:floor(xs:float(-0e0))
+fn:round(-0.5e0)
+fn:round-half-to-even(-0.5e0)
+fn:abs(-0e0)
+fn:floor(1.9)
+fn:floor(-1.1)
+fn:floor(2.5e0)
+fn:floor(xs:float(-0.5))
+fn:round(2.5)
+fn:round(-2.5)
+fn:round(2.4999)
+fn:round(-0.4e0)
+fn:round(xs:float(3.5))
+fn:round(1.0e20)
+fn:round(xs:double('INF'))
+fn:round-half-to-even(0.5)
+fn:round-half-to-even(1.5)
+fn:round-half-to-even(2.5)
+fn:round-half-to-even(3.567812e+4, 2)
+fn:round-half-to-even(4.7564e-3, 2)
+fn:round-half-to-even(35612.25, -2)
+fn:round-half-to-even(xs:float(2.345), 2)
+fn:round-half-to-even(12345, -2)
+fn:number('12.5')
+fn:number('abc')
+fn:number(())
+fn:number(//item[1]/@price)
+fn:number(xs:boolean('true'))
+fn:number(' 1e3 ')
+fn:number('INF')
+fn:number('-INF')
+fn:number('NaN')
+
+# ---- numeric formatting (string value of doubles, floats, decimals) ----
+1e0
+1.0e1
+1e6
+1e7
+123456789e0
+0.001e0
+0.0001e0
+1e-7
+-0e0
+1.5e300
+4.9e-324
+1.7976931348623157e308
+1 div 3e0
+2 div 3e0
+xs:float(1) div xs:float(3)
+xs:float(16777217)
+xs:float(1e-7)
+xs:float('1.1')
+xs:float(3.4028235e38)
+1 div 3
+10 div 4
+1.0
+1.50
+-0.0
+123456789012345678901234567890.123456789
+1.0 * 3
+xs:decimal(1e-5)
+xs:decimal('1.10')
+xs:decimal(1.1e0)
+xs:decimal(0.1e0)
+xs:decimal(xs:float(0.1))
+xs:integer(12345678901234567890)
+99999999999999999999 + 1
+xs:double('1.0E0')
+xs:double('  12  ')
+xs:double('-0')
+xs:double('+5')
+xs:float('-0')
+
+# ---- arithmetic ----
+1 + 2
+1 - 2.5
+2 * 3e0
+7 div 2
+7 idiv 2
+-7 idiv 2
+7 mod 3
+-7 mod 3
+7.5 mod 2
+7e0 mod 2.5e0
+1 div 0
+1 div 0e0
+-1 div 0e0
+0 div 0e0
+1 idiv 0
+5 idiv 0e0
+1 mod 0
+xs:float(1) div 0
+-(3)
++(3)
+--3
+2 + xs:float(1.5)
+xs:decimal(1) + xs:float(1)
+xs:byte(1) + xs:byte(1)
+xs:unsignedInt(4294967295) + 1
+'a' + 1
+() + 1
+xs:untypedAtomic('3') + 1
+xs:untypedAtomic('3') * xs:untypedAtomic('2')
+1 to 5
+5 to 1
+3 to 3
+fn:count(1 to 1000)
+() to 3
+
+# ---- comparisons ----
+1 = 1.0
+1 eq 1e0
+'a' = 'A'
+'a' < 'b'
+'abc' lt 'abd'
+(1, 2) = (2, 3)
+(1, 2) != (1, 2)
+() = ()
+xs:float('NaN') = xs:float('NaN')
+xs:double('NaN') != xs:double('NaN')
+1 lt xs:double('INF')
+xs:untypedAtomic('1') = 1
+xs:untypedAtomic('abc') = 'abc'
+xs:untypedAtomic('1') eq 1
+'1' = 1
+//item[1] is //item[1]
+//item[1] << //item[2]
+//item[2] >> //item[1]
+//item[1]/@price = 10.5
+//item/@qty > 5
+true() = 1
+true() eq false()
+false() lt true()
+xs:date('2002-01-01') lt xs:date('2002-01-02')
+xs:time('12:00:00Z') eq xs:time('13:00:00+01:00')
+xs:dateTime('2002-04-02T12:00:00-01:00') eq xs:dateTime('2002-04-02T17:00:00+04:00')
+xs:dateTime('2002-04-02T12:00:00') eq xs:dateTime('2002-04-02T12:00:00Z')
+xs:duration('P1Y') eq xs:duration('P12M')
+xs:duration('PT24H') eq xs:duration('P1D')
+xs:yearMonthDuration('P1Y') lt xs:yearMonthDuration('P13M')
+xs:dayTimeDuration('PT1H') gt xs:dayTimeDuration('PT59M')
+xs:gYear('2005') eq xs:gYear('2005Z')
+xs:gDay('---15') eq xs:gDay('---15')
+xs:QName('xs:integer') eq xs:QName('xsd:integer')
+xs:anyURI('http://a') eq 'http://a'
+xs:hexBinary('0F') eq xs:hexBinary('0f')
+xs:base64Binary('AQID') eq xs:base64Binary('AQID')
+
+# ---- boolean ----
+fn:true()
+fn:false()
+fn:not(true())
+fn:not(())
+fn:not('')
+fn:not('false')
+fn:boolean(0)
+fn:boolean(0e0)
+fn:boolean(xs:double('NaN'))
+fn:boolean('a')
+fn:boolean(//item)
+fn:boolean(())
+fn:boolean((1, 2))
+fn:boolean(xs:untypedAtomic(''))
+fn:boolean(xs:anyURI(''))
+1 and 0
+'' or 'x'
+
+# ---- string functions ----
+fn:codepoints-to-string((72, 105, 33))
+fn:codepoints-to-string(())
+fn:codepoints-to-string(66000)
+fn:codepoints-to-string(0)
+fn:codepoints-to-string(55296)
+fn:string-to-codepoints('Thérèse')
+fn:string-to-codepoints('')
+fn:string-to-codepoints(fn:codepoints-to-string(66000))
+fn:compare('abc', 'abd')
+fn:compare('abc', 'abc')
+fn:compare('b', 'a')
+fn:compare('a', ())
+fn:compare('a', 'A')
+fn:compare('a', 'a', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+fn:compare('a', 'a', 'http://example.com/unknown-collation')
+fn:codepoint-equal('abc', 'abc')
+fn:codepoint-equal('abc', 'ABC')
+fn:codepoint-equal((), 'a')
+fn:concat('a', 'b', 'c')
+fn:concat('a', (), 1, 1.5e0, true())
+fn:concat('a')
+fn:string-join(('a', 'b', 'c'), '-')
+fn:string-join((), '-')
+fn:string-join(('a'), '')
+fn:substring('motor car', 6)
+fn:substring('metadata', 4, 3)
+fn:substring('12345', 1.5, 2.6)
+fn:substring('12345', 0, 3)
+fn:substring('12345', 5, -3)
+fn:substring('12345', -3, 5)
+fn:substring('12345', 0 div 0e0, 3)
+fn:substring('12345', 1, 0 div 0e0)
+fn:substring('12345', -42, 1 div 0e0)
+fn:substring('12345', -1 div 0e0, 1 div 0e0)
+fn:substring((), 1)
+fn:substring(fn:codepoints-to-string((66000, 65, 66001, 66)), 2, 2)
+fn:string-length('Harp not on that string, my lord!')
+fn:string-length('')
+fn:string-length(())
+fn:string-length(fn:codepoints-to-string((66000, 65)))
+fn:string-length(//item[2])
+fn:normalize-space(' The    wealthy curled darlings  of   our    nation. ')
+fn:normalize-space(())
+fn:normalize-space(//item[3])
+fn:normalize-space(fn:concat('a', codepoints-to-string(9), 'b', codepoints-to-string(10), codepoints-to-string(13), 'c'))
+fn:normalize-unicode('abc')
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string((101, 769))))
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(233), 'NFD'))
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(64257), 'NFKC'))
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(64257), 'NFKD'))
+fn:normalize-unicode('abc', '')
+fn:normalize-unicode('abc', ' nfc ')
+fn:normalize-unicode('abc', 'FULLY-NORMALIZED')
+fn:normalize-unicode('abc', 'XYZ')
+fn:normalize-unicode(())
+fn:upper-case('abCd0')
+fn:upper-case('straße')
+fn:upper-case(())
+fn:lower-case('ABc!D')
+fn:lower-case('İ')
+fn:lower-case(())
+fn:lower-case('ΟΔΟΣ')
+fn:lower-case('ΟΔΟΣ ΚΑΙ ΣΑ')
+fn:lower-case('Σ')
+fn:lower-case('AΣ1')
+fn:lower-case('AΣb')
+fn:upper-case('ﬁﬂ')
+fn:upper-case('ǅ')
+fn:lower-case('ǅ')
+fn:upper-case('ŉ')
+fn:upper-case('ΐ')
+fn:lower-case('Ω K Å')
+fn:upper-case('ı')
+fn:upper-case(fn:codepoints-to-string(66600))
+fn:lower-case(fn:codepoints-to-string(66560))
+fn:translate('bar', 'abc', 'ABC')
+fn:translate('--aaa--', 'abc-', 'ABC')
+fn:translate('abcdabc', 'abc', 'AB')
+fn:translate((), 'a', 'b')
+fn:translate('aaa', 'aa', 'xy')
+fn:contains('tattoo', 't')
+fn:contains('tattoo', 'ttt')
+fn:contains('', ())
+fn:contains('abc', '')
+fn:starts-with('tattoo', 'tat')
+fn:starts-with('tattoo', 'att')
+fn:starts-with((), ())
+fn:ends-with('tattoo', 'tattoo')
+fn:ends-with('tattoo', 'atto')
+fn:ends-with('abc', '')
+fn:substring-before('tattoo', 'attoo')
+fn:substring-before('tattoo', 'tatto')
+fn:substring-before('abc', 'x')
+fn:substring-before('abc', '')
+fn:substring-before((), ())
+fn:substring-after('tattoo', 'tat')
+fn:substring-after('tattoo', 'tattoo')
+fn:substring-after('abc', 'x')
+fn:substring-after('abc', '')
+fn:contains('abc', 'B', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+fn:contains('abc', 'b', 'http://example.com/unknown-collation')
+
+# ---- regex ----
+fn:matches('abracadabra', 'bra')
+fn:matches('abracadabra', '^a.*a$')
+fn:matches('abracadabra', '^bra')
+fn:matches('Mary&#10;Jones', 'Mary$', 'm')
+fn:matches(fn:concat('a', codepoints-to-string(10), 'b'), 'a.b')
+fn:matches(fn:concat('a', codepoints-to-string(10), 'b'), 'a.b', 's')
+fn:matches('ABC', 'abc', 'i')
+fn:matches('abc', 'a b c', 'x')
+fn:matches('abc', '[a-c]+')
+fn:matches('abc', '\p{Lu}')
+fn:matches('ABC', '\p{Lu}')
+fn:matches('abc', '[a-z-[b]]+')
+fn:matches('a1', '\i\c')
+fn:matches('', '')
+fn:matches((), 'a')
+fn:matches('abc', '(')
+fn:matches('abc', 'a', 'q')
+fn:matches('abc', '\d+')
+fn:matches('123', '^\d+$')
+fn:matches('a{', 'a{')
+fn:replace('abracadabra', 'bra', '*')
+fn:replace('abracadabra', 'a.*a', '*')
+fn:replace('abracadabra', 'a.*?a', '*')
+fn:replace('abracadabra', 'a', '')
+fn:replace('abracadabra', 'a(.)', 'a$1$1')
+fn:replace('darted', '^(.*?)d(.*)$', '$1c$2')
+fn:replace('abc', 'b', '\$')
+fn:replace('abc', 'b', '\\')
+fn:replace('abc', 'b', '$')
+fn:replace('abc', '.?', 'x')
+fn:replace('AAAA', 'A+', 'b')
+fn:replace('AAAA', 'A+?', 'b')
+fn:replace('abcd', '(a)(b)(c)', '$3$2$1$0')
+fn:replace((), 'a', 'b')
+fn:replace('a.b.c', '\.', '-')
+fn:tokenize('The cat sat on the mat', '\s+')
+fn:tokenize('1, 15, 24, 50', ',\s*')
+fn:tokenize('1,15,,24,50,', ',')
+fn:tokenize('abba', '.?')
+fn:tokenize('Some unparsed <br> HTML <BR> text', '\s*<br>\s*', 'i')
+fn:tokenize('', 'a')
+fn:tokenize((), 'a')
+fn:count(fn:tokenize('a b', ' '))
+
+# ---- URI functions ----
+fn:encode-for-uri('http://www.example.com/00/Weather/CA/Los%20Angeles#ocean')
+fn:encode-for-uri('~bébé')
+fn:encode-for-uri('100% organic')
+fn:encode-for-uri(())
+fn:encode-for-uri(fn:codepoints-to-string(66000))
+fn:iri-to-uri('http://www.example.com/00/Weather/CA/Los%20Angeles#ocean')
+fn:iri-to-uri('http://www.example.com/~bébé')
+fn:iri-to-uri('a b<c>"d"')
+fn:iri-to-uri(())
+fn:escape-html-uri('http://www.example.com/00/Weather/CA/Los Angeles#ocean')
+fn:escape-html-uri('javascript:if (navigator.browserLanguage == "fr") window.open("http://www.example.com/~bébé");')
+fn:escape-html-uri(())
+fn:resolve-uri('b/c', 'http://example.com/a/')
+fn:resolve-uri('../d', 'http://example.com/a/b/c')
+fn:resolve-uri('http://other.com/x', 'http://example.com/a/')
+fn:resolve-uri('#frag', 'http://example.com/a/b')
+fn:resolve-uri('?q=1', 'http://example.com/a/b')
+fn:resolve-uri('', 'http://example.com/a/b')
+fn:resolve-uri((), 'http://example.com/')
+fn:resolve-uri('x', 'relative/base')
+fn:resolve-uri('x')
+fn:resolve-uri('http://example.com/abs')
+
+# ---- duration components ----
+fn:years-from-duration(xs:yearMonthDuration('P20Y15M'))
+fn:years-from-duration(xs:yearMonthDuration('-P15M'))
+fn:years-from-duration(xs:dayTimeDuration('-P2DT15H'))
+fn:years-from-duration(())
+fn:months-from-duration(xs:yearMonthDuration('P20Y15M'))
+fn:months-from-duration(xs:yearMonthDuration('-P20Y18M'))
+fn:months-from-duration(xs:duration('P1Y2M3DT4H5M6.7S'))
+fn:days-from-duration(xs:dayTimeDuration('P3DT10H'))
+fn:days-from-duration(xs:dayTimeDuration('P3DT55H'))
+fn:days-from-duration(xs:yearMonthDuration('P3Y5M'))
+fn:hours-from-duration(xs:dayTimeDuration('P3DT10H'))
+fn:hours-from-duration(xs:dayTimeDuration('P3DT12H32M12S'))
+fn:hours-from-duration(xs:dayTimeDuration('PT123H'))
+fn:hours-from-duration(xs:dayTimeDuration('-P3DT10H'))
+fn:minutes-from-duration(xs:dayTimeDuration('P3DT10H'))
+fn:minutes-from-duration(xs:dayTimeDuration('-P5DT12H30M'))
+fn:seconds-from-duration(xs:dayTimeDuration('P3DT10H12.5S'))
+fn:seconds-from-duration(xs:dayTimeDuration('-PT256S'))
+fn:seconds-from-duration(xs:duration('PT1.000001S'))
+
+# ---- date/time components ----
+fn:year-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:year-from-dateTime(xs:dateTime('1999-12-31T19:20:00'))
+fn:year-from-dateTime(xs:dateTime('1999-12-31T24:00:00'))
+fn:year-from-dateTime(xs:dateTime('-0044-03-15T12:00:00'))
+fn:month-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:month-from-dateTime(xs:dateTime('1999-12-31T19:20:00-05:00'))
+fn:day-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:day-from-dateTime(xs:dateTime('1999-12-31T20:00:00-05:00'))
+fn:hours-from-dateTime(xs:dateTime('1999-05-31T08:20:00-05:00'))
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T21:20:00-05:00'))
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T12:00:00'))
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T24:00:00'))
+fn:minutes-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:minutes-from-dateTime(xs:dateTime('1999-05-31T13:30:00+05:30'))
+fn:seconds-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:seconds-from-dateTime(xs:dateTime('1999-05-31T13:20:12.345Z'))
+fn:timezone-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))
+fn:timezone-from-dateTime(xs:dateTime('2000-06-12T13:20:00Z'))
+fn:timezone-from-dateTime(xs:dateTime('2004-08-27T00:00:00'))
+fn:timezone-from-dateTime(xs:dateTime('2004-08-27T00:00:00+14:00'))
+fn:year-from-date(xs:date('1999-05-31'))
+fn:year-from-date(xs:date('2000-01-01+05:00'))
+fn:month-from-date(xs:date('1999-05-31-05:00'))
+fn:month-from-date(xs:date('2000-01-01+05:00'))
+fn:day-from-date(xs:date('1999-05-31-05:00'))
+fn:day-from-date(xs:date('2000-01-01+05:00'))
+fn:timezone-from-date(xs:date('1999-05-31-05:00'))
+fn:timezone-from-date(xs:date('2000-06-12Z'))
+fn:timezone-from-date(xs:date('2000-06-12'))
+fn:hours-from-time(xs:time('11:23:00'))
+fn:hours-from-time(xs:time('21:23:00'))
+fn:hours-from-time(xs:time('01:23:00+05:00'))
+fn:hours-from-time(xs:time('24:00:00'))
+fn:minutes-from-time(xs:time('13:00:00Z'))
+fn:seconds-from-time(xs:time('13:20:10.5'))
+fn:timezone-from-time(xs:time('13:20:00-05:00'))
+fn:timezone-from-time(xs:time('13:20:00'))
+fn:dateTime(xs:date('1999-12-31'), xs:time('12:00:00'))
+fn:dateTime(xs:date('1999-12-31'), xs:time('24:00:00'))
+fn:dateTime(xs:date('1999-12-31Z'), xs:time('12:00:00Z'))
+fn:dateTime(xs:date('1999-12-31+01:00'), xs:time('12:00:00'))
+fn:dateTime(xs:date('1999-12-31+01:00'), xs:time('12:00:00+02:00'))
+fn:dateTime((), xs:time('12:00:00'))
+fn:implicit-timezone()
+fn:current-dateTime() instance of xs:dateTime
+fn:current-date() instance of xs:date
+fn:current-time() instance of xs:time
+fn:current-dateTime() eq fn:current-dateTime()
+fn:timezone-from-dateTime(fn:current-dateTime())
+fn:timezone-from-date(fn:current-date())
+fn:timezone-from-time(fn:current-time())
+
+# ---- timezone adjustment ----
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), xs:dayTimeDuration('PT10H'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T00:00:00+01:00'), xs:dayTimeDuration('-PT8H'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), ())
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), ())
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('PT15H'))
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('PT1H30M15S'))
+fn:adjust-date-to-timezone(xs:date('2002-03-07'))
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'))
+fn:adjust-date-to-timezone(xs:date('2002-03-07'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-date-to-timezone(xs:date('2002-03-07'), ())
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'), ())
+fn:adjust-time-to-timezone(xs:time('10:00:00'))
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'))
+fn:adjust-time-to-timezone(xs:time('10:00:00'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), xs:dayTimeDuration('-PT10H'))
+fn:adjust-time-to-timezone(xs:time('10:00:00'), ())
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), ())
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), xs:dayTimeDuration('PT10H'))
+
+# ---- date/time/duration arithmetic ----
+xs:yearMonthDuration('P2Y11M') + xs:yearMonthDuration('P3Y3M')
+xs:yearMonthDuration('P2Y11M') - xs:yearMonthDuration('P3Y3M')
+xs:yearMonthDuration('P2Y11M') * 2.3
+xs:yearMonthDuration('P2Y11M') div 1.5
+xs:yearMonthDuration('P3Y4M') div xs:yearMonthDuration('-P1Y4M')
+xs:dayTimeDuration('P2DT12H5M') + xs:dayTimeDuration('P5DT12H')
+xs:dayTimeDuration('P2DT12H') - xs:dayTimeDuration('P1DT10H30M')
+xs:dayTimeDuration('PT2H10M') * 2.1
+xs:dayTimeDuration('P1DT2H30M10.5S') div 1.5
+xs:dayTimeDuration('P2DT53M11S') div xs:dayTimeDuration('P1DT10H')
+xs:dayTimeDuration('PT1S') div 3
+xs:yearMonthDuration('P1Y') * xs:double('NaN')
+xs:yearMonthDuration('P1Y') div 0
+xs:dayTimeDuration('P1D') * xs:double('INF')
+xs:date('2000-10-30') - xs:date('1999-11-28')
+xs:date('2000-10-30+05:00') - xs:date('1999-11-28Z')
+xs:dateTime('2000-10-30T06:12:00') - xs:dateTime('1999-11-28T09:00:00Z')
+xs:dateTime('2000-10-30T06:12:00-05:00') - xs:dateTime('1999-11-28T09:00:00Z')
+xs:time('11:12:00Z') - xs:time('04:00:00')
+xs:time('11:00:00-05:00') - xs:time('21:30:00+05:30')
+xs:time('17:00:00-06:00') - xs:time('08:00:00+09:00')
+xs:time('24:00:00') - xs:time('23:59:59')
+xs:dateTime('2000-10-30T11:12:00') + xs:yearMonthDuration('P1Y2M')
+xs:dateTime('2000-10-30T11:12:00') + xs:dayTimeDuration('P3DT1H15M')
+xs:dateTime('2000-10-30T11:12:00') - xs:yearMonthDuration('P1Y2M')
+xs:dateTime('2000-10-30T11:12:00') - xs:dayTimeDuration('P3DT1H15M')
+xs:dateTime('2000-01-31T00:00:00') + xs:yearMonthDuration('P1M')
+xs:dateTime('2000-02-29T12:00:00Z') + xs:yearMonthDuration('P1Y')
+xs:date('2000-10-30') + xs:yearMonthDuration('P1Y2M')
+xs:date('2004-10-30Z') + xs:dayTimeDuration('P2DT2H30M0S')
+xs:date('2000-10-30') - xs:yearMonthDuration('P1Y2M')
+xs:date('2000-02-29Z') - xs:yearMonthDuration('P1Y')
+xs:date('2000-10-31-05:00') - xs:yearMonthDuration('P1Y1M')
+xs:date('2000-10-30') - xs:dayTimeDuration('P3DT1H15M')
+xs:time('11:12:00') + xs:dayTimeDuration('P3DT1H15M')
+xs:time('23:12:00+03:00') + xs:dayTimeDuration('P1DT3H15M')
+xs:time('11:12:00') - xs:dayTimeDuration('P3DT1H15M')
+xs:time('08:20:00-05:00') - xs:dayTimeDuration('P23DT10H10M')
+xs:dayTimeDuration('P1D') + xs:date('2000-01-01')
+xs:date('2000-01-01') + xs:date('2000-01-01')
+
+# ---- QName functions ----
+fn:resolve-QName('p:named', //p:named)
+fn:resolve-QName('named', //p:named)
+fn:resolve-QName('x:y', //p:named)
+fn:resolve-QName((), //p:named)
+fn:namespace-uri-from-QName(fn:resolve-QName('p:named', //p:named))
+fn:QName('http://www.example.com/example', 'person')
+fn:QName('http://www.example.com/example', 'ht:person')
+fn:QName('', 'person')
+fn:QName((), 'person')
+fn:QName('', 'ht:person')
+fn:QName('http://a', '1bad')
+fn:local-name-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))
+fn:local-name-from-QName(())
+fn:namespace-uri-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))
+fn:namespace-uri-from-QName(xs:QName('person'))
+fn:prefix-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))
+fn:prefix-from-QName(fn:QName('http://www.example.com/example', 'person'))
+fn:prefix-from-QName(())
+fn:namespace-uri-for-prefix('p', //p:named)
+fn:in-scope-prefixes(//p:named)
+fn:in-scope-prefixes(/root)
+
+# ---- node functions ----
+fn:name(/root)
+fn:name(//p:named)
+fn:name(//p:named/@p:attr)
+fn:name(//comment())
+fn:name(//processing-instruction())
+fn:name(())
+fn:local-name(//p:named)
+fn:local-name(//processing-instruction())
+fn:local-name(())
+fn:namespace-uri(//p:named)
+fn:namespace-uri(/root)
+fn:namespace-uri(())
+//item[1]/fn:name()
+//item[1]/fn:local-name()
+//item[1]/fn:namespace-uri()
+//item[1]/fn:string()
+//item[1]/fn:number(@price)
+//item/fn:string-length()
+//item/fn:normalize-space()
+fn:lang('en')
+fn:lang('en', //item[1])
+fn:lang('fr', //item[2])
+fn:lang('FR', //item[2])
+fn:lang('en', //item[2])
+fn:lang('en-GB', //items)
+fn:lang('en-US', //items)
+fn:lang('en', //empty)
+fn:lang('en', /)
+fn:id('a1')
+fn:id(('a1', 'a3'))
+fn:id('a1 a2')
+fn:id('zz')
+fn:id(('a2', 'a1'), /)
+fn:count(fn:idref('a1'))
+fn:idref('a2')
+fn:idref('zz')
+fn:string(fn:id('a2', //item[1]))
+fn:position()
+fn:last()
+//n[fn:position() = 2]
+//n[fn:last()]
+//n[position() > 1 and position() < 4]
+(//n)[last() - 1]
+fn:count(//item)
+fn:count(())
+fn:count(//*)
+fn:count(//node())
+fn:count(//text())
+fn:count(//@*)
+
+# ---- sequence functions ----
+fn:index-of((10, 20, 30, 40), 35)
+fn:index-of((10, 20, 30, 30, 20, 10), 20)
+fn:index-of(('a', 'sport', 'and', 'a', 'pastime'), 'a')
+fn:index-of((), 1)
+fn:index-of((1, 'a', 1e0, 1.0), 1)
+fn:index-of((xs:double('NaN')), xs:double('NaN'))
+fn:index-of(('a', 'A'), 'a', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+fn:empty((1, 2, 3)[10])
+fn:empty(fn:remove(('hello', 'world'), 1))
+fn:empty(())
+fn:empty(//item)
+fn:exists(())
+fn:exists(//nums)
+fn:exists(//nonexistent)
+fn:distinct-values((1, 2.0, 3, 2))
+fn:distinct-values(('a', 'b', 'a', 'A'))
+fn:distinct-values((xs:untypedAtomic('cherry'), xs:untypedAtomic('bar'), xs:untypedAtomic('bar')))
+fn:distinct-values((1, xs:double('NaN'), xs:double('NaN'), xs:float('NaN')))
+fn:distinct-values((1, '1', 1e0, xs:untypedAtomic('1')))
+fn:distinct-values(())
+fn:distinct-values(//item/@qty)
+fn:insert-before(('a', 'b', 'c'), 0, 'z')
+fn:insert-before(('a', 'b', 'c'), 1, 'z')
+fn:insert-before(('a', 'b', 'c'), 2, 'z')
+fn:insert-before(('a', 'b', 'c'), 3, 'z')
+fn:insert-before(('a', 'b', 'c'), 4, 'z')
+fn:insert-before((), 1, ('x', 'y'))
+fn:insert-before(('a'), 1, ())
+fn:remove(('a', 'b', 'c'), 0)
+fn:remove(('a', 'b', 'c'), 1)
+fn:remove(('a', 'b', 'c'), 6)
+fn:remove((), 3)
+fn:reverse(('c', 'b', 'a'))
+fn:reverse(('hello'))
+fn:reverse(())
+fn:subsequence((1, 2, 3, 4, 5), 4)
+fn:subsequence((1, 2, 3, 4, 5), 3, 2)
+fn:subsequence((1, 2, 3, 4, 5), 0)
+fn:subsequence((1, 2, 3, 4, 5), 1.5, 2)
+fn:subsequence((1, 2, 3, 4, 5), -1, 3)
+fn:subsequence((1, 2, 3, 4, 5), 0 div 0e0)
+fn:subsequence((1, 2, 3, 4, 5), 2, 1 div 0e0)
+fn:subsequence((), 1)
+fn:count(fn:unordered((1, 2, 3)))
+fn:sum(fn:unordered((1, 2, 3)))
+fn:unordered(())
+fn:unordered(5)
+fn:zero-or-one(())
+fn:zero-or-one(1)
+fn:zero-or-one((1, 2))
+fn:one-or-more((1, 2))
+fn:one-or-more(())
+fn:exactly-one(1)
+fn:exactly-one(())
+fn:exactly-one((1, 2))
+fn:deep-equal((1, 2), (1, 2))
+fn:deep-equal((1, 2), (2, 1))
+fn:deep-equal((), ())
+fn:deep-equal(1, 1.0)
+fn:deep-equal('a', 1)
+fn:deep-equal(xs:double('NaN'), xs:double('NaN'))
+fn:deep-equal(//item[1], //item[1])
+fn:deep-equal(//item[1], //item[2])
+fn:deep-equal(//n[1], //n[1])
+fn:deep-equal(//mixed, //mixed)
+fn:deep-equal(//items, //nums)
+fn:deep-equal(//item[1]/@price, //item[1]/@price)
+fn:deep-equal('a', 'A', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+
+# ---- aggregates ----
+fn:avg((3, 4, 5))
+fn:avg((1, 2))
+fn:avg((1.5, 2))
+fn:avg((1, 2e0))
+fn:avg(())
+fn:avg((xs:double('INF'), xs:double('-INF')))
+fn:avg((3, xs:double('NaN')))
+fn:avg((xs:yearMonthDuration('P20Y'), xs:yearMonthDuration('P10M')))
+fn:avg((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT12H')))
+fn:avg(('a', 'b'))
+fn:avg(//item/@price)
+fn:avg((xs:untypedAtomic('1'), xs:untypedAtomic('4')))
+fn:max((3, 4, 5))
+fn:max((5, 5.0e0))
+fn:max((3, 4, 'Zero'))
+fn:max((xs:date('2004-02-01'), xs:date('2002-03-07')))
+fn:max(('a', 'b', 'c'))
+fn:max(('a', 'B'))
+fn:max(())
+fn:max((1, xs:double('NaN')))
+fn:max((1, xs:float(2.5)))
+fn:max(//item/@qty)
+fn:max((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT25H')))
+fn:max((xs:yearMonthDuration('P1Y'), xs:yearMonthDuration('P13M')))
+fn:max((xs:time('12:00:00'), xs:time('13:00:00')))
+fn:max((true(), false()))
+fn:max(('a', 'b'), 'http://www.w3.org/2005/xpath-functions/collation/codepoint')
+fn:min((3, 4, 5))
+fn:min((5, 5.0e0))
+fn:min((3, 4, 'Zero'))
+fn:min((xs:date('2004-02-01'), xs:date('2002-03-07')))
+fn:min(('a', 'b', 'c'))
+fn:min(())
+fn:min((1, xs:double('NaN')))
+fn:min((1, -0e0, 0e0))
+fn:min(//item/@qty)
+fn:min((xs:dateTime('2002-03-07T10:00:00Z'), xs:dateTime('2002-03-07T10:00:00+01:00')))
+fn:sum((3, 4, 5))
+fn:sum(())
+fn:sum((), ())
+fn:sum((), 0.0)
+fn:sum((1, 2.5))
+fn:sum((1, 2e0))
+fn:sum((1, xs:float(2)))
+fn:sum((xs:yearMonthDuration('P20Y'), xs:yearMonthDuration('P10M')))
+fn:sum((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT12H')))
+fn:sum((xs:yearMonthDuration('P20Y'), 9))
+fn:sum(('a'))
+fn:sum(//item/@qty)
+fn:sum(//n)
+fn:sum((xs:untypedAtomic('1.5'), 2))
+fn:sum(1 to 100000)
+fn:sum((0.1, 0.2))
+fn:sum((0.1e0, 0.2e0))
+
+# ---- documents, collections, misc ----
+fn:doc('nonexistent-file.xml')
+fn:doc-available('nonexistent-file.xml')
+fn:collection()
+fn:collection('nonexistent')
+fn:default-collation()
+
+# ---- node set operators ----
+fn:count(//item | //n)
+fn:count(//item union //item)
+fn:count((//item, //n) intersect //n)
+fn:count(//* except //item)
+fn:count(//item[1] | //item[1])
+(//n[3] | //n[1])
+fn:count(/root/(items | nums)/*)
+//item/@id
+//item[@price > 5]/@id
+//item[3]/@refs
+//item[2]/following-sibling::item
+//item[2]/preceding-sibling::item
+//n[1]/ancestor::*/fn:name()
+//b/parent::*/fn:name()
+//mixed/node()
+//mixed/text()
+//mixed/comment()
+//mixed/processing-instruction()
+//mixed/processing-instruction('pi')
+//p:named/@*
+//item[1]/attribute::price
+//item[1]/self::item/@id
+//items/descendant::text()[2]
+//items/descendant-or-self::*/fn:name()
+
+# ---- casts, castable, instance of, treat ----
+'5' cast as xs:integer
+'5.5' cast as xs:integer
+5.7 cast as xs:integer
+-5.7 cast as xs:integer
+5.7e0 cast as xs:integer
+xs:double('INF') cast as xs:integer
+1e30 cast as xs:integer
+1e30 cast as xs:decimal
+xs:double('NaN') cast as xs:decimal
+'true' cast as xs:boolean
+'1' cast as xs:boolean
+'yes' cast as xs:boolean
+0 cast as xs:boolean
+xs:double('NaN') cast as xs:boolean
+true() cast as xs:integer
+true() cast as xs:double
+true() cast as xs:string
+1.0 cast as xs:string
+1e0 cast as xs:string
+xs:float(1) cast as xs:string
+1e0 cast as xs:float
+1e40 cast as xs:float
+1e-50 cast as xs:float
+'abc' cast as xs:untypedAtomic
+xs:untypedAtomic('12') cast as xs:double
+'2002-10-10' cast as xs:date
+'2002-10-10T12:00:00Z' cast as xs:date
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:date
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:time
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gYearMonth
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gYear
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gMonthDay
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gDay
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gMonth
+xs:date('2002-10-10') cast as xs:dateTime
+xs:date('2002-10-10+05:00') cast as xs:dateTime
+xs:duration('P1Y2M3DT4H') cast as xs:yearMonthDuration
+xs:duration('P1Y2M3DT4H') cast as xs:dayTimeDuration
+xs:yearMonthDuration('P14M') cast as xs:duration
+xs:dayTimeDuration('PT36H') cast as xs:duration
+xs:dayTimeDuration('PT36H') cast as xs:yearMonthDuration
+xs:hexBinary('0FA1') cast as xs:base64Binary
+xs:base64Binary('D6E=') cast as xs:hexBinary
+'http://a b' cast as xs:anyURI
+'xs:integer' cast as xs:QName
+'abc' cast as xs:NCName
+'a b' cast as xs:NCName
+'5' castable as xs:integer
+'x' castable as xs:integer
+() castable as xs:integer?
+() castable as xs:integer
+'2002-02-30' castable as xs:date
+'2004-02-29' castable as xs:date
+'P1Y' castable as xs:dayTimeDuration
+5 instance of xs:integer
+5 instance of xs:decimal
+5 instance of xs:double
+5.0 instance of xs:decimal
+5e0 instance of xs:double
+'a' instance of xs:string
+() instance of empty-sequence()
+(1, 2) instance of xs:integer+
+(1, 2) instance of xs:integer?
+//item instance of element()*
+//item[1] instance of element(item)
+//item[1] instance of element(other)
+//item[1]/@id instance of attribute()
+//item[1]/@id instance of attribute(id)
+/ instance of document-node()
+//comment() instance of comment()
+//text()[1] instance of text()
+//item[1]/@price instance of xs:untypedAtomic
+fn:data(//item[1]/@price) instance of xs:untypedAtomic
+xs:byte(1) instance of xs:short
+xs:short(1) instance of xs:byte
+xs:positiveInteger(1) instance of xs:nonNegativeInteger
+xs:untypedAtomic('a') instance of xs:anyAtomicType
+5 treat as xs:integer
+5 treat as xs:string
+//item[1] treat as element()
+
+# ---- constructors: valid lexical forms and string values ----
+xs:string(1.5)
+xs:string(xs:anyURI('http://a'))
+xs:normalizedString(fn:concat('a', codepoints-to-string(9), 'b'))
+xs:token('  a   b  ')
+xs:language('en-GB')
+xs:language('english-too-long')
+xs:NMTOKEN(' abc ')
+xs:NMTOKEN('a b')
+xs:Name('a:b')
+xs:Name('1a')
+xs:NCName('a:b')
+xs:ID('id1')
+xs:IDREF('ref1')
+xs:ENTITY('ent')
+xs:boolean('0')
+xs:boolean(' true ')
+xs:boolean('TRUE')
+xs:decimal('-0.0')
+xs:decimal('+.5')
+xs:decimal('5.')
+xs:decimal('1e2')
+xs:decimal('0001.2300')
+xs:integer('-007')
+xs:integer('+1')
+xs:integer('1.0')
+xs:integer(1.9)
+xs:integer(-1.9e0)
+xs:integer(xs:float(1e10))
+xs:nonPositiveInteger('0')
+xs:nonPositiveInteger('-0')
+xs:nonPositiveInteger('1')
+xs:negativeInteger('-1')
+xs:negativeInteger('0')
+xs:long('9223372036854775807')
+xs:long('9223372036854775808')
+xs:long('-9223372036854775808')
+xs:int('2147483647')
+xs:int('2147483648')
+xs:int(-2147483648)
+xs:short('32767')
+xs:short('-32769')
+xs:byte('127')
+xs:byte('128')
+xs:byte('-128')
+xs:nonNegativeInteger('0')
+xs:nonNegativeInteger('-1')
+xs:unsignedLong('18446744073709551615')
+xs:unsignedLong('18446744073709551616')
+xs:unsignedInt('4294967295')
+xs:unsignedInt('-1')
+xs:unsignedShort('65535')
+xs:unsignedShort('65536')
+xs:unsignedByte('255')
+xs:unsignedByte('256')
+xs:positiveInteger('1')
+xs:positiveInteger('0')
+xs:float('1.5')
+xs:float('-INF')
+xs:float('inf')
+xs:float('1e39')
+xs:float('.5e-3')
+xs:double('1.5')
+xs:double('INF')
+xs:double('-1.5E+10')
+xs:double('1e309')
+xs:double('1d')
+xs:double('0x10')
+xs:double(xs:float(0.1))
+xs:double(1.5)
+xs:double(1 div 3)
+xs:duration('P1Y2M3DT10H30M')
+xs:duration('-P120D')
+xs:duration('P0D')
+xs:duration('PT0S')
+xs:duration('P1Y2MT')
+xs:duration('P')
+xs:duration('PT1.5S')
+xs:duration('PT0.0001S')
+xs:duration('P1M30D')
+xs:duration('PT36H')
+xs:duration('PT3600M')
+xs:duration('PT90S')
+xs:duration('P-1Y')
+xs:yearMonthDuration('P1Y2M')
+xs:yearMonthDuration('P0Y')
+xs:yearMonthDuration('P25M')
+xs:yearMonthDuration('-P1Y')
+xs:yearMonthDuration('P1D')
+xs:dayTimeDuration('P3DT10H')
+xs:dayTimeDuration('PT36H')
+xs:dayTimeDuration('PT0S')
+xs:dayTimeDuration('-PT1.25S')
+xs:dayTimeDuration('PT86400S')
+xs:dayTimeDuration('P1Y')
+xs:dateTime('2002-10-10T12:00:00-05:00')
+xs:dateTime('2002-10-10T12:00:00Z')
+xs:dateTime('2002-10-10T12:00:00')
+xs:dateTime('2002-10-10T12:00:00.5')
+xs:dateTime('2002-10-10T12:00:00.500')
+xs:dateTime('2002-10-10T12:00:00.123456')
+xs:dateTime('2002-10-10T24:00:00')
+xs:dateTime('2002-10-10T24:00:01')
+xs:dateTime('2002-02-29T00:00:00')
+xs:dateTime('2004-02-29T00:00:00')
+xs:dateTime('-0001-01-01T00:00:00')
+xs:dateTime('0000-01-01T00:00:00')
+xs:dateTime('12345-01-01T00:00:00')
+xs:dateTime('2002-10-10T12:00:00+14:00')
+xs:dateTime('2002-10-10T12:00:00+14:01')
+xs:dateTime('2002-10-10T12:00:00+00:00')
+xs:dateTime('2002-10-10T12:00:00-00:00')
+xs:dateTime('2002-10-10 12:00:00')
+xs:date('2002-10-10')
+xs:date('2002-10-10Z')
+xs:date('2002-10-10+13:00')
+xs:date('2002-13-10')
+xs:date('2002-10-32')
+xs:date('02-10-10')
+xs:date('-2002-10-10')
+xs:time('13:20:00')
+xs:time('13:20:00.5-05:00')
+xs:time('24:00:00')
+xs:time('25:00:00')
+xs:time('13:60:00')
+xs:time('13:20:60')
+xs:time('00:00:00Z')
+xs:gYearMonth('2002-10')
+xs:gYearMonth('2002-10Z')
+xs:gYearMonth('2002-13')
+xs:gYear('2002')
+xs:gYear('-2002')
+xs:gYear('02')
+xs:gYear('2002+05:00')
+xs:gMonthDay('--10-10')
+xs:gMonthDay('--02-29')
+xs:gMonthDay('--02-30')
+xs:gMonthDay('--10-10Z')
+xs:gDay('---10')
+xs:gDay('---32')
+xs:gDay('---01-05:00')
+xs:gMonth('--10')
+xs:gMonth('--13')
+xs:gMonth('--10--')
+xs:gMonth('--10Z')
+xs:hexBinary('0FB7')
+xs:hexBinary('0fb7')
+xs:hexBinary('0FB')
+xs:hexBinary('')
+xs:base64Binary('AQID')
+xs:base64Binary('AQI=')
+xs:base64Binary('AQ==')
+xs:base64Binary('A Q I D')
+xs:base64Binary('AQI')
+xs:anyURI('http://example.com/a b')
+xs:anyURI('')
+xs:anyURI('%%')
+xs:QName('xs:integer')
+xs:QName('p:x')
+xs:QName('nope:x')
+xs:QName('local')
+xs:NOTATION('xs:x')
+xs:untypedAtomic(1.5e0)
+xs:untypedAtomic(())
+xs:integer(())
+
+# ---- string values of constructed types (type annotations) ----
+fn:data(xs:yearMonthDuration('P0M'))
+fn:string(xs:dayTimeDuration('P0D'))
+fn:string(xs:duration('-PT0S'))
+fn:string(xs:dayTimeDuration('PT1M60S'))
+fn:string(xs:duration('P0Y0M0DT0H0M1.10S'))
+fn:string(xs:dateTime('2002-10-10T12:00:00.0'))
+fn:string(xs:time('12:00:00.000Z'))
+fn:string(xs:gYear('0001'))
+fn:string(xs:float(100))
+fn:string(xs:float(1e7))
+fn:string(xs:float(0.000001))
+fn:string(xs:float(0.0000001))
+fn:string(xs:double(1000000))
+fn:string(xs:double(0.000001))
+fn:string(xs:double(-1e-7))
+fn:string(xs:decimal(100))
+fn:string(xs:decimal(-0.5))
+fn:string(12345678.9e0)
+fn:string(123456789012345e0)
+fn:string(xs:float(123456789))
+fn:string(xs:float(-0.0))
+
+# ---- string concatenation of non-string values ----
+fn:concat(true(), false())
+fn:concat(xs:date('2002-01-01'), ' ', xs:time('10:00:00'))
+fn:concat(xs:QName('xs:integer'), '|', xs:anyURI('a'))
+fn:concat(1e0, 1e10, 1e-10)
+fn:concat(xs:float(1.5), xs:float(1e30))
+
+# ---- for / if / quantified ----
+for $i in (1, 2, 3) return $i * $i
+for $i in (1, 2), $j in (10, 20) return $i + $j
+if (1 = 1) then 'yes' else 'no'
+if (()) then 'yes' else 'no'
+some $x in (1, 2, 3) satisfies $x > 2
+every $x in (1, 2, 3) satisfies $x > 2
+some $x in () satisfies $x
+every $x in () satisfies $x
+for $item in //item return fn:concat($item/@id, '=', $item/@price * $item/@qty)
+sum(for $item in //item return $item/@price * $item/@qty)
+
+# ---- static errors ----
+fn:unknown-function(1)
+fn:string-length('a', 'b')
+$undeclared
+xs:unknownType('1')
+1 +
+(1, 2
+'unterminated
+p2:x

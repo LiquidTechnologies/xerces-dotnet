@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -38,7 +37,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public static ResultSequence Insert_before(ICollection args)
         {
 
-            Debug.Assert(args.Count == 3);
+            JavaAssert.Assert(args.Count == 3);
 
             ResultSequence rs = ResultSequenceFactory.Create_new();
 
@@ -77,14 +76,14 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                 at = (AnyType) i.Next();
 
                 if (curpos == position)
-                    string.Concat(rs, inserts);
+                    rs.Concat(inserts);
 
                 rs.Add(at);
 
                 curpos++;
             }
             if (curpos == position)
-                string.Concat(rs, inserts);
+                rs.Concat(inserts);
 
             return rs;
         }

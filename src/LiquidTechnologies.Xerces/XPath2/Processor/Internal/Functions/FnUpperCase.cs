@@ -68,7 +68,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
             string str = ((XSString) arg1.First()).Value();
 
-            rs.Add(new XSString(str.ToUpperInvariant()));
+            rs.Add(new XSString(str.ToJavaUpperCase()));
 
             return rs;
         }

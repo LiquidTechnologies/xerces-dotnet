@@ -33,7 +33,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
             // get ancestors of parent
             ResultSequence ances = Iterate(parent, dc);
 
-            string.Concat(ances, rs);
+            ances.Concat(rs);
 
             return ances;
         }

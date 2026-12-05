@@ -44,7 +44,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Types
         /// <returns>the String representation of the boolean value stored</returns>
         public override string String_value()
         {
-            return "" + _value;
+            return _value ? "true" : "false";
         }
 
         /// <summary>Retrieves the actual boolean value stored</summary>

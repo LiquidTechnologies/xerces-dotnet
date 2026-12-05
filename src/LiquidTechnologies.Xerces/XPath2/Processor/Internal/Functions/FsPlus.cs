@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
@@ -25,7 +24,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of evaluation.</returns>
         public override ResultSequence Evaluate(ICollection args)
         {
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
 
             return Fs_plus(args);
         }
@@ -167,10 +166,10 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 
             } catch (MissingMethodException err) {
                 Console.Out.WriteLine("NoSuchMethodException: " + err.Message);
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
             } catch (MemberAccessException err) {
                 Console.Out.WriteLine("IllegalAccessException: " + err.Message);
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
             } catch (System.Reflection.TargetInvocationException err) {
                 Exception ex = err.GetTargetException();
 

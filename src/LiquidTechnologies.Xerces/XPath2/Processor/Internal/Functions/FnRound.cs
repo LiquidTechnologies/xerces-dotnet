@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
 using LiquidTechnologies.Xerces.Compat;
@@ -33,7 +32,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         public override ResultSequence Evaluate(ICollection args)
         {
             // 1 argument only!
-            Debug.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
+            JavaAssert.Assert(args.Count >= Min_arity() && args.Count <= Max_arity());
 
             ResultSequence argument = (ResultSequence) args.ToIterator().Next();
 

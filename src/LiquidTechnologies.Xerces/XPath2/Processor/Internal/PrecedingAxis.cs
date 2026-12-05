@@ -42,7 +42,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                     result.Add(precedingNodeTmp);
                     // get descendants of this node, and add them to the result
                     ResultSequence desc = da.Iterate(precedingNodeTmp, dc);
-                    string.Concat(result, desc);
+                    result.Concat(desc);
                 }
 
                 // add preceding siblings of original context node & their descendants to the result
@@ -51,12 +51,12 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                     NodeType precedingNodeTmp = (NodeType) i.Next();
                     result.Add(precedingNodeTmp);
                     ResultSequence desc = da.Iterate(precedingNodeTmp, dc);
-                    string.Concat(result, desc);
+                    result.Concat(desc);
                 }
 
                 // we gotta repeat the story for the parent and add the results
                 rs = Iterate(parent, dc);
-                string.Concat(rs, result);
+                rs.Concat(result);
                 result = rs;
             }
 

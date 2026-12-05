@@ -1,0 +1,1010 @@
+fn:node-name(/root)	QName:root
+fn:node-name(//p:named)	QName:p:named
+fn:node-name(//p:named/@p:attr)	QName:p:attr
+fn:node-name(//comment())	!XPTY0004
+fn:node-name(//processing-instruction())	QName:pi
+fn:node-name(())	(empty)
+fn:nilled(/root)	XSBoolean:false
+fn:nilled(//text()[1])	!XPTY0004
+fn:data(//item[1]/@price)	XSUntypedAtomic:10.50
+fn:data(//item)	XSUntypedAtomic:Apple	XSUntypedAtomic:Pomme	XSUntypedAtomic:  Pear   tree  
+fn:data((1, 'a', //n[2]))	XSInteger:1	XSString:a	XSUntypedAtomic:2.5
+fn:string(//item[1])	XSString:Apple
+fn:string(//mixed)	XSString:onetwothree
+fn:string(1.5e0)	XSString:1.5
+fn:string(())	XSString:
+fn:string(//item[3])	XSString:  Pear   tree  
+fn:base-uri(/root)	XSAnyURI:http://example.com/base/
+fn:base-uri(//item[1])	XSAnyURI:http://example.com/base/
+fn:base-uri(())	(empty)
+fn:static-base-uri()	XSAnyURI:(null)
+fn:document-uri(/)	(empty)
+fn:document-uri(/root)	(empty)
+fn:root(//item[1]) is /	XSBoolean:true
+fn:root()	DocType<#document>:\u000A  \u000A    Apple\u000A    Pomme\u000A      Pear   tree  \u000A  \u000A  prefixed\u000A  \u000A  onetwothree\u000A  12.5-34e2\u000A
+fn:count(fn:root(//n[1])/*)	XSInteger:1
+fn:error()	!FOER0000
+fn:error(xs:QName('fn:FOER0000'))	!FOER0000
+fn:error(fn:QName('http://example.com/err', 'err:E1'), 'custom')	!E1
+fn:error(fn:QName('http://example.com/err', 'err:E1'), 'custom', (1,2))	!E1
+fn:trace((1,2,3), 'label')	XSInteger:1	XSInteger:2	XSInteger:3
+fn:abs(-5)	XSInteger:5
+fn:abs(5.5)	XSDecimal:5.5
+fn:abs(-0.0e0)	XSDouble:0
+fn:abs(xs:float('-INF'))	XSFloat:INF
+fn:abs(())	(empty)
+fn:abs(xs:byte(-3))	XSInteger:3
+fn:ceiling(1.1)	XSDecimal:2
+fn:ceiling(-1.1)	XSDecimal:-1
+fn:ceiling(-0.5e0)	XSDouble:-0
+fn:ceiling(xs:float('NaN'))	XSFloat:NaN
+fn:ceiling(10)	XSDecimal:10
+fn:ceiling(xs:float(-0.5))	XSFloat:-0
+fn:ceiling(-0e0)	XSDouble:-0
+fn:floor(-0e0)	XSDouble:-0
+fn:floor(xs:float(-0e0))	XSFloat:-0
+fn:round(-0.5e0)	XSDouble:-1
+fn:round-half-to-even(-0.5e0)	XSDouble:0
+fn:abs(-0e0)	XSDouble:0
+fn:floor(1.9)	XSDecimal:1
+fn:floor(-1.1)	XSDecimal:-2
+fn:floor(2.5e0)	XSDouble:2
+fn:floor(xs:float(-0.5))	XSFloat:-1
+fn:round(2.5)	XSDecimal:3
+fn:round(-2.5)	XSDecimal:-3
+fn:round(2.4999)	XSDecimal:3
+fn:round(-0.4e0)	XSDouble:0
+fn:round(xs:float(3.5))	XSFloat:4
+fn:round(1.0e20)	XSDouble:1.0E20
+fn:round(xs:double('INF'))	!! java.lang.NumberFormatException
+fn:round-half-to-even(0.5)	XSDecimal:0
+fn:round-half-to-even(1.5)	XSDecimal:2
+fn:round-half-to-even(2.5)	XSDecimal:2
+fn:round-half-to-even(3.567812e+4, 2)	XSDouble:35678.12
+fn:round-half-to-even(4.7564e-3, 2)	XSDouble:0
+fn:round-half-to-even(35612.25, -2)	XSDecimal:35600
+fn:round-half-to-even(xs:float(2.345), 2)	XSFloat:2.3499999
+fn:round-half-to-even(12345, -2)	XSDecimal:12300
+fn:number('12.5')	XSDouble:12.5
+fn:number('abc')	XSDouble:NaN
+fn:number(())	XSDouble:NaN
+fn:number(//item[1]/@price)	XSDouble:10.5
+fn:number(xs:boolean('true'))	XSDouble:NaN
+fn:number(' 1e3 ')	XSDouble:1000
+fn:number('INF')	XSDouble:INF
+fn:number('-INF')	XSDouble:-INF
+fn:number('NaN')	XSDouble:NaN
+1e0	XSDouble:1
+1.0e1	XSDouble:10
+1e6	XSDouble:1.0E6
+1e7	XSDouble:1.0E7
+123456789e0	XSDouble:1.23456789E8
+0.001e0	XSDouble:0.001
+0.0001e0	XSDouble:0.0001
+1e-7	XSDouble:0.0000001
+-0e0	XSDouble:-0
+1.5e300	XSDouble:1.5E300
+4.9e-324	XSDouble:0
+1.7976931348623157e308	XSDouble:1.7976931348623157E308
+1 div 3e0	XSDouble:0.3333333333333333
+2 div 3e0	XSDouble:0.6666666666666666
+xs:float(1) div xs:float(3)	XSFloat:0.3333333
+xs:float(16777217)	XSFloat:1.6777216E7
+xs:float(1e-7)	XSFloat:0.0000001
+xs:float('1.1')	XSFloat:1.1
+xs:float(3.4028235e38)	XSFloat:3.4028235E38
+1 div 3	XSDecimal:0.333333333333333333
+10 div 4	XSDecimal:2.5
+1.0	XSDecimal:1
+1.50	XSDecimal:1.5
+-0.0	XSDecimal:0
+123456789012345678901234567890.123456789	XSDecimal:123456789012345678901234567890.123456789
+1.0 * 3	XSDecimal:3
+xs:decimal(1e-5)	XSDecimal:0.00001
+xs:decimal('1.10')	XSDecimal:1.1
+xs:decimal(1.1e0)	XSDecimal:1.1
+xs:decimal(0.1e0)	XSDecimal:0.1
+xs:decimal(xs:float(0.1))	XSDecimal:0.1
+xs:integer(12345678901234567890)	XSInteger:12345678901234567890
+99999999999999999999 + 1	XSInteger:100000000000000000000
+xs:double('1.0E0')	XSDouble:1
+xs:double('  12  ')	XSDouble:12
+xs:double('-0')	XSDouble:-0
+xs:double('+5')	XSDouble:5
+xs:float('-0')	XSFloat:-0
+1 + 2	XSInteger:3
+1 - 2.5	XSInteger:-1
+2 * 3e0	XSDouble:6
+7 div 2	XSDecimal:3.5
+7 idiv 2	XSInteger:3
+-7 idiv 2	XSInteger:-3
+7 mod 3	XSInteger:1
+-7 mod 3	XSInteger:-1
+7.5 mod 2	XSDecimal:1.5
+7e0 mod 2.5e0	XSDouble:2
+1 div 0	!FOAR0001
+1 div 0e0	XSDouble:INF
+-1 div 0e0	XSDouble:-INF
+0 div 0e0	XSDouble:NaN
+1 idiv 0	!FOAR0001
+5 idiv 0e0	!FOAR0001
+1 mod 0	(empty)
+xs:float(1) div 0	XSFloat:INF
+-(3)	XSInteger:-3
++(3)	XSInteger:3
+--3	XSInteger:3
+2 + xs:float(1.5)	XSFloat:3.5
+xs:decimal(1) + xs:float(1)	XSFloat:2
+xs:byte(1) + xs:byte(1)	XSInteger:2
+xs:unsignedInt(4294967295) + 1	XSInteger:4294967296
+'a' + 1	!FORG0006
+() + 1	(empty)
+xs:untypedAtomic('3') + 1	XSDouble:4
+xs:untypedAtomic('3') * xs:untypedAtomic('2')	XSDouble:6
+1 to 5	XSInteger:1	XSInteger:2	XSInteger:3	XSInteger:4	XSInteger:5
+5 to 1	(empty)
+3 to 3	XSInteger:3
+fn:count(1 to 1000)	XSInteger:1000
+() to 3	(empty)
+1 = 1.0	XSBoolean:true
+1 eq 1e0	XSBoolean:true
+'a' = 'A'	XSBoolean:false
+'a' < 'b'	XSBoolean:true
+'abc' lt 'abd'	XSBoolean:true
+(1, 2) = (2, 3)	XSBoolean:true
+(1, 2) != (1, 2)	XSBoolean:true
+() = ()	XSBoolean:false
+xs:float('NaN') = xs:float('NaN')	XSBoolean:false
+xs:double('NaN') != xs:double('NaN')	XSBoolean:true
+1 lt xs:double('INF')	!FOCA0002
+xs:untypedAtomic('1') = 1	XSBoolean:true
+xs:untypedAtomic('abc') = 'abc'	XSBoolean:true
+xs:untypedAtomic('1') eq 1	!XPTY0004
+'1' = 1	!XPTY0004
+//item[1] is //item[1]	XSBoolean:true
+//item[1] << //item[2]	XSBoolean:true
+//item[2] >> //item[1]	XSBoolean:true
+//item[1]/@price = 10.5	XSBoolean:true
+//item/@qty > 5	XSBoolean:true
+true() = 1	!FORG0006
+true() eq false()	XSBoolean:false
+false() lt true()	XSBoolean:true
+xs:date('2002-01-01') lt xs:date('2002-01-02')	XSBoolean:true
+xs:time('12:00:00Z') eq xs:time('13:00:00+01:00')	XSBoolean:true
+xs:dateTime('2002-04-02T12:00:00-01:00') eq xs:dateTime('2002-04-02T17:00:00+04:00')	XSBoolean:true
+xs:dateTime('2002-04-02T12:00:00') eq xs:dateTime('2002-04-02T12:00:00Z')	XSBoolean:true
+xs:duration('P1Y') eq xs:duration('P12M')	XSBoolean:true
+xs:duration('PT24H') eq xs:duration('P1D')	XSBoolean:true
+xs:yearMonthDuration('P1Y') lt xs:yearMonthDuration('P13M')	XSBoolean:true
+xs:dayTimeDuration('PT1H') gt xs:dayTimeDuration('PT59M')	XSBoolean:true
+xs:gYear('2005') eq xs:gYear('2005Z')	XSBoolean:true
+xs:gDay('---15') eq xs:gDay('---15')	XSBoolean:true
+xs:QName('xs:integer') eq xs:QName('xsd:integer')	XSBoolean:false
+xs:anyURI('http://a') eq 'http://a'	XSBoolean:true
+xs:hexBinary('0F') eq xs:hexBinary('0f')	XSBoolean:true
+xs:base64Binary('AQID') eq xs:base64Binary('AQID')	XSBoolean:true
+fn:true()	XSBoolean:true
+fn:false()	XSBoolean:false
+fn:not(true())	XSBoolean:false
+fn:not(())	XSBoolean:true
+fn:not('')	XSBoolean:true
+fn:not('false')	XSBoolean:false
+fn:boolean(0)	XSBoolean:false
+fn:boolean(0e0)	XSBoolean:false
+fn:boolean(xs:double('NaN'))	XSBoolean:false
+fn:boolean('a')	XSBoolean:true
+fn:boolean(//item)	XSBoolean:true
+fn:boolean(())	XSBoolean:false
+fn:boolean((1, 2))	!FORG0006
+fn:boolean(xs:untypedAtomic(''))	XSBoolean:false
+fn:boolean(xs:anyURI(''))	XSBoolean:true
+1 and 0	XSBoolean:false
+'' or 'x'	XSBoolean:true
+fn:codepoints-to-string((72, 105, 33))	XSString:Hi!
+fn:codepoints-to-string(())	XSString:
+fn:codepoints-to-string(66000)	XSString:\uD800\uDDD0
+fn:codepoints-to-string(0)	!FOCH0001
+fn:codepoints-to-string(55296)	XSString:\uD800
+fn:string-to-codepoints('Th\u00E9r\u00E8se')	XSInteger:84	XSInteger:104	XSInteger:233	XSInteger:114	XSInteger:232	XSInteger:115	XSInteger:101
+fn:string-to-codepoints('')	(empty)
+fn:string-to-codepoints(fn:codepoints-to-string(66000))	XSInteger:66000
+fn:compare('abc', 'abd')	XSInteger:-1
+fn:compare('abc', 'abc')	XSInteger:0
+fn:compare('b', 'a')	XSInteger:1
+fn:compare('a', ())	(empty)
+fn:compare('a', 'A')	XSInteger:1
+fn:compare('a', 'a', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	XSInteger:0
+fn:compare('a', 'a', 'http://example.com/unknown-collation')	!FOCH0002
+fn:codepoint-equal('abc', 'abc')	XSBoolean:true
+fn:codepoint-equal('abc', 'ABC')	XSBoolean:false
+fn:codepoint-equal((), 'a')	(empty)
+fn:concat('a', 'b', 'c')	XSString:abc
+fn:concat('a', (), 1, 1.5e0, true())	XSString:a11.5true
+fn:concat('a')	!XPST0017
+fn:string-join(('a', 'b', 'c'), '-')	XSString:a-b-c
+fn:string-join((), '-')	XSString:
+fn:string-join(('a'), '')	XSString:a
+fn:substring('motor car', 6)	XSString: car
+fn:substring('metadata', 4, 3)	XSString:ada
+fn:substring('12345', 1.5, 2.6)	XSString:234
+fn:substring('12345', 0, 3)	XSString:12
+fn:substring('12345', 5, -3)	XSString:
+fn:substring('12345', -3, 5)	XSString:1
+fn:substring('12345', 0 div 0e0, 3)	XSString:
+fn:substring('12345', 1, 0 div 0e0)	XSString:
+fn:substring('12345', -42, 1 div 0e0)	XSString:12345
+fn:substring('12345', -1 div 0e0, 1 div 0e0)	XSString:
+fn:substring((), 1)	XSString:
+fn:substring(fn:codepoints-to-string((66000, 65, 66001, 66)), 2, 2)	XSString:A\uD800\uDDD1
+fn:string-length('Harp not on that string, my lord!')	XSInteger:33
+fn:string-length('')	XSInteger:0
+fn:string-length(())	XSInteger:0
+fn:string-length(fn:codepoints-to-string((66000, 65)))	XSInteger:2
+fn:string-length(//item[2])	XSInteger:5
+fn:normalize-space(' The    wealthy curled darlings  of   our    nation. ')	XSString:The wealthy curled darlings of our nation.
+fn:normalize-space(())	XSString:
+fn:normalize-space(//item[3])	XSString:Pear tree
+fn:normalize-space(fn:concat('a', codepoints-to-string(9), 'b', codepoints-to-string(10), codepoints-to-string(13), 'c'))	XSString:a b c
+fn:normalize-unicode('abc')	XSString:abc
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string((101, 769))))	XSInteger:233
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(233), 'NFD'))	XSInteger:101	XSInteger:769
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(64257), 'NFKC'))	XSInteger:102	XSInteger:105
+fn:string-to-codepoints(fn:normalize-unicode(fn:codepoints-to-string(64257), 'NFKD'))	XSInteger:102	XSInteger:105
+fn:normalize-unicode('abc', '')	XSString:abc
+fn:normalize-unicode('abc', ' nfc ')	XSString:abc
+fn:normalize-unicode('abc', 'FULLY-NORMALIZED')	!FOCH0003
+fn:normalize-unicode('abc', 'XYZ')	!FOCH0003
+fn:normalize-unicode(())	XSString:
+fn:upper-case('abCd0')	XSString:ABCD0
+fn:upper-case('stra\u00DFe')	XSString:STRASSE
+fn:upper-case(())	XSString:
+fn:lower-case('ABc!D')	XSString:abc!d
+fn:lower-case('\u0130')	XSString:i\u0307
+fn:lower-case(())	XSString:
+fn:lower-case('\u039F\u0394\u039F\u03A3')	XSString:\u03BF\u03B4\u03BF\u03C2
+fn:lower-case('\u039F\u0394\u039F\u03A3 \u039A\u0391\u0399 \u03A3\u0391')	XSString:\u03BF\u03B4\u03BF\u03C2 \u03BA\u03B1\u03B9 \u03C3\u03B1
+fn:lower-case('\u03A3')	XSString:\u03C3
+fn:lower-case('A\u03A31')	XSString:a\u03C21
+fn:lower-case('A\u03A3b')	XSString:a\u03C3b
+fn:upper-case('\uFB01\uFB02')	XSString:FIFL
+fn:upper-case('\u01C5')	XSString:\u01C4
+fn:lower-case('\u01C5')	XSString:\u01C6
+fn:upper-case('\u0149')	XSString:\u02BCN
+fn:upper-case('\u0390')	XSString:\u0399\u0308\u0301
+fn:lower-case('\u03A9 K \u00C5')	XSString:\u03C9 k \u00E5
+fn:upper-case('\u0131')	XSString:I
+fn:upper-case(fn:codepoints-to-string(66600))	XSString:\uD801\uDC00
+fn:lower-case(fn:codepoints-to-string(66560))	XSString:\uD801\uDC28
+fn:translate('bar', 'abc', 'ABC')	XSString:BAr
+fn:translate('--aaa--', 'abc-', 'ABC')	XSString:AAA
+fn:translate('abcdabc', 'abc', 'AB')	XSString:ABdAB
+fn:translate((), 'a', 'b')	XSString:
+fn:translate('aaa', 'aa', 'xy')	XSString:xxx
+fn:contains('tattoo', 't')	XSBoolean:true
+fn:contains('tattoo', 'ttt')	XSBoolean:false
+fn:contains('', ())	XSBoolean:true
+fn:contains('abc', '')	XSBoolean:true
+fn:starts-with('tattoo', 'tat')	XSBoolean:true
+fn:starts-with('tattoo', 'att')	XSBoolean:false
+fn:starts-with((), ())	XSBoolean:true
+fn:ends-with('tattoo', 'tattoo')	XSBoolean:true
+fn:ends-with('tattoo', 'atto')	XSBoolean:false
+fn:ends-with('abc', '')	XSBoolean:true
+fn:substring-before('tattoo', 'attoo')	XSString:t
+fn:substring-before('tattoo', 'tatto')	XSString:
+fn:substring-before('abc', 'x')	XSString:
+fn:substring-before('abc', '')	XSString:
+fn:substring-before((), ())	XSString:
+fn:substring-after('tattoo', 'tat')	XSString:too
+fn:substring-after('tattoo', 'tattoo')	XSString:
+fn:substring-after('abc', 'x')	XSString:
+fn:substring-after('abc', '')	XSString:abc
+fn:contains('abc', 'B', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	!XPST0017
+fn:contains('abc', 'b', 'http://example.com/unknown-collation')	!XPST0017
+fn:matches('abracadabra', 'bra')	XSBoolean:true
+fn:matches('abracadabra', '^a.*a$')	XSBoolean:true
+fn:matches('abracadabra', '^bra')	XSBoolean:false
+fn:matches('Mary&#10;Jones', 'Mary$', 'm')	XSBoolean:false
+fn:matches(fn:concat('a', codepoints-to-string(10), 'b'), 'a.b')	XSBoolean:false
+fn:matches(fn:concat('a', codepoints-to-string(10), 'b'), 'a.b', 's')	XSBoolean:true
+fn:matches('ABC', 'abc', 'i')	XSBoolean:true
+fn:matches('abc', 'a b c', 'x')	XSBoolean:true
+fn:matches('abc', '[a-c]+')	XSBoolean:true
+fn:matches('abc', '\u005Cp{Lu}')	XSBoolean:false
+fn:matches('ABC', '\u005Cp{Lu}')	XSBoolean:true
+fn:matches('abc', '[a-z-[b]]+')	XSBoolean:true
+fn:matches('a1', '\u005Ci\u005Cc')	XSBoolean:true
+fn:matches('', '')	XSBoolean:true
+fn:matches((), 'a')	XSBoolean:false
+fn:matches('abc', '(')	!FORX0002
+fn:matches('abc', 'a', 'q')	!FORX0001
+fn:matches('abc', '\u005Cd+')	XSBoolean:false
+fn:matches('123', '^\u005Cd+$')	XSBoolean:true
+fn:matches('a{', 'a{')	!FORX0002
+fn:replace('abracadabra', 'bra', '*')	XSString:a*cada*
+fn:replace('abracadabra', 'a.*a', '*')	XSString:*
+fn:replace('abracadabra', 'a.*?a', '*')	XSString:*c*bra
+fn:replace('abracadabra', 'a', '')	XSString:brcdbr
+fn:replace('abracadabra', 'a(.)', 'a$1$1')	XSString:abbraccaddabbra
+fn:replace('darted', '^(.*?)d(.*)$', '$1c$2')	XSString:carted
+fn:replace('abc', 'b', '\u005C$')	XSString:a$c
+fn:replace('abc', 'b', '\u005C\u005C')	XSString:a\u005Cc
+fn:replace('abc', 'b', '$')	!FORX0004
+fn:replace('abc', '.?', 'x')	XSString:xxxx
+fn:replace('AAAA', 'A+', 'b')	XSString:b
+fn:replace('AAAA', 'A+?', 'b')	XSString:bbbb
+fn:replace('abcd', '(a)(b)(c)', '$3$2$1$0')	XSString:cbaabcd
+fn:replace((), 'a', 'b')	XSString:
+fn:replace('a.b.c', '\u005C.', '-')	XSString:a-b-c
+fn:tokenize('The cat sat on the mat', '\u005Cs+')	XSString:The	XSString:cat	XSString:sat	XSString:on	XSString:the	XSString:mat
+fn:tokenize('1, 15, 24, 50', ',\u005Cs*')	XSString:1	XSString:15	XSString:24	XSString:50
+fn:tokenize('1,15,,24,50,', ',')	XSString:1	XSString:15	XSString:	XSString:24	XSString:50	XSString:
+fn:tokenize('abba', '.?')	!FORX0003
+fn:tokenize('Some unparsed <br> HTML <BR> text', '\u005Cs*<br>\u005Cs*', 'i')	XSString:Some unparsed	XSString:HTML	XSString:text
+fn:tokenize('', 'a')	(empty)
+fn:tokenize((), 'a')	(empty)
+fn:count(fn:tokenize('a b', ' '))	XSInteger:2
+fn:encode-for-uri('http://www.example.com/00/Weather/CA/Los%20Angeles#ocean')	XSString:http%3A%2F%2Fwww.example.com%2F00%2FWeather%2FCA%2FLos%2520Angeles%23ocean
+fn:encode-for-uri('~b\u00E9b\u00E9')	XSString:~b%C3%A9b%C3%A9
+fn:encode-for-uri('100% organic')	XSString:100%25%20organic
+fn:encode-for-uri(())	XSString:
+fn:encode-for-uri(fn:codepoints-to-string(66000))	XSString:%F0%90%87%90
+fn:iri-to-uri('http://www.example.com/00/Weather/CA/Los%20Angeles#ocean')	XSString:http://www.example.com/00/Weather/CA/Los%20Angeles#ocean
+fn:iri-to-uri('http://www.example.com/~b\u00E9b\u00E9')	XSString:http://www.example.com/~b%C3%A9b%C3%A9
+fn:iri-to-uri('a b<c>"d"')	XSString:a%20b%3Cc%3E%22d%22
+fn:iri-to-uri(())	XSString:
+fn:escape-html-uri('http://www.example.com/00/Weather/CA/Los Angeles#ocean')	XSString:http://www.example.com/00/Weather/CA/Los Angeles#ocean
+fn:escape-html-uri('javascript:if (navigator.browserLanguage == "fr") window.open("http://www.example.com/~b\u00E9b\u00E9");')	XSString:javascript:if (navigator.browserLanguage == %22fr%22) window.open(%22http://www.example.com/~b%C3%A9b%C3%A9%22);
+fn:escape-html-uri(())	XSString:
+fn:resolve-uri('b/c', 'http://example.com/a/')	XSAnyURI:http://example.com/a/b/c
+fn:resolve-uri('../d', 'http://example.com/a/b/c')	XSAnyURI:http://example.com/a/d
+fn:resolve-uri('http://other.com/x', 'http://example.com/a/')	XSAnyURI:http://other.com/x
+fn:resolve-uri('#frag', 'http://example.com/a/b')	XSAnyURI:http://example.com/a/b#frag
+fn:resolve-uri('?q=1', 'http://example.com/a/b')	XSAnyURI:http://example.com/a/?q=1
+fn:resolve-uri('', 'http://example.com/a/b')	XSAnyURI:http://example.com/a/
+fn:resolve-uri((), 'http://example.com/')	(empty)
+fn:resolve-uri('x', 'relative/base')	XSAnyURI:relative/x
+fn:resolve-uri('x')	!FORG0002
+fn:resolve-uri('http://example.com/abs')	!FORG0002
+fn:years-from-duration(xs:yearMonthDuration('P20Y15M'))	XSInteger:21
+fn:years-from-duration(xs:yearMonthDuration('-P15M'))	XSInteger:-1
+fn:years-from-duration(xs:dayTimeDuration('-P2DT15H'))	XSInteger:0
+fn:years-from-duration(())	(empty)
+fn:months-from-duration(xs:yearMonthDuration('P20Y15M'))	XSInteger:3
+fn:months-from-duration(xs:yearMonthDuration('-P20Y18M'))	XSInteger:-6
+fn:months-from-duration(xs:duration('P1Y2M3DT4H5M6.7S'))	XSInteger:2
+fn:days-from-duration(xs:dayTimeDuration('P3DT10H'))	XSInteger:3
+fn:days-from-duration(xs:dayTimeDuration('P3DT55H'))	XSInteger:5
+fn:days-from-duration(xs:yearMonthDuration('P3Y5M'))	XSInteger:0
+fn:hours-from-duration(xs:dayTimeDuration('P3DT10H'))	XSInteger:10
+fn:hours-from-duration(xs:dayTimeDuration('P3DT12H32M12S'))	XSInteger:12
+fn:hours-from-duration(xs:dayTimeDuration('PT123H'))	XSInteger:3
+fn:hours-from-duration(xs:dayTimeDuration('-P3DT10H'))	XSInteger:-10
+fn:minutes-from-duration(xs:dayTimeDuration('P3DT10H'))	XSInteger:0
+fn:minutes-from-duration(xs:dayTimeDuration('-P5DT12H30M'))	XSInteger:-30
+fn:seconds-from-duration(xs:dayTimeDuration('P3DT10H12.5S'))	XSDecimal:12.5
+fn:seconds-from-duration(xs:dayTimeDuration('-PT256S'))	XSDecimal:-16
+fn:seconds-from-duration(xs:duration('PT1.000001S'))	XSDecimal:1.00000099999999991773
+fn:year-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSInteger:1999
+fn:year-from-dateTime(xs:dateTime('1999-12-31T19:20:00'))	XSInteger:1999
+fn:year-from-dateTime(xs:dateTime('1999-12-31T24:00:00'))	XSInteger:1999
+fn:year-from-dateTime(xs:dateTime('-0044-03-15T12:00:00'))	XSInteger:-44
+fn:month-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSInteger:5
+fn:month-from-dateTime(xs:dateTime('1999-12-31T19:20:00-05:00'))	XSInteger:12
+fn:day-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSInteger:31
+fn:day-from-dateTime(xs:dateTime('1999-12-31T20:00:00-05:00'))	XSInteger:31
+fn:hours-from-dateTime(xs:dateTime('1999-05-31T08:20:00-05:00'))	XSInteger:8
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T21:20:00-05:00'))	XSInteger:21
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T12:00:00'))	XSInteger:12
+fn:hours-from-dateTime(xs:dateTime('1999-12-31T24:00:00'))	XSInteger:0
+fn:minutes-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSInteger:20
+fn:minutes-from-dateTime(xs:dateTime('1999-05-31T13:30:00+05:30'))	XSInteger:30
+fn:seconds-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSDecimal:0
+fn:seconds-from-dateTime(xs:dateTime('1999-05-31T13:20:12.345Z'))	XSDecimal:12.34500000000000063949
+fn:timezone-from-dateTime(xs:dateTime('1999-05-31T13:20:00-05:00'))	XSDayTimeDuration:-PT5H
+fn:timezone-from-dateTime(xs:dateTime('2000-06-12T13:20:00Z'))	XSDayTimeDuration:PT0S
+fn:timezone-from-dateTime(xs:dateTime('2004-08-27T00:00:00'))	(empty)
+fn:timezone-from-dateTime(xs:dateTime('2004-08-27T00:00:00+14:00'))	XSDayTimeDuration:PT14H
+fn:year-from-date(xs:date('1999-05-31'))	XSInteger:1999
+fn:year-from-date(xs:date('2000-01-01+05:00'))	XSInteger:2000
+fn:month-from-date(xs:date('1999-05-31-05:00'))	XSInteger:5
+fn:month-from-date(xs:date('2000-01-01+05:00'))	XSInteger:1
+fn:day-from-date(xs:date('1999-05-31-05:00'))	XSInteger:31
+fn:day-from-date(xs:date('2000-01-01+05:00'))	XSInteger:1
+fn:timezone-from-date(xs:date('1999-05-31-05:00'))	XSDayTimeDuration:-PT5H
+fn:timezone-from-date(xs:date('2000-06-12Z'))	XSDayTimeDuration:PT0S
+fn:timezone-from-date(xs:date('2000-06-12'))	(empty)
+fn:hours-from-time(xs:time('11:23:00'))	XSInteger:11
+fn:hours-from-time(xs:time('21:23:00'))	XSInteger:21
+fn:hours-from-time(xs:time('01:23:00+05:00'))	XSInteger:1
+fn:hours-from-time(xs:time('24:00:00'))	XSInteger:0
+fn:minutes-from-time(xs:time('13:00:00Z'))	XSInteger:0
+fn:seconds-from-time(xs:time('13:20:10.5'))	XSDecimal:10.5
+fn:timezone-from-time(xs:time('13:20:00-05:00'))	XSDayTimeDuration:-PT5H
+fn:timezone-from-time(xs:time('13:20:00'))	(empty)
+fn:dateTime(xs:date('1999-12-31'), xs:time('12:00:00'))	XSDateTime:1999-12-31T12:00:00
+fn:dateTime(xs:date('1999-12-31'), xs:time('24:00:00'))	XSDateTime:1999-12-31T00:00:00
+fn:dateTime(xs:date('1999-12-31Z'), xs:time('12:00:00Z'))	XSDateTime:1999-12-31T12:00:00Z
+fn:dateTime(xs:date('1999-12-31+01:00'), xs:time('12:00:00'))	XSDateTime:1999-12-31T12:00:00+01:00
+fn:dateTime(xs:date('1999-12-31+01:00'), xs:time('12:00:00+02:00'))	!FORG0008
+fn:dateTime((), xs:time('12:00:00'))	(empty)
+fn:implicit-timezone()	XSDayTimeDuration:-PT5H
+fn:current-dateTime() instance of xs:dateTime	XSBoolean:true
+fn:current-date() instance of xs:date	XSBoolean:true
+fn:current-time() instance of xs:time	XSBoolean:true
+fn:current-dateTime() eq fn:current-dateTime()	XSBoolean:true
+fn:timezone-from-dateTime(fn:current-dateTime())	XSDayTimeDuration:-PT5H
+fn:timezone-from-date(fn:current-date())	XSDayTimeDuration:-PT5H
+fn:timezone-from-time(fn:current-time())	XSDayTimeDuration:-PT5H
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'))	XSDateTime:2002-03-07T10:00:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'))	XSDateTime:2002-03-07T17:00:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('-PT10H'))	XSDateTime:2002-03-07T10:00:00-10:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), xs:dayTimeDuration('-PT10H'))	XSDateTime:2002-03-07T07:00:00-10:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), xs:dayTimeDuration('PT10H'))	XSDateTime:2002-03-08T03:00:00+10:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T00:00:00+01:00'), xs:dayTimeDuration('-PT8H'))	XSDateTime:2002-03-06T15:00:00-08:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), ())	XSDateTime:2002-03-07T10:00:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00-07:00'), ())	XSDateTime:2002-03-07T10:00:00
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('PT15H'))	!FODT0003
+fn:adjust-dateTime-to-timezone(xs:dateTime('2002-03-07T10:00:00'), xs:dayTimeDuration('PT1H30M15S'))	XSDateTime:2002-03-07T10:00:00+01:30
+fn:adjust-date-to-timezone(xs:date('2002-03-07'))	XSDate:2002-03-07
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'))	XSDate:2002-03-07
+fn:adjust-date-to-timezone(xs:date('2002-03-07'), xs:dayTimeDuration('-PT10H'))	XSDate:2002-03-07-10:00
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'), xs:dayTimeDuration('-PT10H'))	XSDate:2002-03-06-10:00
+fn:adjust-date-to-timezone(xs:date('2002-03-07'), ())	XSDate:2002-03-07
+fn:adjust-date-to-timezone(xs:date('2002-03-07-07:00'), ())	XSDate:2002-03-07
+fn:adjust-time-to-timezone(xs:time('10:00:00'))	XSTime:10:00:00
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'))	XSTime:10:00:00
+fn:adjust-time-to-timezone(xs:time('10:00:00'), xs:dayTimeDuration('-PT10H'))	XSTime:10:00:00-10:00
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), xs:dayTimeDuration('-PT10H'))	XSTime:07:00:00-10:00
+fn:adjust-time-to-timezone(xs:time('10:00:00'), ())	XSTime:10:00:00
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), ())	XSTime:10:00:00
+fn:adjust-time-to-timezone(xs:time('10:00:00-07:00'), xs:dayTimeDuration('PT10H'))	XSTime:03:00:00+10:00
+xs:yearMonthDuration('P2Y11M') + xs:yearMonthDuration('P3Y3M')	XSYearMonthDuration:P6Y2M
+xs:yearMonthDuration('P2Y11M') - xs:yearMonthDuration('P3Y3M')	XSYearMonthDuration:-P4M
+xs:yearMonthDuration('P2Y11M') * 2.3	XSYearMonthDuration:P6Y9M
+xs:yearMonthDuration('P2Y11M') div 1.5	XSYearMonthDuration:P1Y11M
+xs:yearMonthDuration('P3Y4M') div xs:yearMonthDuration('-P1Y4M')	XSDecimal:-2.5
+xs:dayTimeDuration('P2DT12H5M') + xs:dayTimeDuration('P5DT12H')	XSDayTimeDuration:P8DT5M
+xs:dayTimeDuration('P2DT12H') - xs:dayTimeDuration('P1DT10H30M')	XSDayTimeDuration:P1DT1H30M
+xs:dayTimeDuration('PT2H10M') * 2.1	XSDayTimeDuration:PT4H33M
+xs:dayTimeDuration('P1DT2H30M10.5S') div 1.5	XSDayTimeDuration:PT17H40M7S
+xs:dayTimeDuration('P2DT53M11S') div xs:dayTimeDuration('P1DT10H')	XSDecimal:1.437834967320261438
+xs:dayTimeDuration('PT1S') div 3	XSDayTimeDuration:PT0S
+xs:yearMonthDuration('P1Y') * xs:double('NaN')	!FOCA0005
+xs:yearMonthDuration('P1Y') div 0	XSYearMonthDuration:P0M
+xs:dayTimeDuration('P1D') * xs:double('INF')	XSDayTimeDuration:P24855DT3H14MInfinityS
+xs:date('2000-10-30') - xs:date('1999-11-28')	XSDayTimeDuration:P337D
+xs:date('2000-10-30+05:00') - xs:date('1999-11-28Z')	XSDayTimeDuration:P336DT19H
+xs:dateTime('2000-10-30T06:12:00') - xs:dateTime('1999-11-28T09:00:00Z')	XSDayTimeDuration:P336DT21H12M
+xs:dateTime('2000-10-30T06:12:00-05:00') - xs:dateTime('1999-11-28T09:00:00Z')	XSDayTimeDuration:P337DT2H12M
+xs:time('11:12:00Z') - xs:time('04:00:00')	XSDayTimeDuration:PT7H12M
+xs:time('11:00:00-05:00') - xs:time('21:30:00+05:30')	XSDayTimeDuration:PT0S
+xs:time('17:00:00-06:00') - xs:time('08:00:00+09:00')	XSDayTimeDuration:P1D
+xs:time('24:00:00') - xs:time('23:59:59')	XSDayTimeDuration:-PT23H59M59S
+xs:dateTime('2000-10-30T11:12:00') + xs:yearMonthDuration('P1Y2M')	XSDateTime:2001-12-30T11:12:00
+xs:dateTime('2000-10-30T11:12:00') + xs:dayTimeDuration('P3DT1H15M')	XSDateTime:2000-11-02T12:27:00
+xs:dateTime('2000-10-30T11:12:00') - xs:yearMonthDuration('P1Y2M')	XSDateTime:1999-08-30T11:12:00
+xs:dateTime('2000-10-30T11:12:00') - xs:dayTimeDuration('P3DT1H15M')	XSDateTime:2000-10-27T09:57:00
+xs:dateTime('2000-01-31T00:00:00') + xs:yearMonthDuration('P1M')	XSDateTime:2000-02-29T00:00:00
+xs:dateTime('2000-02-29T12:00:00Z') + xs:yearMonthDuration('P1Y')	XSDateTime:2001-02-28T12:00:00Z
+xs:date('2000-10-30') + xs:yearMonthDuration('P1Y2M')	XSDate:2001-12-30
+xs:date('2004-10-30Z') + xs:dayTimeDuration('P2DT2H30M0S')	XSDate:2004-11-01Z
+xs:date('2000-10-30') - xs:yearMonthDuration('P1Y2M')	XSDate:1999-08-30
+xs:date('2000-02-29Z') - xs:yearMonthDuration('P1Y')	XSDate:1999-02-28Z
+xs:date('2000-10-31-05:00') - xs:yearMonthDuration('P1Y1M')	XSDate:1999-09-30-05:00
+xs:date('2000-10-30') - xs:dayTimeDuration('P3DT1H15M')	XSDate:2000-10-26
+xs:time('11:12:00') + xs:dayTimeDuration('P3DT1H15M')	XSTime:12:27:00
+xs:time('23:12:00+03:00') + xs:dayTimeDuration('P1DT3H15M')	XSTime:02:27:00+03:00
+xs:time('11:12:00') - xs:dayTimeDuration('P3DT1H15M')	XSTime:09:57:00
+xs:time('08:20:00-05:00') - xs:dayTimeDuration('P23DT10H10M')	XSTime:22:10:00-05:00
+xs:dayTimeDuration('P1D') + xs:date('2000-01-01')	!FORG0006
+xs:date('2000-01-01') + xs:date('2000-01-01')	!FORG0006
+fn:resolve-QName('p:named', //p:named)	QName:p:named
+fn:resolve-QName('named', //p:named)	QName:named
+fn:resolve-QName('x:y', //p:named)	!FONS0004
+fn:resolve-QName((), //p:named)	(empty)
+fn:namespace-uri-from-QName(fn:resolve-QName('p:named', //p:named))	XSAnyURI:http://example.com/p
+fn:QName('http://www.example.com/example', 'person')	QName:person
+fn:QName('http://www.example.com/example', 'ht:person')	QName:ht:person
+fn:QName('', 'person')	QName:person
+fn:QName((), 'person')	QName:person
+fn:QName('', 'ht:person')	QName:ht:person
+fn:QName('http://a', '1bad')	QName:1bad
+fn:local-name-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))	XSNCName:person
+fn:local-name-from-QName(())	(empty)
+fn:namespace-uri-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))	XSAnyURI:http://www.example.com/example
+fn:namespace-uri-from-QName(xs:QName('person'))	XSAnyURI:
+fn:prefix-from-QName(fn:QName('http://www.example.com/example', 'ht:person'))	!FONS0004
+fn:prefix-from-QName(fn:QName('http://www.example.com/example', 'person'))	(empty)
+fn:prefix-from-QName(())	(empty)
+fn:namespace-uri-for-prefix('p', //p:named)	!XPST0017
+fn:in-scope-prefixes(//p:named)	XSString:p
+fn:in-scope-prefixes(/root)	XSString:p
+fn:name(/root)	XSString:root
+fn:name(//p:named)	XSString:p:named
+fn:name(//p:named/@p:attr)	XSString:p:attr
+fn:name(//comment())	!XPTY0004
+fn:name(//processing-instruction())	XSString:pi
+fn:name(())	XSString:
+fn:local-name(//p:named)	XSString:named
+fn:local-name(//processing-instruction())	XSString:pi
+fn:local-name(())	XSString:
+fn:namespace-uri(//p:named)	XSAnyURI:http://example.com/p
+fn:namespace-uri(/root)	XSAnyURI:(null)
+fn:namespace-uri(())	XSAnyURI:
+//item[1]/fn:name()	XSString:item
+//item[1]/fn:local-name()	XSString:item
+//item[1]/fn:namespace-uri()	XSAnyURI:(null)
+//item[1]/fn:string()	XSString:Apple
+//item[1]/fn:number(@price)	XSDouble:10.5
+//item/fn:string-length()	XSInteger:5	XSInteger:5	XSInteger:15
+//item/fn:normalize-space()	XSString:Apple	XSString:Pomme	XSString:Pear tree
+fn:lang('en')	XSBoolean:false
+fn:lang('en', //item[1])	XSBoolean:true
+fn:lang('fr', //item[2])	XSBoolean:true
+fn:lang('FR', //item[2])	XSBoolean:true
+fn:lang('en', //item[2])	XSBoolean:false
+fn:lang('en-GB', //items)	XSBoolean:true
+fn:lang('en-US', //items)	XSBoolean:true
+fn:lang('en', //empty)	XSBoolean:true
+fn:lang('en', /)	XSBoolean:false
+fn:id('a1')	!XPDY0002
+fn:id(('a1', 'a3'))	!XPDY0002
+fn:id('a1 a2')	!XPDY0002
+fn:id('zz')	!XPDY0002
+fn:id(('a2', 'a1'), /)	!XPDY0002
+fn:count(fn:idref('a1'))	!XPDY0002
+fn:idref('a2')	!XPDY0002
+fn:idref('zz')	!XPDY0002
+fn:string(fn:id('a2', //item[1]))	XSString:
+fn:position()	XSInteger:1
+fn:last()	XSInteger:1
+//n[fn:position() = 2]	ElementType<n>:2.5
+//n[fn:last()]	ElementType<n>:4e2
+//n[position() > 1 and position() < 4]	ElementType<n>:2.5	ElementType<n>:-3
+(//n)[last() - 1]	ElementType<n>:-3
+fn:count(//item)	XSInteger:3
+fn:count(())	XSInteger:0
+fn:count(//*)	XSInteger:14
+fn:count(//node())	XSInteger:38
+fn:count(//text())	XSInteger:21
+fn:count(//@*)	XSInteger:17
+fn:index-of((10, 20, 30, 40), 35)	(empty)
+fn:index-of((10, 20, 30, 30, 20, 10), 20)	XSInteger:2	XSInteger:5
+fn:index-of(('a', 'sport', 'and', 'a', 'pastime'), 'a')	XSInteger:1	XSInteger:4
+fn:index-of((), 1)	(empty)
+fn:index-of((1, 'a', 1e0, 1.0), 1)	XSInteger:1	XSInteger:3	XSInteger:4
+fn:index-of((xs:double('NaN')), xs:double('NaN'))	(empty)
+fn:index-of(('a', 'A'), 'a', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	XSInteger:1
+fn:empty((1, 2, 3)[10])	XSBoolean:true
+fn:empty(fn:remove(('hello', 'world'), 1))	XSBoolean:false
+fn:empty(())	XSBoolean:true
+fn:empty(//item)	XSBoolean:false
+fn:exists(())	XSBoolean:false
+fn:exists(//nums)	XSBoolean:true
+fn:exists(//nonexistent)	XSBoolean:false
+fn:distinct-values((1, 2.0, 3, 2))	XSInteger:1	XSDecimal:2	XSInteger:3
+fn:distinct-values(('a', 'b', 'a', 'A'))	XSString:a	XSString:b	XSString:A
+fn:distinct-values((xs:untypedAtomic('cherry'), xs:untypedAtomic('bar'), xs:untypedAtomic('bar')))	XSUntypedAtomic:cherry	XSUntypedAtomic:bar
+fn:distinct-values((1, xs:double('NaN'), xs:double('NaN'), xs:float('NaN')))	!FOCA0002
+fn:distinct-values((1, '1', 1e0, xs:untypedAtomic('1')))	XSInteger:1	XSString:1
+fn:distinct-values(())	(empty)
+fn:distinct-values(//item/@qty)	XSUntypedAtomic:3	XSUntypedAtomic:10	XSUntypedAtomic:1
+fn:insert-before(('a', 'b', 'c'), 0, 'z')	XSString:z	XSString:a	XSString:b	XSString:c
+fn:insert-before(('a', 'b', 'c'), 1, 'z')	XSString:z	XSString:a	XSString:b	XSString:c
+fn:insert-before(('a', 'b', 'c'), 2, 'z')	XSString:a	XSString:z	XSString:b	XSString:c
+fn:insert-before(('a', 'b', 'c'), 3, 'z')	XSString:a	XSString:b	XSString:z	XSString:c
+fn:insert-before(('a', 'b', 'c'), 4, 'z')	XSString:a	XSString:b	XSString:c	XSString:z
+fn:insert-before((), 1, ('x', 'y'))	XSString:x	XSString:y
+fn:insert-before(('a'), 1, ())	XSString:a
+fn:remove(('a', 'b', 'c'), 0)	XSString:a	XSString:b	XSString:c
+fn:remove(('a', 'b', 'c'), 1)	XSString:b	XSString:c
+fn:remove(('a', 'b', 'c'), 6)	XSString:a	XSString:b	XSString:c
+fn:remove((), 3)	(empty)
+fn:reverse(('c', 'b', 'a'))	XSString:a	XSString:b	XSString:c
+fn:reverse(('hello'))	XSString:hello
+fn:reverse(())	(empty)
+fn:subsequence((1, 2, 3, 4, 5), 4)	XSInteger:4	XSInteger:5
+fn:subsequence((1, 2, 3, 4, 5), 3, 2)	XSInteger:3	XSInteger:4
+fn:subsequence((1, 2, 3, 4, 5), 0)	XSInteger:1	XSInteger:2	XSInteger:3	XSInteger:4	XSInteger:5
+fn:subsequence((1, 2, 3, 4, 5), 1.5, 2)	XSInteger:1	XSInteger:2
+fn:subsequence((1, 2, 3, 4, 5), -1, 3)	XSInteger:1
+fn:subsequence((1, 2, 3, 4, 5), 0 div 0e0)	XSInteger:1	XSInteger:2	XSInteger:3	XSInteger:4	XSInteger:5
+fn:subsequence((1, 2, 3, 4, 5), 2, 1 div 0e0)	XSInteger:2	XSInteger:3	XSInteger:4	XSInteger:5
+fn:subsequence((), 1)	(empty)
+fn:count(fn:unordered((1, 2, 3)))	XSInteger:3
+fn:sum(fn:unordered((1, 2, 3)))	XSInteger:6
+fn:unordered(())	(empty)
+fn:unordered(5)	XSInteger:5
+fn:zero-or-one(())	(empty)
+fn:zero-or-one(1)	XSInteger:1
+fn:zero-or-one((1, 2))	!FORG0003
+fn:one-or-more((1, 2))	XSInteger:1	XSInteger:2
+fn:one-or-more(())	!FORG0004
+fn:exactly-one(1)	XSInteger:1
+fn:exactly-one(())	!FORG0005
+fn:exactly-one((1, 2))	!FORG0005
+fn:deep-equal((1, 2), (1, 2))	XSBoolean:true
+fn:deep-equal((1, 2), (2, 1))	XSBoolean:false
+fn:deep-equal((), ())	XSBoolean:true
+fn:deep-equal(1, 1.0)	XSBoolean:true
+fn:deep-equal('a', 1)	XSBoolean:false
+fn:deep-equal(xs:double('NaN'), xs:double('NaN'))	XSBoolean:true
+fn:deep-equal(//item[1], //item[1])	XSBoolean:true
+fn:deep-equal(//item[1], //item[2])	XSBoolean:false
+fn:deep-equal(//n[1], //n[1])	XSBoolean:true
+fn:deep-equal(//mixed, //mixed)	XSBoolean:true
+fn:deep-equal(//items, //nums)	XSBoolean:false
+fn:deep-equal(//item[1]/@price, //item[1]/@price)	XSBoolean:true
+fn:deep-equal('a', 'A', 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	XSBoolean:false
+fn:avg((3, 4, 5))	XSDecimal:4
+fn:avg((1, 2))	XSDecimal:1.5
+fn:avg((1.5, 2))	XSDecimal:1.75
+fn:avg((1, 2e0))	XSDouble:1.5
+fn:avg(())	(empty)
+fn:avg((xs:double('INF'), xs:double('-INF')))	XSDouble:NaN
+fn:avg((3, xs:double('NaN')))	XSDouble:NaN
+fn:avg((xs:yearMonthDuration('P20Y'), xs:yearMonthDuration('P10M')))	XSYearMonthDuration:P10Y5M
+fn:avg((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT12H')))	XSDayTimeDuration:PT18H
+fn:avg(('a', 'b'))	!FORG0006
+fn:avg(//item/@price)	XSDouble:6.583333333333333
+fn:avg((xs:untypedAtomic('1'), xs:untypedAtomic('4')))	XSDouble:2.5
+fn:max((3, 4, 5))	XSInteger:5
+fn:max((5, 5.0e0))	XSDouble:5
+fn:max((3, 4, 'Zero'))	!FORG0006
+fn:max((xs:date('2004-02-01'), xs:date('2002-03-07')))	XSDate:2004-02-01
+fn:max(('a', 'b', 'c'))	XSString:c
+fn:max(('a', 'B'))	XSString:a
+fn:max(())	(empty)
+fn:max((1, xs:double('NaN')))	XSDouble:NaN
+fn:max((1, xs:float(2.5)))	XSFloat:2.5
+fn:max(//item/@qty)	XSDouble:10
+fn:max((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT25H')))	XSDayTimeDuration:P1DT1H
+fn:max((xs:yearMonthDuration('P1Y'), xs:yearMonthDuration('P13M')))	XSYearMonthDuration:P1Y1M
+fn:max((xs:time('12:00:00'), xs:time('13:00:00')))	XSTime:13:00:00
+fn:max((true(), false()))	!FORG0006
+fn:max(('a', 'b'), 'http://www.w3.org/2005/xpath-functions/collation/codepoint')	!XPST0017
+fn:min((3, 4, 5))	XSInteger:3
+fn:min((5, 5.0e0))	XSDouble:5
+fn:min((3, 4, 'Zero'))	!FORG0006
+fn:min((xs:date('2004-02-01'), xs:date('2002-03-07')))	XSDate:2002-03-07
+fn:min(('a', 'b', 'c'))	XSString:a
+fn:min(())	(empty)
+fn:min((1, xs:double('NaN')))	XSDouble:NaN
+fn:min((1, -0e0, 0e0))	XSDouble:-0
+fn:min(//item/@qty)	XSDouble:1
+fn:min((xs:dateTime('2002-03-07T10:00:00Z'), xs:dateTime('2002-03-07T10:00:00+01:00')))	XSDateTime:2002-03-07T10:00:00+01:00
+fn:sum((3, 4, 5))	XSInteger:12
+fn:sum(())	XSInteger:0
+fn:sum((), ())	!XPTY0004
+fn:sum((), 0.0)	XSDecimal:0
+fn:sum((1, 2.5))	XSDecimal:3.5
+fn:sum((1, 2e0))	XSDouble:3
+fn:sum((1, xs:float(2)))	XSFloat:3
+fn:sum((xs:yearMonthDuration('P20Y'), xs:yearMonthDuration('P10M')))	XSYearMonthDuration:P20Y10M
+fn:sum((xs:dayTimeDuration('P1D'), xs:dayTimeDuration('PT12H')))	XSDayTimeDuration:P1DT12H
+fn:sum((xs:yearMonthDuration('P20Y'), 9))	!FORG0006
+fn:sum(('a'))	!FORG0006
+fn:sum(//item/@qty)	XSDouble:14
+fn:sum(//n)	XSDouble:400.5
+fn:sum((xs:untypedAtomic('1.5'), 2))	XSDouble:3.5
+fn:sum(1 to 100000)	XSInteger:5000050000
+fn:sum((0.1, 0.2))	XSDecimal:0.3
+fn:sum((0.1e0, 0.2e0))	XSDouble:0.3
+fn:doc('nonexistent-file.xml')	!! java.lang.NullPointerException
+fn:doc-available('nonexistent-file.xml')	!XPST0017
+fn:collection()	(empty)
+fn:collection('nonexistent')	!FODC0004
+fn:default-collation()	XSString:http://www.w3.org/2005/xpath-functions/collation/codepoint
+fn:count(//item | //n)	XSInteger:7
+fn:count(//item union //item)	XSInteger:3
+fn:count((//item, //n) intersect //n)	XSInteger:4
+fn:count(//* except //item)	XSInteger:11
+fn:count(//item[1] | //item[1])	XSInteger:1
+(//n[3] | //n[1])	ElementType<n>:1	ElementType<n>:-3
+fn:count(/root/(items | nums)/*)	XSInteger:7
+//item/@id	AttrType<id>:a1	AttrType<id>:a2	AttrType<id>:a3
+//item[@price > 5]/@id	AttrType<id>:a1	AttrType<id>:a3
+//item[3]/@refs	AttrType<refs>:a1 a2
+//item[2]/following-sibling::item	ElementType<item>:  Pear   tree  
+//item[2]/preceding-sibling::item	ElementType<item>:Apple
+//n[1]/ancestor::*/fn:name()	XSString:root	XSString:nums
+//b/parent::*/fn:name()	XSString:mixed
+//mixed/node()	TextType<#text>:one	ElementType<b>:two	TextType<#text>:three	CommentType<#comment>: note 	PIType<pi>:data
+//mixed/text()	TextType<#text>:one	TextType<#text>:three
+//mixed/comment()	CommentType<#comment>: note 
+//mixed/processing-instruction()	PIType<pi>:data
+//mixed/processing-instruction('pi')	PIType<pi>:data
+//p:named/@*	AttrType<p:attr>:x
+//item[1]/attribute::price	AttrType<price>:10.50
+//item[1]/self::item/@id	AttrType<id>:a1
+//items/descendant::text()[2]	TextType<#text>:Apple
+//items/descendant-or-self::*/fn:name()	XSString:items	XSString:item	XSString:item	XSString:item
+'5' cast as xs:integer	XSInteger:5
+'5.5' cast as xs:integer	!FORG0001
+5.7 cast as xs:integer	XSInteger:5
+-5.7 cast as xs:integer	XSInteger:-5
+5.7e0 cast as xs:integer	XSInteger:5
+xs:double('INF') cast as xs:integer	!FOCA0002
+1e30 cast as xs:integer	XSInteger:1000000000000000000000000000000
+1e30 cast as xs:decimal	XSDecimal:1000000000000000000000000000000
+xs:double('NaN') cast as xs:decimal	!FORG0001
+'true' cast as xs:boolean	XSBoolean:true
+'1' cast as xs:boolean	XSBoolean:true
+'yes' cast as xs:boolean	!FORG0001
+0 cast as xs:boolean	XSBoolean:false
+xs:double('NaN') cast as xs:boolean	XSBoolean:false
+true() cast as xs:integer	XSInteger:1
+true() cast as xs:double	XSDouble:1
+true() cast as xs:string	XSString:true
+1.0 cast as xs:string	XSString:1
+1e0 cast as xs:string	XSString:1
+xs:float(1) cast as xs:string	XSString:1
+1e0 cast as xs:float	XSFloat:1
+1e40 cast as xs:float	XSFloat:INF
+1e-50 cast as xs:float	XSFloat:0
+'abc' cast as xs:untypedAtomic	XSUntypedAtomic:abc
+xs:untypedAtomic('12') cast as xs:double	XSDouble:12
+'2002-10-10' cast as xs:date	XSDate:2002-10-10
+'2002-10-10T12:00:00Z' cast as xs:date	!FORG0001
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:date	XSDate:2002-10-10-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:time	XSTime:12:00:00-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gYearMonth	XSGYearMonth:2002-10-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gYear	XSGYear:2002-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gMonthDay	XSGMonthDay:--10-10-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gDay	XSGDay:---10-05:00
+xs:dateTime('2002-10-10T12:00:00-05:00') cast as xs:gMonth	XSGMonth:--10-05:00
+xs:date('2002-10-10') cast as xs:dateTime	XSDateTime:2002-10-10T00:00:00
+xs:date('2002-10-10+05:00') cast as xs:dateTime	XSDateTime:2002-10-10T00:00:00+05:00
+xs:duration('P1Y2M3DT4H') cast as xs:yearMonthDuration	XSYearMonthDuration:P1Y2M
+xs:duration('P1Y2M3DT4H') cast as xs:dayTimeDuration	XSDayTimeDuration:P3DT4H
+xs:yearMonthDuration('P14M') cast as xs:duration	XSDuration:P1Y2M
+xs:dayTimeDuration('PT36H') cast as xs:duration	XSDuration:P1DT12H
+xs:dayTimeDuration('PT36H') cast as xs:yearMonthDuration	XSYearMonthDuration:P0M
+xs:hexBinary('0FA1') cast as xs:base64Binary	XSBase64Binary:D6E=
+xs:base64Binary('D6E=') cast as xs:hexBinary	XSHexBinary:0FA1
+'http://a b' cast as xs:anyURI	XSAnyURI:http://a b
+'xs:integer' cast as xs:QName	QName:xs:integer
+'abc' cast as xs:NCName	XSNCName:abc
+'a b' cast as xs:NCName	!FORG0006
+'5' castable as xs:integer	XSBoolean:true
+'x' castable as xs:integer	XSBoolean:false
+() castable as xs:integer?	XSBoolean:true
+() castable as xs:integer	XSBoolean:false
+'2002-02-30' castable as xs:date	XSBoolean:false
+'2004-02-29' castable as xs:date	XSBoolean:true
+'P1Y' castable as xs:dayTimeDuration	XSBoolean:false
+5 instance of xs:integer	XSBoolean:true
+5 instance of xs:decimal	XSBoolean:true
+5 instance of xs:double	XSBoolean:false
+5.0 instance of xs:decimal	XSBoolean:true
+5e0 instance of xs:double	XSBoolean:true
+'a' instance of xs:string	XSBoolean:true
+() instance of empty-sequence()	XSBoolean:true
+(1, 2) instance of xs:integer+	XSBoolean:true
+(1, 2) instance of xs:integer?	XSBoolean:false
+//item instance of element()*	XSBoolean:true
+//item[1] instance of element(item)	XSBoolean:true
+//item[1] instance of element(other)	XSBoolean:false
+//item[1]/@id instance of attribute()	XSBoolean:true
+//item[1]/@id instance of attribute(id)	XSBoolean:true
+/ instance of document-node()	!XPST0003
+//comment() instance of comment()	XSBoolean:false
+//text()[1] instance of text()	XSBoolean:false
+//item[1]/@price instance of xs:untypedAtomic	XSBoolean:false
+fn:data(//item[1]/@price) instance of xs:untypedAtomic	XSBoolean:true
+xs:byte(1) instance of xs:short	XSBoolean:true
+xs:short(1) instance of xs:byte	XSBoolean:false
+xs:positiveInteger(1) instance of xs:nonNegativeInteger	XSBoolean:true
+xs:untypedAtomic('a') instance of xs:anyAtomicType	XSBoolean:true
+5 treat as xs:integer	XSInteger:5
+5 treat as xs:string	!XPTY0004
+//item[1] treat as element()	ElementType<item>:Apple
+xs:string(1.5)	XSString:1.5
+xs:string(xs:anyURI('http://a'))	XSString:http://a
+xs:normalizedString(fn:concat('a', codepoints-to-string(9), 'b'))	!FORG0006
+xs:token('  a   b  ')	!FORG0006
+xs:language('en-GB')	!XPST0017
+xs:language('english-too-long')	!XPST0017
+xs:NMTOKEN(' abc ')	!FORG0006
+xs:NMTOKEN('a b')	!FORG0006
+xs:Name('a:b')	XSName:a:b
+xs:Name('1a')	!FORG0006
+xs:NCName('a:b')	!FORG0006
+xs:ID('id1')	XSID:id1
+xs:IDREF('ref1')	XSIDREF:ref1
+xs:ENTITY('ent')	XSEntity:ent
+xs:boolean('0')	XSBoolean:false
+xs:boolean(' true ')	!FORG0001
+xs:boolean('TRUE')	!FORG0001
+xs:decimal('-0.0')	XSDecimal:0
+xs:decimal('+.5')	XSDecimal:0.5
+xs:decimal('5.')	XSDecimal:5
+xs:decimal('1e2')	!FORG0001
+xs:decimal('0001.2300')	XSDecimal:1.23
+xs:integer('-007')	XSInteger:-7
+xs:integer('+1')	XSInteger:1
+xs:integer('1.0')	!FORG0001
+xs:integer(1.9)	XSInteger:1
+xs:integer(-1.9e0)	XSInteger:-1
+xs:integer(xs:float(1e10))	XSInteger:10000000000
+xs:nonPositiveInteger('0')	XSNonPositiveInteger:0
+xs:nonPositiveInteger('-0')	XSNonPositiveInteger:0
+xs:nonPositiveInteger('1')	!FORG0001
+xs:negativeInteger('-1')	XSNegativeInteger:-1
+xs:negativeInteger('0')	!FORG0001
+xs:long('9223372036854775807')	XSLong:9223372036854775807
+xs:long('9223372036854775808')	!FORG0006
+xs:long('-9223372036854775808')	XSLong:-9223372036854775808
+xs:int('2147483647')	XSInt:2147483647
+xs:int('2147483648')	!FORG0006
+xs:int(-2147483648)	XSInt:-2147483648
+xs:short('32767')	XSShort:32767
+xs:short('-32769')	!FORG0006
+xs:byte('127')	XSByte:127
+xs:byte('128')	!FORG0001
+xs:byte('-128')	XSByte:-128
+xs:nonNegativeInteger('0')	XSNonNegativeInteger:0
+xs:nonNegativeInteger('-1')	!FORG0001
+xs:unsignedLong('18446744073709551615')	XSUnsignedLong:18446744073709551615
+xs:unsignedLong('18446744073709551616')	!FORG0001
+xs:unsignedInt('4294967295')	XSUnsignedInt:4294967295
+xs:unsignedInt('-1')	!FORG0001
+xs:unsignedShort('65535')	XSUnsignedShort:65535
+xs:unsignedShort('65536')	!FORG0001
+xs:unsignedByte('255')	XSUnsignedByte:255
+xs:unsignedByte('256')	!FORG0001
+xs:positiveInteger('1')	XSPositiveInteger:1
+xs:positiveInteger('0')	!FORG0001
+xs:float('1.5')	XSFloat:1.5
+xs:float('-INF')	XSFloat:-INF
+xs:float('inf')	!FORG0001
+xs:float('1e39')	XSFloat:INF
+xs:float('.5e-3')	XSFloat:0.0005
+xs:double('1.5')	XSDouble:1.5
+xs:double('INF')	XSDouble:INF
+xs:double('-1.5E+10')	XSDouble:-1.5E10
+xs:double('1e309')	XSDouble:INF
+xs:double('1d')	XSDouble:1
+xs:double('0x10')	!FORG0001
+xs:double(xs:float(0.1))	XSDouble:0.1
+xs:double(1.5)	XSDouble:1.5
+xs:double(1 div 3)	XSDouble:0.3333333333333333
+xs:duration('P1Y2M3DT10H30M')	XSDuration:P1Y2M3DT10H30M
+xs:duration('-P120D')	XSDuration:-P120D
+xs:duration('P0D')	XSDuration:PT0S
+xs:duration('PT0S')	XSDuration:PT0S
+xs:duration('P1Y2MT')	XSDuration:P1Y2M
+xs:duration('P')	!FORG0001
+xs:duration('PT1.5S')	XSDuration:PT1.5S
+xs:duration('PT0.0001S')	XSDuration:PT1.0E-4S
+xs:duration('P1M30D')	XSDuration:P1M30D
+xs:duration('PT36H')	XSDuration:P1DT12H
+xs:duration('PT3600M')	!FORG0001
+xs:duration('PT90S')	XSDuration:PT1M30S
+xs:duration('P-1Y')	XSDuration:P-1Y
+xs:yearMonthDuration('P1Y2M')	XSYearMonthDuration:P1Y2M
+xs:yearMonthDuration('P0Y')	XSYearMonthDuration:P0M
+xs:yearMonthDuration('P25M')	XSYearMonthDuration:P2Y1M
+xs:yearMonthDuration('-P1Y')	XSYearMonthDuration:-P1Y
+xs:yearMonthDuration('P1D')	!FORG0001
+xs:dayTimeDuration('P3DT10H')	XSDayTimeDuration:P3DT10H
+xs:dayTimeDuration('PT36H')	XSDayTimeDuration:P1DT12H
+xs:dayTimeDuration('PT0S')	XSDayTimeDuration:PT0S
+xs:dayTimeDuration('-PT1.25S')	XSDayTimeDuration:-PT1.25S
+xs:dayTimeDuration('PT86400S')	XSDayTimeDuration:P1D
+xs:dayTimeDuration('P1Y')	!FORG0001
+xs:dateTime('2002-10-10T12:00:00-05:00')	XSDateTime:2002-10-10T12:00:00-05:00
+xs:dateTime('2002-10-10T12:00:00Z')	XSDateTime:2002-10-10T12:00:00Z
+xs:dateTime('2002-10-10T12:00:00')	XSDateTime:2002-10-10T12:00:00
+xs:dateTime('2002-10-10T12:00:00.5')	XSDateTime:2002-10-10T12:00:00.5
+xs:dateTime('2002-10-10T12:00:00.500')	XSDateTime:2002-10-10T12:00:00.5
+xs:dateTime('2002-10-10T12:00:00.123456')	XSDateTime:2002-10-10T12:00:00.123
+xs:dateTime('2002-10-10T24:00:00')	XSDateTime:2002-10-10T00:00:00
+xs:dateTime('2002-10-10T24:00:01')	XSDateTime:2002-10-10T00:00:01
+xs:dateTime('2002-02-29T00:00:00')	!FORG0001
+xs:dateTime('2004-02-29T00:00:00')	XSDateTime:2004-02-29T00:00:00
+xs:dateTime('-0001-01-01T00:00:00')	XSDateTime:-0001-01-01T00:00:00
+xs:dateTime('0000-01-01T00:00:00')	!FORG0001
+xs:dateTime('12345-01-01T00:00:00')	XSDateTime:12345-01-01T00:00:00
+xs:dateTime('2002-10-10T12:00:00+14:00')	XSDateTime:2002-10-10T12:00:00+14:00
+xs:dateTime('2002-10-10T12:00:00+14:01')	XSDateTime:2002-10-10T12:00:00+14:01
+xs:dateTime('2002-10-10T12:00:00+00:00')	XSDateTime:2002-10-10T12:00:00Z
+xs:dateTime('2002-10-10T12:00:00-00:00')	XSDateTime:2002-10-10T12:00:00Z
+xs:dateTime('2002-10-10 12:00:00')	!FORG0001
+xs:date('2002-10-10')	XSDate:2002-10-10
+xs:date('2002-10-10Z')	XSDate:2002-10-10Z
+xs:date('2002-10-10+13:00')	XSDate:2002-10-10+13:00
+xs:date('2002-13-10')	!FORG0001
+xs:date('2002-10-32')	!FORG0001
+xs:date('02-10-10')	!FORG0001
+xs:date('-2002-10-10')	XSDate:-2002-10-10
+xs:time('13:20:00')	XSTime:13:20:00
+xs:time('13:20:00.5-05:00')	XSTime:13:20:00.5-05:00
+xs:time('24:00:00')	XSTime:00:00:00
+xs:time('25:00:00')	!FORG0001
+xs:time('13:60:00')	!FORG0001
+xs:time('13:20:60')	!FORG0001
+xs:time('00:00:00Z')	XSTime:00:00:00Z
+xs:gYearMonth('2002-10')	XSGYearMonth:2002-10
+xs:gYearMonth('2002-10Z')	XSGYearMonth:2002-10Z
+xs:gYearMonth('2002-13')	!FORG0001
+xs:gYear('2002')	XSGYear:2002
+xs:gYear('-2002')	XSGYear:-2002
+xs:gYear('02')	!FORG0001
+xs:gYear('2002+05:00')	XSGYear:2002+05:00
+xs:gMonthDay('--10-10')	XSGMonthDay:--10-10
+xs:gMonthDay('--02-29')	XSGMonthDay:--02-29
+xs:gMonthDay('--02-30')	!FORG0001
+xs:gMonthDay('--10-10Z')	XSGMonthDay:--10-10Z
+xs:gDay('---10')	XSGDay:---10
+xs:gDay('---32')	!FORG0001
+xs:gDay('---01-05:00')	XSGDay:---01-05:00
+xs:gMonth('--10')	XSGMonth:--10
+xs:gMonth('--13')	!FORG0001
+xs:gMonth('--10--')	!FORG0001
+xs:gMonth('--10Z')	XSGMonth:--10Z
+xs:hexBinary('0FB7')	XSHexBinary:0FB7
+xs:hexBinary('0fb7')	XSHexBinary:0FB7
+xs:hexBinary('0FB')	XSHexBinary:0FB
+xs:hexBinary('')	!FORG0001
+xs:base64Binary('AQID')	XSBase64Binary:AQID
+xs:base64Binary('AQI=')	XSBase64Binary:AQI=
+xs:base64Binary('AQ==')	XSBase64Binary:AQ==
+xs:base64Binary('A Q I D')	XSBase64Binary:A Q I D
+xs:base64Binary('AQI')	XSBase64Binary:AQI
+xs:anyURI('http://example.com/a b')	XSAnyURI:http://example.com/a b
+xs:anyURI('')	XSAnyURI:
+xs:anyURI('%%')	XSAnyURI:%%
+xs:QName('xs:integer')	QName:xs:integer
+xs:QName('p:x')	QName:p:x
+xs:QName('nope:x')	QName:nope:x
+xs:QName('local')	QName:local
+xs:NOTATION('xs:x')	!XPST0080
+xs:untypedAtomic(1.5e0)	XSUntypedAtomic:1.5
+xs:untypedAtomic(())	(empty)
+xs:integer(())	(empty)
+fn:data(xs:yearMonthDuration('P0M'))	XSYearMonthDuration:P0M
+fn:string(xs:dayTimeDuration('P0D'))	XSString:PT0S
+fn:string(xs:duration('-PT0S'))	XSString:PT0S
+fn:string(xs:dayTimeDuration('PT1M60S'))	XSString:PT2M
+fn:string(xs:duration('P0Y0M0DT0H0M1.10S'))	XSString:PT1.1S
+fn:string(xs:dateTime('2002-10-10T12:00:00.0'))	XSString:2002-10-10T12:00:00
+fn:string(xs:time('12:00:00.000Z'))	XSString:12:00:00Z
+fn:string(xs:gYear('0001'))	XSString:0001
+fn:string(xs:float(100))	XSString:100
+fn:string(xs:float(1e7))	XSString:1E7
+fn:string(xs:float(0.000001))	XSString:0.000001
+fn:string(xs:float(0.0000001))	XSString:0.0000001
+fn:string(xs:double(1000000))	XSString:1.0E6
+fn:string(xs:double(0.000001))	XSString:0.000001
+fn:string(xs:double(-1e-7))	XSString:-0.0000001
+fn:string(xs:decimal(100))	XSString:100
+fn:string(xs:decimal(-0.5))	XSString:-0.5
+fn:string(12345678.9e0)	XSString:1.23456789E7
+fn:string(123456789012345e0)	XSString:1.23456789012345E14
+fn:string(xs:float(123456789))	XSString:1.2345679E8
+fn:string(xs:float(-0.0))	XSString:0
+fn:concat(true(), false())	XSString:truefalse
+fn:concat(xs:date('2002-01-01'), ' ', xs:time('10:00:00'))	XSString:2002-01-01 10:00:00
+fn:concat(xs:QName('xs:integer'), '|', xs:anyURI('a'))	XSString:xs:integer|a
+fn:concat(1e0, 1e10, 1e-10)	XSString:11.0E100.0000000001
+fn:concat(xs:float(1.5), xs:float(1e30))	XSString:1.51E30
+for $i in (1, 2, 3) return $i * $i	XSInteger:1	XSInteger:4	XSInteger:9
+for $i in (1, 2), $j in (10, 20) return $i + $j	XSInteger:11	XSInteger:21	XSInteger:12	XSInteger:22
+if (1 = 1) then 'yes' else 'no'	XSString:yes
+if (()) then 'yes' else 'no'	XSString:no
+some $x in (1, 2, 3) satisfies $x > 2	XSBoolean:true
+every $x in (1, 2, 3) satisfies $x > 2	XSBoolean:false
+some $x in () satisfies $x	XSBoolean:false
+every $x in () satisfies $x	XSBoolean:true
+for $item in //item return fn:concat($item/@id, '=', $item/@price * $item/@qty)	XSString:a1=31.5	XSString:a2=20	XSString:a3=7.25
+sum(for $item in //item return $item/@price * $item/@qty)	XSDouble:58.75
+fn:unknown-function(1)	!XPST0017
+fn:string-length('a', 'b')	!XPST0017
+$undeclared	!XPST0008
+xs:unknownType('1')	!XPST0017
+1 +	!XPST0003
+(1, 2	!XPST0003
+'unterminated	!XPST0003
+p2:x	!XPST0081

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using LiquidTechnologies.XPath2.Processor;
@@ -125,7 +124,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                     break;
 
                 default:
-                    Debug.Assert(false);
+                    JavaAssert.Assert(false);
                     break; // PORT: Java falls out of the switch
                 }
             }

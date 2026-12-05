@@ -3,9 +3,9 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
 {
@@ -38,8 +38,8 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of fn:static-base-uri operation.</returns>
         public static ResultSequence Static_base_uri(ICollection args, StaticContext sc)
         {
-            Debug.Assert(args.Count == 0);
-            Debug.Assert(sc != null);
+            JavaAssert.Assert(args.Count == 0);
+            JavaAssert.Assert(sc != null);
 
             // make a copy prolly
             return ResultSequenceFactory.Create_new(sc.Base_uri());

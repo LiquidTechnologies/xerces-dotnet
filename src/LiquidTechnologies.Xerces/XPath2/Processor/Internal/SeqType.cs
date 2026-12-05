@@ -2,7 +2,6 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/SeqType.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using System.Diagnostics;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Ast;
@@ -100,7 +99,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                 break;
 
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
                 break; // PORT: Java falls out of the switch
             }
 
@@ -116,7 +115,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
             case ItemType.QNAME:
                 AnyAtomicType aat = sc.Make_atomic(item.Qname());
 
-                Debug.Assert(aat != null);
+                JavaAssert.Assert(aat != null);
                 anytype = aat;
                 if (item.Qname().Equals(ANY_ATOMIC_TYPE)) {
                     typeClass = typeof(AnyAtomicType);
@@ -225,7 +224,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
                 break;
 
             default:
-                Debug.Assert(false);
+                JavaAssert.Assert(false);
 
                 break; // PORT: Java falls out of the switch
             }

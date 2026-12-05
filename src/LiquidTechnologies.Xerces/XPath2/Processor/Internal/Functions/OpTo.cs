@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using LiquidTechnologies.XPath2.Processor;
@@ -29,7 +28,7 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
         /// <returns>Result of evaluation.</returns>
         public override ResultSequence Evaluate(ICollection args)
         {
-            Debug.Assert(args.Count == 2);
+            JavaAssert.Assert(args.Count == 2);
 
             // Iterator i = args.iterator();
 
