@@ -248,7 +248,7 @@ allowed.
 | `return` in a `finally` block (CS0157) | set a flag in the `finally` block and return after the `try` statement, with a `PORT` note (`XIncludeHandler`) |
 | a `catch` block that throws (or calls a method that reports a fatal error) in code that recurses deeply | record the failure and throw after the `try` statement, with a `PORT` note. .NET runs a `catch` block on top of the stack of the exception it handles, so a throw from it at each level of a 100-deep XInclude chain overflows the stack (Java unwinds first) |
 | `catch (A \| B e)` | `catch (Exception e) when (e is A \|\| e is B)`; plain `catch (Exception e)` when one of them is `Exception`, `RuntimeException`, `Error` or `Throwable` |
-| catch order | .NET hierarchies differ: `MissingMethodException` derives from `MemberAccessException` (Java's `InstantiationException`/`IllegalAccessException` are siblings), so order the `catch` blocks derived-first (CS0160) |
+| catch order | .NET hierarchies differ: `MissingMethodException` derives from `MemberAccessException` (Java's `InstantiationException`/`IllegalAccessException` are siblings), so order the `catch` blocks derived-first (CS0160). `fix_compile` does this when the covering clause is not `catch (Exception)`, e.g. `IndexOutOfBoundsException` (→ `ArgumentOutOfRangeException`) after `IllegalArgumentException` (→ `ArgumentException`) in `FnReplace` |
 | integer overflow | unchecked, same as Java (never enable `CheckForOverflowUnderflow`) |
 | `(int) doubleValue` | Java saturates and maps NaN → 0; C# does not. Use `JavaMath.ToInt(double)`/`ToLong(double)` (Compat) wherever the value can be out of range or NaN |
 | `byte` (signed) | `sbyte` when sign matters; otherwise `byte` with explicit masking. In stream code, `int b = stream.ReadByte()` is already 0–255 or -1, like Java's `read()` |
@@ -366,6 +366,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `StringBuffer.delete(start, end)` | `sb.Delete(start, end)` (Compat extension; `end` may be past the length, as in Java) |
 | setting a value while iterating a map's keys (legal in Java) | .NET throws (the enumerator is invalidated): iterate a copy, `new ArrayList(table.Keys)`, with a `PORT` note |
 | `Hashtable`/`HashMap` iteration | **Order differs between Java and .NET** (and .NET Core string hashes vary per process). Where order reaches output (messages, serialization, test asserts), construct the map as Compat `JavaHashMap` (a `Hashtable` that enumerates in Java `HashMap` order; a Java `HashSet` becomes its key set) in a hand fix, or sort if Java's order was arbitrary and the test doesn't depend on it. Record it in §2.2 |
+| a `HashMap` with a `null` key | `Hashtable` throws `ArgumentNullException` for a `null` key. Where the Java code stores or looks up `null` keys, construct the map as Compat `JavaNullKeyHashtable` in a hand fix (`DefaultStaticContext`, Phase G) |
 | `HashSet`, `Set` | `HashSet<T>` |
 | `Stack` / `Stack<T>` | `JavaStack` / `JavaStack<T>` (Compat: an `ArrayList`/`List<T>` with `Push`/`Pop`/`Peek`/`Empty`; indexable, index 0 is the bottom, as in Java). Not `System.Collections.Stack`, which enumerates top first and has no indexer |
 | `c.iterator()` | `c.ToIterator()` (Compat, any `IEnumerable`) |
@@ -648,7 +649,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   outer class (CS0122 → `internal`; among overloads, or a nested type and its constructor, the one
   whose parameter types match the message) and private nested types used by wider members (CS0050–52);
   switch fall-out/fall-through (CS8070 `break;`, CS0163 `goto case`); unreachable `catch` clauses
-  (CS0160, removed with a `PORT` comment); `bool?` compared with `==` (CS0019 →
+  (CS0160, removed with a `PORT` comment when the covering clause is `catch (Exception)`, otherwise moved ahead of it); `bool?` compared with `==` (CS0019 →
   `true.Equals(x)`); `List.remove(int)` (CS1503 → `RemoveAt`/`JavaRemoveAt`); `r.P = v` on a type
   without property `P` → `r.SetP(v)`, and the reverse `r.SetP(v)` → `r.P = v` (or `r.IsP = v`
   for an `isP()`/`setP()` pair); getter statements (CS0201 → `_ = r.P;`); a class-qualified

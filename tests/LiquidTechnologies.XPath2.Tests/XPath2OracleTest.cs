@@ -70,34 +70,13 @@ namespace LiquidTechnologies.XPath2.Tests
             File.WriteAllLines(path, Results.OrderBy(r => r.Key, StringComparer.Ordinal).Select(r => r.Key + "\t" + r.Value));
         }
 
-        // Differences from Java found in Phase F (docs/XPath2DotNetBaseline.md), to be fixed in Phase G:
-        // reported as ignored while they differ, and as a failure once they match (remove them then).
-        private const string NullKey = "Java HashMap allows a null key; the converted Hashtable does not (DefaultStaticContext)";
+        // Differences from Java that are not port defects (docs/XPath2DotNetBaseline.md): reported as
+        // ignored while they differ, and as a failure once they match (remove them then).
         private static readonly Dictionary<string, string> KnownDifferences = new Dictionary<string, string>
         {
-            { "QNameEQTest.test_op_qname_equal_1", NullKey },
-            { "QNameEQTest.test_op_qname_equal_2", NullKey },
-            { "QNameEQTest.test_op_qname_equal_3", NullKey },
-            { "QNameEQTest.test_op_qname_equal_4", NullKey },
-            { "QNameEQTest.test_op_qname_equal_5", NullKey },
-            { "QNameEQTest.test_op_qname_equal_6", NullKey },
-            { "QNameEQTest.test_op_qname_equal_15", NullKey },
-            { "QNameEQTest.test_op_qname_equal_16", NullKey },
-            { "QNameEQTest.test_op_qname_equal_17", NullKey },
-            { "QNameEQTest.test_op_qname_equal_18", NullKey },
-            { "QNameEQTest.test_op_qname_equal_19", NullKey },
-            { "QNameEQTest.test_op_qname_equal_20", NullKey },
-            { "TestBugs.testAttrNode_Test4", NullKey },
-            { "TestBugs.testAttrNode_Test6", NullKey },
-            { "TestBugs.testFnIndexOf_onQName1", NullKey },
-            { "TestBugs.testFnIndexOf_onQName2", NullKey },
-            { "TestBugs.testFnIndexOf_onQName3", NullKey },
-            { "TestBugs.testXPathInstanceOf4", NullKey },
-            { "SeqExprInstanceOfTest.test_k_SeqExprInstanceOf52", NullKey },
-            { "SeqExprInstanceOfTest.test_k_SeqExprInstanceOf53", NullKey },
-            { "TestBugs.testBug_343224", "castable as a user-defined type in no namespace is false (probably the null key too)" },
-            { "ReplaceFuncTest.test_fn_replace_6", "the regex rewrite checks the replacement string (FORX0004) before an empty match (FORX0003)" },
-            { "TestBugs.testBugFnSumOnDurationTypes", "the JAXP SchemaFactory message for an unsupported schema language differs" },
+            // the oracle JVM loads the JDK's javax.xml.validation, not xml-apis' (the source of the
+            // ported LiquidTechnologies.Apis), and the two word the exception differently
+            { "TestBugs.testBugFnSumOnDurationTypes", "SchemaFactory.newInstance message: the Java oracle ran the JDK's javax.xml.validation, the port is of xml-apis'" },
         };
 
         [TestCaseSource(nameof(Cases))]

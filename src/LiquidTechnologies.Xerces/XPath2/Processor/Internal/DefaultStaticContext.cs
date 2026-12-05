@@ -109,8 +109,8 @@ namespace LiquidTechnologies.XPath2.Processor.Internal
             _schema = schema;
             builtinTypes = new XSCtrLibrary();
 
-            _functions = new Hashtable(20); // allow null keys: null namespace
-            _namespaces = new Hashtable(20); // ditto
+            _functions = new JavaNullKeyHashtable(20); // allow null keys: null namespace
+            _namespaces = new JavaNullKeyHashtable(20); // ditto
 
             _cntxt_item_type = null;
 

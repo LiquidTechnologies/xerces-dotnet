@@ -89,11 +89,16 @@ namespace LiquidTechnologies.XPath2.Processor.Internal.Functions
                 return rs;
             } catch (PatternSyntaxException ex) {
                 throw DynamicError.Regex_error(ex.Message);
+            } catch (ArgumentOutOfRangeException ex) {
+                // PORT: before the ArgumentException clause, which covers the .NET type (Java's exception types are unrelated)
+                string className = ex.GetType().Name;
+                if (className.EndsWith("StringIndexOutOfBoundsException", StringComparison.Ordinal)) {
+                    throw new DynamicError("FORX0004", ex.Message);
+                }
+                throw new DynamicError("FORX0003", ex.Message);
             } catch (ArgumentException ex) {
                 throw new DynamicError("FORX0004", ex.Message);
-            }
-            // PORT: Java catch for checked exceptions; RuntimeException maps to Exception, so the clause above covers it.
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 throw new DynamicError("FORX0004", ex.Message);
             }
         }

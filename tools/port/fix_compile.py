@@ -33,6 +33,7 @@ Rules (see docs/PortingConventions.md §4.3):
   CS0122 private member of a nested class used by its outer class    private -> internal
   CS8070 / CS0163 Java switch fall-through                           'break;' / 'goto case X;'
   CS0160 catch clause made unreachable by RuntimeException -> Exception   removed
+  CS0160 IndexOutOfBounds -> ArgumentOutOfRange after IllegalArgument    moved before it
   CS0019 object == true/false                                        true.Equals(obj)
   CS1061 boxed IntValue()/LongValue()... -> .Value; IsEmpty -> .JavaIsEmpty()
   CS1061 'r.P = v;' where r has no property P                        r.SetP(v);
@@ -559,6 +560,12 @@ def fix_catch(text, err):
     e = match_brace(text, b)
     ls = text.rfind('\n', 0, c) + 1
     indent = re.match(r'[ \t]*', text[ls:]).group(0)
+    cover = re.search(r"super type \('(?:[\w.]+\.)?(\w+)'\)", err['msg'])
+    if cover and cover.group(1) != 'Exception':
+        # Java's exception types are unrelated where the .NET ones they map to are not
+        # (IndexOutOfBoundsException -> ArgumentOutOfRangeException, a subclass of ArgumentException):
+        # the clause goes before the one that covers it, as Java tells them apart.
+        return move_catch(text, c, b, e, cover.group(1))
     prev = text[ls:c]
     comment = '// PORT: Java catch for checked exceptions; RuntimeException maps to Exception, so the clause above covers it.'
     after = text[e + 1:]
@@ -574,6 +581,38 @@ def fix_catch(text, err):
     if rest:
         return text[:ls] + indent + comment + '\n' + indent + rest + tail, 'catch removed'
     return text[:ls] + indent + comment + tail, 'catch removed'
+
+
+def move_catch(text, c, b, e, cover):
+    """CS0160 where the covering clause is not Exception: move the clause text[c:e+1] ahead of it."""
+    m = None
+    for m in re.finditer(r'\bcatch\s*\(\s*(?:[\w.]+\.)?%s\b' % re.escape(cover), text[:c]):
+        pass
+    if m is None:
+        return None, 'covering catch not found'
+    p = m.start()
+    nl = text.find('\n', b)
+    body_indent = re.match(r'[ \t]*', text[nl + 1:]).group(0)
+    clause = (text[c:b + 1] + '\n' + body_indent + '// PORT: before the ' + cover + ' clause, which covers '
+              'the .NET type (Java\'s exception types are unrelated)' + text[b + 1:e + 1])
+    # remove the clause (and the spaces after it on its line, or its line if nothing else is left)
+    end = e + 1
+    while end < len(text) and text[end] in ' \t':
+        end += 1
+    ls = text.rfind('\n', 0, c) + 1
+    if text[ls:c].strip() == '' and text[end:end + 1] in ('\r', '\n', ''):
+        if text[end:end + 2] == '\r\n':
+            end += 2
+        elif text[end:end + 1] == '\n':
+            end += 1
+        text = text[:ls] + text[end:]
+    else:
+        text = text[:c] + text[end:]
+    pls = text.rfind('\n', 0, p) + 1
+    if text[pls:p].strip() == '':
+        eol = '\r\n' if '\r\n' in text else '\n'
+        return text[:p] + clause + eol + text[pls:p] + text[p:], 'catch moved'
+    return text[:p] + clause + ' ' + text[p:], 'catch moved'
 
 
 def fix_bool_eq(text, err):
