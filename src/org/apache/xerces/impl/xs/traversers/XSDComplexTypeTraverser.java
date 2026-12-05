@@ -742,8 +742,10 @@ class XSDComplexTypeTraverser extends XSDAbstractParticleTraverser {
                 baseValidator = dv;
                 simpleContent = DOMUtil.getNextSiblingElement(simpleContent);
             }
-            // anySimpleType or anyAtomicType are not allowed as base type
-            else if (baseValidator == SchemaGrammar.fAnySimpleType || baseValidator == SchemaGrammar.fAnyAtomicType) {
+            // XML Schema 1.1 - anySimpleType or anyAtomicType are not allowed as base type
+            // (XML Schema 1.0 allows anySimpleType)
+            else if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 &&
+                    (baseValidator == SchemaGrammar.fAnySimpleType || baseValidator == SchemaGrammar.fAnyAtomicType)) {
                 fAttrChecker.returnAttrArray(simpleContentAttrValues, schemaDoc);
                 fAttrChecker.returnAttrArray(derivationTypeAttrValues, schemaDoc);
                 throw new ComplexTypeRecoverableError("cos-st-restricts.1.1",
