@@ -19,7 +19,7 @@ ENGINE="$TEMP/xpath2-oracle/xerces-2.12.3/engine"
 B="$TEMP/function-oracle"
 S=";"
 w() { cygpath -w "$1"; }
-CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j/build/classes")$S$(w "$J/org.apache.xerces/lib/xml-apis.jar")$S$(w "$J/xpath2client/lib/cupv10k-runtime.jar")$S$(w "$J/xpath2client/lib/icu4j.jar")"
+CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j-2.12.3/build/classes")$S$(w "$J/org.apache.xerces/lib/xml-apis.jar")$S$(w "$J/xpath2client/lib/cupv10k-runtime.jar")$S$(w "$J/xpath2client/lib/icu4j.jar")"
 rm -rf "$B"; mkdir -p "$B"
 javac -nowarn -encoding UTF-8 -cp "$CP" -d "$(w "$B")" "$(w "$HERE/FunctionOracle.java")"
 java -Duser.language=en -Duser.country=US -Duser.timezone=UTC -cp "$(w "$B")$S$CP" FunctionOracle \

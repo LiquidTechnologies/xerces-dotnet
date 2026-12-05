@@ -42,6 +42,10 @@ XJ="$(cd "$1" && (pwd -W 2>/dev/null || pwd))"
 OUT="$(cd "$2" && pwd)"
 SEP=":"; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=";";; esac
 CP="$XJ/build/classes$SEP$XJ/tools/xml-apis.jar"
+# an XSD 1.1 build (xsd11-merge) also needs the XPath 2.0 engine, the CUP runtime and ICU4J
+for j in org.eclipse.wst.xml.xpath2.processor_1.2.1.jar cupv10k-runtime.jar icu4j.jar; do
+  [ -f "$XJ/tools/$j" ] && CP="$CP$SEP$XJ/tools/$j"
+done
 CFG="$(tr -d '\r\n' < "$OUT/configuration.txt")"
 SAMPLE="sax.DocumentTracer"; [ -f "$OUT/sample.txt" ] && SAMPLE="$(tr -d '\r\n' < "$OUT/sample.txt")"
 ARGS=""; [ -f "$OUT/args.txt" ] && ARGS="$(tr -d '\r\n' < "$OUT/args.txt")"

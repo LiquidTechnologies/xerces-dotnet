@@ -47,6 +47,13 @@ import org.xml.sax.helpers.DefaultHandler;
  * xsts.txt: S (schema test) or I (instance test), the test set file, group, test name, expected
  *   validity, errors=N fatal=N and the first problem.
  * Paths below the suites dir are written relative to it.
+ *
+ * XSD 1.1 (an XSD 1.1 Xerces build, plus the XPath 2.0 engine, CUP and ICU4J on the class path):
+ *   java -Xss4m -cp ... ConformanceOracle <w3c_xmlschema11-testsuite dir> <out dir> xsd11
+ * where the dir is the one in Xerces-J's xml-schema-1.1-tests branch (impl/suite.*.xml and the test
+ * sets under impl/). xsd11.txt: S or I, the test set file, group, test name, the XSD version run
+ * (1.0 or 1.1), the expected validity for that version, then the result as in xsts.txt. See
+ * xsd11Suite.
  */
 public class ConformanceOracle {
 
@@ -69,6 +76,9 @@ public class ConformanceOracle {
         }
         if (args.length < 3 || args[2].equals("xsts")) {
             xstsSuite(new File(root, "xsts/xmlschema2006-11-06/suite.xml"), new File(out, "xsts.txt"));
+        }
+        if (args.length >= 3 && args[2].equals("xsd11")) {
+            xsd11Suite(new File(root, "impl"), new File(out, "xsd11.txt"));
         }
     }
 
@@ -285,5 +295,150 @@ public class ConformanceOracle {
                 }
             }
         }
+    }
+
+    // ---- W3C XML Schema 1.1 test suite (as kept by Xerces-J's xml-schema-1.1-tests branch) ----
+
+    /** The suite files of w3c_xmlschema11-testsuite/impl, one per contributor. */
+    static final String[] XSD11_SUITES = { "ibm", "ms", "oracle", "saxon", "sun", "wg" };
+
+    /** XSD 1.1 factory by name, so this file still compiles against an XSD 1.0 Xerces build. */
+    static javax.xml.validation.SchemaFactory newFactory(boolean xsd11) throws Exception {
+        return xsd11
+            ? (javax.xml.validation.SchemaFactory) Class.forName("org.apache.xerces.jaxp.validation.XMLSchema11Factory").newInstance()
+            : new XMLSchemaFactory();
+    }
+
+    static boolean hasToken(String list, String token) {
+        for (String t : list.trim().split("\\s+")) {
+            if (t.equals(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The version list that applies to a test: its own, else its group's, else its test set's. */
+    static String versions(Element test, Element group, Element set) {
+        for (Element e : new Element[] { test, group, set }) {
+            if (e.hasAttribute("version")) {
+                return e.getAttribute("version");
+            }
+        }
+        return "";
+    }
+
+    /**
+     * Runs every schema and instance test, with XMLSchema11Factory when the test is an XSD 1.1 test
+     * (1.1 among the versions that apply to it, or an expected result for version 1.1) and
+     * XMLSchemaFactory otherwise, as the XSTS suite above (instance tests use the group's last
+     * schema test's schema, or the instance's xsi:schemaLocation hints when the group has none).
+     * Xerces-J's own runner (impl/xsl, three variants with different version rules and features)
+     * is not reproduced: the results are for Java/.NET parity.
+     */
+    static void xsd11Suite(File impl, File out) throws Exception {
+        try (PrintWriter w = new PrintWriter(new OutputStreamWriter(new FileOutputStream(out), "UTF-8"))) {
+            for (String contributor : XSD11_SUITES) {
+                File suite = new File(impl, "suite." + contributor + ".xml");
+                DOMParser dom = new DOMParser();
+                dom.setFeature("http://xml.org/sax/features/namespaces", true);
+                dom.parse(uri(suite));
+                for (Element ref : children(dom.getDocument().getDocumentElement(), "testSetRef")) {
+                    File setFile = new File(impl, ref.getAttributeNS(XLINK, "href"));
+                    DOMParser setParser = new DOMParser();
+                    setParser.setFeature("http://xml.org/sax/features/namespaces", true);
+                    setParser.parse(uri(setFile));
+                    Element set = setParser.getDocument().getDocumentElement();
+                    String setName = relative(uri(setFile));
+                    for (Element group : children(set, "testGroup")) {
+                        String groupName = group.getAttribute("name");
+                        Schema schema = null;
+                        for (Element schemaTest : children(group, "schemaTest")) {
+                            boolean xsd11 = isXsd11(schemaTest, group, set);
+                            List<Source> sources = new ArrayList<Source>();
+                            for (Element doc : children(schemaTest, "schemaDocument")) {
+                                sources.add(new StreamSource(uri(new File(setFile.getParentFile(), doc.getAttributeNS(XLINK, "href")))));
+                            }
+                            Collector c = new Collector();
+                            String outcome;
+                            schema = null;
+                            try {
+                                javax.xml.validation.SchemaFactory factory = newFactory(xsd11);
+                                factory.setErrorHandler(c);
+                                schema = factory.newSchema(sources.toArray(new Source[0]));
+                                outcome = c.result();
+                            } catch (SAXParseException e) {
+                                outcome = c.result();
+                            } catch (StackOverflowError | OutOfMemoryError e) {
+                                outcome = CRASH;
+                            } catch (Exception e) {
+                                outcome = c.result() + "\texception " + e.getClass().getSimpleName() + ": " + normalize(e.getMessage());
+                            }
+                            w.println("S\t" + setName + "\t" + groupName + "\t" + schemaTest.getAttribute("name") + "\t" + (xsd11 ? "1.1" : "1.0")
+                                + "\t" + expected11(schemaTest, xsd11) + "\t" + outcome);
+                        }
+                        for (Element instanceTest : children(group, "instanceTest")) {
+                            boolean xsd11 = isXsd11(instanceTest, group, set);
+                            Collector c = new Collector();
+                            String outcome;
+                            try {
+                                Schema s = schema;
+                                if (s == null) {
+                                    javax.xml.validation.SchemaFactory factory = newFactory(xsd11);
+                                    factory.setErrorHandler(c);
+                                    s = factory.newSchema();
+                                }
+                                Element doc = children(instanceTest, "instanceDocument").get(0);
+                                Validator validator = s.newValidator();
+                                validator.setErrorHandler(c);
+                                validator.validate(new StreamSource(uri(new File(setFile.getParentFile(), doc.getAttributeNS(XLINK, "href")))));
+                                outcome = c.result();
+                            } catch (SAXParseException e) {
+                                outcome = c.result();
+                            } catch (StackOverflowError | OutOfMemoryError e) {
+                                outcome = CRASH;
+                            } catch (Exception e) {
+                                outcome = c.result() + "\texception " + e.getClass().getSimpleName() + ": " + normalize(e.getMessage());
+                            }
+                            w.println("I\t" + setName + "\t" + groupName + "\t" + instanceTest.getAttribute("name") + "\t" + (xsd11 ? "1.1" : "1.0")
+                                + "\t" + expected11(instanceTest, xsd11) + "\t" + outcome);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static boolean isXsd11(Element test, Element group, Element set) {
+        if (hasToken(versions(test, group, set), "1.1")) {
+            return true;
+        }
+        for (Element e : children(test, "expected")) {
+            if (hasToken(e.getAttribute("version"), "1.1")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The expected validity for the version run: the expected element for that version, else one
+     *  without a version, else the first. */
+    static String expected11(Element test, boolean xsd11) {
+        List<Element> list = children(test, "expected");
+        if (list.isEmpty()) {
+            return "-";
+        }
+        String version = xsd11 ? "1.1" : "1.0";
+        for (Element e : list) {
+            if (hasToken(e.getAttribute("version"), version)) {
+                return e.getAttribute("validity");
+            }
+        }
+        for (Element e : list) {
+            if (!e.hasAttribute("version")) {
+                return e.getAttribute("validity");
+            }
+        }
+        return list.get(0).getAttribute("validity");
     }
 }

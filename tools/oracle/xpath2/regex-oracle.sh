@@ -18,7 +18,7 @@ ENGINE="$TEMP/xpath2-oracle/xerces-2.12.3/engine"
 B="$TEMP/regex-oracle"
 S=";"
 w() { cygpath -w "$1"; }
-CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j/build/classes")"
+CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j-2.12.3/build/classes")"
 rm -rf "$B"; mkdir -p "$B"
 javac -encoding UTF-8 -cp "$CP" -d "$(w "$B")" "$(w "$HERE/RegexOracle.java")"
 java -Duser.language=en -Duser.country=US -Duser.timezone=UTC -cp "$(w "$B")$S$CP" RegexOracle \

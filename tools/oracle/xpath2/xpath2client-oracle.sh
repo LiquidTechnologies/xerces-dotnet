@@ -20,7 +20,7 @@ B="$TEMP/xpath2client-oracle"
 S=";"  # Windows class path separator
 w() { cygpath -w "$1"; }
 [ -d "$ENGINE" ] || { echo "run xpath2-oracle.sh xerces-2.12.3 first ($ENGINE)"; exit 1; }
-CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j/build/classes")$S$(w "$J/org.apache.xerces/lib/xml-apis.jar")$S$(w "$J/xpath2client/lib/cupv10k-runtime.jar")$S$(w "$J/xpath2client/lib/icu4j.jar")"
+CP="$(w "$ENGINE")$S$(w "$WORK/xerces-j-2.12.3/build/classes")$S$(w "$J/org.apache.xerces/lib/xml-apis.jar")$S$(w "$J/xpath2client/lib/cupv10k-runtime.jar")$S$(w "$J/xpath2client/lib/icu4j.jar")"
 
 rm -rf "$B"; mkdir -p "$B/classes" "$B/run/xpath2client"
 cp -r "$J/xpath2client/src" "$B/src"

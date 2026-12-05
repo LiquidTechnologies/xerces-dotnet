@@ -4,11 +4,14 @@
 # data from tests/LiquidTechnologies.XPath2.Tests/TestFiles (the same bytes the .NET tests read).
 #
 # usage: bash tools/oracle/xpath2/xpath2-oracle.sh <variant>
-#   xerces-2.12.3  the engine built against our Xerces-J 2.12.3 build (WORK/xerces-j/build/classes),
+#   xerces-2.12.3  the engine built against our Xerces-J 2.12.3 build (WORK/xerces-j-2.12.3/build/classes),
 #                  with XPath20TypeHelper's XSD 1.1 TypeValidatorHelper call removed (the same
 #                  change the .NET port makes): the oracle the .NET tests compare with
 #   xerces-xs11    the engine as published, against the bundled xercesImpl 2.12.1-xml-schema-1.1
 #                  (shows what the change and the missing XSD 1.1 support cost)
+#   xerces-xsd11   the engine against the merged XSD 1.1 Xerces-J (xsd11-merge, built by
+#                  tools/oracle/xsd11/build-java.sh into TEMP/xsd11-java/xerces), unchanged: the
+#                  oracle for the .NET port once it has XSD 1.1 (Xsd11PortPlan)
 # Writes tests/LiquidTechnologies.XPath2.Tests/Oracle/Java-<variant>.txt (format: XPath2Oracle.java).
 #
 # Stand-ins (this folder): org.osgi.framework.Bundle and org.eclipse.core.runtime.Platform resolve
@@ -21,7 +24,7 @@
 # The engine's copy of JDK 8 java.util.regex gets two build-only replacements for JDK internals (below).
 # WORK (XERCES_PORT_WORK, else ../ClaudeWork) holds xpath20-j and xerces-j; scratch goes to TEMP.
 set -e
-VARIANT="${1:?usage: xpath2-oracle.sh xerces-2.12.3|xerces-xs11}"
+VARIANT="${1:?usage: xpath2-oracle.sh xerces-2.12.3|xerces-xs11|xerces-xsd11}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 WORK="${XERCES_PORT_WORK:-$(cd "$REPO/.." && pwd)/ClaudeWork}"
@@ -34,13 +37,15 @@ OUT="$REPO/tests/LiquidTechnologies.XPath2.Tests/Oracle"
 B="$TEMP/xpath2-oracle/$VARIANT"
 S=";"  # Windows class path separator
 case "$VARIANT" in
-  xerces-2.12.3) XERCES="$WORK/xerces-j/build/classes" ;;
+  xerces-2.12.3) XERCES="$WORK/xerces-j-2.12.3/build/classes" ;;
   xerces-xs11)   XERCES="$J/org.apache.xerces/lib/xercesImpl.jar" ;;
+  xerces-xsd11)  XERCES="$TEMP/xsd11-java/xerces"
+                 [ -d "$XERCES" ] || { echo "run tools/oracle/xsd11/build-java.sh first ($XERCES)"; exit 1; } ;;
   *) echo "unknown variant $VARIANT"; exit 1 ;;
 esac
 w() { cygpath -w "$1"; }
 LIBS="$(w "$XERCES")$S$(w "$J/org.apache.xerces/lib/xml-apis.jar")$S$(w "$J/xpath2client/lib/cupv10k-runtime.jar")$S$(w "$J/xpath2client/lib/icu4j.jar")"
-TESTLIBS="$(w "$TESTS/lib/xmlunit-1.2.jar")$S$(w "$WORK/xerces-j/tools/junit-4.10.jar")"
+TESTLIBS="$(w "$TESTS/lib/xmlunit-1.2.jar")$S$(w "$WORK/xerces-j-2.12.3/tools/junit-4.10.jar")"
 
 rm -rf "$B"; mkdir -p "$B/src" "$B/engine" "$B/standins" "$B/tests" "$B/oracle"
 # engine
