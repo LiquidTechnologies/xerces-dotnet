@@ -23335,8 +23335,8 @@ I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd003b	xsd003b.v01	valid	err
 S	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n00	invalid	errors=1 fatal=0	E 18:11 cvc-type.3.1.2: Element 'bar:a' has the simple type 'string', so it must have no element information item [children].	F -
 I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n01	invalid	errors=1 fatal=0	E 14:20 cvc-complex-type.2.4.c: The matching wildcard is strict, but no declaration can be found for element 'bar:undefined'.	F -
-I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n02	invalid	errors=1 fatal=0	E 14:15 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"foo":root}'. One of '{WC[##other:"foo"]}' is expected.	F -
-I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n03	invalid	errors=1 fatal=0	E 14:21 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"foo":undeclared}'. One of '{WC[##other:"foo"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n02	invalid	errors=1 fatal=0	E 14:15 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"foo":root}'. One of '{WC[##other:"foo",""]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n03	invalid	errors=1 fatal=0	E 14:21 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"foo":undeclared}'. One of '{WC[##other:"foo",""]}' is expected.	F -
 I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n04	invalid	errors=2 fatal=0	E 15:16 cvc-complex-type.2.3: Element 'foo:skipAny' cannot have character [children], because the type's content type is element-only.	F -
 I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n05	invalid	errors=1 fatal=0	E 14:15 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"foo":root}'. One of '{WC[""]}' is expected.	F -
 I	xsts/xmlschema2006-11-06/sunMeta/suntest.testSet	xsd004	xsd004.n06	invalid	errors=1 fatal=0	E 14:12 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"bar":a}'. One of '{WC[""]}' is expected.	F -
@@ -24729,7 +24729,7 @@ S	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00102m2	nsConstr
 I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00102m2	Positive	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00201m1	nsConstraint00201m1	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00201m1	Positive	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00201m1	Negative	invalid	errors=1 fatal=0	E 14:12 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"nsConstraint":date}'. One of '{WC[##other:"nsConstraint"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00201m1	Negative	invalid	errors=1 fatal=0	E 14:12 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"nsConstraint":date}'. One of '{WC[##other:"nsConstraint",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00202m1	nsConstraint00202m1	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00202m1	Positive	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/sunMeta/Wildcard.testSet	nsconstraint00202m1	Negative	invalid	errors=1 fatal=0	E 14:29 cvc-complex-type.3.2.2: Attribute 'test:date' is not allowed to appear in element 'test:a'.	F -
@@ -24940,7 +24940,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB116	addB116.v	valid	err
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB117	addB117	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB118	addB118	invalid	errors=2 fatal=0	E 23:48 rcase-Recurse.2: There is not a complete functional mapping between the particles.	F -
 I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB120	addB120.i	invalid	errors=1 fatal=0	E 7:84 s4s-elt-must-match.1: The content of 'sequence' must match (annotation?, (element | group | choice | sequence | any)*). A problem was found starting at: attribute.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB121	addB121	invalid	errors=1 fatal=0	E 2:39 cos-nonambig: WC[##any] and e2 (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB121	addB121	invalid	errors=1 fatal=0	E 2:39 cos-nonambig: e2 and WC[##any] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB122	addB122	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB122	addB122.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB123	addB123	valid	errors=0 fatal=0	E -	F -
@@ -25017,7 +25017,7 @@ S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB175	addB175	valid	error
 I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB175	addB175.i	invalid	errors=1 fatal=0	E 1:23 cvc-elt.1.a: Cannot find the declaration of element 'ns:foo'.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB176	addB176	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB176	addB176.v	valid	errors=0 fatal=0	E -	F -
-S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB177	addB177	invalid	errors=1 fatal=0	E 6:27 cos-nonambig: WC[##other:"ns1"] and WC[##other:"ns2"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB177	addB177	invalid	errors=1 fatal=0	E 6:27 cos-nonambig: WC[##other:"ns1",""] and WC[##other:"ns2",""] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB178	addB178	invalid	errors=1 fatal=0	E 2:33 cos-nonambig: c and c (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB180	addB180	invalid	errors=1 fatal=0	E 3:55 e-props-correct.6: Circular substitution group detected for element ':e1'.	F -
 I	xsts/xmlschema2006-11-06/msMeta/Additional_w3c.xml	addB181	addB181.i	invalid	errors=1 fatal=0	E 1:11 cvc-elt.1.a: Cannot find the declaration of element 'assembly'.	F -
@@ -30651,7 +30651,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Element_w3c.xml	elemZ033b	elemZ033b.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA001	errA001	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA001	errA001.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA002	errA002	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA002	errA002.i	invalid	errors=1 fatal=0	E 10:16 cvc-complex-type.2.4.a: Invalid content was found starting with element 'localElement'. One of '{WC[##other:"http://www.tempuri.org"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA002	errA002.i	invalid	errors=1 fatal=0	E 10:16 cvc-complex-type.2.4.a: Invalid content was found starting with element 'localElement'. One of '{WC[##other:"http://www.tempuri.org",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA003	errA003	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errA003	errA003.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Errata10_w3c.xml	errC001	errC001	valid	errors=0 fatal=0	E -	F -
@@ -30709,11 +30709,11 @@ I	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB009v	groupB009v.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB010v	groupB010v	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB010v	groupB010v.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB011	groupB011	invalid	errors=1 fatal=0	E 12:36 src-resolve: Cannot resolve the name 'complexType' to a(n) 'group' component.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB012	groupB012	invalid	errors=1 fatal=0	E 25:28 mg-props-correct.2: Circular definitions detected for group 'x:foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB013	groupB013	invalid	errors=1 fatal=0	E 25:26 mg-props-correct.2: Circular definitions detected for group ':foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB014	groupB014	invalid	errors=1 fatal=0	E 21:26 mg-props-correct.2: Circular definitions detected for group ':foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB015	groupB015	invalid	errors=1 fatal=0	E 19:26 mg-props-correct.2: Circular definitions detected for group ':bar'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB016	groupB016	invalid	errors=2 fatal=0	E 40:24 mg-props-correct.2: Circular definitions detected for group ':A'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB012	groupB012	invalid	errors=1 fatal=0	E 25:28 mg-props-correct.2: Circular definitions detected for group 'x:foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.          	F -
+S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB013	groupB013	invalid	errors=1 fatal=0	E 25:26 mg-props-correct.2: Circular definitions detected for group ':foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.          	F -
+S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB014	groupB014	invalid	errors=1 fatal=0	E 21:26 mg-props-correct.2: Circular definitions detected for group ':foo'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.          	F -
+S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB015	groupB015	invalid	errors=1 fatal=0	E 19:26 mg-props-correct.2: Circular definitions detected for group ':bar'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.          	F -
+S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB016	groupB016	invalid	errors=2 fatal=0	E 40:24 mg-props-correct.2: Circular definitions detected for group ':A'. Recursively following the {term} values of the particles leads to a particle whose {term} is the group itself.          	F -
 S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB017	groupB017	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupB018	groupB018	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Group_w3c.xml	groupC001	groupC001	invalid	errors=1 fatal=0	E 8:22 sch-props-correct.2: An XSD schema cannot contain two global components with the same name. This schema contains two occurrences of ',A'.	F -
@@ -31304,7 +31304,7 @@ I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF016	idF016.i	inv
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF017	idF017	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF017	idF017.i	invalid	errors=1 fatal=0	E 4:8 cvc-identity-constraint.4.1: Duplicate unique value [test] found for identity constraint "uuid" of element "root".	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF018	idF018	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF018	idF018.i	invalid	errors=1 fatal=0	E 4:23 cvc-id.3: A field of identity constraint 'uuid' matched element 'root', but this element does not have a simple type.	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF018	idF018.i	invalid	errors=2 fatal=0	E 4:23 cvc-id.3: A field of identity constraint 'uuid' matched element 'root', but this element does not have a simple type.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF019	idF019	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF019	idF019.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idF020	idF020	valid	errors=0 fatal=0	E -	F -
@@ -31348,7 +31348,7 @@ I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG003	idG003.i	inv
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG004	idG004	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG004	idG004.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG005	idG005	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG005	idG005.i	invalid	errors=5 fatal=0	E 4:15 cvc-id.3: A field of identity constraint 'uuid' matched element 'root', but this element does not have a simple type.	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG005	idG005.i	invalid	errors=7 fatal=0	E 4:15 cvc-id.3: A field of identity constraint 'uuid' matched element 'root', but this element does not have a simple type.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG006	idG006	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG006	idG006.i	invalid	errors=1 fatal=0	E 4:16 cvc-id.3: A field of identity constraint 'uuid' matched element 'root', but this element does not have a simple type.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idG007	idG007	valid	errors=0 fatal=0	E -	F -
@@ -32021,7 +32021,7 @@ I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL081	idL081.i	inv
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL082	idL082	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL082	idL082.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL083	idL083	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL083	idL083.i	invalid	errors=12 fatal=0	E 5:13 cvc-complex-type.2.4.d: Invalid content was found starting with element 'myNS:col'. No child element is expected at this point.	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL083	idL083.i	invalid	errors=14 fatal=0	E 5:13 cvc-complex-type.2.4.d: Invalid content was found starting with element 'myNS:col'. No child element is expected at this point.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL084	idL084	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL084	idL084.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL085	idL085	valid	errors=0 fatal=0	E -	F -
@@ -32063,12 +32063,12 @@ I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL102	idL102.v	val
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL103	idL103	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idL103	idL103.i	invalid	errors=9 fatal=0	E 3:24 cvc-datatype-valid.1.2.1: '' is not a valid value for 'boolean'.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ001	idZ001	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ001	idZ001.i	invalid	errors=6 fatal=0	E 5:13 cvc-complex-type.2.4.d: Invalid content was found starting with element 'myNS:col'. No child element is expected at this point.	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ001	idZ001.i	invalid	errors=8 fatal=0	E 5:13 cvc-complex-type.2.4.d: Invalid content was found starting with element 'myNS:col'. No child element is expected at this point.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ002	idZ002	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ002	idZ002.i	invalid	errors=1 fatal=0	E 4:10 cvc-identity-constraint.4.2.2: Duplicate key value [1] found for identity constraint "tableu" of element "root".	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ003	idZ003	invalid	errors=1 fatal=0	E 14:16 s4s-elt-must-match.1: The content of 'purchaseReport' must match (annotation?, (simpleType | complexType)?, (unique | key | keyref)*)). A problem was found starting at: complexType.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ004	idZ004	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ004	idZ004.i	invalid	errors=3 fatal=0	E 4:16 cvc-id.3: A field of identity constraint 'kruuid' matched element 'root', but this element does not have a simple type.	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ004	idZ004.i	invalid	errors=6 fatal=0	E 4:16 cvc-id.3: A field of identity constraint 'kruuid' matched element 'root', but this element does not have a simple type.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ005	idZ005	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ005	idZ005.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ006	idZ006	valid	errors=0 fatal=0	E -	F -
@@ -32084,7 +32084,7 @@ I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ011	idZ011.i	inv
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ011_a	idZ011_a	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ011_a	idZ011_a.i	invalid	errors=1 fatal=0	E 1:15 cvc-identity-constraint.4.1: Duplicate unique value [a] found for identity constraint "idName" of element "root".	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ012	idZ012	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ012	idZ012.i	invalid	errors=0 fatal=0	E -	F -
+I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ012	idZ012.i	invalid	errors=1 fatal=0	E 1:8 cvc-id.1: There is no ID/IDREF binding for IDREF 'abc'.	F -
 S	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ015	idZ015	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/IdentityConstraint_w3c.xml	idZ015	idZ015.i	invalid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/ModelGroups_w3c.xml	mgA001	mgA001	valid	errors=0 fatal=0	E -	F -
@@ -32878,13 +32878,13 @@ I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC005	particlesC005.
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC006	particlesC006	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC006	particlesC006.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC007	particlesC007	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC007	particlesC007.i	invalid	errors=1 fatal=0	E 4:11 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://xsdtesting":foo}'. One of '{WC[##other:"http://xsdtesting"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC007	particlesC007.i	invalid	errors=1 fatal=0	E 4:11 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://xsdtesting":foo}'. One of '{WC[##other:"http://xsdtesting",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC008	particlesC008	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC008	particlesC008.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC009	particlesC009	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC009	particlesC009.i	invalid	errors=1 fatal=0	E 4:7 cvc-complex-type.2.4.a: Invalid content was found starting with element 'a'. One of '{WC[##other:"http://xsdtesting"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC009	particlesC009.i	invalid	errors=1 fatal=0	E 4:7 cvc-complex-type.2.4.a: Invalid content was found starting with element 'a'. One of '{WC[##other:"http://xsdtesting",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC010	particlesC010	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC010	particlesC010.i	invalid	errors=1 fatal=0	E 4:7 cvc-complex-type.2.4.a: Invalid content was found starting with element 'a'. One of '{WC[##other:"http://xsdtesting"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC010	particlesC010.i	invalid	errors=1 fatal=0	E 4:7 cvc-complex-type.2.4.a: Invalid content was found starting with element 'a'. One of '{WC[##other:"http://xsdtesting",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC011	particlesC011	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC011	particlesC011.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesC012	particlesC012	valid	errors=0 fatal=0	E -	F -
@@ -33229,7 +33229,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFa005	particlesFa00
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb001	particlesFb001	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb001	particlesFb001.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb002	particlesFb002	invalid	errors=1 fatal=0	E 13:15 cos-all-limited.1.2: An all model group must appear in a particle with {min occurs} = {max occurs} = 1, and that particle must be part of a pair which constitutes the {content type} of a complex type definition.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb003	particlesFb003	invalid	errors=1 fatal=0	E 9:20 cos-nonambig: WC["","http://xsdtesting","foo"] and "http://xsdtesting":c1 (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb003	particlesFb003	invalid	errors=1 fatal=0	E 9:20 cos-nonambig: "http://xsdtesting":c2 and WC["","http://xsdtesting","foo"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb004	particlesFb004	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb004	particlesFb004.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesFb005	particlesFb005	invalid	errors=1 fatal=0	E 15:20 s4s-elt-invalid-content.1: The content of '#AnonType_doc' is invalid. Element 'sequence' is invalid, misplaced, or occurs too often.	F -
@@ -34167,7 +34167,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_a2	particlesZ0
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_a3	particlesZ034_a3	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_a3	particlesZ034_a3.i	invalid	errors=1 fatal=0	E 307:24 cvc-complex-type.2.4.a: Invalid content was found starting with element 'blah'. One of '{a}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_b	particlesZ034_b	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_b	particlesZ034_b.i	invalid	errors=1 fatal=0	E 307:24 cvc-complex-type.2.4.a: Invalid content was found starting with element 'blah'. One of '{a, WC[##other:""]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ034_b	particlesZ034_b.i	invalid	errors=1 fatal=0	E 307:24 cvc-complex-type.2.4.a: Invalid content was found starting with element 'blah'. One of '{a, WC[##other:"",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ035_a	particlesZ035_a	valid	errors=1 fatal=0	E 13:58 s4s-att-invalid-value: Invalid attribute value for 'maxOccurs' in element 'choice'. Recorded reason: cvc-datatype-valid.1.2.1: '100000000000' is not a valid value for 'nonNegativeInteger'.	F -
 I	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ035_a	particlesZ035_a.i	invalid	crash
 S	xsts/xmlschema2006-11-06/msMeta/Particles_w3c.xml	particlesZ036_a	particlesZ036_a	valid	errors=0 fatal=0	E -	F -
@@ -39071,7 +39071,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG001	wildG001.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG002	wildG002	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG002	wildG002.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG003	wildG003	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG003	wildG003.i	invalid	errors=1 fatal=0	E 3:5 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://www.w3.org/1999/xhtml":b}'. One of '{WC[##other:"http://www.w3.org/1999/xhtml"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG003	wildG003.i	invalid	errors=1 fatal=0	E 3:5 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://www.w3.org/1999/xhtml":b}'. One of '{WC[##other:"http://www.w3.org/1999/xhtml",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG004	wildG004	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG004	wildG004.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG005	wildG005	valid	errors=0 fatal=0	E -	F -
@@ -39099,7 +39099,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG015	wildG015.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG016	wildG016	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG016	wildG016.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG017	wildG017	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG017	wildG017.i	invalid	errors=1 fatal=0	E 3:7 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://foobar":bar}'. One of '{WC[##other:"http://foobar"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG017	wildG017.i	invalid	errors=1 fatal=0	E 3:7 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://foobar":bar}'. One of '{WC[##other:"http://foobar",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG018	wildG018	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG018	wildG018.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG019	wildG019	valid	errors=0 fatal=0	E -	F -
@@ -39115,7 +39115,7 @@ I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG023	wildG023.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG024	wildG024	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG024	wildG024.i	invalid	errors=1 fatal=0	E 3:11 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://bar":bar}'. One of '{WC["http://foobar"]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG025	wildG025	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG025	wildG025.i	invalid	errors=1 fatal=0	E 3:7 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://foobar":bar}'. One of '{WC[##other:"http://foobar"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG025	wildG025.i	invalid	errors=1 fatal=0	E 3:7 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"http://foobar":bar}'. One of '{WC[##other:"http://foobar",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG026	wildG026	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG026	wildG026.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildG027	wildG027	valid	errors=0 fatal=0	E -	F -
@@ -39184,14 +39184,14 @@ I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI006	wildI006.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI007	wildI007	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI007	wildI007.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI008	wildI008	valid	errors=0 fatal=0	E -	F -
-S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI009	wildI009	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting"] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI009	wildI009	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting",""] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI010	wildI010	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC["A"] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI011	wildI011	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI011	wildI011.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI012	wildI012	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI012	wildI012.v	valid	errors=0 fatal=0	E -	F -
-S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI013	wildI013	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting"] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
-S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI014	wildI014	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting"] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI013	wildI013	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting",""] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
+S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildI014	wildI014	invalid	errors=1 fatal=0	E 6:20 cos-nonambig: WC[##other:"http://xsdtesting",""] and WC["A"] (or elements from their substitution group) violate "Unique Particle Attribution". During validation against this schema, ambiguity would be created for those two particles.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildJ001	wildJ001	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildJ002	wildJ002	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildJ003	wildJ003	invalid	errors=1 fatal=0	E 7:33 s4s-att-invalid-value: Invalid attribute value for 'id' in element 'anyAttribute'. Recorded reason: cvc-datatype-valid.1.2.1: '25' is not a valid value for 'NCName'.	F -
@@ -39375,9 +39375,9 @@ I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ003	wildZ003.v	valid	er
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ004	wildZ004	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ004	wildZ004.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ005	wildZ005	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ005	wildZ005.i	invalid	errors=1 fatal=0	E 2:15 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:target":bar}'. One of '{WC[##other:"urn:target"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ005	wildZ005.i	invalid	errors=1 fatal=0	E 2:15 cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:target":bar}'. One of '{WC[##other:"urn:target",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ006	wildZ006	valid	errors=0 fatal=0	E -	F -
-I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ006	wildZ006.i	invalid	errors=1 fatal=0	E 2:8 cvc-complex-type.2.4.a: Invalid content was found starting with element 'bar'. One of '{WC[##other:"urn:target"]}' is expected.	F -
+I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ006	wildZ006.i	invalid	errors=1 fatal=0	E 2:8 cvc-complex-type.2.4.a: Invalid content was found starting with element 'bar'. One of '{WC[##other:"urn:target",""]}' is expected.	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ007	wildZ007	valid	errors=0 fatal=0	E -	F -
 I	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ007	wildZ007.v	valid	errors=0 fatal=0	E -	F -
 S	xsts/xmlschema2006-11-06/msMeta/Wildcards_w3c.xml	wildZ008	wildZ008	invalid	errors=2 fatal=0	E 8:27 rcase-NSSubset.3: Wildcard's process contents, 'skip', is weaker than that in the base, 'strict'.	F -

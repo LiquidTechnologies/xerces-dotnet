@@ -94,6 +94,6 @@ warning: Parser does not recognize feature (http://apache.org/xml/features/xincl
 warning: Parser does not recognize feature (http://apache.org/xml/features/xinclude/fixup-language)
 [Error] input.dtd:6:37: The ID attribute "id2" must have a declared default of "#IMPLIED" or "#REQUIRED".
 [Error] input.dtd:6:37: Element type "person" already has attribute "id" of type ID, a second attribute "id2" of type ID is not permitted.
+[Error] input.xml:23:13: An element with the identifier "three.worker" must appear in the document.
 [Error] input.xml:23:13: An element with the identifier "four.worker" must appear in the document.
 [Error] input.xml:23:13: An element with the identifier "five.worker" must appear in the document.
-[Error] input.xml:23:13: An element with the identifier "three.worker" must appear in the document.

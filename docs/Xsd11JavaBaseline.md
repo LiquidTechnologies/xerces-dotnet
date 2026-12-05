@@ -178,6 +178,30 @@ Compared with `Java-xerces-2.12.3.txt`, one test changes: `TestBugs.testBugFnSum
 was an ERROR (no 1.1 SchemaFactory) and now passes. This is the oracle for the XPath2 tests once the
 .NET port has XSD 1.1 (Phase 3).
 
+## The .NET port against these oracles (Phase 3)
+
+In Phase 3 the regenerated oracles went into `tests/LiquidTechnologies.Xerces.Tests/Oracle`:
+- `messages.txt`;
+- the three `tests_dom_ids_input.xml.txt` sample files;
+- `Conformance/xsts.txt`.
+
+`XPath2OracleTest` now reads `Java-xerces-xsd11.txt`. `Resources/…XMLSchemaMessages.properties`
+was copied from the merged tree; it is the only `.properties` file the merge changed. The .NET
+port, regenerated from the merged tree (Phase 2), was run on 2026-12-05:
+
+| Tests | net8.0 | net48 |
+|---|---|---|
+| `LiquidTechnologies.Xerces.Tests`: XercesOracleTest, sample oracles, converted and hand-ported tests | 1,786 pass, 1 skipped (as before) | the same |
+| `LiquidTechnologies.XPath2.Tests` (8,345 oracle tests + the rest) | 9,371 pass | 9,371 pass |
+| Conformance (`[Explicit]`, xmlconf and XSTS against `xmlconf.txt`/`xsts.txt`) | no differences | no differences |
+
+Every test gives the same result as Java, so nothing goes to Phase 6 from here. This covers:
+- the XSTS changes from the 1.1 branch: identity constraints, wildcard and UPA messages;
+- the `cos-st-restricts.1.1` fix;
+- the insertion-ordered IDREF errors;
+- `testBugFnSumOnDurationTypes`, which needs XSD 1.1 and now passes in both Java and .NET
+  (`KnownDifferences` is empty).
+
 ## Where things are
 
 | What | Where |

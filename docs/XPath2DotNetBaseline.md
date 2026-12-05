@@ -2,8 +2,20 @@
 
 The xercesj/xpath20 tests converted to C# (`tests/LiquidTechnologies.XPath2.Tests/Processor`, by
 `tools/port/xpath2/tests.sh`) run under `XPath2OracleTest`, which compares each test's outcome with
-the Java oracle ([XPath2JavaBaseline.md](XPath2JavaBaseline.md), `Oracle/Java-xerces-2.12.3.txt`).
-A test passes when .NET gives the same result as Java, including the 143 tests that fail or error in Java.
+the Java oracle ([XPath2JavaBaseline.md](XPath2JavaBaseline.md)). A test passes when .NET gives
+the same result as Java, including the tests that fail in Java.
+
+**Since the XSD 1.1 port (Xsd11PortPlan Phase 3)** the oracle is `Oracle/Java-xerces-xsd11.txt`.
+That is the engine on the merged XSD 1.1 Xerces-J ([Xsd11JavaBaseline.md](Xsd11JavaBaseline.md)):
+8,214 pass and 142 fail in Java.
+
+On 2026-12-05 all 8,345 tests gave the same result as Java, on both net8.0 and net48, so
+`KnownDifferences` is empty. The one difference described below is gone:
+`TestBugs.testBugFnSumOnDurationTypes` builds an XSD 1.1 schema, which works now in both Java and
+.NET, so the test passes in both.
+
+The rest of this page records the Phase F/G run against `Oracle/Java-xerces-2.12.3.txt` (Xerces
+2.12.3, without XSD 1.1).
 
 Run 2026-12-05, branch `xpath20-port`, environment as the oracle's (en-US, UTC; `JavaEnvironment`).
 The .NET outcomes in the oracle's format are written to `XPath2-<tfm>.txt` in the test work folder.
@@ -27,8 +39,9 @@ The .NET outcomes in the oracle's format are written to `XPath2-<tfm>.txt` in th
 |---|---|---|---|
 | `TestBugs.testBugFnSumOnDurationTypes` | ERROR `java.lang.IllegalArgumentException: No SchemaFactory that implements the schema language specified by: http://www.w3.org/2001/XMLSchema/v1.1 could be loaded` | ERROR `java.lang.IllegalArgumentException: http://www.w3.org/2001/XMLSchema/v1.1` | Both fail the same way (no XSD 1.1 schema factory). The oracle's JVM loads the JDK's own `javax.xml.validation` ahead of xml-apis, and the JDK words the message differently; `LiquidTechnologies.Apis` is ported from Xerces' xml-apis source, which throws `new IllegalArgumentException(schemaLanguage)`. |
 
-It stays in `XPath2OracleTest.KnownDifferences`: reported as ignored while it differs, and as a
-failure if it ever matches Java, so the list cannot go stale.
+It was in `XPath2OracleTest.KnownDifferences` until the XSD 1.1 port made it pass in both. A test in
+that list is reported as ignored while it differs, and as a failure once it matches Java, so the
+list cannot go stale.
 
 ## Differences fixed in Phase G
 
