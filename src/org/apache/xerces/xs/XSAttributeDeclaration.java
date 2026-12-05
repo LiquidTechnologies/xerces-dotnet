@@ -50,6 +50,17 @@ public interface XSAttributeDeclaration extends XSObject {
     public XSComplexTypeDefinition getEnclosingCTDefinition();
 
     /**
+     * XML Schema 1.1
+     * 
+     * The complex type definition or attribute group definition for
+     * locally scoped declarations (see  <code>scope</code>), otherwise
+     * <code>null</code> if no such definition exists. 
+     *
+     * @return the enclosing complex type or attribute group definition, or null
+     */
+    public XSObject getParent();
+
+    /**
      * Value constraint: one of <code>VC_NONE, VC_DEFAULT, VC_FIXED</code>.
      *
      * @return one of <code>VC_NONE, VC_DEFAULT, VC_FIXED</code>
@@ -145,5 +156,10 @@ public interface XSAttributeDeclaration extends XSObject {
      *
      * @return a sequence of annotations or an empty <code>XSObjectList</code>
      */
-    public XSObjectList getAnnotations();    
+    public XSObjectList getAnnotations();
+    
+    /**
+     * Inheritable flag for the attribute. 
+     */
+    public boolean getInheritable(); 
 }
