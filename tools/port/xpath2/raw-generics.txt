@@ -1,0 +1,11 @@
+# Java source hints applied by j2cs.py parse_file before conversion (see xerces/raw-generics.txt).
+# Each line: path relative to the Java source root ||| exact old text ||| new text   (all occurrences)
+
+# xpath20 tests: ResultSequence.iterator() returns a raw Iterator (Compat ListIterator in C#), which the
+# harness assigns to Iterator<AnyType>/Iterator<NodeType>; keep it raw and cast the items.
+org/eclipse/wst/xml/xpath2/processor/test/AbstractPsychoPathTest.java ||| Iterator<AnyType> iterator = rs.iterator(); ||| Iterator iterator = rs.iterator();
+org/eclipse/wst/xml/xpath2/processor/test/AbstractPsychoPathTest.java ||| AnyType anyType = iterator.next(); ||| AnyType anyType = (AnyType) iterator.next();
+org/eclipse/wst/xml/xpath2/processor/test/AbstractPsychoPathTest.java ||| Iterator<NodeType> iterator = rs.iterator(); ||| Iterator iterator = rs.iterator();
+org/eclipse/wst/xml/xpath2/processor/test/AbstractPsychoPathTest.java ||| AnyType aat = iterator.next(); ||| AnyType aat = (AnyType) iterator.next();
+# a raw new HashMap() for a HashMap<String, List<Document>>
+org/eclipse/wst/xml/xpath2/processor/testsuite/functions/SeqCollectionFuncTest.java ||| HashMap<String, List<Document>> map = new HashMap(); ||| HashMap<String, List<Document>> map = new HashMap<String, List<Document>>();

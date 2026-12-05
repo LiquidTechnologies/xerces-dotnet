@@ -1,3 +1,29 @@
+/*******************************************************************************
+ * Copyright (c) 2005, 2011 Andrea Bittau, University College London, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Andrea Bittau - initial API and implementation from the PsychoPath XPath 2.0
+ *     Mukul Gandhi - bug 274805 - improvements to xs:integer data type 
+ *     Jesper Steen Moeller - bug 285145 - check arguments to op:to
+ *     Jesper Steen Moeller - bug 262765 - fixed node state iteration
+ *     Jesper Steen Moller  - bug 275610 - Avoid big time and memory overhead for externals
+ *     Jesper Steen Moller  - bug 280555 - Add pluggable collation support
+ *     Jesper Steen Moller  - bug 281938 - undefined context should raise error
+ *     Jesper Steen Moller  - bug 262765 - use correct 'effective boolean value'
+ *     Jesper Steen Moller  - bug 312191 - instance of test fails with partial matches
+ *     Mukul Gandhi         - bug 280798 - PsychoPath XPath 2.0 support for JDK 1.4
+ *     Mukul Gandhi         - bug 325262 - providing ability to store an XPath2 sequence into an user-defined variable
+ *     Jesper Steen Moller  - bug 316988 - Removed O(n^2) performance for large results
+ *     Mukul Gandhi         - bug 343224 - allow user defined simpleType definitions to be available in in-scope schema types
+ *     Mukul Gandhi         - bug 353373 - "preceding" & "following" axes behavior is erroneous
+ *     Mukul Gandhi         - bug 362026 - "instance of" must not atomize the LHS before the comparison check
+ *     Mukul Gandhi         - bug 362446 - providing API to have non document node as root node of an XDM tree
+ *     Mukul Gandhi			- bug 393904 - improvements to computing typed value of element nodes
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/DefaultEvaluator.java, xercesj/xpath20 commit be006f92).
 

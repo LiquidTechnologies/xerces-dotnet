@@ -58,6 +58,8 @@ So removing the `TypeValidatorHelper` call changes no result; the one difference
 builds an XSD 1.1 schema (`XMLSchema11Factory`), which 2.12.3 does not have. It becomes a
 passing target when XSD 1.1 is ported.
 
+The .NET results against this baseline are in [XPath2DotNetBaseline.md](XPath2DotNetBaseline.md).
+
 ## Function oracle (Phase E)
 
 Before the XQTS harness is ported, the function library is compared with Java expression by

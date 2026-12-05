@@ -1011,7 +1011,9 @@ def fix_misc5b(text, err):
         if m:
             target = m.group('t')  # fully qualified names are valid C#
             return text[:ls + col] + '(%s) ' % target + text[ls + col:], 'cast to generic collection'
-        if "Argument 1: cannot convert from 'string' to 'byte[]'" in msg:
+        # netstandard2.0/net48 name the byte[] overload; net8.0 (multi-targeted tests) may report the int one first
+        if ("Argument 1: cannot convert from 'string' to 'byte[]'" in msg
+                or "Argument 1: cannot convert from 'string' to 'int'" in msg):
             i = line.rfind('new BigInteger(', 0, col + 1)
             if i >= 0:
                 return text[:ls + i] + 'JavaBigInteger.Parse(' + text[ls + i + len('new BigInteger('):], 'new BigInteger(String)'

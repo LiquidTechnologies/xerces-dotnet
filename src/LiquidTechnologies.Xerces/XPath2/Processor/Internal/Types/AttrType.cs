@@ -1,3 +1,24 @@
+/*******************************************************************************
+ * Copyright (c) 2005, 2010 Andrea Bittau, University College London, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Andrea Bittau - initial API and implementation from the PsychoPath XPath 2.0
+ *     Mukul Gandhi  - bug 276134 - improvements to schema aware primitive type support
+ *                                 for attribute/element nodes 
+ *     Jesper Moller - bug 281159 - we were missing out on qualified attributes
+ *     David Carver  - bug 281186 - implementation of fn:id and fn:idref
+ *     Jesper Moller- bug 275610 - Avoid big time and memory overhead for externals
+ *     David Carver (STAR) - bug 289304 - fixe schema awarness of types on attributes
+ *     Mukul Gandhi - bug 280798 - PsychoPath XPath 2.0 support for JDK 1.4
+ *     Mukul Gandhi - bug 323900 - improving computing the typed value of element &
+ *                                  attribute nodes, where the schema type of nodes
+ *                                  are simple, with varieties 'list' and 'union'.
+ *	   Mukul Gandhi	- bug 393904 - improvements to computing typed value of element nodes                                    
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/AttrType.java, xercesj/xpath20 commit be006f92).
 

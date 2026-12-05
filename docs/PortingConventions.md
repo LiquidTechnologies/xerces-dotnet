@@ -23,6 +23,9 @@ acceptance target is [JavaBaseline.md](JavaBaseline.md).
 | test package `org.apache.xerces.util` | `LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Util` | prefix `LiquidTechnologies.Xerces.Tests` |
 | `org.eclipse.wst.xml.xpath2.processor.internal.function` | `LiquidTechnologies.XPath2.Processor.Internal.Functions` | `org.eclipse.wst.xml.xpath2` → `LiquidTechnologies.XPath2`; the segment `function` → `Functions` (it clashes with the class `Function` there) |
 | `java_cup.runtime` | `LiquidTechnologies.JavaCup.Runtime` | the CUP parser runtime the XPath 2.0 parser uses |
+| xpath20 test package `org.eclipse.wst.xml.xpath2.processor.test` | `LiquidTechnologies.XPath2.Tests.Processor` | the segment `test` is dropped (`...Processor.Test` would clash with NUnit's `[Test]`) |
+| xpath20 test package `...processor.testsuite.schema` | `LiquidTechnologies.XPath2.Tests.Processor.Testsuite.Schemas` | `...processor.testsuite` → `...Tests.Processor.Testsuite`; the segment `schema` → `Schemas` (a namespace `Schema` hides `javax.xml.validation.Schema` inside it, where a `using` alias cannot reach) |
+| `junit.framework`, `org.custommonkey.xmlunit`, `org.osgi.framework` + `org.eclipse.core.runtime` | `LiquidTechnologies.XPath2.Tests.JUnit`, `.XmlUnit`, `.Osgi` | hand-written stand-ins in the XPath2 test project (§8 Phase F) |
 
 - PascalCase upper-cases **only the first letter** of each segment: `w3c` → `W3c`, `xpath` →
   `Xpath`, `dv` → `Dv`. Segments are never split into words.
@@ -60,6 +63,8 @@ requires:
 // Ported to C# by Liquid Technologies from Apache Xerces-J
 // (org/apache/xerces/dom/NodeImpl.java, commit d1046958).
 ```
+
+The XPath 2.0 engine and its tests keep their EPL header (`/*******…` banner) the same way.
 
 ### 1.4 Excluded code
 Do not port: `org.apache.html.dom`, `org.apache.wml.*`, `org.apache.xerces.dom3.as` (and
@@ -551,6 +556,15 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   finish by hand. A package with its own `TestCase` base (`schema.annotations`) keeps it as the
   base class; the draft tool only drops JUnit's. A test method that needs code out of scope (the
   HTML DOM) is replaced by a `// PORT:` comment saying so.
+- **The xpath20 tests are different: they are converted, not drafted, and are regenerated**
+  (`tools/port/xpath2/tests.sh`; 234 files, 317,000 lines of mostly generated XQTS tests). They keep
+  JUnit 3's shape: the classes extend `AbstractPsychoPathTest` → stand-in `XmlUnit.XMLTestCase` →
+  stand-in `JUnit.TestCase` (hand-written, PORT-HANDWRITTEN; JUnit 4.10 / XMLUnit 1.2 messages), and
+  have no NUnit attributes. `XPath2OracleTest` runs every test as JUnit's `runBare` does
+  (`SetUp`, the test, `TearDown`) and compares its outcome (`PASS`, `FAIL <actual>`,
+  `ERROR <class>: <message>`) with the Java oracle line, so a test that fails in Java must fail the
+  same way in .NET. OSGi `Platform.getBundle`/`Bundle.getEntry` are stand-ins over the copied
+  `XQTS`/`ProcessorTests` folders; the harness's Java I/O is in `tools/port/xpath2/tests/xT_harness.py`.
 - Classpath resources (`getClass().getResource(...)`) are the files under the test output's
   `tests/…` folder (the Java test classpath root is `tests`): build the path from
   `TestContext.CurrentContext.TestDirectory` and pass `new Uri(path).AbsoluteUri` where Java passes
@@ -590,6 +604,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   Phase E: `assert` → Compat `JavaAssert.Assert` (conditional, off as in Java) instead of
   `Debug.Assert`; `x.concat(y)` → `string.Concat(x, y)` only when the Java file does not declare
   `x` with a type other than `String` (the parsed file keeps its masked source for this lookup).
+  Phase F: a `/*****` banner before `package` is the licence header, not a Javadoc (the engine's EPL
+  headers had been dropped; every engine file now keeps its header, §1.3); `BigInteger.` split from
+  `valueOf(` across lines; `new String()` → `""`; a `.OpenStream(` call brings in the Compat `using`;
+  the xpath20 test packages and the JUnit/XMLUnit/OSGi stand-ins map as in §1.1;
+  `xpath2/raw-generics.txt` holds the tests' raw-collection hints.
 - **`fix_compile.py` rules added for the XPath2 engine:** `IDictionary.ContainsKey` → `Contains`;
   `ToIterator()` on a type that declares a Java `iterator()` → `Iterator()`; `double?`/`float?`
   `IntValue`/`LongValue` → `.Value.ToJavaInt()`/`.ToJavaLong()`; `new double?(string)` →

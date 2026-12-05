@@ -1,3 +1,17 @@
+/*******************************************************************************
+ * Copyright (c) 2005, 2010 Andrea Bittau, University College London, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Andrea Bittau - initial API and implementation from the PsychoPath XPath 2.0
+ *     David Carver - STAR - bug 262765 - renamed to correct function name. 
+ *     Jesper Steen Moeller - bug 285145 - implement full arity checking
+ *     Jesper Steen Moeller - bug 285319 - fix UTF-8 escaping, and fix arity bug
+ *     Mukul Gandhi - bug 280798 - PsychoPath XPath 2.0 support for JDK 1.4
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/internal/function/FnEscapeHTMLUri.java, xercesj/xpath20 commit be006f92).
 

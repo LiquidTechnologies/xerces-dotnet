@@ -1,3 +1,15 @@
+/*******************************************************************************
+ * Copyright (c) 2009, 2010 Standard for Technology in Automotive Retail, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ * 	   David Carver (STAR) - bug 281168 - initial API and implementation
+ *     David Carver  - bug 281186 - implementation of fn:id and fn:idref
+ *     Mukul Gandhi - bug 280798 - PsychoPath XPath 2.0 support for JDK 1.4
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/internal/function/FnID.java, xercesj/xpath20 commit be006f92).
 

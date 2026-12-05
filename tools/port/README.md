@@ -54,6 +54,7 @@ From Git Bash (Python 3 and the .NET SDK on the path), in the repository root:
 bash tools/port/xerces/pipeline.sh          # the library (all phases; or name some: 5 6)
 bash tools/port/xerces/samples.sh           # the samples, after the library
 bash tools/port/xpath2/pipeline.sh          # the CUP runtime and the XPath 2.0 engine, after the library
+bash tools/port/xpath2/tests.sh             # the engine's converted tests, after the engine
 git status                                  # nothing under src/ or samples/ should change
 ```
 
@@ -61,6 +62,9 @@ git status                                  # nothing under src/ or samples/ sho
 code can refer to Xerces types; `check_index.py` fails the run if that would change a Xerces naming
 decision), `lists/cup.txt` and `lists/phase<P>.txt` (the engine files each phase converts), the hand
 fixes `cup/x_cup_*.py` and `phase<P>/x<P>_*.py`, and `UnicodeBlocksGen.java` (writes the Unicode
-block table of the hand-written regex from the JDK).
+block table of the hand-written regex from the JDK). `tests.sh` converts the engine's tests
+(`tests-scope.txt`, `lists/tests.txt`) into `tests/LiquidTechnologies.XPath2.Tests/Processor` with the
+hand fixes `tests/xT_*.py`; the index used for them includes the tests, and `check_index.py` checks
+that this changes no engine or Xerces naming decision.
 
 Files containing `PORT-HANDWRITTEN` are never deleted or overwritten by the pipeline.

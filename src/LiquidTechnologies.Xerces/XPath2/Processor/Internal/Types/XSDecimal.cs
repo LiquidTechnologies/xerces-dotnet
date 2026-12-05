@@ -1,3 +1,22 @@
+/*******************************************************************************
+ * Copyright (c) 2005, 2010 Andrea Bittau, University College London, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Andrea Bittau - initial API and implementation from the PsychoPath XPath 2.0
+ *     Mukul Gandhi - bug 274805 - improvements to xs:integer data type
+ *     David Carver (STAR) - bug 277774 - XSDecimal returning wrong values.
+ *     David Carver (STAR) - bug 262765 - various numeric formatting fixes and calculations
+ *     David Carver (STAR) - bug 282223 - Can't Cast Exponential values to Decimal values.
+ *     David Carver (STAR) - bug 262765 - fixed edge case where rounding was occuring when it shouldn't. 
+ *     Jesper Steen Moller - bug 262765 - fix type tests
+ *     David Carver (STAR) - bug 262765 - fixed abs value tests.
+ *     Jesper Steen Moller - bug 281028 - fixed division of zero (no, not by)
+ *     Mukul Gandhi - bug 280798 - PsychoPath XPath 2.0 support for JDK 1.4
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/XSDecimal.java, xercesj/xpath20 commit be006f92).
 

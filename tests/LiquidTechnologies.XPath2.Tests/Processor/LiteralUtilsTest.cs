@@ -10,6 +10,7 @@
  *******************************************************************************/
 // Ported to C# by Liquid Technologies from xercesj/xpath20
 // (org/eclipse/wst/xml/xpath2/processor/test/LiteralUtilsTest.java).
+// PORT-HANDWRITTEN: ported by hand as NUnit tests (Phase D), not by tools/port/xpath2/tests.sh.
 
 using NUnit.Framework;
 using NUnit.Framework.Legacy;

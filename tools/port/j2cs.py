@@ -223,7 +223,8 @@ STATIC_MAP = [
     (r'\bMath\.round\s*\(', 'JavaMath.Round('),
     (r'\bBigInteger\.ZERO\b', 'BigInteger.Zero'),
     (r'\bBigInteger\.ONE\b', 'BigInteger.One'),
-    (r'\bBigInteger\.valueOf\s*\(', 'new BigInteger('),
+    (r'\bBigInteger\.\s*valueOf\s*\(', 'new BigInteger('),  # also split across lines (xpath20 TestBugs)
+    (r'\bnew\s+String\s*\(\s*\)', '""'),  # Java new String(): the empty string (xpath20 tests)
     (r'\bLocale\.getDefault\s*\(\s*\)', 'CultureInfo.CurrentCulture'),
     (r'\bLocale\.ENGLISH\b', 'CultureInfo.GetCultureInfo("en")'),
     (r'\bLocale\.US\b', 'CultureInfo.GetCultureInfo("en-US")'),
@@ -308,10 +309,34 @@ XPATH2_PREFIX = 'org.eclipse.wst.xml.xpath2'
 # Package segments whose plain Pascal form would clash with a type: the engine's
 # processor.internal.function.Function (a namespace and a type named Function cannot be told apart).
 XPATH2_SEGMENTS = {'function': 'Functions'}
+# The engine's test plug-in (org.eclipse.wst.xml.xpath2.processor.tests) has its own packages, which
+# the engine does not use: processor.test -> LiquidTechnologies.XPath2.Tests.Processor (a namespace
+# ending in .Test would clash with NUnit's [Test]) and processor.testsuite.<x> ->
+# LiquidTechnologies.XPath2.Tests.Processor.Testsuite.<X>. Mapped the same way wherever they are named,
+# so the converted tests find each other.
+XPATH2_TEST_PACKAGES = (XPATH2_PREFIX + '.processor.test', XPATH2_PREFIX + '.processor.testsuite')
+# processor.testsuite.schema: a namespace ending in .Schema hides javax.xml.validation.Schema, which
+# its tests use
+XPATH2_TEST_SEGMENTS = {'schema': 'Schemas'}
+# Libraries the xpath20 tests use, replaced by hand-written stand-ins in the test project: JUnit 3
+# (junit.framework.TestCase), XMLUnit 1.2 (XMLTestCase) and the Eclipse/OSGi bundle lookup.
+TEST_SHIM_PACKAGES = {
+    'junit.framework': 'LiquidTechnologies.XPath2.Tests.JUnit',
+    'org.custommonkey.xmlunit': 'LiquidTechnologies.XPath2.Tests.XmlUnit',
+    'org.osgi.framework': 'LiquidTechnologies.XPath2.Tests.Osgi',
+    'org.eclipse.core.runtime': 'LiquidTechnologies.XPath2.Tests.Osgi',
+}
 
 
 def map_package(pkg, tests=False):
     segs = pkg.split('.')
+    if pkg in TEST_SHIM_PACKAGES:
+        return TEST_SHIM_PACKAGES[pkg]
+    if any(pkg == p or pkg.startswith(p + '.') for p in XPATH2_TEST_PACKAGES):
+        rest = segs[len(XPATH2_PREFIX.split('.')) + 1:]
+        if rest[0] == 'test':
+            rest = rest[1:]
+        return '.'.join(['LiquidTechnologies.XPath2.Tests.Processor'] + [XPATH2_TEST_SEGMENTS.get(s, pascal(s)) for s in rest])
     if pkg == XPATH2_PREFIX or pkg.startswith(XPATH2_PREFIX + '.'):
         rest = segs[len(XPATH2_PREFIX.split('.')):]
         return '.'.join(['LiquidTechnologies.XPath2' + ('.Tests' if tests else '')]
@@ -1485,9 +1510,11 @@ def parse_file(path):
     pkg_pos = mask.find('package') if pm else -1
     if pkg_pos > 0:
         pre = src[:pkg_pos]
-        jd = pre.find('/**')
-        if jd >= 0:
-            pre = pre[:jd]
+        # a Javadoc before the package statement is dropped; a "/*****" banner (the EPL headers of
+        # xpath20) is the licence header, not a Javadoc
+        jd = re.search(r'/\*\*(?!\*)', pre)
+        if jd:
+            pre = pre[:jd.start()]
         header_comment = pre.strip()
     imports = re.findall(r'^\s*import\s+(static\s+)?([\w.]+(?:\.\*)?)\s*;', mask, re.M)
     types = []
@@ -1947,7 +1974,7 @@ class Emitter:
             (r'\b(StringBuilder|Encoding)\b', 'System.Text'),
             (r'\bCultureInfo\b', 'System.Globalization'),
             (r'\bBigInteger\b', 'System.Numerics'),
-            (r'\b(Java\w+|CharConversionException|StringTokenizer|URLConnection|HttpURLConnection|BigDecimal|Iterator|ListIterator|Comparator|MapEntry|AbstractList|AbstractSet|AbstractMap|Enumeration|ResourceBundle|PropertyResourceBundle|MissingResourceException|MessageFormat|SoftReference|ReferenceQueue|Reference|CharacterIterator|StringCharacterIterator|Collator|MalformedURLException)\b|\.(SetCharAt|DeleteCharAt|SubList|GetBytes|CodePoints|CompareToOrdinal|CodePointAt|Clone|Signum|IntValue|LongValue|Negate|Mod|Remainder|JavaTrim|Intern|EqualsIgnoreCase|PrintStackTrace|GetChars|ToEnumeration|ToIterator|OpenConnection|GetProtocol|GetPath|JavaHashCode|JavaIndexOf|JavaLastIndexOf|JavaSubstring|Skip|Available|Mark|Reset|MarkSupported|Ready|ReplaceAll|ReplaceFirst|IsInstance)\(', 'LiquidTechnologies.Xerces.Compat'),
+            (r'\b(Java\w+|CharConversionException|StringTokenizer|URLConnection|HttpURLConnection|BigDecimal|Iterator|ListIterator|Comparator|MapEntry|AbstractList|AbstractSet|AbstractMap|Enumeration|ResourceBundle|PropertyResourceBundle|MissingResourceException|MessageFormat|SoftReference|ReferenceQueue|Reference|CharacterIterator|StringCharacterIterator|Collator|MalformedURLException)\b|\.(SetCharAt|DeleteCharAt|SubList|GetBytes|CodePoints|CompareToOrdinal|CodePointAt|Clone|Signum|IntValue|LongValue|Negate|Mod|Remainder|JavaTrim|Intern|EqualsIgnoreCase|PrintStackTrace|GetChars|ToEnumeration|ToIterator|OpenConnection|GetProtocol|GetPath|JavaHashCode|JavaIndexOf|JavaLastIndexOf|JavaSubstring|Skip|Available|Mark|Reset|MarkSupported|Ready|ReplaceAll|ReplaceFirst|IsInstance|OpenStream)\(', 'LiquidTechnologies.Xerces.Compat'),
             (r'\[MethodImpl', 'System.Runtime.CompilerServices'),
             (r'\bDebug\.Assert\(', 'System.Diagnostics'),
         ]

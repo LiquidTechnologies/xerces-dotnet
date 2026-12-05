@@ -8,6 +8,10 @@
     <RootNamespace>LiquidTechnologies.XPath2.Tests</RootNamespace>
     <!-- ported tests keep the JUnit-shaped ClassicAssert model (PortingConventions §6) -->
     <NoWarn>$(NoWarn);NUnit2005;NUnit2003;NUnit2004;NUnit2002;NUnit2006;NUnit2015;NUnit2007;NUnit2031</NoWarn>
+    <!-- CA1307 on net8.0 only flags string.Contains(string)/Replace(string, string) in the converted
+         tests: already ordinal, and net48 has no StringComparison overload to use instead. The net48
+         build still reports every culture-sensitive call (IndexOf, StartsWith, ...). -->
+    <NoWarn Condition="'$(TargetFramework)' == 'net8.0'">$(NoWarn);CA1307</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />

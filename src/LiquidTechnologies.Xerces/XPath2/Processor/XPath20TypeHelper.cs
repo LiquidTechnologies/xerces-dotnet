@@ -1,3 +1,16 @@
+/*******************************************************************************
+ * Copyright (c) 2010 Mukul Gandhi, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Mukul Gandhi - initial API and implementation
+ *     Mukul Gandhi - bug 323900 - improving computing the typed value of element and attribute nodes, where the 
+ *                                 schema type of nodes are simple, with varieties 'list' and 'union'.
+ *     Mukul Gandhi - bug 343224 - allow user defined simpleType definitions to be available in in-scope schema types 
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/XPath20TypeHelper.java, xercesj/xpath20 commit be006f92).
 

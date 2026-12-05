@@ -64,6 +64,12 @@ namespace LiquidTechnologies.Xerces.Compat
         {
             return url.AbsolutePath;
         }
+
+        /// <summary>Java <c>URL.getFile()</c>: the path and the query, still escaped.</summary>
+        public static string GetFile(this Uri url)
+        {
+            return url.PathAndQuery;
+        }
     }
 
     /// <summary>

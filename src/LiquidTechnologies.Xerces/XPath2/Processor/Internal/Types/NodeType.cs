@@ -1,3 +1,25 @@
+/*******************************************************************************
+ * Copyright (c) 2005, 2011 Andrea Bittau, University College London, and others
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ *
+ * Contributors:
+ *     Andrea Bittau - initial API and implementation from the PsychoPath XPath 2.0
+ *     Mukul Gandhi - bug 276134 - improvements to schema aware primitive type support
+ *                                 for attribute/element nodes
+ *     David Carver (STAR)- bug 277774 - XSDecimal returning wrong values.
+ *     Jesper Moller - bug 275610 - Avoid big time and memory overhead for externals
+ *     David Carver (STAR) - bug 281186 - implementation of fn:id and fn:idref
+ *     David Carver (STAR) - bug 289304 - fixed schema awareness on elements
+ *     Mukul Gandhi - bug 318313 - improvements to computation of typed values of nodes,
+ *                                 when validated by XML Schema primitive types
+ *     Mukul Gandhi - bug 323900 - improving computing the typed value of element & attribute nodes, where the schema type of nodes
+ *                                 are simple, with varieties 'list' and 'union'.                                 
+ *     Jesper Moller - bug 316988 - Removed O(n^2) performance for large results
+ *     Mukul Gandhi  - bug 343224 - allow user defined simpleType definitions to be available in in-scope schema types
+ *******************************************************************************/
 // Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
 // (org/eclipse/wst/xml/xpath2/processor/internal/types/NodeType.java, xercesj/xpath20 commit be006f92).
 

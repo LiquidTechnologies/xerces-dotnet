@@ -1,0 +1,816 @@
+/*******************************************************************************
+ * Copyright (c) 2009 Standards for Technology in Automotive Retail and others.
+ * All rights reserved. This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License v1.0
+ * which accompanies this distribution, and is available at
+ * http://www.eclipse.org/legal/epl-v10.html
+ * 
+ * Contributors:
+ *     David Carver - STAR - initial api and implementation bug 262765 
+ *******************************************************************************/
+// Ported to C# by Liquid Technologies from the Eclipse PsychoPath XPath 2.0 processor
+// (org/eclipse/wst/xml/xpath2/processor/testsuite/functions/HoursFromTimeFuncTest.java, xercesj/xpath20 commit be006f92).
+
+using System;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Ast;
+using LiquidTechnologies.XPath2.Tests.Processor;
+using LiquidTechnologies.Xerces.Xs;
+
+namespace LiquidTechnologies.XPath2.Tests.Processor.Testsuite.Functions
+{
+    public class HoursFromTimeFuncTest : AbstractPsychoPathTest
+    {
+        //Evaluates the "hours-from-time" function with the arguments set as follows: $arg = xs:time(lower bound).
+        public virtual void Test_fn_hours_from_time1args_1()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-1.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-1.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function with the arguments set as follows: $arg = xs:time(mid range).
+        public virtual void Test_fn_hours_from_time1args_2()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-2.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-2.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function with the arguments set as follows: $arg = xs:time(upper bound).
+        public virtual void Test_fn_hours_from_time1args_3()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-3.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time1args-3.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function as per example 1 (of this function) of the Functions Operators spec.
+        public virtual void Test_fn_hours_from_time_1()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-1.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-1.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function as per example 2 (of this function) of the Functions Operators spec.
+        public virtual void Test_fn_hours_from_time_2()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-2.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-2.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function as per example 3 (of this function) of the Functions Operators spec.
+        public virtual void Test_fn_hours_from_time_3()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-3.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-3.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function as per example 4 (of this function) of the Functions Operators spec.
+        public virtual void Test_fn_hours_from_time_4()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-4.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-4.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function using empty sequence as argument. Use of fn:count to avoid empty file.
+        public virtual void Test_fn_hours_from_time_5()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-5.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-5.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function with argument set so the function returns 0.
+        public virtual void Test_fn_hours_from_time_6()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-6.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-6.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function with argument set so the function returns 23.
+        public virtual void Test_fn_hours_from_time_7()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-7.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-7.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of an addition expression.
+        public virtual void Test_fn_hours_from_time_8()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-8.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-8.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a substraction expression.
+        public virtual void Test_fn_hours_from_time_9()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-9.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-9.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a multiplication expression.
+        public virtual void Test_fn_hours_from_time_10()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-10.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-10.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a div expression.
+        public virtual void Test_fn_hours_from_time_11()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-11.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-11.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of an idiv expression.
+        public virtual void Test_fn_hours_from_time_12()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-12.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-12.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a mod expression.
+        public virtual void Test_fn_hours_from_time_13()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-13.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-13.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-unary-plus expression.
+        public virtual void Test_fn_hours_from_time_14()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-14.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-14.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-unary-minus expression.
+        public virtual void Test_fn_hours_from_time_15()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-15.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-15.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-equal expression (eq operator).
+        public virtual void Test_fn_hours_from_time_16()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-16.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-16.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-equal expression (ne operator).
+        public virtual void Test_fn_hours_from_time_17()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-17.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-17.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-equal expression (le operator).
+        public virtual void Test_fn_hours_from_time_18()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-18.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-18.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+
+        //Evaluates the "hours-from-time" function, which is part of a numeric-equal expression (ge operator).
+        public virtual void Test_fn_hours_from_time_19()
+        {
+            string inputFile = "/TestSources/emptydoc.xml";
+            string xqFile = "/Queries/XQuery/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-19.xq";
+            string resultFile = "/ExpectedTestResults/Functions/DurationDateTimeFunc/HoursFromTimeFunc/fn-hours-from-time-19.txt";
+            string expectedResult = GetExpectedResult(resultFile);
+            Uri fileURL = bundle.GetEntry(inputFile);
+            LoadDOMDocument(fileURL);
+
+            // Get XML Schema Information for the Document
+            XSModel schema = Grammar;
+
+            DynamicContext dc = SetupDynamicContext(schema);
+
+            string xpath = ExtractXPathExpression(xqFile, inputFile);
+            string actual = null;
+            try {
+                XPath path = CompileXPath(dc, xpath);
+
+                Evaluator eval = new DefaultEvaluator(dc, domDoc);
+                ResultSequence rs = eval.Evaluate(path);
+
+                actual = BuildResultString(rs);
+
+            } catch (XPathParserException ex) {
+               actual = ex.Code();
+            } catch (StaticError ex) {
+               actual = ex.Code();
+            } catch (DynamicError ex) {
+               actual = ex.Code();
+            }
+
+            AssertEquals("XPath Result Error " + xqFile + ":", expectedResult, actual);
+        }
+    }
+}
