@@ -17,7 +17,9 @@
 
 package org.apache.xerces.impl.dv.xs;
 
+import org.apache.xerces.impl.Constants;
 import org.apache.xerces.impl.dv.InvalidDatatypeValueException;
+import org.apache.xerces.impl.validation.ValidationState;
 
 import junit.framework.TestCase;
 
@@ -70,10 +72,16 @@ public class DateDVTest extends TestCase {
         }
     }
 
+    private static ValidationState xsd10Context() {
+        ValidationState context = new ValidationState();
+        context.setTypeValidatorHelper(TypeValidatorHelper.getInstance(Constants.SCHEMA_VERSION_1_0));
+        return context;
+    }
+
     private void assertCanonicalValue(String expected, String input) throws Exception {
-        Object actualValue = new DateDV().getActualValue(input, null);
+        Object actualValue = new DateDV().getActualValue(input, xsd10Context());
         String canonicalValue = actualValue.toString();
         assertEquals(input, expected, canonicalValue);
-        assertEquals(actualValue, new DateDV().getActualValue(canonicalValue, null));
+        assertEquals(actualValue, new DateDV().getActualValue(canonicalValue, xsd10Context()));
     }
 }

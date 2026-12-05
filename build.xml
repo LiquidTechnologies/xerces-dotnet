@@ -851,6 +851,10 @@ Authors:
             <!-- This suite changes system properties in the shared test JVM. -->
             <exclude name="jaxp/JAXPSecureProcessingTest.class"/>
             <exclude name="schema/config/BaseTest.class"/>
+            <!-- xsd11-merge: helpers of the 1.1 branch's scd and override tests, no test methods -->
+            <exclude name="scd/BaseTest.class"/>
+            <exclude name="schema/override/BaseOverrideTest.class"/>
+            <exclude name="schema/override/OverrideIntegrationTest.class"/>
             <!-- Run separately below. -->
             <exclude name="schema/config/SurrogatePairLengthTest.class"/>
             <!-- Standalone SAX stress test. -->
