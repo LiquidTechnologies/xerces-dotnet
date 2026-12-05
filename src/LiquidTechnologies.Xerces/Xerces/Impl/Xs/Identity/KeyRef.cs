@@ -36,7 +36,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         // Constructors
         //
         /// <summary>Constructs a keyref with the specified name.</summary>
-        public KeyRef(string @namespace, string identityConstraintName, string elemName, UniqueOrKey key) : base(@namespace, identityConstraintName, elemName)
+        public KeyRef(string @namespace, string identityConstraintName, UniqueOrKey key) : base(@namespace, identityConstraintName)
         {
 
             fKey = key;

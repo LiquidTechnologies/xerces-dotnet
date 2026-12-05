@@ -23,8 +23,9 @@ Per library (`xerces/`):
 - `xerces-scope.txt`, `apis-port.txt`: the Java files that are ported (they make up the index).
 - `apis-scope.txt`: the full API (xml-commons) file list, for reference.
 - `raw-generics.txt`: per-Java-file source replacements applied before parsing.
-- `lists/phaseN.txt`, `lists/samples-*.txt`: the files each phase converts.
-- `phaseN/pN_*.py`, `samples/ps_*.py`: the hand fixes, applied in name order after conversion.
+- `lists/phaseN.txt`, `lists/xsd11.txt`, `lists/samples-*.txt`: the files each phase converts
+  (`xsd11`: the files the XML Schema 1.1 merge added, see `docs/Xsd11Merge.md`).
+- `phaseN/pN_*.py`, `xsd11/x11_*.py`, `samples/ps_*.py`: the hand fixes, applied in name order after conversion.
   Each is an exact before/after replacement against the converter output, so a fix that no
   longer matches fails loudly. Never hand-edit a converted file: add or change a script.
 
@@ -38,7 +39,11 @@ Per library (`xerces/`):
 
 WORK holds the Java reference sources, which are not in this repository:
 
-- `xerces-j/` — Xerces-J 2.12.3 (`src/`, `samples/`, `tests/`), the tree the port was made from.
+- `xerces-j/` — the Xerces-J tree the port is made from (`src/`, `samples/`, `tests/`). It is
+  `main` 2.12.3 merged with the XML Schema 1.1 branch (`SOURCE_COMMIT.txt`; `docs/Xsd11Merge.md`).
+  The XML Schema 1.1 files use the XPath 2.0 engine, so `xerces/pipeline.sh` also indexes `xpath20-j`
+  and `cup-j`.
+- `xerces-j-2.12.3/` — plain 2.12.3 (`d1046958`), still used by the XPath 2.0 oracle scripts.
 - `xml-apis-src/` — the xml-commons-external API sources (`org.w3c.dom`, `org.xml.sax`, `javax.xml`).
 - `xpath20-j/` — xercesj/xpath20 (see `SOURCE.txt` there for the commit).
 - `cup-j/` — the CUP 0.10k runtime sources (`java_cup/runtime`, from the

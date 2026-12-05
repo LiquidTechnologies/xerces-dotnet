@@ -69,7 +69,7 @@ namespace LiquidTechnologies.XPath2.Processor
             try {
                 ValidatedInfo validatedInfo = new ValidatedInfo();
                 ValidationState validationState = new ValidationState();
-                // PORT: no XSD 1.1 TypeValidatorHelper in Xerces 2.12.3
+                validationState.TypeValidatorHelper = TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_1);
                 // attempt to validate the value with the simpleType
                 simplType.Validate(value, validationState, validatedInfo);
             }

@@ -20,8 +20,10 @@
 using System;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
+using LiquidTechnologies.Xerces.Impl.Validation;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Dv.Xs
 {
@@ -75,12 +77,19 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Dv.Xs
             }
         }
 
+        private static ValidationState Xsd10Context()
+        {
+            ValidationState context = new ValidationState();
+            context.TypeValidatorHelper = TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_0);
+            return context;
+        }
+
         private void AssertCanonicalValue(string expected, string input)
         {
-            object actualValue = new DateDV().GetActualValue(input, null);
+            object actualValue = new DateDV().GetActualValue(input, Xsd10Context());
             string canonicalValue = actualValue.ToString();
             ClassicAssert.AreEqual(expected, canonicalValue, input);
-            ClassicAssert.AreEqual(actualValue, new DateDV().GetActualValue(canonicalValue, null));
+            ClassicAssert.AreEqual(actualValue, new DateDV().GetActualValue(canonicalValue, Xsd10Context()));
         }
     }
 }

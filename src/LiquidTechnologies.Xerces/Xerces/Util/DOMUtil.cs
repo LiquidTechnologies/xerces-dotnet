@@ -876,6 +876,15 @@ namespace LiquidTechnologies.Xerces.Util
         
         // return the value of the attribute of the given element
         // with the given name
+        public static string GetAttrValueTrimmed(Element elem, string name)
+        {
+            return XMLChar.Trim(elem.GetAttribute(name));
+        }
+
+        // getAttr(Element, String):Attr
+        
+        // return the value of the attribute of the given element
+        // with the given name
         public static string GetAttrValueNS(Element elem, string nsUri, string localName)
         {
             return elem.GetAttributeNS(nsUri, localName);

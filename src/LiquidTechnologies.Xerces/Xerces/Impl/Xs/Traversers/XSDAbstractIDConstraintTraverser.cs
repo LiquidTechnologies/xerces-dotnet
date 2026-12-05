@@ -23,6 +23,8 @@ using LiquidTechnologies.Xerces.Impl.Xpath;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 using LiquidTechnologies.Xerces.Util;
+using LiquidTechnologies.Xerces.Xni;
+using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 {
@@ -108,9 +110,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             Selector.XPath sXpath = null;
             try {
-                sXpath = new Selector.XPath(sText, fSymbolTable,
-                        schemaDoc.fNamespaceSupport);
-                Selector selector = new Selector(sXpath, ic);
+                sXpath = new Selector.XPath(sText, fSymbolTable, schemaDoc.fNamespaceSupport);
+                Selector selector = new Selector(sXpath, ic, GetXPathDefaultNamespace(attrValues, schemaDoc));
                 ic.Selector = selector;
             }
             catch (XPathException e) {
@@ -164,10 +165,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     return false;
                 }
                 fText = XMLChar.Trim(fText);
+
                 try {
-                    Field.XPath fXpath = new Field.XPath(fText, fSymbolTable,
-                            schemaDoc.fNamespaceSupport);
-                    Field field = new Field(fXpath, ic);
+                    Field.XPath fXpath = new Field.XPath(fText, fSymbolTable, schemaDoc.fNamespaceSupport);
+                    Field field = new Field(fXpath, ic, GetXPathDefaultNamespace(attrValues, schemaDoc));
                     ic.AddField(field);
                 }
                 catch (XPathException e) {
@@ -185,5 +186,96 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // traverseIdentityConstraint(IdentityConstraint,Element, XSDocumentInfo)
+        
+        /*
+        * Get the value of xpathDefaultNamespace attribute for xs:selector or xs:field.
+        */
+        private string GetXPathDefaultNamespace(object[] attrValues, XSDocumentInfo schemaDoc)
+        {
+            string xpathDefaultNamespace = ((string)attrValues[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS]);
+            if (xpathDefaultNamespace == null) {
+                xpathDefaultNamespace = schemaDoc.fXpathDefaultNamespace;
+            }
+            return xpathDefaultNamespace;
+        }
+
+        // getXPathDefaultNamespace
+        internal virtual void TraverseIdentityConstraintReferral(Element icElem, XSElementDecl element, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
+        {
+
+            // General Attribute Checking
+            object[] attrValues = fAttrChecker.CheckAttributes(icElem, false, schemaDoc);
+            QName referredIcQName = (QName)attrValues[XSAttributeChecker.ATTIDX_REF];
+            IdentityConstraint referredIc = null;
+            if (referredIcQName != null) {
+                referredIc = (IdentityConstraint)fSchemaHandler.GetGlobalDecl(schemaDoc, XSDHandler.IDENTITYCONSTRAINT_TYPE, referredIcQName, icElem);
+                // TODO: If the referredIc had a problem such as the refer attribute did not resolve to a unique/key,
+                //       the referredIc will not have been built but it will be hidden.
+                //       When we try to get its declaration, it will display Internal error.
+                //       Same thing happens when a keyref has refer attribute which is its own name.  But the internal error would be correct.
+            }
+            if (referredIc == null) {
+                fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+                return;
+            }
+
+            short referralIcCategory;
+            string icCategoryName = DOMUtil.GetLocalName(icElem);
+
+            // Check that the category of referred ic is same as this
+            if (icCategoryName.Equals(SchemaSymbols.ELT_UNIQUE, StringComparison.Ordinal)) {
+                referralIcCategory = XSIDCDefinitionConstants.IC_UNIQUE;
+            } else if (icCategoryName.Equals(SchemaSymbols.ELT_KEY, StringComparison.Ordinal)) {
+                referralIcCategory = XSIDCDefinitionConstants.IC_KEY;
+            } else {
+                referralIcCategory = XSIDCDefinitionConstants.IC_KEYREF;
+            }
+
+            if (referredIc.Category != referralIcCategory) {
+                ReportSchemaError("src-identity-constraint.5", new object[]{DOMUtil.GetLocalName(icElem)}, icElem);
+                fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+                return;
+            }
+
+            // Check ic structure; the only child allowed is annotation
+            Element annoElem = DOMUtil.GetFirstChildElement(icElem);
+            if (annoElem != null) {
+                if (DOMUtil.GetLocalName(annoElem).Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                    // when annotation is found, we add it to the annotation list of the enclosing element directly
+                    element.AddAnnotation(TraverseAnnotationDecl(annoElem, attrValues, false, schemaDoc));
+                    annoElem = DOMUtil.GetNextSiblingElement(annoElem);
+                } else {
+                    ReportSchemaError("s4s-elt-must-match.1", new object [] {icElem.LocalName, "(annotation?)", DOMUtil.GetLocalName(annoElem)}, annoElem);
+                    return;
+                }
+                if (annoElem != null) {
+                    ReportSchemaError("s4s-elt-must-match.1", new object [] {icElem.LocalName, "(annotation?)", DOMUtil.GetLocalName(annoElem)}, annoElem);
+                    return;
+                }
+            } else {
+                string text = DOMUtil.GetSyntheticAnnotation(icElem);
+                if (text != null) {
+                    element.AddAnnotation(TraverseSyntheticAnnotation(icElem, text, attrValues, false, schemaDoc));
+                }
+            }
+
+            // Add the annotations of the ic to the enclosing element
+            /*XSObjectListImpl annotationsList = (XSObjectListImpl)referredIc.getAnnotations();
+            if (annotationsList != XSObjectListImpl.EMPTY_LIST) {
+                // copy the ic annotations into the enclosing element
+                for (int i=0; i<annotationsList.getLength(); i++) {
+                    element.addAnnotation((XSAnnotation)annotationsList.item(i));
+                }
+            }*/
+
+            // add ic reference to element decl
+            // and stuff this in the grammar
+            grammar.AddIDConstraintDecl(element, referredIc);
+
+            // and put back attributes
+            fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+        }
+
+        // traverseIdentityConstraintReferral(Element, XSElementDecl, XSDocumentInfo, SchemaGrammar)
     }
 }

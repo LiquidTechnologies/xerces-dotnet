@@ -81,9 +81,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         private int fAttributeUseIndex = 0;
 
-        private SchemaDVFactoryImpl dvFactory;
+        private BaseSchemaDVFactory dvFactory;
 
-        public void SetDVFactory(SchemaDVFactoryImpl dvFactory)
+        public void SetDVFactory(BaseSchemaDVFactory dvFactory)
         {
             this.dvFactory = dvFactory;
         }

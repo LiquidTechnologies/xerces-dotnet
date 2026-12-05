@@ -55,6 +55,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Property identifier: validation manager.</summary>
         private static readonly string VALIDATION_MANAGER = Constants.XERCES_PROPERTY_PREFIX + Constants.VALIDATION_MANAGER_PROPERTY;
 
+        /// <summary>Property identifier: xml schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         //
         // Data
         //
@@ -62,7 +65,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private readonly XMLErrorReporter fErrorReporter;
 
         /// <summary>Schema validator. *</summary>
-        private readonly XMLSchemaValidator fSchemaValidator;
+        private readonly XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Symbol table *</summary>
         private readonly SymbolTable fSymbolTable;
@@ -109,7 +112,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Current event. *</summary>
         private XMLEvent fCurrentEvent = null;
 
-        /// <summary>Fields for start element, end element and characters. *</summary>
+        /// <summary>Fields for start element, end element, characters, comments and processing instructions. *</summary>
         internal readonly QName fElementQName = new QName();
 
         internal readonly QName fAttributeQName = new QName();
@@ -122,15 +125,19 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
 
         internal readonly XMLStringBuffer fStringBuffer = new XMLStringBuffer();
 
+        /// <summary>Flag indicating whether the schema version is 1.1.</summary>
+        private readonly bool fIsXSD11;
+
         public StAXValidatorHelper(XMLSchemaValidatorComponentManager componentManager)
         {
             fComponentManager = componentManager;
             fErrorReporter = (XMLErrorReporter) fComponentManager.GetProperty(ERROR_REPORTER);
-            fSchemaValidator = (XMLSchemaValidator) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
+            fSchemaValidator = (XMLSchemaValidatorImpl) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
             fSymbolTable = (SymbolTable) fComponentManager.GetProperty(SYMBOL_TABLE);
             fValidationManager = (ValidationManager) fComponentManager.GetProperty(VALIDATION_MANAGER);
             fNamespaceContext = new JAXPNamespaceContextWrapper(fSymbolTable);
             fNamespaceContext.DeclaredPrefixes = fDeclaredPrefixes;
+            fIsXSD11 = Constants.W3C_XML_SCHEMA11_NS_URI.Equals(fComponentManager.GetProperty(XML_SCHEMA_VERSION));
         }
 
         /*
@@ -377,11 +384,30 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                                 }
                                 break;
                             case XMLStreamConstants.PROCESSING_INSTRUCTION:
+                                // The XSD 1.0 validator does nothing with processing instructions so bypass it unless it's 1.1.
+                                if (outer.fIsXSD11) {
+                                    string data = reader.PIData;
+                                    if (data != null) {
+                                        outer.fTempString.SetValues(data.ToCharArray(), 0, data.Length);
+                                    }
+                                    else {
+                                        outer.fTempString.SetValues(new char[0], 0, 0);
+                                    }
+                                    outer.fSchemaValidator.ProcessingInstruction(reader.PITarget, outer.fTempString, null);
+                                }
+                                // Send the processing instruction event directly to the StAXDocumentHandler.
                                 if (outer.fStAXValidatorHandler != null) {
                                     outer.fStAXValidatorHandler.ProcessingInstruction(reader);
                                 }
                                 break;
                             case XMLStreamConstants.COMMENT:
+                                // The XSD 1.0 validator does nothing with comments so bypass it unless it's 1.1.
+                                if (outer.fIsXSD11) {
+                                    outer.fTempString.SetValues(reader.TextCharacters,
+                                            reader.TextStart, reader.TextLength);
+                                    outer.fSchemaValidator.Comment(outer.fTempString, null);
+                                }
+                                // Send the comment event directly to the StAXDocumentHandler.
                                 if (outer.fStAXValidatorHandler != null) {
                                     outer.fStAXValidatorHandler.Comment(reader);
                                 }
@@ -538,11 +564,25 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                                 }
                                 break;
                             case XMLStreamConstants.PROCESSING_INSTRUCTION:
+                                // The XSD 1.0 validator does nothing with processing instructions so bypass it unless it's 1.1.
+                                if (outer.fIsXSD11) {
+                                    ProcessingInstruction pi = (ProcessingInstruction) outer.fCurrentEvent;
+                                    FillXMLString(outer.fTempString, pi.Data);
+                                    outer.fSchemaValidator.ProcessingInstruction(pi.Target, outer.fTempString, null);
+                                }
+                                // Send the processing instruction event directly to the StAXDocumentHandler.
                                 if (outer.fStAXValidatorHandler != null) {
                                     outer.fStAXValidatorHandler.ProcessingInstruction((ProcessingInstruction) outer.fCurrentEvent);
                                 }
                                 break;
                             case XMLStreamConstants.COMMENT:
+                                // The XSD 1.0 validator does nothing with comments so bypass it unless it's 1.1.
+                                if (outer.fIsXSD11) {
+                                    Comment c = (Comment) outer.fCurrentEvent;
+                                    FillXMLString(outer.fTempString, c.Text);
+                                    outer.fSchemaValidator.Comment(outer.fTempString, null);
+                                }
+                                // Send the comment event directly to the StAXDocumentHandler.
                                 if (outer.fStAXValidatorHandler != null) {
                                     outer.fStAXValidatorHandler.Comment((Comment) outer.fCurrentEvent);
                                 }
@@ -631,6 +671,27 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                         outer.fSchemaValidator.Characters(outer.fTempString, null);
                     }
                 }
+            }
+
+            private void FillXMLString(XMLString toFill, string str)
+            {
+                int length;
+                char[] strArray;
+                if (str != null) {
+                    length = str.Length;
+                    if (length <= fCharBuffer.Length) {
+                        str.GetChars(0, length, fCharBuffer, 0);
+                        strArray = fCharBuffer;
+                    }
+                    else {
+                        strArray = str.ToCharArray();
+                    }
+                }
+                else {
+                    length = 0;
+                    strArray = new char[0];
+                }
+                toFill.SetValues(strArray, 0, length);
             }
         }
 

@@ -491,7 +491,7 @@ namespace LiquidTechnologies.Xerces.Dom
                 }
                 return (RevalidationHandler) (ObjectFactory
                         .NewInstance(
-                            "org.apache.xerces.impl.xs.XMLSchemaValidator",
+                            "org.apache.xerces.impl.xs.XMLSchemaValidatorImpl",
                             ObjectFactory.FindClassLoader(),
                             true));
             }

@@ -55,8 +55,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // scope
         internal short fScope = XSConstants.SCOPE_ABSENT;
 
-        // enclosing complex type, when the scope is local
-        internal XSComplexTypeDecl fEnclosingCT = null;
+        // enclosing complex type or attribute group definition, when the scope is local
+        internal XSObject fEnclosingParent = null;
 
         // optional annotations
         internal XSObjectList fAnnotations = null;
@@ -68,7 +68,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // of the attribute declaration, if it is globally declared; or null otherwise.
         private XSNamespaceItem fNamespaceItem = null;
 
-        public virtual void SetValues(string name, string targetNamespace, XSSimpleType simpleType, short constraintType, short scope, ValidatedInfo valInfo, XSComplexTypeDecl enclosingCT, XSObjectList annotations)
+        internal bool fInheritable = false;
+
+        public virtual void SetValues(string name, string targetNamespace, XSSimpleType simpleType, short constraintType, short scope, ValidatedInfo valInfo, XSObject enclosingParent, XSObjectList annotations, bool inheritable)
         {
             fName = name;
             fTargetNamespace = targetNamespace;
@@ -76,8 +78,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fConstraintType = constraintType;
             fScope = scope;
             fDefault = valInfo;
-            fEnclosingCT = enclosingCT;
+            fEnclosingParent = enclosingParent;
             fAnnotations = annotations;
+            fInheritable = inheritable;
         }
 
         public virtual void Reset()
@@ -90,6 +93,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fScope = XSConstants.SCOPE_ABSENT;
             fDefault = null;
             fAnnotations = null;
+            fInheritable = false;
         }
 
         /// <summary>Get the type of the object, i.e ELEMENT_DECLARATION.</summary>
@@ -159,7 +163,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         {
             get
             {
-                return fEnclosingCT;
+                return (fEnclosingParent is XSComplexTypeDecl)
+                            ? (XSComplexTypeDecl)fEnclosingParent : null;
+            }
+        }
+
+        /// <summary>
+        /// Locally scoped declarations are available for use only within the
+        /// complex type definition or attribute group definition identified
+        /// by the <c>scope</c> property.
+        /// </summary>
+        public virtual XSObject Parent
+        {
+            get
+            {
+                return fEnclosingParent;
             }
         }
 
@@ -261,6 +279,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             get
             {
                 return fDefault;
+            }
+        }
+
+        public virtual bool Inheritable
+        {
+            get
+            {
+                return fInheritable;
             }
         }
     }

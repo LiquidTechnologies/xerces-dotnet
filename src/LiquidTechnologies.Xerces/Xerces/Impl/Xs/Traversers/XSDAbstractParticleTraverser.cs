@@ -21,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
@@ -41,7 +42,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         ///   id = ID
         ///   maxOccurs = 1 : 1
         ///   minOccurs = (0 | 1) : 1&gt;
-        ///   Content: (annotation? , element*)
+        ///   Content: (annotation?, (element | any | group)*)
         /// &lt;/all&gt;
         /// </summary>
         internal virtual XSParticleDecl TraverseAll(Element allDecl, XSDocumentInfo schemaDoc, SchemaGrammar grammar, int allContextFlags, XSObject parent)
@@ -76,14 +77,47 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // Only elements are allowed in <all>
                 if (childName.Equals(SchemaSymbols.ELT_ELEMENT, StringComparison.Ordinal)) {
                     particle = fSchemaHandler.fElementTraverser.TraverseLocal(child, schemaDoc, grammar, PROCESSING_ALL_EL, parent);
+                    if (particle != null) {
+                        fPArray.AddParticle(particle);
+                    }
                 }
                 else {
-                    object[] args = {"all", "(annotation?, element*)", DOMUtil.GetLocalName(child)};
-                    ReportSchemaError("s4s-elt-must-match.1", args, child);
-                }
+                    // XML Schema 1.1 - allow wildcard and group
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        if (childName.Equals(SchemaSymbols.ELT_ANY, StringComparison.Ordinal)) {
+                            particle = fSchemaHandler.fWildCardTraverser.TraverseAny(child, schemaDoc, grammar);
+                            if (particle != null) {
+                                fPArray.AddParticle(particle);
+                            }
+                        }
+                        else if (childName.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
+                            // check for the constraints on minOccurs and maxOccurs attributes of xs:group particle
+                            object[] groupAttrValues = fAttrChecker.CheckAttributes(child, false, schemaDoc);
+                            XInt  groupMinAttr = (XInt)  groupAttrValues[XSAttributeChecker.ATTIDX_MINOCCURS];
+                            XInt  groupMaxAttr = (XInt)  groupAttrValues[XSAttributeChecker.ATTIDX_MAXOCCURS];
+                            if (!(groupMinAttr.IntValue() == 1 && groupMaxAttr.IntValue() == 1)) {
+                                ReportSchemaError("cos-all-limited.1.3", null, child);
+                            }
 
-                if (particle != null)
-                    fPArray.AddParticle(particle);
+                            particle = fSchemaHandler.fGroupTraverser.TraverseLocal(child, schemaDoc, grammar);
+                            if (particle != null) {
+                                ExpandGroupParticleForCompositorAll(particle, child);
+                            }
+                        }
+                        else {
+                           // in XML Schema 1.1 mode, it's an error to have anything other than xs:any or xs:group at this point.
+                           // report an error.
+                           object[] args = {"all", "(annotation?, (element | any | group)*)", DOMUtil.GetLocalName(child)};
+                           ReportSchemaError("s4s-elt-must-match.1", args, child);
+                        }
+                    }
+                    else {
+                        // in XML Schema 1.0 mode, it's an error to have anything other than xs:element at this point.
+                        // report an error.
+                        object[] args = {"all", "(annotation?, element*)", DOMUtil.GetLocalName(child)};
+                        ReportSchemaError("s4s-elt-must-match.1", args, child);
+                    }
+                }
             }
 
             particle = null;
@@ -120,6 +154,38 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             return particle;
         }
 
+        /*
+        * Given a particle declaration (having model-group as it's term) add all-of it's leaf descendant
+        * particles (element and wild-card declarations) to a global particle array (fPArray), by expanding
+        * the input particle (method argument) recursively.
+        */
+        private void ExpandGroupParticleForCompositorAll(XSParticleDecl particle, Element contextElement)
+        {
+
+            XSModelGroupImpl group = (XSModelGroupImpl) particle.fValue;
+            if (group.Compositor == XSModelGroupConstants.COMPOSITOR_ALL) {
+                XSParticleDecl[] subParticles = group.fParticles;
+                for (int partlIdx = 0; partlIdx < group.fParticleCount; partlIdx++) {
+                   short particleType = subParticles[partlIdx].fType;
+                   if (particleType == XSParticleDecl.PARTICLE_ELEMENT  ||
+                       particleType == XSParticleDecl.PARTICLE_WILDCARD) {
+                         fPArray.AddParticle(subParticles[partlIdx]);
+                   }
+                   else {
+                       // the sub particle is a model-group. call the method recursively.
+                       ExpandGroupParticleForCompositorAll(subParticles[partlIdx], contextElement);
+                   }
+                }
+            }
+            else {
+                string wrongCompsName = (group.Compositor == XSModelGroupConstants.COMPOSITOR_SEQUENCE) ?
+                                         "xs:"+SchemaSymbols.ELT_SEQUENCE : "xs:"+SchemaSymbols.ELT_CHOICE;
+                // it's an error to have a non-all (xs:all) compositor within "xs:all -> xs:group"
+                ReportSchemaError("cos-all-limited.2-xs11", new object[] { wrongCompsName }, contextElement);
+            }
+        }
+
+        // expandGroupParticleForCompositorAll
         /// <summary>
         /// Traverse the Sequence declaration
         ///

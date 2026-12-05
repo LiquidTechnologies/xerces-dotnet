@@ -26,6 +26,7 @@ using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
+using LiquidTechnologies.Xerces.Impl.Xs.Alternative;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Parsers;
@@ -126,7 +127,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// 		at the least a systemId should always be known.
         /// </param>
         /// <param name="symbolTable">needed for annotation support</param>
-        public SchemaGrammar(string targetNamespace, XSDDescription grammarDesc, SymbolTable symbolTable)
+        public SchemaGrammar(string targetNamespace, XSDDescription grammarDesc, SymbolTable symbolTable) : this(targetNamespace, grammarDesc, symbolTable, Constants.SCHEMA_VERSION_1_0)
+        {
+        }
+
+        /// <summary>Default constructor.</summary>
+        /// <param name="targetNamespace"></param>
+        /// <param name="grammarDesc">
+        /// the XMLGrammarDescription corresponding to this objec
+        ///      at the least a systemId should always be known.
+        /// </param>
+        /// <param name="symbolTable">needed for annotation support</param>
+        /// <param name="schemaVersion">the XML schema version</param>
+        public SchemaGrammar(string targetNamespace, XSDDescription grammarDesc, SymbolTable symbolTable, short schemaVersion)
         {
             fTargetNamespace = targetNamespace;
             fGrammarDescription = grammarDesc;
@@ -159,15 +172,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // if we are parsing S4S, put built-in types in first
             // they might get overwritten by the types from S4S, but that's
             // considered what the application wants to do.
-            if (fTargetNamespace == SchemaSymbols.URI_SCHEMAFORSCHEMA) {
-                fGlobalTypeDecls = SG_SchemaNS.fGlobalTypeDecls.MakeClone();
+            if (fTargetNamespace == SchemaSymbols.URI_SCHEMAFORSCHEMA){
+                fGlobalTypeDecls = GetS4SGrammar(schemaVersion).fGlobalTypeDecls.MakeClone();
             }
             else {
                 fGlobalTypeDecls = new SymbolHash(25);
             }
         }
 
-        // <init>(String, XSDDescription)
+        // <init>(String, XSDDescription, SymbolTable, short)
         
         // Clone an existing schema grammar
         public SchemaGrammar(SchemaGrammar grammar)
@@ -245,7 +258,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
         }
 
-        // <init>(String, XSDDescription)
+        // <init>(SchemaGrammar)
         
         // number of built-in XSTypes we need to create for base and full
         // datatype set
@@ -263,6 +276,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         {
             private const string EXTENDED_SCHEMA_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.ExtendedSchemaDVFactoryImpl";
 
+            private const string SCHEMA11_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.Schema11DVFactoryImpl";
+
             /// <summary>Special constructor to create the grammars for the schema namespaces</summary>
             /// <param name="grammar"></param>
             public BuiltinSchemaGrammar(int grammar, short schemaVersion)
@@ -270,6 +285,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 SchemaDVFactory schemaFactory;
                 if (schemaVersion == Constants.SCHEMA_VERSION_1_0) {
                     schemaFactory = SchemaDVFactory.GetInstance();
+                }
+                else if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    schemaFactory = SchemaDVFactory.GetInstance(SCHEMA11_FACTORY_CLASS);
                 }
                 else {
                     schemaFactory = SchemaDVFactory.GetInstance(EXTENDED_SCHEMA_FACTORY_CLASS);
@@ -320,7 +338,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     }
 
                     // add anyType
-                    fGlobalTypeDecls.Put(fAnyType.Name, fAnyType);
+                    XSComplexTypeDecl anyType = GetXSAnyType(schemaVersion);
+                    fGlobalTypeDecls.Put(anyType.Name, anyType);
                 }
                 else if (grammar == GRAMMAR_XSI) {
                     // target namespace
@@ -538,13 +557,28 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public sealed class Schema4Annotations : SchemaGrammar
         {
             /// <summary>Singleton instance.</summary>
-            public static readonly Schema4Annotations INSTANCE = new Schema4Annotations();
+            private static readonly Schema4Annotations INSTANCE_10 = new Schema4Annotations(Constants.SCHEMA_VERSION_1_0);
+
+            private static readonly Schema4Annotations INSTANCE_Extended = new Schema4Annotations(Constants.SCHEMA_VERSION_1_0_EXTENDED);
+
+            private static readonly Schema4Annotations INSTANCE_11 = new Schema4Annotations(Constants.SCHEMA_VERSION_1_1);
+
+            public static Schema4Annotations GetSchema4Annotations(short schemaVersion)
+            {
+                if (schemaVersion == Constants.SCHEMA_VERSION_1_0) {
+                    return INSTANCE_10;
+                }
+                else if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    return INSTANCE_11;
+                }
+                return INSTANCE_Extended;
+            }
 
             /// <summary>
             /// Special constructor to create a schema
             /// capable of validating annotations.
             /// </summary>
-            private Schema4Annotations()
+            private Schema4Annotations(short schemaVersion)
             {
 
                 // target namespace
@@ -577,7 +611,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 fAllGlobalElemDecls = new SymbolHash(6);
 
                 // get all built-in types
-                fGlobalTypeDecls = SG_SchemaNS.fGlobalTypeDecls;
+                fGlobalTypeDecls = GetS4SGrammar(schemaVersion).fGlobalTypeDecls;
 
                 // create element declarations for <annotation>, <documentation> and <appinfo>
                 XSElementDecl annotationDecl = CreateAnnotationElementDecl(SchemaSymbols.ELT_ANNOTATION);
@@ -618,28 +652,28 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     XSAttributeUseImpl annotationIDAttr = new XSAttributeUseImpl();
                     annotationIDAttr.fAttrDecl = new XSAttributeDecl();
                     annotationIDAttr.fAttrDecl.SetValues(SchemaSymbols.ATT_ID, null, (XSSimpleType) fGlobalTypeDecls.Get(SchemaSymbols.ATTVAL_ID),
-                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, annotationType, null);
+                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, annotationType, null, false);
                     annotationIDAttr.fUse = SchemaSymbols.USE_OPTIONAL;
                     annotationIDAttr.fConstraintType = XSConstants.VC_NONE;
 
                     XSAttributeUseImpl documentationSourceAttr = new XSAttributeUseImpl();
                     documentationSourceAttr.fAttrDecl = new XSAttributeDecl();
                     documentationSourceAttr.fAttrDecl.SetValues(SchemaSymbols.ATT_SOURCE, null, (XSSimpleType) fGlobalTypeDecls.Get(SchemaSymbols.ATTVAL_ANYURI),
-                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, documentationType, null);
+                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, documentationType, null, false);
                     documentationSourceAttr.fUse = SchemaSymbols.USE_OPTIONAL;
                     documentationSourceAttr.fConstraintType = XSConstants.VC_NONE;
 
                     XSAttributeUseImpl documentationLangAttr = new XSAttributeUseImpl();
                     documentationLangAttr.fAttrDecl = new XSAttributeDecl();
                     documentationLangAttr.fAttrDecl.SetValues("lang", NamespaceContextConstants.XML_URI, (XSSimpleType) fGlobalTypeDecls.Get(SchemaSymbols.ATTVAL_LANGUAGE),
-                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, documentationType, null);
+                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, documentationType, null, false);
                     documentationLangAttr.fUse = SchemaSymbols.USE_OPTIONAL;
                     documentationLangAttr.fConstraintType = XSConstants.VC_NONE;
 
                     XSAttributeUseImpl appinfoSourceAttr = new XSAttributeUseImpl();
                     appinfoSourceAttr.fAttrDecl = new XSAttributeDecl();
                     appinfoSourceAttr.fAttrDecl.SetValues(SchemaSymbols.ATT_SOURCE, null, (XSSimpleType) fGlobalTypeDecls.Get(SchemaSymbols.ATTVAL_ANYURI),
-                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, appinfoType, null);
+                            XSConstants.VC_NONE, XSConstants.SCOPE_LOCAL, null, appinfoType, null, false);
                     appinfoSourceAttr.fUse = SchemaSymbols.USE_OPTIONAL;
                     appinfoSourceAttr.fConstraintType = XSConstants.VC_NONE;
 
@@ -677,21 +711,22 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 XSParticleDecl anyWCSequenceParticle = CreateUnboundedAnyWildcardSequenceParticle();
 
                 // fill complex types
-                annotationType.SetValues("#AnonType_" + SchemaSymbols.ELT_ANNOTATION, fTargetNamespace, SchemaGrammar.fAnyType,
+                XSComplexTypeDecl anyType = GetXSAnyType(schemaVersion);
+                annotationType.SetValues("#AnonType_" + SchemaSymbols.ELT_ANNOTATION, fTargetNamespace, anyType,
                         XSConstants.DERIVATION_RESTRICTION, XSConstants.DERIVATION_NONE, (short) (XSConstants.DERIVATION_EXTENSION | XSConstants.DERIVATION_RESTRICTION),
-                        XSComplexTypeDefinitionConstants.CONTENTTYPE_ELEMENT, false, annotationAttrs, null, annotationParticle, XSObjectListImpl.EMPTY_LIST);
+                        XSComplexTypeDefinitionConstants.CONTENTTYPE_ELEMENT, false, annotationAttrs, null, annotationParticle, XSObjectListImpl.EMPTY_LIST, null);
                 annotationType.Name = "#AnonType_" + SchemaSymbols.ELT_ANNOTATION;
                 annotationType.SetIsAnonymous();
 
-                documentationType.SetValues("#AnonType_" + SchemaSymbols.ELT_DOCUMENTATION, fTargetNamespace, SchemaGrammar.fAnyType,
+                documentationType.SetValues("#AnonType_" + SchemaSymbols.ELT_DOCUMENTATION, fTargetNamespace, anyType,
                         XSConstants.DERIVATION_RESTRICTION, XSConstants.DERIVATION_NONE, (short) (XSConstants.DERIVATION_EXTENSION | XSConstants.DERIVATION_RESTRICTION),
-                        XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED, false, documentationAttrs, null, anyWCSequenceParticle, XSObjectListImpl.EMPTY_LIST);
+                        XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED, false, documentationAttrs, null, anyWCSequenceParticle, XSObjectListImpl.EMPTY_LIST, null);
                 documentationType.Name = "#AnonType_" + SchemaSymbols.ELT_DOCUMENTATION;
                 documentationType.SetIsAnonymous();
 
-                appinfoType.SetValues("#AnonType_" + SchemaSymbols.ELT_APPINFO, fTargetNamespace, SchemaGrammar.fAnyType,
+                appinfoType.SetValues("#AnonType_" + SchemaSymbols.ELT_APPINFO, fTargetNamespace, anyType,
                         XSConstants.DERIVATION_RESTRICTION, XSConstants.DERIVATION_NONE, (short) (XSConstants.DERIVATION_EXTENSION | XSConstants.DERIVATION_RESTRICTION),
-                        XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED, false, appinfoAttrs, null, anyWCSequenceParticle, XSObjectListImpl.EMPTY_LIST);
+                        XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED, false, appinfoAttrs, null, anyWCSequenceParticle, XSObjectListImpl.EMPTY_LIST, null);
                 appinfoType.Name = "#AnonType_" + SchemaSymbols.ELT_APPINFO;
                 appinfoType.SetIsAnonymous();
             }
@@ -1116,6 +1151,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fGlobalIDConstraintDeclsExt.Put(((location != null) ? location : "") + "," + decl.IdentityConstraintName, decl);
         }
 
+        /// <summary>register one type alternative</summary>
+        public void AddTypeAlternative(XSElementDecl elmDecl, XSTypeAlternativeImpl typeAlt)
+        {
+            elmDecl.AddTypeAlternative(typeAlt);
+        }
+
         /// <summary>get one global attribute</summary>
         public XSAttributeDecl GetGlobalAttributeDecl(string declName)
         {
@@ -1330,9 +1371,29 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         // anyType and anySimpleType: because there are so many places where
         // we need direct access to these two types
-        public static readonly XSComplexTypeDecl fAnyType = new XSAnyType();
+        private static readonly XSComplexTypeDecl fAnyType = new XSAnyType();
 
-        private class XSAnyType : XSComplexTypeDecl
+        private static readonly XSComplexTypeDecl fAnyTypeExtended = new XSAnyTypeExtended();
+
+        private static readonly XSComplexTypeDecl fAnyType11 = new XS11AnyType();
+
+        public static XSComplexTypeDecl GetXSAnyType(short schemaVersion)
+        {
+            if (schemaVersion == Constants.SCHEMA_VERSION_1_0) {
+                return fAnyType;
+            }
+            else if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                return fAnyType11;
+            }
+            return fAnyTypeExtended;
+        }
+
+        public static bool IsAnyType(XSTypeDefinition type)
+        {
+            return type == fAnyType || type == fAnyType11 || type == fAnyTypeExtended;
+        }
+
+        public class XSAnyType : XSComplexTypeDecl
         {
             public XSAnyType()
             {
@@ -1433,6 +1494,28 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
         }
 
+        private class XS11AnyType : XSAnyType
+        {
+            public override XSNamespaceItem NamespaceItem
+            {
+                get
+                {
+                    return SG_Schema11NS;
+                }
+            }
+        }
+
+        private class XSAnyTypeExtended : XSAnyType
+        {
+            public override XSNamespaceItem NamespaceItem
+            {
+                get
+                {
+                    return SG_SchemaNSExtended;
+                }
+            }
+        }
+
         private class BuiltinAttrDecl : XSAttributeDecl
         {
             public BuiltinAttrDecl(string name, string tns, XSSimpleType type, short scope)
@@ -1473,23 +1556,40 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // class BuiltinAttrDecl
         
         // the grammars to hold components of the schema namespace
-        public static readonly BuiltinSchemaGrammar SG_SchemaNS = new BuiltinSchemaGrammar(GRAMMAR_XS, Constants.SCHEMA_VERSION_1_0);
+        private static readonly BuiltinSchemaGrammar SG_SchemaNS = new BuiltinSchemaGrammar(GRAMMAR_XS, Constants.SCHEMA_VERSION_1_0);
 
         private static readonly BuiltinSchemaGrammar SG_SchemaNSExtended = new BuiltinSchemaGrammar(GRAMMAR_XS, Constants.SCHEMA_VERSION_1_0_EXTENDED);
 
+        private static readonly BuiltinSchemaGrammar SG_Schema11NS = new BuiltinSchemaGrammar(GRAMMAR_XS, Constants.SCHEMA_VERSION_1_1);
+
         public static readonly XSSimpleType fAnySimpleType = (XSSimpleType)SG_SchemaNS.GetGlobalTypeDecl(SchemaSymbols.ATTVAL_ANYSIMPLETYPE);
+
+        public static readonly XSSimpleType fAnyAtomicType = (XSSimpleType)SG_Schema11NS.GetGlobalTypeDecl(SchemaSymbols.ATTVAL_ANYATOMICTYPE);
 
         // the grammars to hold components of the schema-instance namespace
         public static readonly BuiltinSchemaGrammar SG_XSI = new BuiltinSchemaGrammar(GRAMMAR_XSI, Constants.SCHEMA_VERSION_1_0);
+
+        private static readonly BuiltinSchemaGrammar SG_XSI11 = new BuiltinSchemaGrammar(GRAMMAR_XSI, Constants.SCHEMA_VERSION_1_1);
 
         public static SchemaGrammar GetS4SGrammar(short schemaVersion)
         {
             if (schemaVersion == Constants.SCHEMA_VERSION_1_0) {
                 return SG_SchemaNS;
             }
-            else {
-                return SG_SchemaNSExtended;
+            else if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                return SG_Schema11NS;
             }
+
+            return SG_SchemaNSExtended;
+        }
+
+        public static SchemaGrammar GetXSIGrammar(short schemaVersion)
+        {
+            if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                return SG_XSI11;
+            }
+
+            return SG_XSI;
         }
 
         internal static XSComplexTypeDecl[] Resize(XSComplexTypeDecl[] oldArray, int newSize)

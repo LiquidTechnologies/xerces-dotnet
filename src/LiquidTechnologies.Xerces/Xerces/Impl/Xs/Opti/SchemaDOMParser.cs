@@ -18,13 +18,16 @@
 // (org/apache/xerces/impl/xs/opti/SchemaDOMParser.java, commit d1046958).
 
 using System;
+using System.Collections;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs;
+using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Parser;
+using LiquidTechnologies.Xerces.Xs.Datatypes;
 using static LiquidTechnologies.Xerces.Xni.XMLDTDContentModelHandlerConstants;
 using static LiquidTechnologies.Xerces.Xni.XMLDTDHandlerConstants;
 
@@ -90,6 +93,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
 
         private XMLAttributes fEmptyAttr = new XMLAttributesImpl();
 
+        // fields for conditional inclusion
+        private XSDecimal fSupportedVersion;
+
+        private int fIgnoreDepth = -1;
+
+        private bool fPerformConditionalInclusion = true;
+
+        //REVISIT: use feature
+        
+        // instance variable to support XML Schema 1.1 conditional include processing.
+        private SchemaConditionalIncludeHelper schemaCondlInclHelper = new SchemaConditionalIncludeHelper();
+
         //
         // XMLDocumentHandler methods
         //
@@ -104,6 +119,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
             fAnnotationDepth = -1;
             fInnerAnnotationDepth = -1;
             fDepth = -1;
+            fIgnoreDepth = -1;
             fLocator = locator;
             fNamespaceContext = namespaceContext;
             schemaDOM.DocumentURI = locator.ExpandedSystemId;
@@ -126,7 +142,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <exception cref="XNIException">Thrown by application to signal an error.</exception>
         public override void Comment(XMLString text, Augmentations augs)
         {
-            if(fAnnotationDepth > -1) {
+            if(fAnnotationDepth > -1 && fIgnoreDepth == -1) {
                 schemaDOM.Comment(text);
             }
         }
@@ -148,7 +164,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <exception cref="XNIException">Thrown by handler to signal an error.</exception>
         public override void ProcessingInstruction(string target, XMLString data, Augmentations augs)
         {
-            if (fAnnotationDepth > -1) {
+            if (fAnnotationDepth > -1 && fIgnoreDepth == -1) {
                 schemaDOM.ProcessingInstruction(target, data);
             }
         }
@@ -159,6 +175,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <exception cref="XNIException">Thrown by handler to signal an error.</exception>
         public override void Characters(XMLString text, Augmentations augs)
         {
+            if (fIgnoreDepth > -1) {
+                return;
+            }
             // when it's not within xs:appinfo or xs:documentation
             if (fInnerAnnotationDepth == -1 ) {
                 for (int i=text.offset; i<text.offset+text.length; i++) {
@@ -195,6 +214,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         {
 
             fDepth++;
+
+            // conditional inclusion
+            // We ignore descendants if parent is being ignored
+            if (fPerformConditionalInclusion) {
+                if (fIgnoreDepth > -1) {
+                    fIgnoreDepth++;
+                    return;
+                }
+
+                // perform conditional exclusion checks for schema versioning namespace
+                // (does not apply to <schema> element).
+                if (fDepth > -1) {
+                    CheckVersionControlAttributes(element, attributes);
+                    if (fIgnoreDepth > -1) {
+                        return;
+                    }
+                }
+            }
+
             // while it is true that non-whitespace character data
             // may only occur in appInfo or documentation
             // elements, it's certainly legal for comments and PI's to
@@ -244,6 +282,24 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <exception cref="XNIException">Thrown by handler to signal an error.</exception>
         public override void EmptyElement(QName element, XMLAttributes attributes, Augmentations augs)
         {
+
+            if (fPerformConditionalInclusion) {
+                if (fIgnoreDepth > -1) {
+                    return;
+                }
+
+                if (fDepth > -1) {
+                    // perform conditional exclusion checks for schema versioning
+                    // namespace.
+                    bool vcExclude = CheckVersionControlAttributes(element, attributes);
+                    if (fIgnoreDepth > -1) {
+                        if (vcExclude) {
+                           fIgnoreDepth--;
+                        }
+                        return;
+                    }
+                }
+            }
 
             if (fGenerateSyntheticAnnotation && fAnnotationDepth == -1 &&
                     element.uri == SchemaSymbols.URI_SCHEMAFORSCHEMA && element.localpart != SchemaSymbols.ELT_ANNOTATION && HasNonSchemaAttributes(element, attributes)) {
@@ -315,34 +371,39 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
 
             // when we reach the endElement of xs:appinfo or xs:documentation,
             // change fInnerAnnotationDepth to -1
-            if(fAnnotationDepth > -1) {
-                if (fInnerAnnotationDepth == fDepth) {
-                    fInnerAnnotationDepth = -1;
-                    schemaDOM.EndAnnotationElement(element);
-                    schemaDOM.EndElement();
-                } else if (fAnnotationDepth == fDepth) {
-                    fAnnotationDepth = -1;
-                    schemaDOM.EndAnnotation(element, fCurrentAnnotationElement);
-                    schemaDOM.EndElement();
-                } else { // inside a child of annotation
-                    schemaDOM.EndAnnotationElement(element);
-                }
-            } else { // not in an annotation at all
-                if(element.uri == SchemaSymbols.URI_SCHEMAFORSCHEMA && fGenerateSyntheticAnnotation) {
-                    bool value = fHasNonSchemaAttributes.Pop();
-                    bool sawann = fSawAnnotation.Pop();
-                    if (value && !sawann) {
-                        string schemaPrefix = fNamespaceContext.GetPrefix(SchemaSymbols.URI_SCHEMAFORSCHEMA);
-                        string annRawName = (schemaPrefix.Length == 0) ? SchemaSymbols.ELT_ANNOTATION : (schemaPrefix + ':' + SchemaSymbols.ELT_ANNOTATION);
-                        schemaDOM.StartAnnotation(annRawName, fEmptyAttr, fNamespaceContext);
-                        string elemRawName = (schemaPrefix.Length == 0) ? SchemaSymbols.ELT_DOCUMENTATION : (schemaPrefix + ':' + SchemaSymbols.ELT_DOCUMENTATION);
-                        schemaDOM.StartAnnotationElement(elemRawName, fEmptyAttr);
-                        schemaDOM.CharactersRaw("SYNTHETIC_ANNOTATION");
-                        schemaDOM.EndSyntheticAnnotationElement(elemRawName, false);
-                        schemaDOM.EndSyntheticAnnotationElement(annRawName, true);
+            if (fIgnoreDepth == -1) {
+                if(fAnnotationDepth > -1) {
+                    if (fInnerAnnotationDepth == fDepth) {
+                        fInnerAnnotationDepth = -1;
+                        schemaDOM.EndAnnotationElement(element);
+                        schemaDOM.EndElement();
+                    } else if (fAnnotationDepth == fDepth) {
+                        fAnnotationDepth = -1;
+                        schemaDOM.EndAnnotation(element, fCurrentAnnotationElement);
+                        schemaDOM.EndElement();
+                    } else { // inside a child of annotation
+                        schemaDOM.EndAnnotationElement(element);
                     }
+                } else { // not in an annotation at all
+                    if(element.uri == SchemaSymbols.URI_SCHEMAFORSCHEMA && fGenerateSyntheticAnnotation) {
+                        bool value = fHasNonSchemaAttributes.Pop();
+                        bool sawann = fSawAnnotation.Pop();
+                        if (value && !sawann) {
+                            string schemaPrefix = fNamespaceContext.GetPrefix(SchemaSymbols.URI_SCHEMAFORSCHEMA);
+                            string annRawName = (schemaPrefix.Length == 0) ? SchemaSymbols.ELT_ANNOTATION : (schemaPrefix + ':' + SchemaSymbols.ELT_ANNOTATION);
+                            schemaDOM.StartAnnotation(annRawName, fEmptyAttr, fNamespaceContext);
+                            string elemRawName = (schemaPrefix.Length == 0) ? SchemaSymbols.ELT_DOCUMENTATION : (schemaPrefix + ':' + SchemaSymbols.ELT_DOCUMENTATION);
+                            schemaDOM.StartAnnotationElement(elemRawName, fEmptyAttr);
+                            schemaDOM.CharactersRaw("SYNTHETIC_ANNOTATION");
+                            schemaDOM.EndSyntheticAnnotationElement(elemRawName, false);
+                            schemaDOM.EndSyntheticAnnotationElement(annRawName, true);
+                        }
+                    }
+                    schemaDOM.EndElement();
                 }
-                schemaDOM.EndElement();
+            }
+            else {
+                fIgnoreDepth--;
             }
             fDepth--;
         }
@@ -378,7 +439,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         public override void IgnorableWhitespace(XMLString text, Augmentations augs)
         {
             // unlikely to be called, but you never know...
-            if (fAnnotationDepth != -1 ) {
+            if (fAnnotationDepth != -1 && fIgnoreDepth == -1) {
                 schemaDOM.Characters(text);
             }
         }
@@ -389,7 +450,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         public override void StartCDATA(Augmentations augs)
         {
             // only deal with CDATA boundaries within an annotation.
-            if (fAnnotationDepth != -1) {
+            if (fAnnotationDepth != -1 && fIgnoreDepth == -1) {
                 schemaDOM.StartAnnotationCDATA();
             }
         }
@@ -400,7 +461,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         public override void EndCDATA(Augmentations augs)
         {
             // only deal with CDATA boundaries within an annotation.
-            if (fAnnotationDepth != -1) {
+            if (fAnnotationDepth != -1 && fIgnoreDepth == -1) {
                 schemaDOM.EndAnnotationCDATA();
             }
         }
@@ -476,6 +537,229 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
             ((SchemaParsingConfig)config).ResetNodePool();
         }
 
+        public virtual void SetSupportedVersion(XSDecimal version)
+        {
+            fSupportedVersion = version;
+        }
+
+        /*
+        *  Method to check if any of attributes of schema versioning namespace should cause exclusion of a schema component along
+        *  with it's descendant instructions.
+        */
+        private bool CheckVersionControlAttributes(QName element, XMLAttributes attributes)
+        {
+
+            bool isIgnoreSchemaComponent = false;
+
+            // variables holding schema versioning attribute values
+            BigDecimal minVer = null;
+            BigDecimal maxVer = null;
+            IList typeAvailableList = null;
+            IList typeUnavailableList = null;
+            IList facetAvailableList = null;
+            IList facetUnavailableList = null;
+
+            // iterate all attributes of an element, and get values of schema versioning attributes.
+            for (int attrIdx = 0; attrIdx < attributes.Length; ++attrIdx) {
+                if (SchemaSymbols.URI_SCHEMAVERSION.Equals(attributes.GetURI(attrIdx), StringComparison.Ordinal)) {
+                    string attrLocalName = attributes.GetLocalName(attrIdx);
+                    string attrValue = attributes.GetValue(attrIdx);
+                    if (SchemaSymbols.ATT_MINVERSION.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        try {
+                            minVer = new BigDecimal(attrValue);
+                        }
+                        catch (FormatException) {
+                            fErrorReporter.ReportError(XSMessageFormatter.SCHEMA_DOMAIN, "s4s-att-invalid-value",
+                                                       new object[] {element.localpart, attrLocalName, attrValue}, XMLErrorReporter.SEVERITY_ERROR);
+                        }
+                    }
+                    else if (SchemaSymbols.ATT_MAXVERSION.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        try {
+                            maxVer = new BigDecimal(attrValue);
+                        }
+                        catch (FormatException) {
+                            fErrorReporter.ReportError(XSMessageFormatter.SCHEMA_DOMAIN, "s4s-att-invalid-value",
+                                                       new object[] {element.localpart, attrLocalName, attrValue}, XMLErrorReporter.SEVERITY_ERROR);
+                        }
+                    }
+                    else if (SchemaSymbols.ATT_TYPEAVAILABLE.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        typeAvailableList = TokenizeQNameListString(attrValue);
+                    }
+                    else if (SchemaSymbols.ATT_TYPEUNAVAILABLE.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        typeUnavailableList = TokenizeQNameListString(attrValue);
+                    }
+                    else if (SchemaSymbols.ATT_FACETAVAILABLE.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        facetAvailableList = TokenizeQNameListString(attrValue);
+                    }
+                    else if (SchemaSymbols.ATT_FACETUNAVAILABLE.Equals(attrLocalName, StringComparison.Ordinal)) {
+                        facetUnavailableList = TokenizeQNameListString(attrValue);
+                    }
+                    else {
+                        // report a warning
+                        fErrorReporter.ReportError(fLocator, XSMessageFormatter.SCHEMA_DOMAIN, "src-cip.1", new object[]{attrLocalName}, XMLErrorReporter.SEVERITY_WARNING);
+                    }
+                }
+            }
+
+            // perform checks for attributes vc:minVersion, vc:maxVersion, vc:typeAvailable, vc:typeUnavailable, vc:facetAvailable & vc:facetUnavailable
+            bool minMaxSchemaVerAllowsIgnore = (minVer == null && maxVer == null) ? false : IsSchemaLangVersionAllowsExclude(minVer, maxVer);
+            bool typeAvlAllowsIgnore = (typeAvailableList == null) ? false : IsTypeAndFacetAvailableAllowsExclude(
+                                                                                     typeAvailableList, Constants.IS_TYPE,
+                                                                                     Constants.TYPE_AND_FACET_AVAILABILITY);
+            bool typeUnavlAllowsIgnore = (typeUnavailableList == null) ? false : IsTypeAndFacetAvailableAllowsExclude(
+                                                                                     typeUnavailableList, Constants.IS_TYPE,
+                                                                                     Constants.TYPE_AND_FACET_UNAVAILABILITY);
+            bool facetAvlAllowsIgnore = (facetAvailableList == null) ? false : IsTypeAndFacetAvailableAllowsExclude(
+                                                                                     facetAvailableList,Constants.IS_FACET,
+                                                                                     Constants.TYPE_AND_FACET_AVAILABILITY);
+            bool facetUnavlAllowsIgnore = (facetUnavailableList == null) ? false : IsTypeAndFacetAvailableAllowsExclude(
+                                                                                     facetUnavailableList, Constants.IS_FACET,
+                                                                                     Constants.TYPE_AND_FACET_UNAVAILABILITY);
+
+            if (minMaxSchemaVerAllowsIgnore || typeAvlAllowsIgnore || typeUnavlAllowsIgnore || facetAvlAllowsIgnore || facetUnavlAllowsIgnore) {
+                isIgnoreSchemaComponent =  true;
+            }
+            else {
+                isIgnoreSchemaComponent = false;
+            }
+
+            return isIgnoreSchemaComponent;
+        }
+
+        // checkVersionControlAttributes
+        
+        
+        /*
+        * Method to determine whether a schema component and it's descendant instructions should be excluded
+        * from schema processing, depending on the values of vc:minVersion & vc:maxVersion attributes from
+        * schema versioning namespace.
+        */
+        private bool IsSchemaLangVersionAllowsExclude(BigDecimal minVer, BigDecimal maxVer)
+        {
+
+            bool minMaxSchemaVerAllowsIgnore = false;
+
+            // The condition "vc:minVersion <= V < vc:maxVersion" needs to be true for a schema component to be
+            // included in a validation episode. Here value of "V" is an instance variable fSupportedVersion.
+
+            if (minVer != null && maxVer != null) {
+               // if both vc:minVersion & vc:maxVersion attributes are present on a schema component.
+               if (!(minVer.CompareTo(fSupportedVersion.BigDecimal) <= 0 &&
+                     maxVer.CompareTo(fSupportedVersion.BigDecimal) == 1)) {
+                   fIgnoreDepth++;
+                   minMaxSchemaVerAllowsIgnore = true;
+               }
+            }
+            else if (minVer != null && maxVer == null) {
+              // only vc:minVersion attribute is present
+              if (!(minVer.CompareTo(fSupportedVersion.BigDecimal) <= 0)) {
+                  fIgnoreDepth++;
+                  minMaxSchemaVerAllowsIgnore = true;
+              }
+            }
+            else if (minVer == null && maxVer != null) {
+              // only vc:maxVersion attribute is present
+              if (!(maxVer.CompareTo(fSupportedVersion.BigDecimal) == 1)) {
+                  fIgnoreDepth++;
+                  minMaxSchemaVerAllowsIgnore = true;
+              }
+            }
+
+            return minMaxSchemaVerAllowsIgnore;
+        }
+
+        // isSchemaLangVersionAllowsExclude
+        
+        
+        /*
+        * Method to determine whether a schema component and it's descendant instructions should be excluded from schema processing,
+        * depending on values of vc:typeAvailable, vc:typeUnavailable, vc:facetAvailable and vc:facetUnavailable attributes from
+        * schema versioning namespace.
+        */
+        private bool IsTypeAndFacetAvailableAllowsExclude(IList typeOrFacetList, short typeOrFacet, short availaibilityUnavlCheck)
+        {
+
+            // either of the following boolean values would be returned from this method, depending on whether availability or
+            // unavailability check is asked for.
+            bool typeOrFacetAvlAllowsIgnore = false;
+            bool typeOrFacetUnavlAllowsIgnore = true;
+
+            // iterate all the items of type/facet list
+            for (Iterator iter = typeOrFacetList.ToIterator(); iter.HasNext(); ) {
+                string typeOrFacetRawValue = (string) iter.Next();
+                string typeOrFacetLocalName = null;
+                string typeOrFacetUri = null;
+                if (typeOrFacetRawValue.IndexOf(':') != -1) {
+                    typeOrFacetLocalName = typeOrFacetRawValue.Substring(typeOrFacetRawValue.IndexOf(':') + 1);
+                    string typeOrFacetPrefix = typeOrFacetRawValue.Substring(0, typeOrFacetRawValue.IndexOf(':'));
+                    typeOrFacetUri = fNamespaceContext.GetURI(typeOrFacetPrefix.Intern());
+                }
+                else {
+                    typeOrFacetLocalName = typeOrFacetRawValue;
+                }
+
+                if (typeOrFacet == Constants.IS_TYPE) {
+                    // check for availability of schema types
+                    if (availaibilityUnavlCheck == Constants.TYPE_AND_FACET_AVAILABILITY && !schemaCondlInclHelper.IsTypeSupported(typeOrFacetLocalName, typeOrFacetUri)) {
+                        typeOrFacetAvlAllowsIgnore = true;
+                        break;
+                    }
+                    else if (availaibilityUnavlCheck == Constants.TYPE_AND_FACET_UNAVAILABILITY && !schemaCondlInclHelper.IsTypeSupported(typeOrFacetLocalName, typeOrFacetUri)) {
+                        typeOrFacetUnavlAllowsIgnore = false;
+                        break;
+                    }
+                }
+                else if (typeOrFacet == Constants.IS_FACET) {
+                    // check for availability of schema facets
+                    if (availaibilityUnavlCheck == Constants.TYPE_AND_FACET_AVAILABILITY && !schemaCondlInclHelper.IsFacetSupported(typeOrFacetLocalName, typeOrFacetUri)) {
+                        typeOrFacetAvlAllowsIgnore = true;
+                        break;
+                    }
+                    else if (availaibilityUnavlCheck == Constants.TYPE_AND_FACET_UNAVAILABILITY && !schemaCondlInclHelper.IsFacetSupported(typeOrFacetLocalName, typeOrFacetUri)) {
+                        typeOrFacetUnavlAllowsIgnore = false;
+                        break;
+                    }
+                }
+
+            }
+
+            if (availaibilityUnavlCheck == Constants.TYPE_AND_FACET_AVAILABILITY) {
+                if (typeOrFacetAvlAllowsIgnore) {
+                    fIgnoreDepth++;
+                }
+                return typeOrFacetAvlAllowsIgnore;
+            }
+            else {
+                if (typeOrFacetUnavlAllowsIgnore) {
+                    fIgnoreDepth++;
+                }
+                return typeOrFacetUnavlAllowsIgnore;
+            }
+        }
+
+        // isTypeAndFacetAvailableAllowsExclude
+        
+        
+        /*
+        * Method to tokenize a QName list specified as a string value (with XML white spaces as the delimiter) and return a List
+        * containing the string tokens.
+        */
+        private IList TokenizeQNameListString(string strValue)
+        {
+
+            StringTokenizer st = new StringTokenizer(strValue, " \n\t\r");
+            IList stringTokens = new ArrayList(st.CountTokens());
+
+            while (st.HasMoreTokens()) {
+                string QNameStr = st.NextToken();
+                XS11TypeHelper.ValidateQNameValue(QNameStr, fNamespaceContext, fErrorReporter);
+                stringTokens.Add(QNameStr);
+            }
+
+            return stringTokens;
+        }
+
+        // tokenizeQNameListString
         /// <summary>A simple boolean based stack.</summary>
         private sealed class BooleanStack
         {

@@ -20,10 +20,11 @@
 using System;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Util;
+using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
-    /// <summary>the factory to create/return built-in schema 1.0 DVs and create user-defined DVs</summary>
+    /// <summary>the factory to create/return built-in schema DVs and create user-defined DVs</summary>
     public class SchemaDVFactoryImpl : BaseSchemaDVFactory
     {
         internal static readonly SymbolHash fBuiltInTypes = new SymbolHash();
@@ -36,7 +37,38 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         // create all built-in types
         internal static void CreateBuiltInTypes()
         {
+            string ENTITIES = "ENTITIES";
+            string ENTITY   = "ENTITY";
+            string NMTOKENS = "NMTOKENS";
+            string NMTOKEN  = "NMTOKEN";
+            string IDREFS   = "IDREFS";
+            string IDREF    = "IDREF";
+
             CreateBuiltInTypes(fBuiltInTypes, XSSimpleTypeDecl.fAnySimpleType);
+
+            XSFacets facets = new XSFacets();
+            facets.minLength = 1;
+
+            // add ENTITIES
+            XSSimpleTypeDecl entityDV = (XSSimpleTypeDecl)fBuiltInTypes.Get(ENTITY);
+            XSSimpleTypeDecl tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, entityDV, true, null);
+            XSSimpleTypeDecl entitiesDV = new XSSimpleTypeDecl(tempDV, ENTITIES, URI_SCHEMAFORSCHEMA, (short)0, false, null);
+            entitiesDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
+            fBuiltInTypes.Put(ENTITIES, entitiesDV);
+
+            // add NMTOKENS
+            XSSimpleTypeDecl nmtokenDV = (XSSimpleTypeDecl)fBuiltInTypes.Get(NMTOKEN);
+            tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, nmtokenDV, true, null);
+            XSSimpleTypeDecl nmtokensDV = new XSSimpleTypeDecl(tempDV, NMTOKENS, URI_SCHEMAFORSCHEMA, (short)0, false, null);
+            nmtokensDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
+            fBuiltInTypes.Put(NMTOKENS, nmtokensDV);
+
+            // add IDREFS
+            XSSimpleTypeDecl idrefDV = (XSSimpleTypeDecl)fBuiltInTypes.Get(IDREF);
+            tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, idrefDV, true, null);
+            XSSimpleTypeDecl idrefsDV = new XSSimpleTypeDecl(tempDV, IDREFS, URI_SCHEMAFORSCHEMA, (short)0, false, null);
+            idrefsDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
+            fBuiltInTypes.Put(IDREFS, idrefsDV);
 
             // TODO: move specific 1.0 DV implementation from base
         }

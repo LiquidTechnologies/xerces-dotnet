@@ -18,26 +18,20 @@
 // (org/apache/xerces/impl/dv/xs/IDREFDV.java, commit d1046958).
 
 using System;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Util;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "IDREF"</summary>
     public class IDREFDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return (XSSimpleTypeDefinitionConstants.FACET_LENGTH | XSSimpleTypeDefinitionConstants.FACET_MINLENGTH | XSSimpleTypeDefinitionConstants.FACET_MAXLENGTH | XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE );
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
-            if (!XMLChar.IsValidNCName(content)) {
+            bool valid = (context.DatatypeXMLVersion == Constants.XML_VERSION_1_0)
+                ? XMLChar.IsValidNCName(content) : XML11Char.IsXML11ValidNCName(content);
+            if (!valid) {
                 throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "NCName"});
             }
             return content;

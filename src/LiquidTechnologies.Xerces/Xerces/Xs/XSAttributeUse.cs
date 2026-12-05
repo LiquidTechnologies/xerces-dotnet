@@ -104,5 +104,8 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <summary>A sequence of [annotations] or an empty <c>XSObjectList</c>.</summary>
         /// <returns>a sequence of annotations or an empty <c>XSObjectList</c></returns>
         XSObjectList Annotations { get; }
+
+        /// <summary>Tells whether this attribute is declared inheritable.</summary>
+        bool Inheritable { get; }
     }
 }

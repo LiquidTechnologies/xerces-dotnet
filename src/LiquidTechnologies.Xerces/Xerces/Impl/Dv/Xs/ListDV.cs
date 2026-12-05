@@ -23,21 +23,12 @@ using System.Text;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema list types</summary>
     public class ListDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return (XSSimpleTypeDefinitionConstants.FACET_LENGTH | XSSimpleTypeDefinitionConstants.FACET_MINLENGTH | XSSimpleTypeDefinitionConstants.FACET_MAXLENGTH | XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE );
-            }
-        }
-
         // this method should never be called: XSSimpleTypeDecl is responsible for
         // calling the item type for the convertion
         public override object GetActualValue(string content, ValidationContext context)

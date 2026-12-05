@@ -46,6 +46,16 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <returns>the complex type definition for locally scoped declarations otherwise null</returns>
         XSComplexTypeDefinition EnclosingCTDefinition { get; }
 
+        /// <summary>
+        /// XML Schema 1.1
+        ///
+        /// The complex type definition or attribute group definition for
+        /// locally scoped declarations (see  <c>scope</c>), otherwise
+        /// <c>null</c> if no such definition exists.
+        /// </summary>
+        /// <returns>the enclosing complex type or attribute group definition, or null</returns>
+        XSObject Parent { get; }
+
         /// <summary>Value constraint: one of <c>VC_NONE, VC_DEFAULT, VC_FIXED</c>.</summary>
         /// <returns>one of <c>VC_NONE, VC_DEFAULT, VC_FIXED</c></returns>
         /// <seealso cref="XSConstants.VC_NONE"/>
@@ -127,5 +137,8 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <summary>A sequence of [annotations] or an empty <c>XSObjectList</c>.</summary>
         /// <returns>a sequence of annotations or an empty <c>XSObjectList</c></returns>
         XSObjectList Annotations { get; }
+
+        /// <summary>Inheritable flag for the attribute.</summary>
+        bool Inheritable { get; }
     }
 }

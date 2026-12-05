@@ -75,7 +75,7 @@ edit(R + r'Dom\DocumentImpl.cs', [
 
 # XSDHandler: nested array initialisers need 'new string[]' in C#.
 P = R + r'Impl\Xs\Traversers\XSDHandler.cs'
-edit_re(P, r'(\n {12})\{("(?:src-|TargetNamespace))', r'\1new string[] {\2', 7)
+edit_re(P, r'(\n {12})\{("(?:src-|TargetNamespace))', r'\1new string[] {\2', 8)
 
 # ValidatedInfo: XSObjectList.get(i) (java.util.List) is item(i).
 edit(R + r'Impl\Dv\ValidatedInfo.cs', [

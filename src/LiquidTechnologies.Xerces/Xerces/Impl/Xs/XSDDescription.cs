@@ -90,6 +90,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// </summary>
         public const short CONTEXT_XSITYPE = 7;
 
+        /// <summary>
+        /// Indicate that the current schema document is being <override>n by another
+        /// schema document.
+        /// </summary>
+        public const short CONTEXT_OVERRIDE = 8;
+
         // REVISIT: write description of these fields
         protected internal short fContextType;
 

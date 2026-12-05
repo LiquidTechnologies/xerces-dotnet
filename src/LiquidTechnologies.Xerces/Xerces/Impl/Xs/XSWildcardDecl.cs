@@ -20,6 +20,7 @@
 using System;
 using System.Text;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
+using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs;
 using static LiquidTechnologies.Xerces.Xs.XSWildcardConstants;
 
@@ -46,6 +47,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         // optional annotation
         public XSObjectList fAnnotations = null;
+
+        /*
+        * XML Schema 1.1
+        */
+        // disallowed names list
+        public QName[] fDisallowedNamesList = null;
+
+        // ##defined
+        public bool fDisallowedDefined = false;
+
+        // ##definedSibling
+        public bool fDisallowedSibling = false;
 
         // I'm trying to implement the following constraint exactly as what the
         // spec describes. Sometimes it seems redundant, and sometimes there seems
@@ -103,61 +116,41 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             return false;
         }
 
-        /// <summary>Schema Component Constraint: Wildcard Subset</summary>
-        public virtual bool IsSubsetOf(XSWildcardDecl superWildcard)
+        /// <summary>
+        /// XML Schema 1.1
+        ///
+        /// Validation Rule: Wildcard allows Name
+        /// </summary>
+        public bool AllowQName(QName name)
         {
-            // if the super is null (not expressible), return false
-            if (superWildcard == null)
-                return false;
+            return AllowName(name.uri, name.localpart);
+        }
 
-            // For a namespace constraint (call it sub) to be an intensional subset of another
-            // namespace constraint (call it super) one of the following must be true:
-
-            // 1 super must be any.
-            if (superWildcard.fType == NSCONSTRAINT_ANY) {
-                return true;
-            }
-
-            // 2 All of the following must be true:
-            //   2.1 sub must be a pair of not and a namespace name or absent.
-            //   2.2 super must be a pair of not and the same value.
-            //   * we can't just compare whether the namespace are the same value
-            //     since we store other as not(list)
-            if (fType == NSCONSTRAINT_NOT) {
-                if (superWildcard.fType == NSCONSTRAINT_NOT &&
-                    fNamespaceList[0] == superWildcard.fNamespaceList[0]) {
+        public bool AllowName(string uri, string localPart)
+        {
+            // 1 The namespace name is valid with respect to C, as defined in Wildcard allows Namespace Name (3.10.4.3);
+            // 2 C.{disallowed names} does not contain E.
+            if (AllowNamespace(uri)) {
+                if (fDisallowedNamesList == null || fDisallowedNamesList.Length == 0) {
                     return true;
                 }
+                return IsNameAllowed(uri, localPart);
             }
 
-            // 3 All of the following must be true:
-            //   3.1 sub must be a set whose members are either namespace names or absent.
-            //   3.2 One of the following must be true:
-            //       3.2.1 super must be the same set or a superset thereof.
-            //       -3.2.2 super must be a pair of not and a namespace name or absent and
-            //              that value must not be in sub's set.
-            //       +3.2.2 super must be a pair of not and a namespace name or absent and
-            //              either that value or absent must not be in sub's set.
-            //       * since we store ##other as not(list), we acturally need to make sure
-            //         that none of the namespaces in super.list is in sub.list.
-            if (fType == NSCONSTRAINT_LIST) {
-                if (superWildcard.fType == NSCONSTRAINT_LIST &&
-                    Subset2sets(fNamespaceList, superWildcard.fNamespaceList)) {
-                    return true;
-                }
-
-                if (superWildcard.fType == NSCONSTRAINT_NOT &&
-                    !ElementInSet(superWildcard.fNamespaceList[0], fNamespaceList) &&
-                    !ElementInSet(ABSENT, fNamespaceList)) {
-                    return true;
-                }
-            }
-
-            // none of the above conditions applied, so return false.
+            // failed
             return false;
         }
 
-        // isSubsetOf
+        private bool IsNameAllowed(string @namespace, string localpart)
+        {
+            for (int i=0; i < fDisallowedNamesList.Length; i++) {
+                if (fDisallowedNamesList[i].uri == @namespace && fDisallowedNamesList[i].localpart == localpart) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Check whether this wildcard has a weaker process contents than the super.</summary>
         public virtual bool WeakerProcessContents(XSWildcardDecl superWildcard)
         {
@@ -165,301 +158,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                    superWildcard.fProcessContents == XSWildcardConstants.PC_STRICT ||
                    fProcessContents == XSWildcardConstants.PC_SKIP &&
                    superWildcard.fProcessContents != XSWildcardConstants.PC_SKIP;
-        }
-
-        /// <summary>Schema Component Constraint: Attribute Wildcard Union</summary>
-        public virtual XSWildcardDecl PerformUnionWith(XSWildcardDecl wildcard, short processContents)
-        {
-            // if the other wildcard is not expressible, the result is still not expressible
-            if (wildcard == null)
-                return null;
-
-            // For a wildcard's {namespace constraint} value to be the intensional union of two
-            // other such values (call them O1 and O2): the appropriate case among the following
-            // must be true:
-
-            XSWildcardDecl unionWildcard = new XSWildcardDecl();
-            unionWildcard.fProcessContents = processContents;
-
-            // 1 If O1 and O2 are the same value, then that value must be the value.
-            if (AreSame(wildcard)) {
-                unionWildcard.fType = fType;
-                unionWildcard.fNamespaceList = fNamespaceList;
-            }
-
-            // 2 If either O1 or O2 is any, then any must be the value.
-            else if ( (fType == NSCONSTRAINT_ANY) || (wildcard.fType == NSCONSTRAINT_ANY) ) {
-                unionWildcard.fType = NSCONSTRAINT_ANY;
-            }
-
-            // 3 If both O1 and O2 are sets of (namespace names or absent), then the union of
-            //   those sets must be the value.
-            else if ( (fType == NSCONSTRAINT_LIST) && (wildcard.fType == NSCONSTRAINT_LIST) ) {
-                unionWildcard.fType = NSCONSTRAINT_LIST;
-                unionWildcard.fNamespaceList = Union2sets(fNamespaceList, wildcard.fNamespaceList);
-            }
-
-            // -4 If the two are negations of different namespace names, then the intersection
-            //    is not expressible.
-            // +4 If the two are negations of different namespace names or absent, then
-            //    a pair of not and absent must be the value.
-            // * now we store ##other as not(list), the result should be
-            //   not(intersection of two lists).
-            else if (fType == NSCONSTRAINT_NOT && wildcard.fType == NSCONSTRAINT_NOT) {
-                unionWildcard.fType = NSCONSTRAINT_NOT;
-                unionWildcard.fNamespaceList = new string[2];
-                unionWildcard.fNamespaceList[0] = ABSENT;
-                unionWildcard.fNamespaceList[1] = ABSENT;
-            }
-
-            // 5 If either O1 or O2 is a pair of not and a namespace name and the other is a set of
-            //   (namespace names or absent), then The appropriate case among the following must be true:
-            //      -5.1 If the set includes the negated namespace name, then any must be the value.
-            //      -5.2 If the set does not include the negated namespace name, then whichever of O1 or O2
-            //           is a pair of not and a namespace name must be the value.
-            //    +5.1 If the negated value is a namespace name, then The appropriate case
-            //         among the following must be true:
-            //        +5.1.1 If the set includes both the namespace name and absent, then any
-            //               must be the value.
-            //        +5.1.2 If the set includes the namespace name but does not include
-            //               absent, then a pair of not and absent must be the value.
-            //        +5.1.3 If the set does not include the namespace name but includes
-            //               absent, then the union is not expressible.
-            //        +5.1.4 If the set does not include either the namespace name or absent,
-            //               then whichever of O1 or O2 is a pair of not and a namespace name must be
-            //               the value.
-            //    +5.2 If the negated value is absent, then The appropriate case among the
-            //         following must be true:
-            //        +5.2.1 If the set includes absent, then any must be the value.
-            //        +5.2.2 If the set does not include absent, then whichever of O1 or O2 is
-            //               a pair of not and a namespace name must be the value.
-            // * when we have not(list), the operation is just not(otherlist-list)
-            else if ( ((fType == NSCONSTRAINT_NOT) && (wildcard.fType == NSCONSTRAINT_LIST)) ||
-                      ((fType == NSCONSTRAINT_LIST) && (wildcard.fType == NSCONSTRAINT_NOT)) ) {
-                string[] other = null;
-                string[] list = null;
-
-                if (fType == NSCONSTRAINT_NOT) {
-                    other = fNamespaceList;
-                    list = wildcard.fNamespaceList;
-                }
-                else {
-                    other = wildcard.fNamespaceList;
-                    list = fNamespaceList;
-                }
-
-                bool foundAbsent = ElementInSet(ABSENT, list);
-
-                if (other[0] != ABSENT) {
-                    bool foundNS = ElementInSet(other[0], list);
-                    if (foundNS && foundAbsent) {
-                        unionWildcard.fType = NSCONSTRAINT_ANY;
-                    } else if (foundNS && !foundAbsent) {
-                        unionWildcard.fType = NSCONSTRAINT_NOT;
-                        unionWildcard.fNamespaceList = new string[2];
-                        unionWildcard.fNamespaceList[0] = ABSENT;
-                        unionWildcard.fNamespaceList[1] = ABSENT;
-                    } else if (!foundNS && foundAbsent) {
-                        return null;
-                    } else { // !foundNS && !foundAbsent
-                        unionWildcard.fType = NSCONSTRAINT_NOT;
-                        unionWildcard.fNamespaceList = other;
-                    }
-                } else { // other[0] == ABSENT
-                    if (foundAbsent) {
-                        unionWildcard.fType = NSCONSTRAINT_ANY;
-                    } else { // !foundAbsent
-                        unionWildcard.fType = NSCONSTRAINT_NOT;
-                        unionWildcard.fNamespaceList = other;
-                    }
-                }
-            }
-
-            return unionWildcard;
-        }
-
-        // performUnionWith
-        /// <summary>Schema Component Constraint: Attribute Wildcard Intersection</summary>
-        public virtual XSWildcardDecl PerformIntersectionWith(XSWildcardDecl wildcard, short processContents)
-        {
-            // if the other wildcard is not expressible, the result is still not expressible
-            if (wildcard == null)
-                return null;
-
-            // For a wildcard's {namespace constraint} value to be the intensional intersection of
-            // two other such values (call them O1 and O2): the appropriate case among the following
-            // must be true:
-
-            XSWildcardDecl intersectWildcard = new XSWildcardDecl();
-            intersectWildcard.fProcessContents = processContents;
-
-            // 1 If O1 and O2 are the same value, then that value must be the value.
-            if (AreSame(wildcard)) {
-                intersectWildcard.fType = fType;
-                intersectWildcard.fNamespaceList = fNamespaceList;
-            }
-
-            // 2 If either O1 or O2 is any, then the other must be the value.
-            else if ( (fType == NSCONSTRAINT_ANY) || (wildcard.fType == NSCONSTRAINT_ANY) ) {
-                // both cannot be ANY, if we have reached here.
-                XSWildcardDecl other = this;
-
-                if (fType == NSCONSTRAINT_ANY)
-                    other = wildcard;
-
-                intersectWildcard.fType = other.fType;
-                intersectWildcard.fNamespaceList = other.fNamespaceList;
-            }
-
-            // -3 If either O1 or O2 is a pair of not and a namespace name and the other is a set of
-            //    (namespace names or absent), then that set, minus the negated namespace name if
-            //    it was in the set, must be the value.
-            // +3 If either O1 or O2 is a pair of not and a namespace name and the other
-            //    is a set of (namespace names or absent), then that set, minus the negated
-            //    namespace name if it was in the set, then minus absent if it was in the
-            //    set, must be the value.
-            // * when we have not(list), the operation is just list-otherlist
-            else if ( ((fType == NSCONSTRAINT_NOT) && (wildcard.fType == NSCONSTRAINT_LIST)) ||
-                      ((fType == NSCONSTRAINT_LIST) && (wildcard.fType == NSCONSTRAINT_NOT)) ) {
-                string[] list = null;
-                string[] other = null;
-
-                if (fType == NSCONSTRAINT_NOT) {
-                    other = fNamespaceList;
-                    list = wildcard.fNamespaceList;
-                }
-                else {
-                    other = wildcard.fNamespaceList;
-                    list = fNamespaceList;
-                }
-
-                int listSize = list.Length;
-                string[] intersect = new string[listSize];
-                int newSize = 0;
-                for (int i = 0; i < listSize; i++) {
-                    if (list[i] != other[0] && list[i] != ABSENT)
-                        intersect[newSize++] = list[i];
-                }
-
-                intersectWildcard.fType = NSCONSTRAINT_LIST;
-                intersectWildcard.fNamespaceList = new string[newSize];
-                Array.Copy(intersect, 0, intersectWildcard.fNamespaceList, 0, newSize);
-            }
-
-            // 4 If both O1 and O2 are sets of (namespace names or absent), then the intersection of those
-            //   sets must be the value.
-            else if ( (fType == NSCONSTRAINT_LIST) && (wildcard.fType == NSCONSTRAINT_LIST) ) {
-                intersectWildcard.fType = NSCONSTRAINT_LIST;
-                intersectWildcard.fNamespaceList = Intersect2sets(fNamespaceList, wildcard.fNamespaceList);
-            }
-
-            // -5 If the two are negations of different namespace names, then the intersection is not expressible.
-            // +5 If the two are negations of namespace names or absent, then The
-            //    appropriate case among the following must be true:
-            //    +5.1 If the two are negations of different namespace names, then the
-            //         intersection is not expressible.
-            //    +5.2 If one of the two is a pair of not and absent, the other must be
-            //         the value.
-            // * when we have not(list), the operation is just not(onelist+otherlist)
-            else if (fType == NSCONSTRAINT_NOT && wildcard.fType == NSCONSTRAINT_NOT) {
-                if (fNamespaceList[0] != ABSENT && wildcard.fNamespaceList[0] != ABSENT)
-                    return null;
-
-                XSWildcardDecl other = this;
-                if (fNamespaceList[0] == ABSENT)
-                    other = wildcard;
-
-                intersectWildcard.fType = other.fType;
-                intersectWildcard.fNamespaceList = other.fNamespaceList;
-            }
-
-            return intersectWildcard;
-        }
-
-        // performIntersectionWith
-        private bool AreSame(XSWildcardDecl wildcard)
-        {
-            if (fType == wildcard.fType) {
-                // ##any, true
-                if (fType == NSCONSTRAINT_ANY)
-                    return true;
-
-                // ##other, only check the negated value
-                // * when we support not(list), we need to check in the same way
-                //   as for NSCONSTRAINT_LIST.
-                if (fType == NSCONSTRAINT_NOT)
-                    return fNamespaceList[0] == wildcard.fNamespaceList[0];
-
-                // ## list, must have the same length,
-                // and each item in one list must appear in the other one
-                // (we are assuming that there are no duplicate items in a list)
-                if (fNamespaceList.Length == wildcard.fNamespaceList.Length) {
-                    for (int i=0; i<fNamespaceList.Length; i++) {
-                        if (!ElementInSet(fNamespaceList[i], wildcard.fNamespaceList))
-                            return false;
-                    }
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        // areSame
-        internal virtual string[] Intersect2sets(string[] one, string[] theOther)
-        {
-            string[] result = new string[Math.Min(one.Length,theOther.Length)];
-
-            // simple implemention,
-            int count = 0;
-            for (int i=0; i<one.Length; i++) {
-                if (ElementInSet(one[i], theOther))
-                    result[count++] = one[i];
-            }
-
-            string[] result2 = new string[count];
-            Array.Copy(result, 0, result2, 0, count);
-
-            return result2;
-        }
-
-        internal virtual string[] Union2sets(string[] one, string[] theOther)
-        {
-            string[] result1 = new string[one.Length];
-
-            // simple implemention,
-            int count = 0;
-            for (int i=0; i<one.Length; i++) {
-                if (!ElementInSet(one[i], theOther))
-                    result1[count++] = one[i];
-            }
-
-            string[] result2 = new string[count+theOther.Length];
-            Array.Copy(result1, 0, result2, 0, count);
-            Array.Copy(theOther, 0, result2, count, theOther.Length);
-
-            return result2;
-        }
-
-        internal virtual bool Subset2sets(string[] subSet, string[] superSet)
-        {
-            for (int i=0; i<subSet.Length; i++) {
-                if (!ElementInSet(subSet[i], superSet))
-                    return false;
-            }
-
-            return true;
-        }
-
-        internal virtual bool ElementInSet(string ele, string[] set)
-        {
-            bool found = false;
-            for (int i=0; i<set.Length && !found; i++) {
-                if (ele==set[i])
-                    found = true;
-            }
-
-            return found;
         }
 
         /// <summary>get the string description of this wildcard</summary>
@@ -476,11 +174,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     break;
                 case NSCONSTRAINT_NOT:
                     buffer.Append(SchemaSymbols.ATTVAL_TWOPOUNDOTHER);
-                    buffer.Append(":\"");
-                    if (fNamespaceList[0] != null)
-                        buffer.Append(fNamespaceList[0]);
-                    buffer.Append("\"");
-                    break;
+                    buffer.Append(':');
+                    // fall through
+                    goto case NSCONSTRAINT_LIST; // PORT: Java falls through
                 case NSCONSTRAINT_LIST:
                     if (fNamespaceList.Length == 0)
                         break;
@@ -496,6 +192,26 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     }
                     break;
                 }
+                if (fDisallowedNamesList != null) {
+                    buffer.Append(", notQName(");
+                    if (fDisallowedNamesList.Length > 0) {
+                        buffer.Append(fDisallowedNamesList[0]);
+                        for (int i = 1; i < fDisallowedNamesList.Length; i++) {
+                            buffer.Append(", ");
+                            buffer.Append(fDisallowedNamesList[i]);
+                        }
+                    }
+                    if (fDisallowedDefined) {
+                        buffer.Append(", ");
+                        buffer.Append(SchemaSymbols.ATTVAL_TWOPOUNDDEFINED);
+                    }
+                    if (fDisallowedSibling) {
+                        buffer.Append(", ");
+                        buffer.Append(SchemaSymbols.ATTVAL_TWOPOUNDDEFINEDSIBLING);
+                    }
+                    buffer.Append(')');
+                }
+
                 buffer.Append(']');
                 fDescription = buffer.ToString();
             }

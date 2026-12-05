@@ -54,9 +54,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             UniqueOrKey uniqueOrKey = null;
             if(DOMUtil.GetLocalName(uElem).Equals(SchemaSymbols.ELT_UNIQUE, StringComparison.Ordinal)) {
-                uniqueOrKey = new UniqueOrKey(schemaDoc.fTargetNamespace, uName, element.fName, XSIDCDefinitionConstants.IC_UNIQUE);
+                uniqueOrKey = new UniqueOrKey(schemaDoc.fTargetNamespace, uName, XSIDCDefinitionConstants.IC_UNIQUE);
             } else {
-                uniqueOrKey = new UniqueOrKey(schemaDoc.fTargetNamespace, uName, element.fName, XSIDCDefinitionConstants.IC_KEY);
+                uniqueOrKey = new UniqueOrKey(schemaDoc.fTargetNamespace, uName, XSIDCDefinitionConstants.IC_KEY);
             }
             // it's XSDElementTraverser's job to ensure that there's no
             // duplication (or if there is that restriction is involved

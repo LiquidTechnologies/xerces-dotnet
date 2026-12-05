@@ -19,25 +19,17 @@
 
 using System;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "QName" and "NOTATION"</summary>
     public class QNameDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return (XSSimpleTypeDefinitionConstants.FACET_LENGTH | XSSimpleTypeDefinitionConstants.FACET_MINLENGTH | XSSimpleTypeDefinitionConstants.FACET_MAXLENGTH | XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE);
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
 
@@ -53,12 +45,17 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 localpart = content;
             }
 
-            // both prefix (if any) a nd localpart must be valid NCName
-            if (prefix.Length > 0 && !XMLChar.IsValidNCName(prefix))
-                throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "QName"});
+            bool isXML10 = context.DatatypeXMLVersion == Constants.XML_VERSION_1_0;
 
-            if(!XMLChar.IsValidNCName(localpart))
+            // both prefix (if any) and localpart must be valid NCName
+            // if using XSD 1.1, use the XML 1.1 rules of validating the prefix and the local part, else use the XML 1.0 rules
+            if (prefix.Length > 0 && ((isXML10) ? !XMLChar.IsValidNCName(prefix) : !XML11Char.IsXML11ValidNCName(prefix))) {
                 throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "QName"});
+            }
+
+            if ((isXML10) ? !XMLChar.IsValidNCName(localpart) : !XML11Char.IsXML11ValidNCName(localpart)) {
+                throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "QName"});
+            }
 
             // resove prefix to a uri, report an error if failed
             string uri = context.GetURI(prefix);

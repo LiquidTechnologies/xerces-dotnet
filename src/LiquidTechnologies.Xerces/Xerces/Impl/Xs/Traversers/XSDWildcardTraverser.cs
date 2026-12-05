@@ -18,11 +18,14 @@
 // (org/apache/xerces/impl/xs/traversers/XSDWildcardTraverser.java, commit d1046958).
 
 using System;
+using System.Collections;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
+using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
@@ -122,12 +125,17 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             XSWildcardDecl wildcard = new XSWildcardDecl();
             // namespace type
             XInt namespaceTypeAttr = (XInt) attrValues[XSAttributeChecker.ATTIDX_NAMESPACE];
-            wildcard.fType = namespaceTypeAttr.ShortValue();
+            wildcard.fType = (namespaceTypeAttr != null) ? namespaceTypeAttr.ShortValue() : XSWildcardConstants.NSCONSTRAINT_ANY;
             // namespace list
             wildcard.fNamespaceList = (string[])attrValues[XSAttributeChecker.ATTIDX_NAMESPACE_LIST];
             // process contents
             XInt processContentsAttr = (XInt) attrValues[XSAttributeChecker.ATTIDX_PROCESSCONTENTS];
             wildcard.fProcessContents = processContentsAttr.ShortValue();
+
+            // handle XML Schema 1.1 attributes
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                ProcessExtraAttributes(elmNode, attrValues, wildcard);
+            }
 
             //check content
             Element child = DOMUtil.GetFirstChildElement(elmNode);
@@ -168,5 +176,45 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // traverseWildcardDecl
+        private void ProcessExtraAttributes(Element elmNode, object[] attrValues, XSWildcardDecl wildcard)
+        {
+
+            // notNamespace
+            string[] notNamespaceTypeAttr = (string[]) attrValues[XSAttributeChecker.ATTIDX_NOTNAMESPACE];
+            if (notNamespaceTypeAttr != null) {
+                XInt namespaceTypeAttr = (XInt) attrValues[XSAttributeChecker.ATTIDX_NAMESPACE];
+                // 1 namespace and notNamespace must not both be present.
+                if (namespaceTypeAttr != null) {
+                    ReportSchemaError("src-wildcard.1", null, elmNode);
+                }
+                else {
+                    wildcard.fType = XSWildcardConstants.NSCONSTRAINT_NOT;
+                    wildcard.fNamespaceList = notNamespaceTypeAttr;
+
+                    // 2 If {variety} is not, {namespaces} has at least one member.
+                    if (notNamespaceTypeAttr.Length == 0) {
+                        ReportSchemaError("wc-props-correct.2", null, elmNode);
+                    }
+                }
+            }
+
+            // notQName
+            ArrayList notQNameAttr = (ArrayList) attrValues[XSAttributeChecker.ATTIDX_NOTQNAME];
+            if (notQNameAttr != null && notQNameAttr.Count > 0) {
+                // get disallowed names and keywords
+                wildcard.fDisallowedNamesList = (QName[]) notQNameAttr[0];
+                wildcard.fDisallowedDefined = ((bool?)notQNameAttr[1]).Value;
+                wildcard.fDisallowedSibling = ((bool?)notQNameAttr[2]).Value;
+
+                // 4 The namespace name of each QName member in {disallowed names} is allowed by
+                //   the {namespace constraint}, as defined in Wildcard allows Namespace Name (3.10.4.3).
+                for (int i=0; i<wildcard.fDisallowedNamesList.Length; i++) {
+                    QName name = wildcard.fDisallowedNamesList[i];
+                    if (!wildcard.AllowNamespace(name.uri)) {
+                        ReportSchemaError("wc-props-correct.4", new object[] {name.uri, name.localpart}, elmNode);
+                    }
+                }
+            }
+        }
     }
 }

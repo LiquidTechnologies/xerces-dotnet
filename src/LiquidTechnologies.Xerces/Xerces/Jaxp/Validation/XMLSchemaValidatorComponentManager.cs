@@ -59,6 +59,15 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Feature identifier: whether to ignore identity constraint errors</summary>
         private static readonly string IDENTITY_CONSTRAINT_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.IDC_CHECKING_FEATURE;
 
+        /// <summary>Feature identifier: whether to ignore type alternatives errors</summary>
+        private static readonly string TYPE_ALTERNATIVES_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.TYPE_ALTERNATIVES_CHEKING_FEATURE;
+
+        /// <summary>Feature identifier: whether to use full XPath 2.0 support for CTA processing</summary>
+        private static readonly string CTA_FULL_XPATH_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.CTA_FULL_XPATH_CHECKING_FEATURE;
+
+        /// <summary>Feature identifier: whether to allow comment and PI nodes to be visible during <assert> processing</summary>
+        private static readonly string ASSERT_COMMENT_PI_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.ASSERT_COMMENT_PI_CHECKING_FEATURE;
+
         /// <summary>Feature identifier: disallow DOCTYPE declaration</summary>
         internal static readonly string DISALLOW_DOCTYPE_DECL_FEATURE = Constants.XERCES_FEATURE_PREFIX + Constants.DISALLOW_DOCTYPE_DECL_FEATURE;
 
@@ -105,6 +114,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Property identifier: locale.</summary>
         private static readonly string LOCALE = Constants.XERCES_PROPERTY_PREFIX + Constants.LOCALE_PROPERTY;
 
+        /// <summary>Property identifier: xml schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         //
         // Data
         //
@@ -119,6 +131,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// the grammar pool to the exclusion of all others.
         /// </summary>
         private bool fUseGrammarPoolOnly;
+
+        /// <summary>Whether the XML Schema is 1.1 or not</summary>
+        private readonly string fXSDVersion;
 
         /// <summary>Lookup map for components required for validation. *</summary>
         private readonly Hashtable fComponents = new Hashtable();
@@ -136,7 +151,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private readonly NamespaceContext fNamespaceContext;
 
         /// <summary>XML Schema validator.</summary>
-        private readonly XMLSchemaValidator fSchemaValidator;
+        private readonly XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Validation manager.</summary>
         private readonly ValidationManager fValidationManager;
@@ -179,7 +194,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             fNamespaceContext = new NamespaceSupport();
             fComponents[NAMESPACE_CONTEXT] = fNamespaceContext;
 
-            fSchemaValidator = new XMLSchemaValidator();
+            fSchemaValidator = new XMLSchemaValidatorImpl();
+            fXSDVersion = grammarContainer.XMLSchemaVersion;
+            fSchemaValidator.SetProperty(XML_SCHEMA_VERSION, fXSDVersion);
             fComponents[SCHEMA_VALIDATOR] = fSchemaValidator;
 
             fValidationManager = new ValidationManager();
@@ -234,6 +251,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             fFeatures[ID_IDREF_CHECKING] = true;
             fFeatures[IDENTITY_CONSTRAINT_CHECKING] = true;
             fFeatures[UNPARSED_ENTITY_CHECKING] = true;
+            fFeatures[TYPE_ALTERNATIVES_CHECKING] = true;
+            fFeatures[CTA_FULL_XPATH_CHECKING] = false;
+            fFeatures[ASSERT_COMMENT_PI_CHECKING] = false;
         }
 
         /// <summary>Returns the state of a feature.</summary>
@@ -308,6 +328,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             if (LOCALE.Equals(propertyId, StringComparison.Ordinal)) {
                 return Locale;
             }
+            else if (XML_SCHEMA_VERSION.Equals(propertyId, StringComparison.Ordinal)) {
+                return fXSDVersion;
+            }
             object component = fComponents[propertyId];
             if (component != null) {
                 return component;
@@ -327,7 +350,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             if ( ENTITY_MANAGER.Equals(propertyId, StringComparison.Ordinal) || ERROR_REPORTER.Equals(propertyId, StringComparison.Ordinal) ||
                  NAMESPACE_CONTEXT.Equals(propertyId, StringComparison.Ordinal) || SCHEMA_VALIDATOR.Equals(propertyId, StringComparison.Ordinal) ||
                  SYMBOL_TABLE.Equals(propertyId, StringComparison.Ordinal) || VALIDATION_MANAGER.Equals(propertyId, StringComparison.Ordinal) ||
-                 XMLGRAMMAR_POOL.Equals(propertyId, StringComparison.Ordinal)) {
+                 XMLGRAMMAR_POOL.Equals(propertyId, StringComparison.Ordinal) || XML_SCHEMA_VERSION.Equals(propertyId, StringComparison.Ordinal)) {
                 throw new XMLConfigurationException(XMLConfigurationException.NOT_SUPPORTED, propertyId);
             }
             fConfigUpdated = true;
@@ -414,13 +437,13 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             }
         }
 
-        internal LSResourceResolver ResourceResolver
+        public LSResourceResolver ResourceResolver
         {
             get
             {
                 return fResourceResolver;
             }
-            set
+            internal set
             {
                 fResourceResolver = value;
                 SetProperty(ENTITY_RESOLVER, new DOMEntityResolverWrapper(value));

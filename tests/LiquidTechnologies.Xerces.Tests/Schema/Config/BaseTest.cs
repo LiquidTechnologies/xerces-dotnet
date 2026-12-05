@@ -256,7 +256,7 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Config
 
         protected internal virtual void AssertAnyType(XSTypeDefinition type)
         {
-            ClassicAssert.AreEqual(SchemaGrammar.fAnyType, type, "Type is supposed to be anyType");
+            ClassicAssert.IsTrue(SchemaGrammar.IsAnyType(type), "Type is supposed to be anyType");
         }
     }
 }

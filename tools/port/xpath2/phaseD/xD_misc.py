@@ -4,7 +4,6 @@
 - XSString: FnCompare.compare_string returns BigInteger? (see phaseE/xE_misc.py).
 - XSFloat: (new Float(f)).longValue() over two lines (fix_compile only sees one line).
 - XPathFlex: new InputStreamReader(in) decodes with Java's default charset; UTF-8 here.
-- XPath20TypeHelper: TypeValidatorHelper is XSD 1.1 Xerces only (the Java oracle build removes it too).
 """
 import os
 import sys
@@ -30,11 +29,6 @@ edit(R + 'Internal' + os.sep + 'Types' + os.sep + 'XSString.cs', [
 edit(R + 'Internal' + os.sep + 'XPathFlex.cs', [
     ('this(new InputStreamReader(@in))',
      'this(JavaCharset.NewInputStreamReader(@in, "UTF-8")) // PORT: Java uses the platform default charset'),
-])
-
-edit(R + 'XPath20TypeHelper.cs', [
-    ('                validationState.SetTypeValidatorHelper(TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_1));\n',
-     '                // PORT: no XSD 1.1 TypeValidatorHelper in Xerces 2.12.3\n'),
 ])
 
 edit(R + 'Internal' + os.sep + 'Types' + os.sep + 'XSFloat.cs', [

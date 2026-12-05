@@ -21,6 +21,7 @@ using System;
 using System.Text;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
+using LiquidTechnologies.Xerces.Impl.Xs.Alternative;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -57,8 +58,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public short fScope = XSConstants.SCOPE_ABSENT;
 
-        // enclosing complex type, when the scope is local
-        internal XSComplexTypeDecl fEnclosingCT = null;
+        // enclosing parent, when the scope is local
+        internal XSObject fEnclosingParent = null;
 
         // block set (disallowed substitutions) of the element
         public short fBlock = XSConstants.DERIVATION_NONE;
@@ -72,8 +73,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // value constraint value
         public ValidatedInfo fDefault = null;
 
-        // the substitution group affiliation of the element
-        public XSElementDecl fSubGroup = null;
+        // the substitution groups affiliation of the element
+        public XSElementDecl[] fSubGroup = null;
 
         // identity constraints
         internal const int INITIAL_SIZE = 2;
@@ -81,6 +82,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         internal int fIDCPos = 0;
 
         internal IdentityConstraint[] fIDConstraints = new IdentityConstraint[INITIAL_SIZE];
+
+        internal int fTypeAlternativePos = 0;
+
+        internal XSTypeAlternativeImpl[] fTypeAlternatives = new XSTypeAlternativeImpl[INITIAL_SIZE];
+
+        internal XSTypeAlternativeImpl fDefaultTypeDef = null;
 
         // The namespace schema information item corresponding to the target namespace
         // of the element declaration, if it is globally declared; or null otherwise.
@@ -107,10 +114,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fScope = SCOPE_GLOBAL;
         }
 
-        public virtual void SetIsLocal(XSComplexTypeDecl enclosingCT)
+        public virtual void SetIsLocal(XSObject enclosingParent)
         {
             fScope = SCOPE_LOCAL;
-            fEnclosingCT = enclosingCT;
+            fEnclosingParent = enclosingParent;
         }
 
         public virtual void AddIDConstraint(IdentityConstraint idc)
@@ -138,6 +145,81 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         internal static IdentityConstraint[] Resize(IdentityConstraint[] oldArray, int newSize)
         {
             IdentityConstraint[] newArray = new IdentityConstraint[newSize];
+            Array.Copy(oldArray, 0, newArray, 0, Math.Min(oldArray.Length, newSize));
+            return newArray;
+        }
+
+        /// <summary>
+        /// Checks whether there is a possibility that the type table
+        /// is complete. (ie the last alternative element in the table
+        /// has no test attribute)
+        /// </summary>
+        public virtual bool IsTypeTableOK
+        {
+            get
+            {
+                if (fTypeAlternativePos > 1) {
+                    for (int i=0; i<fTypeAlternativePos-1; i++) {
+                        if (fTypeAlternatives[i].Test == null) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+        }
+
+        public virtual void AddTypeAlternative(XSTypeAlternativeImpl typeAlternative)
+        {
+            if (fTypeAlternativePos == fTypeAlternatives.Length) {
+                fTypeAlternatives = Resize(fTypeAlternatives, fTypeAlternativePos*2);
+            }
+            fTypeAlternatives[fTypeAlternativePos++] = typeAlternative;
+        }
+
+        public virtual XSTypeAlternativeImpl[] TypeAlternatives
+        {
+            get
+            {
+                if (fTypeAlternativePos == 0) {
+                    return null;
+                }
+                if (fTypeAlternativePos < fTypeAlternatives.Length) {
+                    fTypeAlternatives = Resize(fTypeAlternatives, fTypeAlternativePos);
+                }
+                return fTypeAlternatives;
+            }
+        }
+
+        public virtual XSTypeAlternativeImpl DefaultTypeDefinition
+        {
+            get
+            {
+                return fDefaultTypeDef;
+            }
+        }
+
+        public virtual void SetDefaultTypeDefinition()
+        {
+            if (fTypeAlternativePos == 0) {
+                //no type alternatives found on the element decl
+                fDefaultTypeDef = null;
+            }
+            else {
+                //now that we have at least one type alternative we can assign a value
+                //to the default type definition attribute
+                if (fTypeAlternatives[fTypeAlternativePos-1].Test == null) {
+                    fDefaultTypeDef = fTypeAlternatives[fTypeAlternativePos-1];
+                }
+                else {
+                    fDefaultTypeDef = new XSTypeAlternativeImpl(fName, fType, XSObjectListImpl.EMPTY_LIST);
+                }
+            }
+        }
+
+        internal static XSTypeAlternativeImpl[] Resize(XSTypeAlternativeImpl[] oldArray, int newSize)
+        {
+            XSTypeAlternativeImpl[] newArray = new XSTypeAlternativeImpl[newSize];
             Array.Copy(oldArray, 0, newArray, 0, Math.Min(oldArray.Length, newSize));
             return newArray;
         }
@@ -270,7 +352,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         {
             get
             {
-                return fEnclosingCT;
+                return (fEnclosingParent is XSComplexTypeDecl)
+                            ? (XSComplexTypeDecl)fEnclosingParent : null;
+            }
+        }
+
+        /// <summary>
+        /// Locally scoped declarations are available for use only within the
+        /// complex type definition or model group definition identified by the
+        /// <c>scope</c> property.
+        /// </summary>
+        public virtual XSObject Parent
+        {
+            get
+            {
+                return fEnclosingParent;
             }
         }
 
@@ -339,7 +435,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         {
             get
             {
-                return fSubGroup;
+                return fSubGroup != null && fSubGroup.Length > 0 ? fSubGroup[0] : null;
             }
         }
 
@@ -409,6 +505,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             {
                 return ((fMiscFlags & ABSTRACT) != 0);
             }
+        }
+
+        public virtual void AddAnnotation(XSAnnotation annotation)
+        {
+            if (fAnnotations == XSObjectListImpl.EMPTY_LIST) {
+                fAnnotations = new XSObjectListImpl();
+            }
+            ((XSObjectListImpl)fAnnotations).AddXSObject(annotation);
         }
 
         /// <summary>Optional. Annotation.</summary>

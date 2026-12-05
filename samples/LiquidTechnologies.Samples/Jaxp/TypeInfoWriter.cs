@@ -59,6 +59,9 @@ namespace LiquidTechnologies.Samples.Jaxp
         /// <summary>Default schema language (http://www.w3.org/2001/XMLSchema).</summary>
         protected internal const string DEFAULT_SCHEMA_LANGUAGE = XMLConstants.W3C_XML_SCHEMA_NS_URI;
 
+        /// <summary>XSD 1.1 schema language (http://www.w3.org/XML/XMLSchema/v1.1).</summary>
+        protected internal static readonly string XSD11_SCHEMA_LANGUAGE = "http://www.w3.org/XML/XMLSchema/v1.1";
+
         /// <summary>Default parser name (org.apache.xerces.parsers.SAXParser).</summary>
         protected internal const string DEFAULT_PARSER_NAME = "org.apache.xerces.parsers.SAXParser";
 
@@ -356,6 +359,10 @@ namespace LiquidTechnologies.Samples.Jaxp
                         }
                         continue;
                     }
+                    if (option.Equals("xsd11", StringComparison.Ordinal)) {
+                        schemaLanguage = XSD11_SCHEMA_LANGUAGE;
+                        continue;
+                    }
                     if (option.Equals("p", StringComparison.Ordinal)) {
                         // get parser name
                         if (++i == argv.Length) {
@@ -599,6 +606,7 @@ namespace LiquidTechnologies.Samples.Jaxp
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
             Console.Error.WriteLine("  -ga | -GA   Turn on/off generation of synthetic schema annotations.");
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
+            Console.Error.WriteLine("  -xsd11      Turn on XSD 1.1 support.");
             Console.Error.WriteLine("  -h          This help screen.");
 
             Console.Error.WriteLine();

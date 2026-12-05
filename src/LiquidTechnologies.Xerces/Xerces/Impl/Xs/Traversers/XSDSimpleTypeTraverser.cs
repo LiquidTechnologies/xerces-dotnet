@@ -22,6 +22,7 @@ using System.Collections;
 using System.Text;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs;
@@ -94,6 +95,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             // don't add global components without name to the grammar
             if (type != null) {
+                if (DOMUtil.GetLocalName(DOMUtil.GetParent(elmNode)).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        // XML Schema 1.1
+                        // If parent is redefine, then we need to set the
+                        // context of the redefined simple type
+                        XSTypeDefinition baseType = type.BaseType;
+                        if (baseType is XSSimpleTypeDecl) {
+                            ((XSSimpleTypeDecl)baseType).Context = type;
+                        }
+                    }
+                    grammar.AddGlobalSimpleTypeDecl(type);
+                }
+
                 if (grammar.GetGlobalTypeDecl(type.Name) == null) {
                     grammar.AddGlobalSimpleTypeDecl(type);
                 }
@@ -119,7 +133,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             return type;
         }
 
-        internal virtual XSSimpleType TraverseLocal(Element elmNode, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
+        internal virtual XSSimpleType TraverseLocal(Element elmNode, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSObject context)
         {
 
             // General Attribute Checking
@@ -128,6 +142,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             XSSimpleType type = GetSimpleType(name, elmNode, attrValues, schemaDoc, grammar);
             if (type is XSSimpleTypeDecl) {
                 ((XSSimpleTypeDecl)type).Anonymous = true;
+                if (context != null && fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    ((XSSimpleTypeDecl)type).Context = context;
+                }
             }
             fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
 
@@ -266,6 +283,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     return null;
                 }
             }
+
             // get types from "memberTypes" attribute
             ArrayList dTValidators = null;
             XSSimpleType dv = null;
@@ -280,7 +298,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             XSConstants.DERIVATION_UNION, schemaDoc);
                     if (dv != null) {
                         // if it's a union, expand it
-                        if (dv.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
+                        // In XML Schema 1.1, we do not expand
+                        if (dv.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION &&
+                                fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1) {
                             dvs = dv.MemberTypes;
                             for (int j = 0; j < dvs.Length; j++)
                                 dTValidators.Add(dvs.Item(j));
@@ -291,6 +311,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
             }
 
+            // XML Schema 1.1
+            //
+            // Store local simple types, so we can set the proper context on them
+            ArrayList localValidators = new ArrayList(2);
+
             // check if there is a child "simpleType"
             if (content != null && DOMUtil.GetLocalName(content).Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
                 if (restriction || list) {
@@ -300,7 +325,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
                     if (baseValidator == null) {
                         // traverse this child to get the base type
-                        baseValidator = TraverseLocal(content, schemaDoc, grammar);
+                        baseValidator = TraverseLocal(content, schemaDoc, grammar, null);
+                        if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 &&
+                                baseValidator is XSSimpleTypeDecl) {
+                            localValidators.Add(baseValidator);
+                        }
+
                     }
                     // get the next element
                     content = DOMUtil.GetNextSiblingElement(content);
@@ -311,17 +341,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
                     do {
                         // traverse this child to get the member type
-                        dv = TraverseLocal(content, schemaDoc, grammar);
+                        dv = TraverseLocal(content, schemaDoc, grammar,null);
                         if (dv != null) {
-                            // if it's a union, expand it
-                            if (dv.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
-                                dvs = dv.MemberTypes;
-                                for (int j = 0; j < dvs.Length; j++) {
-                                    dTValidators.Add(dvs.Item(j));
+                            // if it's a union, expand it (only in XML 1.0)
+                            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                                dTValidators.Add(dv);
+                                if (dv is XSSimpleTypeDecl) {
+                                    localValidators.Add(dv);
                                 }
                             }
                             else {
-                                dTValidators.Add(dv);
+                                if (dv.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
+                                    dvs = dv.MemberTypes;
+                                    for (int j = 0; j < dvs.Length; j++) {
+                                        dTValidators.Add(dvs.Item(j));
+                                    }
+                                }
+                                else {
+                                    dTValidators.Add(dv);
+                                }
                             }
                         }
                         // get the next element
@@ -380,6 +418,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
                 try {
                     fValidationState.SetNamespaceSupport(schemaDoc.fNamespaceSupport);
+                    fValidationState.DatatypeXMLVersion = schemaDoc.fDatatypeXMLVersion;
                     newDecl.ApplyFacets(fi.facetdata, fi.fPresentFacets, fi.fFixedFacets, fValidationState);
                 } catch (InvalidDatatypeFacetException ex) {
                     ReportSchemaError(ex.Key, ex.Args, child);
@@ -388,10 +427,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             annotations == null? null : new XSObjectListImpl(annotations, annotations.Length));
                 }
             }
+
+            // XML Schema 1.1
+            // Set context information
+            int localValidatorsSize = localValidators.Count;
+            for (int i=0; i<localValidatorsSize; i++) {
+                ((XSSimpleTypeDecl)localValidators[i]).Context = newDecl;
+            }
+
             // no element should appear after this point
             if (content != null) {
                 if (restriction) {
-                    ReportSchemaError("s4s-elt-must-match.1", new object[]{SchemaSymbols.ELT_RESTRICTION, "(annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern)*))", DOMUtil.GetLocalName(content)}, content);
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                       ReportSchemaError("s4s-elt-must-match.1", new object[]{SchemaSymbols.ELT_RESTRICTION, "(annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern | assertion | explicitTimezone)*))", DOMUtil.GetLocalName(content)}, content);
+                    }
+                    else {
+                       ReportSchemaError("s4s-elt-must-match.1", new object[]{SchemaSymbols.ELT_RESTRICTION, "(annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern)*))", DOMUtil.GetLocalName(content)}, content);
+                    }
                 }
                 else if (list) {
                     ReportSchemaError("s4s-elt-must-match.1", new object[]{SchemaSymbols.ELT_LIST, "(annotation?, (simpleType?))", DOMUtil.GetLocalName(content)}, content);
@@ -426,15 +478,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
 
             // if it's a complex type, or if its restriction of anySimpleType
-            if (baseType == SchemaGrammar.fAnySimpleType &&
-                baseRefContext == XSConstants.DERIVATION_RESTRICTION) {
-                // if the base type is anySimpleType and the current type is
-                // a S4S built-in type, return null. (not an error).
-                if (CheckBuiltIn(refName, schemaDoc.fTargetNamespace)) {
+            // or anyAtomicType (XML Schema 1.1)
+            if (baseType == SchemaGrammar.fAnySimpleType || baseType == SchemaGrammar.fAnyAtomicType) {
+                if (baseRefContext == XSConstants.DERIVATION_RESTRICTION) {
+                    // if the base type is anySimpleType and the current type is
+                    // a S4S built-in type, return null. (not an error).
+                    if (CheckBuiltIn(refName, schemaDoc.fTargetNamespace)) {
+                        return null;
+                    }
+                    ReportSchemaError("cos-st-restricts.1.1", new object[]{baseTypeStr.rawname, refName}, elm);
                     return null;
                 }
-                ReportSchemaError("cos-st-restricts.1.1", new object[]{baseTypeStr.rawname, refName}, elm);
-                return null;
+                else if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    // itemType and memberType cannot be a special type
+                    string contextString = (baseRefContext == XSConstants.DERIVATION_LIST) ? "xs:list" : "xs:union";
+                    ReportSchemaError("st-props-correct.1", new object[] {refName, contextString}, elm);
+                    return null;
+                }
             }
 
             if ((baseType.Final & baseRefContext) != 0) {
@@ -459,7 +519,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         {
             if (@namespace != SchemaSymbols.URI_SCHEMAFORSCHEMA)
                 return false;
-            if (SchemaGrammar.SG_SchemaNS.GetGlobalTypeDecl(name) != null)
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_0_EXTENDED) {
+                if (name.Equals("duration", StringComparison.Ordinal) || name.Equals("yearMonthDuration", StringComparison.Ordinal) || name.Equals("dayTimeDuration", StringComparison.Ordinal)) {
+                    return false;
+                }
+            }
+            SchemaGrammar s4s = SchemaGrammar.GetS4SGrammar(fSchemaHandler.fSchemaVersion);
+            if (s4s.GetGlobalTypeDecl(name) != null)
                 fIsBuiltIn = true;
             return fIsBuiltIn;
         }
@@ -476,6 +542,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     if (((XSSimpleType)temp.Item(i)).Variety == XSSimpleTypeDefinitionConstants.VARIETY_LIST) {
                         return true;
                     }
+                    /* In XML Schema 1.1, unions are not expanded */
+                    else if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && ((XSSimpleType)temp.Item(i)).Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
+                        if (IsListDatatype((XSSimpleType)temp.Item(i))) {
+                            return true;
+                        }
+                    }
                 }
             }
 
@@ -485,7 +557,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         //isListDatatype(XSSimpleTypeDecl):boolean
         private XSSimpleType ErrorType(string name, string @namespace, short refType)
         {
-            XSSimpleType stringType = (XSSimpleType)SchemaGrammar.SG_SchemaNS.GetTypeDefinition("string");
+            XSSimpleType stringType = (XSSimpleType)SchemaGrammar.GetS4SGrammar(fSchemaHandler.fSchemaVersion).GetTypeDefinition("string");
             switch (refType) {
             case XSConstants.DERIVATION_RESTRICTION:
                 return fSchemaHandler.fDVFactory.CreateTypeRestriction(name, @namespace, (short)0,

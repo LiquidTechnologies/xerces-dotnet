@@ -25,14 +25,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
     /// <summary>Represent the schema type "anyAtomicType".</summary>
     internal class AnyAtomicDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return 0;
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
             return content;

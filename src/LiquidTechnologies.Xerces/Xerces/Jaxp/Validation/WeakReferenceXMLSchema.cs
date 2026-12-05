@@ -36,7 +36,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Weak reference to grammar pool.</summary>
         private JavaWeakReference<XMLGrammarPool> fGrammarPool = new JavaWeakReference<XMLGrammarPool>(null);
 
-        public WeakReferenceXMLSchema()
+        public WeakReferenceXMLSchema(string xsdVersion) : base(xsdVersion)
         {
         }
 

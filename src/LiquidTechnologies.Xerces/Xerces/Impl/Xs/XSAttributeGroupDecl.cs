@@ -19,6 +19,7 @@
 
 using System;
 using LiquidTechnologies.Xerces.Impl.Dv;
+using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xs;
 
@@ -69,6 +70,34 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // if this attribute use is prohibited, then don't check whether it's
             // of type ID
             if (attrUse.fUse != SchemaSymbols.USE_PROHIBITED) {
+                if (attrUse.fAttrDecl.fType.IsIDType) {
+                    // if there is already an attribute use of type ID,
+                    // return its name (and don't add it to the list, to avoid
+                    // interruption to instance validation.
+                    if (fIDAttrName == null)
+                        fIDAttrName = attrUse.fAttrDecl.fName;
+                    else
+                        return fIDAttrName;
+                }
+            }
+
+            if (fAttrUseNum == fAttributeUses.Length) {
+                fAttributeUses = Resize(fAttributeUses, fAttrUseNum*2);
+            }
+            fAttributeUses[fAttrUseNum++] = attrUse;
+
+            return null;
+        }
+
+        public virtual string AddAttributeUse(XSAttributeUseImpl attrUse, bool allowMultipleIds)
+        {
+
+            // if this attribute use is prohibited, then don't check whether it's
+            // of type ID
+            //
+            // XML Schema 1.1 allows multiple attributes of type ID, so no need to set
+            // fIDAttrName
+            if (attrUse.fUse != SchemaSymbols.USE_PROHIBITED && !allowMultipleIds) {
                 if (attrUse.fAttrDecl.fType.IsIDType) {
                     // if there is already an attribute use of type ID,
                     // return its name (and don't add it to the list, to avoid
@@ -166,7 +195,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// </summary>
         /// <param name="typeName">the name of the type containing this attribute group, used for error reporting purposes</param>
         /// <param name="baseGroup">the XSAttributeGroupDecl that is the base we are checking against</param>
-        public virtual object[] ValidRestrictionOf(string typeName, XSAttributeGroupDecl baseGroup)
+        public virtual object[] ValidRestrictionOf(string typeName, XSAttributeGroupDecl baseGroup, XSConstraints xsConstraints)
         {
 
             object[] errorArgs = null;
@@ -204,14 +233,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     //
                     // derivation-ok-restriction.  Constraint 2.1.1
                     //
-                    if (! XSConstraints.CheckSimpleDerivationOk(attrDecl.fType,
+                    if (! xsConstraints.CheckSimpleDerivationOk(attrDecl.fType,
                                                                 baseAttrDecl.fType,
                                                                 baseAttrDecl.fType.Final) ) {
                         errorArgs = new object[]{typeName, attrDecl.fName, attrDecl.fType.Name,
                                                  baseAttrDecl.fType.Name, "derivation-ok-restriction.2.1.2"};
                         return errorArgs;
                     }
-
 
                     //
                     // derivation-ok-restriction.  Constraint 2.1.3
@@ -233,7 +261,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                                                           baseAttrUse.fDefault: baseAttrDecl.fDefault);
                             ValidatedInfo thisFixedValue=(attrUse.fDefault!=null ?
                                                           attrUse.fDefault: attrDecl.fDefault);
-                            if (!baseFixedValue.actualValue.Equals(thisFixedValue.actualValue)) {
+
+                            if (!EqualityHelper.IsEqual(baseFixedValue, thisFixedValue, xsConstraints.SchemaVersion)) {
                                 errorArgs = new object[]{typeName, attrDecl.fName, thisFixedValue.StringValue(),
                                                          baseFixedValue.StringValue(), "derivation-ok-restriction.2.1.3.b"};
                                 return errorArgs;
@@ -241,6 +270,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
                         }
 
+                    }
+
+                    if (baseAttrUse.Inheritable != attrUse.Inheritable) {
+                        errorArgs = new object[]{typeName, attrDecl.fName, "cos-content-act-restrict.5.3"};
+                        return errorArgs;
                     }
                 } else {
                     // No matching attribute in base - there should be a matching wildcard
@@ -293,7 +327,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     errorArgs = new object[]{typeName, "derivation-ok-restriction.4.1"};
                     return errorArgs;
                 }
-                if (! fAttributeWC.IsSubsetOf(baseGroup.fAttributeWC)) {
+                if (! xsConstraints.IsSubsetOf(fAttributeWC, baseGroup.fAttributeWC)) {
                     errorArgs = new object[]{typeName, "derivation-ok-restriction.4.2"};
                     return errorArgs;
                 }

@@ -25,7 +25,6 @@ using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Jaxp.Datatype;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
@@ -58,17 +57,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         protected internal static readonly DatatypeFactory datatypeFactory = new DatatypeFactoryImpl();
 
-        public override short AllowedFacets
-        {
-            get
-            {
-                return ( XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION |XSSimpleTypeDefinitionConstants.FACET_MAXINCLUSIVE |XSSimpleTypeDefinitionConstants.FACET_MININCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_MAXEXCLUSIVE  | XSSimpleTypeDefinitionConstants.FACET_MINEXCLUSIVE  );
-            }
-        }
-
-        //getAllowedFacets()
-        
-        
         // distinguishes between identity and equality for date/time values
         // ie: two values representing the same "moment in time" but with different
         // remembered timezones are now equal but not identical.
@@ -100,6 +88,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         //compare()
+        public override bool HasTimeZone(object value)
+        {
+            return ((DateTimeData)value).HasTimeZone();
+        }
+
         /// <summary>
         /// Compare algorithm described in dateDime (3.2.7).
         /// Duration datatype overwrites this method
@@ -406,23 +399,21 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         /// [D.1 ISO 8601 Conventions]
         /// </summary>
         /// <param name="data">the datetime to validate</param>
-        protected internal virtual void ValidateDateTime(DateTimeData data)
+        protected internal virtual void ValidateDateTime(DateTimeData data, bool isSchema11Type)
         {
 
             //REVISIT: should we throw an exception for not valid dates
             //          or reporting an error message should be sufficient?
-
-            /*
+            /**
              * XML Schema 1.1 - RQ-123: Allow year 0000 in date related types.
              */
-            if (!Constants.SCHEMA_1_1_SUPPORT && data.year==0 ) {
+            if (!isSchema11Type && data.year==0 ) {
                 throw new Exception("The year \"0000\" is an illegal year value");
 
             }
 
             if ( data.month<1 || data.month>12 ) {
                 throw new Exception("The month must have values 1 to 12");
-
             }
 
             //validate days

@@ -193,7 +193,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             if (true.Equals(fFeatures[XMLSCHEMA_VALIDATION])) {
                 // If schema validator was not in the pipeline insert it.
                 if (fSchemaValidator == null) {
-                    fSchemaValidator = new XMLSchemaValidator();
+                    fSchemaValidator = new XMLSchemaValidatorImpl();
 
                     // add schema component
                     fProperties[SCHEMA_VALIDATOR] = fSchemaValidator;

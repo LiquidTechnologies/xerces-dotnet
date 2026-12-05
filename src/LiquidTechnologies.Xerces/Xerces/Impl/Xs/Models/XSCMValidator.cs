@@ -38,11 +38,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// <param name="elementName">the element's qualified name</param>
         /// <param name="state">current state of the content model</param>
         /// <param name="subGroupHandler">the substitution group handler</param>
+        /// <param name="eDeclHelper">a helper that allows inquiry of global element declarations</param>
         /// <returns>
         /// element decl or wildcard decl that
         ///         corresponds to the element from the Schema grammar
         /// </returns>
-        object OneTransition(QName elementName, int[] state, SubstitutionGroupHandler subGroupHandler);
+        object OneTransition(QName elementName, int[] state, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper);
 
         /// <summary>The method indicates the end of list of children</summary>
         /// <param name="state">Current state of the content model</param>
@@ -51,8 +52,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         /// <summary>check whether this content violates UPA constraint.</summary>
         /// <param name="subGroupHandler">the substitution group handler</param>
+        /// <param name="xsConstraints">the XML Schema Constraint checker</param>
         /// <returns>true if this content model contains other or list wildcard</returns>
-        bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler);
+        bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler, XSConstraints xsConstraints);
 
         /// <summary>
         /// Check which elements are valid to appear at this point. This method also
@@ -95,6 +97,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// </summary>
         /// <returns>a boolean that says whether this content has been compacted for UPA</returns>
         bool IsCompactedForUPA { get; }
+
+        XSElementDecl FindMatchingElemDecl(QName elementName, SubstitutionGroupHandler subGroupHandler);
     }
 
     /// <summary>Constants of <see cref="XSCMValidator"/> (Java interface constants; see PortingConventions §3.2).</summary>

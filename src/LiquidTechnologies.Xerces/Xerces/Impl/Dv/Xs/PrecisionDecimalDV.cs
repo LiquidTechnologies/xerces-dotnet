@@ -22,14 +22,13 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Validator for <precisionDecimal> datatype (W3C Schema 1.1)</summary>
     internal class PrecisionDecimalDV : TypeValidator
     {
-        internal class XPrecisionDecimal
+        private class XPrecisionDecimal
         {
             // sign: 0 for absent; 1 for positive values; -1 for negative values (except in case of INF, -INF)
             internal int sign = 1;
@@ -44,7 +43,8 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             internal int fracDigits = 0;
 
             //precision
-            //int precision = 0;
+            internal int precision = 0;
+
             // the string representing the integer part
             internal string ivalue = "";
 
@@ -56,11 +56,16 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             internal XPrecisionDecimal(string content)
             {
                 if(content.Equals("NaN", StringComparison.Ordinal)) {
-                    ivalue = content;
+                    ivalue = "NaN";
                     sign = 0;
+                    return;
                 }
-                if(content.Equals("+INF", StringComparison.Ordinal) || content.Equals("INF", StringComparison.Ordinal) || content.Equals("-INF", StringComparison.Ordinal)) {
-                    ivalue = content[0] == '+' ? content.Substring(1) : content;
+                if(content.Equals("+INF", StringComparison.Ordinal) || content.Equals("INF", StringComparison.Ordinal)) {
+                    ivalue = "INF";
+                    return;
+                }
+                if(content.Equals("-INF", StringComparison.Ordinal)) {
+                    ivalue = "-INF";
                     return;
                 }
                 InitD(content);
@@ -69,8 +74,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             internal virtual void InitD(string content)
             {
                 int len = content.Length;
-                if (len == 0)
+                if (len == 0) {
                     throw new FormatException();
+                }
 
                 // these 4 variables are used to indicate where the integre/fraction
                 // parts start/end.
@@ -98,72 +104,89 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 // Not reached the end yet
                 if (intEnd < len) {
                     // the remaining part is not ".DDD" or "EDDD" or "eDDD", error
-                    if (content[intEnd] != '.' && content[intEnd] != 'E' && content[intEnd] != 'e')
+                    if (content[intEnd] != '.' && content[intEnd] != 'E' && content[intEnd] != 'e') {
                         throw new FormatException();
+                    }
 
-                    if(content[intEnd] == '.') {
+                    if (content[intEnd] == '.') {
                         // fraction part starts after '.', and ends at the end of the input
                         fracStart = intEnd + 1;
 
                         // find location of E or e (if present)
                         // Find the ending position of the fracion part
                         for (fracEnd = fracStart;
-                        fracEnd < len && TypeValidator.IsDigit(content[fracEnd]);
-                        fracEnd++);
+                             fracEnd < len && TypeValidator.IsDigit(content[fracEnd]);
+                             fracEnd++);
+
+                        fracDigits = fracEnd - fracStart;
+                        if (fracDigits > 0) {
+                            fvalue = content.Substring(fracStart, fracEnd - fracStart);
+                        }
+                        if (fracEnd < len) {
+                            if (content[fracEnd] != 'E' && content[fracEnd] != 'e') {
+                                throw new FormatException();
+                            }
+                            if (content[fracEnd + 1] == '+') {
+                                fracEnd++;
+                            }
+                            pvalue = JavaInteger.ParseInt(content.Substring(fracEnd + 1, len - (fracEnd + 1)));
+                        }
                     }
                     else {
-                        pvalue = JavaInteger.ParseInt(content.Substring(intEnd + 1, len - (intEnd + 1)));
+                        int increment = (content[intEnd + 1] == '+') ? 1 :0;
+                        pvalue = JavaInteger.ParseInt(content.Substring(intEnd + 1 + increment, len - (intEnd + 1 + increment)));
                     }
                 }
 
                 // no integer part, no fraction part, error.
-                if (intStart == intEnd && fracStart == fracEnd)
+                if (intStart == intEnd && fracStart == fracEnd) {
                     throw new FormatException();
-
-                // ignore trailing zeroes in fraction part
-                /*while (fracEnd > fracStart && content.charAt(fracEnd-1) == '0') {
-                 fracEnd--;
-                 }*/
-
-                // check whether there is non-digit characters in the fraction part
-                for (int fracPos = fracStart; fracPos < fracEnd; fracPos++) {
-                    if (!TypeValidator.IsDigit(content[fracPos]))
-                        throw new FormatException();
                 }
 
                 intDigits = intEnd - actualIntStart;
-                fracDigits = fracEnd - fracStart;
-
                 if (intDigits > 0) {
                     ivalue = content.Substring(actualIntStart, intEnd - actualIntStart);
+                    totalDigits = intDigits + fracDigits;
                 }
-
-                if (fracDigits > 0) {
-                    fvalue = content.Substring(fracStart, fracEnd - fracStart);
-                    if(fracEnd < len) {
-                        pvalue = JavaInteger.ParseInt(content.Substring(fracEnd + 1, len - (fracEnd + 1)));
+                else {
+                    totalDigits = fracDigits;
+                    for (int i = 0; i < fracDigits; i++,totalDigits--) {
+                        if (fvalue[i] != '0') {
+                            break;
+                        }
+                    }
+                    if (totalDigits == 0) {
+                        totalDigits = 1;
                     }
                 }
-                totalDigits = intDigits + fracDigits;
+
+                precision = fracDigits - pvalue;
             }
 
             public override bool Equals(object val)
             {
-                if (val == this)
+                if (val == this) {
                     return true;
+                }
 
-                if (!(val is XPrecisionDecimal))
+                if (!(val is XPrecisionDecimal)) {
                     return false;
-                XPrecisionDecimal oval = (XPrecisionDecimal)val;
+                }
 
+                XPrecisionDecimal oval = (XPrecisionDecimal)val;
+                if (sign == 0 && oval.sign == 0) {
+                    // Both are NaN. Treat as "equal".
+                    return true;
+                }
                 return this.CompareTo(oval) == EQUAL;
             }
 
             /// <returns></returns>
             private int CompareFractionalPart(XPrecisionDecimal oval)
             {
-                if(fvalue.Equals(oval.fvalue, StringComparison.Ordinal))
+                if (fvalue.Equals(oval.fvalue, StringComparison.Ordinal)) {
                     return EQUAL;
+                }
 
                 StringBuilder temp1 = new StringBuilder(fvalue);
                 StringBuilder temp2 = new StringBuilder(oval.fvalue);
@@ -174,96 +197,112 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             private void TruncateTrailingZeros(StringBuilder fValue, StringBuilder otherFValue)
             {
-                for(int i = fValue.Length - 1;i >= 0; i--)
-                    if(fValue[i] == '0')
+                for (int i = fValue.Length - 1;i >= 0; i--) {
+                    if (fValue[i] == '0') {
                         fValue.DeleteCharAt(i);
-                    else
+                    }
+                    else {
                         break;
+                    }
+                }
 
-                for(int i = otherFValue.Length - 1;i >= 0; i--)
-                    if(otherFValue[i] == '0')
+                for (int i = otherFValue.Length - 1;i >= 0; i--) {
+                    if(otherFValue[i] == '0') {
                         otherFValue.DeleteCharAt(i);
-                    else
+                    }
+                    else {
                         break;
+                    }
+                }
             }
 
             public virtual int CompareTo(XPrecisionDecimal val)
             {
-
                 // seen NaN
-                if(sign == 0)
+                if (sign == 0 || val.sign == 0) {
                     return INDETERMINATE;
+                }
 
                 //INF is greater than everything and equal to itself
-                if(ivalue.Equals("INF", StringComparison.Ordinal) || val.ivalue.Equals("INF", StringComparison.Ordinal)) {
-                    if(ivalue.Equals(val.ivalue, StringComparison.Ordinal))
+                if (ivalue.Equals("INF", StringComparison.Ordinal) || val.ivalue.Equals("INF", StringComparison.Ordinal)) {
+                    if (ivalue.Equals(val.ivalue, StringComparison.Ordinal)) {
                         return EQUAL;
-                    else if(ivalue.Equals("INF", StringComparison.Ordinal))
+                    }
+                    else if (ivalue.Equals("INF", StringComparison.Ordinal)) {
                         return GREATER_THAN;
+                    }
                     return LESS_THAN;
                 }
 
                 //-INF is smaller than everything and equal itself
-                if(ivalue.Equals("-INF", StringComparison.Ordinal) || val.ivalue.Equals("-INF", StringComparison.Ordinal)) {
-                    if(ivalue.Equals(val.ivalue, StringComparison.Ordinal))
+                if (ivalue.Equals("-INF", StringComparison.Ordinal) || val.ivalue.Equals("-INF", StringComparison.Ordinal)) {
+                    if (ivalue.Equals(val.ivalue, StringComparison.Ordinal)) {
                         return EQUAL;
-                    else if(ivalue.Equals("-INF", StringComparison.Ordinal))
+                    }
+                    else if (ivalue.Equals("-INF", StringComparison.Ordinal)) {
                         return LESS_THAN;
+                    }
                     return GREATER_THAN;
                 }
 
-                if (sign != val.sign)
+                if (sign != val.sign) {
+                    // Return equal if both are 0
+                    if (IsZero() && val.IsZero()) {
+                        return EQUAL;
+                    }
                     return sign > val.sign ? GREATER_THAN : LESS_THAN;
+                }
 
                 return sign * Compare(val);
+            }
+
+            private bool IsZero()
+            {
+                // Either "000" or "0.00"
+                return totalDigits == 1 && intDigits == 0 &&
+                       (fracDigits == 0 || fvalue[fracDigits-1] == '0');
             }
 
             // To enable comparison - the exponent part of the decimal will be limited
             // to the max value of int.
             private int Compare(XPrecisionDecimal val)
             {
-
-                if(pvalue != 0 || val.pvalue != 0) {
-                    if(pvalue == val.pvalue)
-                        return IntComp(val);
-                    else {
-
-                        if(intDigits + pvalue != val.intDigits + val.pvalue)
-                            return intDigits + pvalue > val.intDigits + val.pvalue ? GREATER_THAN : LESS_THAN;
-
-                        //otherwise the 2 combined values are the same
-                        if(pvalue > val.pvalue) {
-                            int expDiff = pvalue - val.pvalue;
-                            StringBuilder buffer = new StringBuilder(ivalue);
-                            StringBuilder fbuffer = new StringBuilder(fvalue);
-                            for(int i = 0;i < expDiff; i++) {
-                                if(i < fracDigits) {
-                                    buffer.Append(fvalue[i]);
-                                    fbuffer.DeleteCharAt(i);
-                                }
-                                else
-                                    buffer.Append('0');
-                            }
-                            return CompareDecimal(buffer.ToString(), val.ivalue, fbuffer.ToString(), val.fvalue);
+                if (pvalue == val.pvalue) {
+                    return IntComp(val);
+                }
+                else if (pvalue > val.pvalue) {
+                   int expDiff = pvalue - val.pvalue;
+                   StringBuilder buffer = new StringBuilder(ivalue);
+                   StringBuilder fbuffer = new StringBuilder(fvalue);
+                   for(int i = 0;i < expDiff; i++) {
+                        if (i < fracDigits) {
+                            buffer.Append(fvalue[i]);
+                            fbuffer.DeleteCharAt(0);
                         }
-                        else {
-                            int expDiff = val.pvalue - pvalue;
-                            StringBuilder buffer = new StringBuilder(val.ivalue);
-                            StringBuilder fbuffer = new StringBuilder(val.fvalue);
-                            for(int i = 0;i < expDiff; i++) {
-                                if(i < val.fracDigits) {
-                                    buffer.Append(val.fvalue[i]);
-                                    fbuffer.DeleteCharAt(i);
-                                }
-                                else
-                                    buffer.Append('0');
-                            }
-                            return CompareDecimal(ivalue, buffer.ToString(), fvalue, fbuffer.ToString());
+                        else  {
+                            buffer.Append('0');
                         }
                     }
+                    // remove leading zeroes in integer part
+                    while (buffer.Length > 0 && buffer[0] == '0') buffer.DeleteCharAt(0);
+                    return CompareDecimal(buffer.ToString(), fbuffer.ToString(), val.ivalue, val.fvalue);
                 }
                 else {
-                    return IntComp(val);
+                    int expDiff = val.pvalue - pvalue;
+                    StringBuilder buffer = new StringBuilder(val.ivalue);
+                    StringBuilder fbuffer = new StringBuilder(val.fvalue);
+                    for(int i = 0;i < expDiff; i++) {
+                        if (i < val.fracDigits) {
+                            buffer.Append(val.fvalue[i]);
+                            fbuffer.DeleteCharAt(0);
+                        }
+                        else  {
+                            buffer.Append('0');
+                        }
+                    }
+                    // remove leading zeroes in integer part
+                    while (buffer.Length > 0 && buffer[0] == '0') buffer.DeleteCharAt(0);
+                    return CompareDecimal(ivalue, fvalue, buffer.ToString(), fbuffer.ToString());
                 }
             }
 
@@ -271,26 +310,32 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             /// <returns></returns>
             private int IntComp(XPrecisionDecimal val)
             {
-                if (intDigits != val.intDigits)
+                if (intDigits != val.intDigits) {
                     return intDigits > val.intDigits ? GREATER_THAN : LESS_THAN;
+                }
 
-                return CompareDecimal(ivalue, val.ivalue, fvalue, val.fvalue);
+                return CompareDecimal(ivalue, fvalue, val.ivalue, val.fvalue);
             }
 
             /// <param name="val"></param>
             /// <returns></returns>
             private int CompareDecimal(string iValue, string fValue, string otherIValue, string otherFValue)
             {
+                if (iValue.Length != otherIValue.Length) {
+                    return iValue.Length > otherIValue.Length ? GREATER_THAN : LESS_THAN;
+                }
+
                 int ret = iValue.CompareToOrdinal(otherIValue);
-                if (ret != 0)
+                if (ret != 0) {
                     return ret > 0 ? GREATER_THAN : LESS_THAN;
+                }
 
-                if(fValue.Equals(otherFValue, StringComparison.Ordinal))
+                if (fValue.Equals(otherFValue, StringComparison.Ordinal)) {
                     return EQUAL;
+                }
 
-                StringBuilder temp1=new StringBuilder(fValue);
-                StringBuilder temp2=new StringBuilder(otherFValue);
-
+                StringBuilder temp1 = new StringBuilder(fValue);
+                StringBuilder temp2 = new StringBuilder(otherFValue);
                 TruncateTrailingZeros(temp1, temp2);
                 ret = temp1.ToString().CompareToOrdinal(temp2.ToString());
                 return ret == 0 ? EQUAL : (ret > 0 ? GREATER_THAN : LESS_THAN);
@@ -309,20 +354,41 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             private void MakeCanonical()
             {
-                // REVISIT: to be determined by working group
-                canonical = "TBD by Working Group";
+                // REVISIT
+
+                // A workaround for now
+                if (ivalue.Equals("INF", StringComparison.Ordinal) || ivalue.Equals("-INF", StringComparison.Ordinal) || ivalue.Equals("NaN", StringComparison.Ordinal)) {
+                    canonical = ivalue;
+                }
+                else {
+                    StringBuilder tempBuf = new StringBuilder();
+                    if (intDigits > 0) {
+                        tempBuf.Append(ivalue);
+                    }
+                    if (fracDigits > 0) {
+                        tempBuf.Append('.');
+                        tempBuf.Append(fvalue);
+                    }
+                    if (pvalue != 0) {
+                        tempBuf.Append('E');
+                        tempBuf.Append(pvalue);
+                    }
+                    canonical = tempBuf.ToString();
+                }
             }
 
             /// <param name="decimal"></param>
             /// <returns></returns>
             public virtual bool IsIdentical(XPrecisionDecimal @decimal)
             {
-                if(ivalue.Equals(@decimal.ivalue, StringComparison.Ordinal) && (ivalue.Equals("INF", StringComparison.Ordinal) || ivalue.Equals("-INF", StringComparison.Ordinal) || ivalue.Equals("NaN", StringComparison.Ordinal)))
+                if (ivalue.Equals(@decimal.ivalue, StringComparison.Ordinal) && (ivalue.Equals("INF", StringComparison.Ordinal) || ivalue.Equals("-INF", StringComparison.Ordinal) || ivalue.Equals("NaN", StringComparison.Ordinal))) {
                     return true;
+                }
 
-                if(sign == @decimal.sign && intDigits == @decimal.intDigits && fracDigits == @decimal.fracDigits && pvalue == @decimal.pvalue
-                        && ivalue.Equals(@decimal.ivalue, StringComparison.Ordinal) && fvalue.Equals(@decimal.fvalue, StringComparison.Ordinal))
+                if (sign == @decimal.sign && intDigits == @decimal.intDigits && fracDigits == @decimal.fracDigits && pvalue == @decimal.pvalue
+                        && ivalue.Equals(@decimal.ivalue, StringComparison.Ordinal) && fvalue.Equals(@decimal.fvalue, StringComparison.Ordinal)) {
                     return true;
+                }
                 return false;
             }
 
@@ -330,17 +396,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             public override int GetHashCode()
             {
                 return base.GetHashCode();
-            }
-        }
-
-        /* (non-Javadoc)
-        * @see org.apache.xerces.impl.dv.xs.TypeValidator#getAllowedFacets()
-        */
-        public override short AllowedFacets
-        {
-            get
-            {
-                return ( XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION |XSSimpleTypeDefinitionConstants.FACET_MAXINCLUSIVE |XSSimpleTypeDefinitionConstants.FACET_MININCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_MAXEXCLUSIVE  | XSSimpleTypeDefinitionConstants.FACET_MINEXCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_TOTALDIGITS | XSSimpleTypeDefinitionConstants.FACET_FRACTIONDIGITS);
             }
         }
 
@@ -361,11 +416,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             return ((XPrecisionDecimal)value1).CompareTo((XPrecisionDecimal)value2);
         }
 
-        public override int GetFractionDigits(object value)
-        {
-            return ((XPrecisionDecimal)value).fracDigits;
-        }
-
         public override int GetTotalDigits(object value)
         {
             return ((XPrecisionDecimal)value).totalDigits;
@@ -373,9 +423,22 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         public override bool IsIdentical(object value1, object value2)
         {
-            if(!(value2 is XPrecisionDecimal) || !(value1 is XPrecisionDecimal))
+            if (!(value2 is XPrecisionDecimal) || !(value1 is XPrecisionDecimal)) {
                 return false;
+            }
             return ((XPrecisionDecimal)value1).IsIdentical((XPrecisionDecimal)value2);
+        }
+
+        public override int GetPrecision(object value)
+        {
+            return ((XPrecisionDecimal)value).precision;
+        }
+
+        public override bool HasPrecision(object value)
+        {
+            XPrecisionDecimal pd = (XPrecisionDecimal)value;
+            // Can't be NaN (sign==0) or +-INF. != is OK. See initD().
+            return pd.sign != 0 && pd.ivalue != "INF" && pd.ivalue != "-INF";
         }
     }
 }

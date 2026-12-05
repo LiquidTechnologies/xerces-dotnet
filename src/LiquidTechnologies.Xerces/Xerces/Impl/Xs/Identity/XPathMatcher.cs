@@ -87,6 +87,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         /// <summary>The matching string.</summary>
         protected internal object fMatchedString;
 
+        /// <summary>XPath default namespace.</summary>
+        protected internal string fXpathDefaultNamespace;
+
         /// <summary>Integer stack of step indexes.</summary>
         private readonly IntStack[] fStepIndexes;
 
@@ -273,6 +276,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
                     steps[fCurrentStep[i]].axis.type == XPath.Axis.CHILD) {
                     XPath.Step step = steps[fCurrentStep[i]];
                     XPath.NodeTest nodeTest = step.nodeTest;
+                    // set xpathDefaultNamespace if applicable. for XML Schema 1.1
+                    if (nodeTest.name.uri == null) {
+                        nodeTest.name.uri = fXpathDefaultNamespace;
+                    }
                     if (DEBUG_MATCH) {
                         Console.Out.WriteLine(ToString()+" [CHILD] before");
                     }
@@ -312,7 +319,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
                     int attrCount = attributes.Length;
                     if (attrCount > 0) {
                         XPath.NodeTest nodeTest = steps[fCurrentStep[i]].nodeTest;
-
+                        // set xpathDefaultNamespace if applicable. for XML Schema 1.1
+                        if (nodeTest.name.uri == null) {
+                            nodeTest.name.uri = fXpathDefaultNamespace;
+                        }
                         for (int aIndex = 0; aIndex < attrCount; aIndex++) {
                             attributes.GetName(aIndex, fQName);
                             if (Matches(nodeTest, fQName)) {
@@ -448,6 +458,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
 
         // toString():String
         
+        /*
+        * Sets the value of XPath default namespace.
+        */
+        public virtual void SetXPathDefaultNamespace(string xpathDefaultNamespace)
+        {
+            fXpathDefaultNamespace = xpathDefaultNamespace;
+        }
+
         //
         // Private methods
         //

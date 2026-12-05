@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         // Constructors
         //
         /// <summary>Constructs a unique or a key identity constraint.</summary>
-        public UniqueOrKey(string @namespace, string identityConstraintName, string elemName, short type) : base(@namespace, identityConstraintName, elemName)
+        public UniqueOrKey(string @namespace, string identityConstraintName, short type) : base(@namespace, identityConstraintName)
         {
 
             this.type = type;

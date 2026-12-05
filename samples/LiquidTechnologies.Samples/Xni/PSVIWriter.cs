@@ -1804,13 +1804,18 @@ namespace LiquidTechnologies.Samples.Xni
 
         private void ProcessPSVISubstitutionGroupAffiliation(XSElementDeclaration elem)
         {
-            if (elem.SubstitutionGroupAffiliation == null) {
-                SendElementEvent("psv:substitutionGroupAffiliation");
-            } else {
-                SendIndentedElement("psv:substitutionGroupAffiliation");
-                ProcessPSVIElementRef("psv:elementDeclaration", elem.SubstitutionGroupAffiliation);
-                SendUnIndentedElement("psv:substitutionGroupAffiliation");
-            }
+                    if (elem.SubstitutionGroupAffiliation == null) {
+                        SendElementEvent("psv:substitutionGroupAffiliation");
+                    } else {
+                        SendIndentedElement("psv:substitutionGroupAffiliation");
+                        ProcessPSVIElementRef("psv:elementDeclaration", elem.SubstitutionGroupAffiliation);
+            //            XSElementDeclaration[] subgroups = elem.getSubstitutionGroupAffiliations();
+            //            for (int i=0; i<subgroups.length; i++) {
+            //                XSElementDeclaration subgroup = subgroups[i];
+            //                processPSVIElementRef("psv:elementDeclaration", subgroup);
+            //            }
+                        SendUnIndentedElement("psv:substitutionGroupAffiliation");
+                    }
         }
 
         /// <summary>This method writes an empty element at the current indent level.</summary>

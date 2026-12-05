@@ -18,6 +18,7 @@
 // (org/apache/xerces/xs/XSMultiValueFacet.java, commit d1046958).
 
 using System;
+using System.Collections;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
 
 namespace LiquidTechnologies.Xerces.Xs
@@ -39,5 +40,10 @@ namespace LiquidTechnologies.Xerces.Xs
 
         /// <summary>A sequence of [annotations] or an empty <c>XSObjectList</c>.</summary>
         XSObjectList Annotations { get; }
+
+        /*
+        * Added for XML Schema 1.1, assertions
+        */
+        ArrayList Asserts { get; }
     }
 }

@@ -70,6 +70,18 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <summary>The object describes enumeration and pattern facets.</summary>
         public const short MULTIVALUE_FACET = 14;
 
+        /// <summary>The object describes a XML schema type alternative</summary>
+        public const short TYPE_ALTERNATIVE = 15;
+
+        /// <summary>The object describes a XML Schema assertion</summary>
+        public const short ASSERTION = 16;
+
+        /// <summary>The object describes a XML Schema assertion, facet</summary>
+        public const short ASSERTION_FACET = 17;
+
+        /// <summary>The object describes an openContent</summary>
+        public const short OPEN_CONTENT = 18;
+
         // Derivation constants
         /// <summary>No constraint is available.</summary>
         public const short DERIVATION_NONE = 0;
@@ -261,5 +273,13 @@ namespace LiquidTechnologies.Xerces.Xs
 
         /// <summary>The built-in type category is not available.</summary>
         public const short UNAVAILABLE_DT = 45;
+
+        public const short YEARMONTHDURATION_DT = 46;
+
+        public const short DAYTIMEDURATION_DT = 47;
+
+        public const short PRECISIONDECIMAL_DT = 48;
+
+        public const short ANYATOMICTYPE_DT = 49;
     }
 }

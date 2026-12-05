@@ -44,14 +44,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         /// <summary>
-        /// Which facets are allowed for this type.
-        /// <see cref="LiquidTechnologies.Xerces.Xs.XSSimpleTypeDefinition"/> defines constants for various facets
-        /// </summary>
-        /// <returns>a bit-combination of allowed facets</returns>
-        /// <seealso cref="LiquidTechnologies.Xerces.Xs.XSSimpleTypeDefinition"/>
-        public abstract short AllowedFacets { get; }
-
-        /// <summary>
         /// Converts a string to an actual value.
         /// For example: for number types (decimal, double, float, and types derived from them),
         /// get the BigDecimal, Double, or Float objects.
@@ -199,6 +191,24 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         public static int GetDigit(char ch)
         {
             return IsDigit(ch) ? ch - '0' : -1;
+        }
+
+        //get the number of precision of the value
+        //the parameters are in compiled form (from getActualValue)
+        public virtual int GetPrecision(object value)
+        {
+            return 0;
+        }
+
+        //whether this value has a precision. false indicate it's a special value.
+        public virtual bool HasPrecision(object value)
+        {
+            return false;
+        }
+
+        public virtual bool HasTimeZone(object value)
+        {
+            return false;
         }
     }
 }

@@ -20,6 +20,7 @@
 using System;
 using System.Collections;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dtd.Models;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Xni;
@@ -34,7 +35,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
     /// the conversion from the regular expression to the DFA that
     /// it then uses in its validation algorithm.
     /// </summary>
-    public class XSDFACM : XSCMValidator
+    public class XSDFACM : XSCMValidator, XS11CMRestriction.XS11CM
     {
         //
         // Constants
@@ -57,19 +58,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// actual validation.  Note tat since either XSElementDecl or XSParticleDecl object
         /// can live here, we've got to use an Object.
         /// </summary>
-        private object[] fElemMap = null;
+        private XSElementDecl[] fElements;
 
-        /// <summary>
-        /// This is a map of whether the element map contains information
-        /// related to ANY models.
-        /// </summary>
-        private int[] fElemMapType = null;
+        private XSWildcardDecl[] fWildcards;
 
-        /// <summary>id of the unique input symbol</summary>
-        private int[] fElemMapId = null;
-
-        /// <summary>The element map size.</summary>
-        private int fElemMapSize = 0;
+        private int fNumElements, fNumTotal;
 
         /// <summary>
         /// This is an array of booleans, one per state (there are
@@ -122,8 +115,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// </summary>
         private int[][] fTransTable = null;
 
+        /// <summary>The open content model</summary>
+        private readonly XSOpenContentDecl fOpenContent;
+
+        /// <summary>The XML Schema version</summary>
+        private readonly short fSchemaVersion;
+
         /// <summary>
-        /// Array containing occurence information for looping states
+        /// Array containing occurrence information for looping states
         /// which use counters to check minOccurs/maxOccurs.
         /// </summary>
         private Occurence[] fCountingStates = null;
@@ -134,7 +133,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
             internal readonly int maxOccurs;
 
-            internal readonly int elemIndex;
+            internal int elemIndex;
 
             public Occurence(XSCMRepeatingLeaf leaf, int elemIndex)
             {
@@ -156,9 +155,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// The number of valid entries in the transition table, and in the other
         /// related tables such as fFinalStateFlags.
         /// </summary>
-        #pragma warning disable CS0414 // PORT: assigned but never read, kept from Java
         private int fTransTableSize = 0;
-        #pragma warning restore CS0414
 
         private bool fIsCompactedForUPA;
 
@@ -171,12 +168,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// <param name="syntaxTree">The syntax tree of the content model.</param>
         /// <param name="leafCount">The number of leaves.</param>
         /// <exception cref="Exception">Thrown if DFA can't be built.</exception>
-        public XSDFACM(CMNode syntaxTree, int leafCount)
+        public XSDFACM(CMNode syntaxTree, int leafCount, short schemaVersion, XSOpenContentDecl openContent)
         {
 
             // Store away our index and pools in members
             fLeafCount = leafCount;
             fIsCompactedForUPA = syntaxTree.IsCompactedForUPA;
+
+            // Store the XML Schema version
+            fSchemaVersion = schemaVersion;
+
+            // Store open content
+            fOpenContent = openContent;
 
             //
             //  Create some string pool indexes that represent the names of some
@@ -231,15 +234,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         ///      store it away.
         /// </returns>
         /// <exception cref="Exception">thrown on error</exception>
-        public virtual object OneTransition(QName curElem, int[] state, SubstitutionGroupHandler subGroupHandler)
+        public virtual object OneTransition(QName curElem, int[] state, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
+        {
+            object ret = OneTransition1(curElem, state, subGroupHandler, eDeclHelper);
+            if (fOpenContent != null && ret == fOpenContent.fWildcard) {
+                ret = fOpenContent;
+            }
+            return ret;
+        }
+
+        private object OneTransition1(QName curElem, int[] state, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
         {
             int curState = state[0];
 
             if(curState == XSCMValidatorConstants.FIRST_ERROR || curState == XSCMValidatorConstants.SUBSEQUENT_ERROR) {
                 // there was an error last time; so just go find correct Object in fElemmMap.
                 // ... after resetting state[0].
-                if(curState == XSCMValidatorConstants.FIRST_ERROR)
+                if (curState == XSCMValidatorConstants.FIRST_ERROR) {
                     state[0] = XSCMValidatorConstants.SUBSEQUENT_ERROR;
+                }
 
                 return FindMatchingDecl(curElem, subGroupHandler);
             }
@@ -248,20 +261,31 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             int elemIndex = 0;
             object matchingDecl = null;
 
-            for (; elemIndex < fElemMapSize; elemIndex++) {
+            for (; elemIndex < fNumElements; elemIndex++) {
                 nextState = fTransTable[curState][elemIndex];
                 if (nextState == -1)
                     continue;
-                int type = fElemMapType[elemIndex] ;
-                if (type == XSParticleDecl.PARTICLE_ELEMENT) {
-                    matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, (XSElementDecl)fElemMap[elemIndex]);
-                    if (matchingDecl != null) {
-                        break;
-                    }
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, fElements[elemIndex], fSchemaVersion);
+                if (matchingDecl != null) {
+                    break;
                 }
-                else if (type == XSParticleDecl.PARTICLE_WILDCARD) {
-                    if (((XSWildcardDecl)fElemMap[elemIndex]).AllowNamespace(curElem.uri)) {
-                        matchingDecl = fElemMap[elemIndex];
+            }
+            if (matchingDecl == null) {
+                for (; elemIndex < fNumTotal; elemIndex++) {
+                    nextState = fTransTable[curState][elemIndex];
+                    if (nextState == -1)
+                        continue;
+
+                    // XML Schema 1.0
+                    if (fSchemaVersion < Constants.SCHEMA_VERSION_1_1) {
+                        if (fWildcards[elemIndex].AllowNamespace(curElem.uri)) {
+                            matchingDecl = fWildcards[elemIndex];
+                            break;
+                        }
+                    }
+                    // XML Schema 1.1
+                    else if (AllowExpandedName(fWildcards[elemIndex], curElem, subGroupHandler, eDeclHelper)) {
+                        matchingDecl = fWildcards[elemIndex];
                         break;
                     }
                 }
@@ -269,73 +293,80 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
             // if we still can't find a match, set the state to first_error
             // and return null
-            if (elemIndex == fElemMapSize) {
+            if (matchingDecl == null) {
                 state[1] = state[0];
                 state[0] = XSCMValidatorConstants.FIRST_ERROR;
                 return FindMatchingDecl(curElem, subGroupHandler);
             }
 
-            if (fCountingStates != null) {
-                Occurence o = fCountingStates[curState];
-                if (o != null) {
-                    if (curState == nextState) {
-                        if (++state[2] > o.maxOccurs &&
+            state[0] = nextState;
+            if (fCountingStates == null) {
+                return matchingDecl;
+            }
+            // Interleave open content can appear anywhere, even while counting
+            if (fOpenContent != null && fOpenContent.fWildcard == matchingDecl &&
+                    fOpenContent.fMode == XSOpenContentConstants.MODE_INTERLEAVE) {
+                return matchingDecl;
+            }
+
+            Occurence o = fCountingStates[curState];
+            if (o != null) {
+                if (curState == nextState) {
+                    if (++state[2] > o.maxOccurs &&
                             o.maxOccurs != SchemaSymbols.OCCURRENCE_UNBOUNDED) {
-                            // It's likely that we looped too many times on the current state
-                            // however it's possible that we actually matched another particle
-                            // which allows the same name.
-                            //
-                            // Consider:
-                            //
-                            // <xs:sequence>
-                            //  <xs:element name="foo" type="xs:string" minOccurs="3" maxOccurs="3"/>
-                            //  <xs:element name="foo" type="xs:string" fixed="bar"/>
-                            // </xs:sequence>
-                            //
-                            // and
-                            //
-                            // <xs:sequence>
-                            //  <xs:element name="foo" type="xs:string" minOccurs="3" maxOccurs="3"/>
-                            //  <xs:any namespace="##any" processContents="skip"/>
-                            // </xs:sequence>
-                            //
-                            // In the DFA there will be two transitions from the current state which
-                            // allow "foo". Note that this is not a UPA violation. The ambiguity of which
-                            // transition to take is resolved by the current value of the counter. Since
-                            // we've already seen enough instances of the first "foo" perhaps there is
-                            // another element declaration or wildcard deeper in the element map which
-                            // matches.
-                            return FindMatchingDecl(curElem, state, subGroupHandler, elemIndex);
-                        }
-                    }
-                    else if (state[2] < o.minOccurs) {
-                        // not enough loops on the current state.
-                        state[1] = state[0];
-                        state[0] = XSCMValidatorConstants.FIRST_ERROR;
-                        return FindMatchingDecl(curElem, subGroupHandler);
-                    }
-                    else {
-                        // Exiting a counting state. If we're entering a new
-                        // counting state, reset the counter.
-                        o = fCountingStates[nextState];
-                        if (o != null) {
-                            state[2] = (elemIndex == o.elemIndex) ? 1 : 0;
-                        }
+                        // It's likely that we looped too many times on the current state
+                        // however it's possible that we actually matched another particle
+                        // which allows the same name.
+                        //
+                        // Consider:
+                        //
+                        // <xs:sequence>
+                        //  <xs:element name="foo" type="xs:string" minOccurs="3" maxOccurs="3"/>
+                        //  <xs:element name="foo" type="xs:string" fixed="bar"/>
+                        // </xs:sequence>
+                        //
+                        // and
+                        //
+                        // <xs:sequence>
+                        //  <xs:element name="foo" type="xs:string" minOccurs="3" maxOccurs="3"/>
+                        //  <xs:any namespace="##any" processContents="skip"/>
+                        // </xs:sequence>
+                        //
+                        // In the DFA there will be two transitions from the current state which
+                        // allow "foo". Note that this is not a UPA violation. The ambiguity of which
+                        // transition to take is resolved by the current value of the counter. Since
+                        // we've already seen enough instances of the first "foo" perhaps there is
+                        // another element declaration or wildcard deeper in the element map which
+                        // matches.
+                        return FindMatchingDecl(curElem, state, subGroupHandler, ++elemIndex, eDeclHelper);
                     }
                 }
+                else if (state[2] < o.minOccurs) {
+                    // not enough loops on the current state.
+                    state[1] = state[0];
+                    state[0] = XSCMValidatorConstants.FIRST_ERROR;
+                    return FindMatchingDecl(curElem, subGroupHandler);
+                }
                 else {
+                    // Exiting a counting state. If we're entering a new
+                    // counting state, reset the counter.
                     o = fCountingStates[nextState];
                     if (o != null) {
-                        // Entering a new counting state. Reset the counter.
-                        // If we've already seen one instance of the looping
-                        // particle set the counter to 1, otherwise set it
-                        // to 0.
                         state[2] = (elemIndex == o.elemIndex) ? 1 : 0;
                     }
                 }
             }
+            else {
+                o = fCountingStates[nextState];
+                if (o != null) {
+                    // Entering a new counting state. Reset the counter.
+                    // If we've already seen one instance of the looping
+                    // particle set the counter to 1, otherwise set it
+                    // to 0.
+                    state[2] = (elemIndex == o.elemIndex) ? 1 : 0;
+                }
+            }
 
-            state[0] = nextState;
             return matchingDecl;
         }
 
@@ -344,17 +375,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         {
             object matchingDecl = null;
 
-            for (int elemIndex = 0; elemIndex < fElemMapSize; elemIndex++) {
-                int type = fElemMapType[elemIndex] ;
-                if (type == XSParticleDecl.PARTICLE_ELEMENT) {
-                    matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, (XSElementDecl)fElemMap[elemIndex]);
-                    if (matchingDecl != null) {
-                        return matchingDecl;
-                    }
+            for (int elemIndex = 0; elemIndex < fNumElements; elemIndex++) {
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, fElements[elemIndex], fSchemaVersion);
+                if (matchingDecl != null) {
+                    return matchingDecl;
                 }
-                else if (type == XSParticleDecl.PARTICLE_WILDCARD) {
-                    if(((XSWildcardDecl)fElemMap[elemIndex]).AllowNamespace(curElem.uri))
-                        return fElemMap[elemIndex];
+            }
+            for (int elemIndex = fNumElements; elemIndex < fNumTotal; elemIndex++) {
+                if (fWildcards[elemIndex].AllowQName(curElem)) {
+                    return fWildcards[elemIndex];
                 }
             }
 
@@ -362,34 +391,42 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         }
 
         // findMatchingDecl(QName, SubstitutionGroupHandler): Object
-        internal virtual object FindMatchingDecl(QName curElem, int[] state, SubstitutionGroupHandler subGroupHandler, int elemIndex)
+        internal virtual object FindMatchingDecl(QName curElem, int[] state, SubstitutionGroupHandler subGroupHandler, int elemIndex, XSElementDeclHelper eDeclHelper)
         {
 
             int curState = state[0];
             int nextState = 0;
             object matchingDecl = null;
 
-            while (++elemIndex < fElemMapSize) {
+            for (; elemIndex < fNumElements; elemIndex++) {
                 nextState = fTransTable[curState][elemIndex];
                 if (nextState == -1)
                     continue;
-                int type = fElemMapType[elemIndex] ;
-                if (type == XSParticleDecl.PARTICLE_ELEMENT) {
-                    matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, (XSElementDecl)fElemMap[elemIndex]);
-                    if (matchingDecl != null) {
-                        break;
-                    }
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, fElements[elemIndex], fSchemaVersion);
+                if (matchingDecl != null) {
+                    break;
                 }
-                else if (type == XSParticleDecl.PARTICLE_WILDCARD) {
-                    if (((XSWildcardDecl)fElemMap[elemIndex]).AllowNamespace(curElem.uri)) {
-                        matchingDecl = fElemMap[elemIndex];
+            }
+            if (matchingDecl == null) {
+                for (; elemIndex < fNumTotal; elemIndex++) {
+                    // XML Schema 1.0
+                    if (fSchemaVersion < Constants.SCHEMA_VERSION_1_1) {
+                        if (fWildcards[elemIndex].AllowNamespace(curElem.uri)) {
+                            matchingDecl = fWildcards[elemIndex];
+                            break;
+                        }
+                    }
+                    // XML Schema 1.1
+                    else if (AllowExpandedName(fWildcards[elemIndex], curElem, subGroupHandler, eDeclHelper)) {
+                        matchingDecl = fWildcards[elemIndex];
                         break;
                     }
                 }
             }
 
-            // if we still can't find a match, set the state to FIRST_ERROR and return null
-            if (elemIndex == fElemMapSize) {
+            // if we still can't find a match, set the state to first_error
+            // and return null
+            if (matchingDecl == null) {
                 state[1] = state[0];
                 state[0] = XSCMValidatorConstants.FIRST_ERROR;
                 return FindMatchingDecl(curElem, subGroupHandler);
@@ -406,7 +443,35 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         }
 
         // findMatchingDecl(QName, int[], SubstitutionGroupHandler, int): Object
-        
+        public virtual XSElementDecl FindMatchingElemDecl(QName curElem, SubstitutionGroupHandler subGroupHandler)
+        {
+            XSElementDecl matchingDecl = null;
+
+            for (int elemIndex = 0; elemIndex < fNumElements; elemIndex++) {
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(curElem, fElements[elemIndex], fSchemaVersion);
+                if (matchingDecl != null) {
+                    return matchingDecl;
+                }
+            }
+
+            return null;
+        }
+
+        // findMatchingDecl(QName, SubstitutionGroupHandler): Object
+        public virtual bool AllowExpandedName(XSWildcardDecl wildcard, QName curElem, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
+        {
+            if (wildcard.AllowQName(curElem)) {
+                if (wildcard.fDisallowedSibling && FindMatchingElemDecl(curElem, subGroupHandler) != null) {
+                    return false;
+                }
+                if (wildcard.fDisallowedDefined && eDeclHelper.GetGlobalElementDecl(curElem) != null) {
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
         // This method returns the start states of the content model.
         public virtual int[] StartContentModel()
         {
@@ -543,11 +608,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             //  input element. So we need to a zero based range of indexes that
             //  map to element types. This element map provides that mapping.
             //
-            fElemMap = new object[fLeafCount];
-            fElemMapType = new int[fLeafCount];
-            fElemMapId = new int[fLeafCount];
-            fElemMapSize = 0;
+            object[] fElemMap = new object[fLeafCount];
+            int[] fElemMapType = new int[fLeafCount];
+            int[] fElemMapId = new int[fLeafCount];
+            int fElemMapSize = 0;
             Occurence [] elemOccurenceMap = null;
+            int numElem = 0;
             for (int outIndex = 0; outIndex < fLeafCount; outIndex++) {
                 // optimization from Henry Zongaro:
                 //fElemMap[outIndex] = new Object ();
@@ -572,6 +638,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                     }
                     fElemMapType[fElemMapSize] = fLeafListType[outIndex];
                     fElemMapId[fElemMapSize] = id;
+                    if (fElemMapType[fElemMapSize] == XSParticleDecl.PARTICLE_ELEMENT) {
+                        numElem++;
+                    }
                     fElemMapSize++;
                 }
             }
@@ -583,6 +652,47 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                     Console.Error.WriteLine("interal error in DFA: last element is not EOC.");
             }
             fElemMapSize--;
+            numElem--;
+
+            fNumTotal = fElemMapSize;
+            if (fOpenContent != null) {
+                fNumTotal++;
+            }
+
+            // Sort the element map so that elements appear before wildcards?
+            // this will simplify oneTransition(), because of weakened wc.
+            for (int ep=0, wp=fElemMapSize-1;;) {
+                while (ep <= wp && fElemMapType[ep] == XSParticleDecl.PARTICLE_ELEMENT) {
+                    ep++;
+                }
+                while (wp >= ep && fElemMapType[wp] == XSParticleDecl.PARTICLE_WILDCARD) {
+                    wp--;
+                }
+                if (ep < wp) {
+                    object t1 = fElemMap[ep];
+                    fElemMap[ep] = fElemMap[wp];
+                    fElemMap[wp] = t1;
+                    int t2 = fElemMapId[ep];
+                    fElemMapId[ep] = fElemMapId[wp];
+                    fElemMapId[wp] = t2;
+                    if (elemOccurenceMap != null) {
+                        Occurence t3 = elemOccurenceMap[ep];
+                        elemOccurenceMap[ep] = elemOccurenceMap[wp];
+                        elemOccurenceMap[wp] = t3;
+                        if (elemOccurenceMap[ep] != null) {
+                            elemOccurenceMap[ep].elemIndex = ep;
+                        }
+                        if (elemOccurenceMap[wp] != null) {
+                            elemOccurenceMap[wp].elemIndex = wp;
+                        }
+                    }
+                    ep++;
+                    wp--;
+                }
+                else {
+                    break;
+                }
+            }
 
             /***
              * Optimization(Jan, 2001); We sort fLeafList according to
@@ -802,6 +912,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                 }
             }
 
+            fTransTableSize = curState;
+
             //
             //  And now we can say bye bye to the temp representation since we've
             //  built the DFA.
@@ -813,6 +925,43 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             fFollowList = null;
             fLeafListType = null;
             fElemMapId = null;
+
+            // If there is open content, massage the transition table
+            if (fOpenContent != null) {
+                fElemMap[fElemMapSize] = fOpenContent.fWildcard;
+                if (fOpenContent.fMode == XSOpenContentConstants.MODE_INTERLEAVE) {
+                    for (int i = 0; i < fTransTableSize; i++) {
+                        fTransTable[i][fElemMapSize] = i;
+                    }
+                }
+                else {
+                    for (int i = 0; i < fTransTableSize; i++) {
+                        if (fFinalStateFlags[i]) {
+                            fTransTable[i][fElemMapSize] = fTransTableSize;
+                        }
+                    }
+                    // Seems that there is at least one empty spot.
+                    fTransTable[fTransTableSize] = MakeDefStateList();
+                    fTransTable[fTransTableSize][fElemMapSize] = fTransTableSize;
+                    fFinalStateFlags[fTransTableSize] = true;
+                    fTransTableSize++;
+                }
+                fElemMapSize++;
+            }
+
+            fNumElements = numElem;
+            if (numElem > 0) {
+                fElements = new XSElementDecl[numElem];
+            }
+            if (fNumTotal > numElem) {
+                fWildcards = new XSWildcardDecl[fNumTotal];
+            }
+            for (int i = 0; i < numElem; i++) {
+                fElements[i] = (XSElementDecl)fElemMap[i];
+            }
+            for (int i = numElem; i < fNumTotal; i++) {
+                fWildcards[i] = (XSWildcardDecl)fElemMap[i];
+            }
         }
 
         /// <summary>Calculates the follow list of the current node.</summary>
@@ -966,8 +1115,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// </summary>
         private int[] MakeDefStateList()
         {
-            int[] retArray = new int[fElemMapSize];
-            for (int index = 0; index < fElemMapSize; index++)
+            int[] retArray = new int[fNumTotal];
+            for (int index = 0; index < fNumTotal; index++)
                 retArray[index] = -1;
             return retArray;
         }
@@ -1012,24 +1161,27 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         /// <summary>check whether this content violates UPA constraint.</summary>
         /// <param name="subGroupHandler">the substitution group handler</param>
+        /// <param name="xsConstraints">the XML Schema Constraint checker</param>
         /// <returns>true if this content model contains other or list wildcard</returns>
-        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler)
+        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler, XSConstraints xsConstraints)
         {
+            int elemSize = fOpenContent != null ? fNumTotal - 1 : fNumTotal;
             // Unique Particle Attribution
             // store the conflict results between any two elements in fElemMap
             // 0: not compared; -1: no conflict; 1: conflict
             // initialize the conflict table (all 0 initially)
-            sbyte[][] conflictTable= JavaArrays.NewArray<sbyte>(fElemMapSize, fElemMapSize);
+            sbyte[][] conflictTable= JavaArrays.NewArray<sbyte>(elemSize, elemSize);
 
             // for each state, check whether it has overlap transitions
-            for (int i = 0; i < fTransTable.Length && fTransTable[i] != null; i++) {
-                for (int j = 0; j < fElemMapSize; j++) {
-                    for (int k = j+1; k < fElemMapSize; k++) {
+            for (int i = 0; i < fTransTableSize; i++) {
+                for (int j = 0; j < elemSize; j++) {
+                    for (int k = j+1; k < elemSize; k++) {
                         if (fTransTable[i][j] != -1 &&
                             fTransTable[i][k] != -1) {
                             if (conflictTable[j][k] == 0) {
-                                if (XSConstraints.OverlapUPA(fElemMap[j], fElemMap[k],
-                                                subGroupHandler)) {
+                                if (xsConstraints.OverlapUPA(j < fNumElements ? (object)fElements[j] : (object)fWildcards[j],
+                                         k < fNumElements ? (object)fElements[k] : (object)fWildcards[k],
+                                         subGroupHandler)) {
                                     if (fCountingStates != null) {
                                         Occurence o = fCountingStates[i];
                                         // If "i" is a counting state and exactly one of the transitions
@@ -1054,27 +1206,26 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             }
 
             // report all errors
-            for (int i = 0; i < fElemMapSize; i++) {
-                for (int j = 0; j < fElemMapSize; j++) {
+            for (int i = 0; i < elemSize; i++) {
+                for (int j = 0; j < elemSize; j++) {
                     if (conflictTable[i][j] == 1) {
                         //errors.newError("cos-nonambig", new Object[]{fElemMap[i].toString(),
                         //                                             fElemMap[j].toString()});
                         // REVISIT: do we want to report all errors? or just one?
-                        throw new XMLSchemaException("cos-nonambig", new object[]{fElemMap[i].ToString(),
-                                                                                  fElemMap[j].ToString()});
+                        throw new XMLSchemaException("cos-nonambig", new object[]{
+                                i < fNumElements ? (object)fElements[i] : (object)fWildcards[i],
+                                j < fNumElements ? (object)fElements[j] : (object)fWildcards[j]});
                     }
                 }
             }
 
             // if there is a other or list wildcard, we need to check this CM
             // again, if this grammar is cached.
-            for (int i = 0; i < fElemMapSize; i++) {
-                if (fElemMapType[i] == XSParticleDecl.PARTICLE_WILDCARD) {
-                    XSWildcardDecl wildcard = (XSWildcardDecl)fElemMap[i];
-                    if (wildcard.fType == XSWildcardConstants.NSCONSTRAINT_LIST ||
-                        wildcard.fType == XSWildcardConstants.NSCONSTRAINT_NOT) {
-                        return true;
-                    }
+            for (int i = fNumElements; i < elemSize; i++) {
+                XSWildcardDecl wildcard = fWildcards[i];
+                if (wildcard.fType == XSWildcardConstants.NSCONSTRAINT_LIST ||
+                    wildcard.fType == XSWildcardConstants.NSCONSTRAINT_NOT) {
+                    return true;
                 }
             }
 
@@ -1093,6 +1244,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// </returns>
         public virtual ArrayList WhatCanGoHere(int[] state)
         {
+            int elemSize = fOpenContent != null ? fNumTotal - 1 : fNumTotal;
+
             int curState = state[0];
             if (curState < 0)
                 curState = state[1];
@@ -1101,7 +1254,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             int count = state[2];
 
             ArrayList ret = new ArrayList();
-            for (int elemIndex = 0; elemIndex < fElemMapSize; elemIndex++) {
+            for (int elemIndex = 0; elemIndex < elemSize; elemIndex++) {
                 int nextState = fTransTable[curState][elemIndex];
                 if (nextState != -1) {
                     if (o != null) {
@@ -1120,7 +1273,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                             continue;
                         }
                     }
-                    ret.Add(fElemMap[elemIndex]);
+                    ret.Add(elemIndex < fNumElements ? (object)fElements[elemIndex] : (object)fWildcards[elemIndex]);
                 }
             }
             return ret;
@@ -1148,7 +1301,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         public virtual string GetTermName(int termId)
         {
-            object term = fElemMap[termId];
+            object term = termId < fNumElements ? (object)fElements[termId] : (object)fWildcards[termId];
             return (term != null) ? term.ToString() : null;
         }
 
@@ -1157,6 +1310,217 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             get
             {
                 return fIsCompactedForUPA;
+            }
+        }
+
+        public virtual XSElementDecl NextElementTransition(int[] s, int[] sn, int[] index)
+        {
+            for (int idx = index[0] + 1; idx < fNumElements; idx++) {
+                if (IsAllowedTransition(s, sn, idx)) {
+                    index[0] = idx;
+                    return fElements[idx];
+                }
+            }
+            index[0] = -1;
+            return null;
+        }
+
+        public virtual XSWildcardDecl NextWildcardTransition(int[] s, int[] sn, int[] index)
+        {
+            for (int idx = index[0] == -1 ? fNumElements : index[0] + 1; idx < fNumTotal; idx++) {
+                if (IsAllowedTransition(s, sn, idx)) {
+                    index[0] = idx;
+                    return fWildcards[idx];
+                }
+            }
+            index[0] = -1;
+            return null;
+        }
+
+        private bool IsAllowedTransition(int[] s, int[] sn, int index)
+        {
+            int n = fTransTable[s[0]][index];
+            if (n == -1) {
+                // Transition not allowed
+                return false;
+            }
+            // Record the next state
+            if (sn != null) {
+                sn[0] = n;
+            }
+
+            // If there are no counting state, the transition is allowed.
+            if (fCountingStates == null) {
+                return true;
+            }
+
+            // If the transition is for an interleave open content, then it's
+            // always allowed, even while counting.
+            if (index == fNumTotal-1 && fOpenContent != null &&
+                    fOpenContent.fMode == XSOpenContentConstants.MODE_INTERLEAVE) {
+                return true;
+            }
+
+            // Handling of counting states
+            Occurence o = fCountingStates[s[0]];
+            if (o != null) {
+                // If the previous state is a counting state
+                if (s[0] == n) {
+                    // And the transition loops back to the same state
+                    if (s[2] == o.maxOccurs) {
+                        // Too many when trying to stay in this loop
+                        return false;
+                    }
+                    // Allowed transition. Increase the count. Don't need to do so
+                    // when we've satisfied the minOccurs requirement and maxOccurs
+                    // is unbounded.
+                    if (sn != null) {
+                        sn[2] = s[2];
+                        if (sn[2] == 0 || sn[2] < o.minOccurs || o.maxOccurs != SchemaSymbols.OCCURRENCE_UNBOUNDED) {
+                            sn[2]++;
+                        }
+                    }
+                }
+                else if (s[2] < o.minOccurs) {
+                    // Exiting a counting state, but minOccurs is not satisfied.
+                    return false;
+                }
+                else {
+                    // Exiting a counting state. If we're entering a new
+                    // counting state, reset the counter.
+                    o = fCountingStates[n];
+                    if (o != null && sn != null) {
+                        sn[2] = (index == o.elemIndex) ? 1 : 0;
+                    }
+                }
+            }
+            else {
+                // Previous state was not counting. Check the new state.
+                o = fCountingStates[n];
+                if (o != null && sn != null) {
+                    // Entering a new counting state. Reset the counter.
+                    sn[2] = (index == o.elemIndex) ? 1 : 0;
+                }
+            }
+
+            return true;
+        }
+
+        public virtual bool IsOpenContent(XSWildcardDecl w)
+        {
+            return fOpenContent != null && fOpenContent.fWildcard == w;
+        }
+
+        public virtual IList GetDefinedNames(SubstitutionGroupHandler subGroupHandler)
+        {
+            // Add names of all known elements and their sub-group members
+            IList ret = new ArrayList();
+            for (int i = 0; i < fNumElements; i++) {
+                XSElementDecl e = fElements[i];
+                ret.Add(e.fTargetNamespace);
+                ret.Add(e.fName);
+                if (e.fScope == XSElementDecl.SCOPE_GLOBAL) {
+                    XSElementDecl[] es = subGroupHandler.GetSubstitutionGroup(e, fSchemaVersion);
+                    for (int j = 0; j < es.Length; j++) {
+                        ret.Add(es[j].fTargetNamespace);
+                        ret.Add(es[j].fName);
+                    }
+                }
+            }
+            return ret;
+        }
+
+        public virtual void OptimizeStates(XS11CMRestriction.XS11CM @base, int[] b, int[] d, int indexb)
+        {
+            // Can only optimize if the current state is a counting state.
+            if (fCountingStates == null || fCountingStates[d[0]] == null) {
+                return;
+            }
+            // Not sure whether we need this. Better to optimize only when we've
+            // seen at least one element, to be sure we are "locked in" this state.
+            if (d[2] <= 0) {
+                return;
+            }
+            // When the count is less than minOccurs, or greater than minOccurs
+            // but less than maxOccurs, then we can try to bring the count up to
+            // min/maxOccurs, if base has sufficient space.
+            int need = 0;
+            if (d[2] < fCountingStates[d[0]].minOccurs) {
+                need = fCountingStates[d[0]].minOccurs - d[2];
+            }
+            else if (d[2] > fCountingStates[d[0]].minOccurs && d[2] < fCountingStates[d[0]].maxOccurs) {
+                need = fCountingStates[d[0]].maxOccurs - d[2];
+            }
+            // Derived has no space.
+            if (need == 0) {
+                return;
+            }
+            // Different strategy for different base kind.
+            if (@base is XSDFACM) {
+                OptimizeForDFABase((XSDFACM)@base, b, d, need);
+            }
+            else if (@base is XS11AllCM) {
+                OptimizeForAllBase((XS11AllCM)@base, b, d, need, indexb);
+            }
+        }
+
+        private void OptimizeForDFABase(XSDFACM @base, int[] b, int[] d, int need)
+        {
+            // Base must also be on a counting state
+            if (@base.fCountingStates == null || @base.fCountingStates[b[0]] == null) {
+                return;
+            }
+            // And have seen at least one element
+            if (b[2] <= 0) {
+                return;
+            }
+            // If base has max=unbounded, then there's enough space for "need"
+            if (@base.fCountingStates[d[0]] != null) {
+                if (@base.fCountingStates[d[0]].maxOccurs == SchemaSymbols.OCCURRENCE_UNBOUNDED) {
+                    d[2] += need;
+                    if (b[2] + need > @base.fCountingStates[d[0]].minOccurs) {
+                        // Avoid setting count bigger than min if max is unbounded.
+                        // It makes no difference. Not exceeding min means fewer
+                        // distinct states, so shorter state-pairs in the list.
+                        b[2] = @base.fCountingStates[d[0]].minOccurs;
+                    }
+                    else {
+                        b[2] += need;
+                    }
+                }
+                else {
+                    // If base doesn't have sufficient space, lower "need"
+                    if (need > @base.fCountingStates[d[0]].maxOccurs - b[2]) {
+                        need = @base.fCountingStates[d[0]].maxOccurs - b[2];
+                    }
+                    b[2] += need;
+                    d[2] += need;
+                }
+            }
+        }
+
+        private void OptimizeForAllBase(XS11AllCM @base, int[] b, int[] d, int need, int indexb)
+        {
+            // Need to have seen an element, to be safe.
+            if (b[indexb] <= 0) {
+                return;
+            }
+            // Similar to the DFA case.
+            if (@base.MaxOccurs(indexb) == SchemaSymbols.OCCURRENCE_UNBOUNDED) {
+                d[2] += need;
+                if (b[indexb] + need > @base.MinOccurs(indexb)) {
+                    b[indexb] = @base.MinOccurs(indexb);
+                }
+                else {
+                    b[indexb] += need;
+                }
+            }
+            else {
+                if (need > @base.MaxOccurs(indexb) - b[indexb]) {
+                    need = @base.MaxOccurs(indexb) - b[indexb];
+                }
+                b[indexb] += need;
+                d[2] += need;
             }
         }
     }

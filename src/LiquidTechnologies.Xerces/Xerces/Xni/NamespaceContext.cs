@@ -88,6 +88,17 @@ namespace LiquidTechnologies.Xerces.Xni
         /// <seealso cref="GetDeclaredPrefixAt"/>
         bool DeclarePrefix(string prefix, string uri);
 
+        /// <summary>Delete a namespace binding, corresponding to a namespace prefix.</summary>
+        /// <param name="prefix">
+        /// The prefix corresponding to which, namespace binding
+        ///        is to be deleted.
+        /// </param>
+        /// <returns>
+        /// true if namespace binding is successfully deleted, false
+        ///         otherwise.
+        /// </returns>
+        bool DeletePrefix(string prefix);
+
         /// <summary>
         /// Look up a prefix and get the currently-mapped Namespace URI.
         ///

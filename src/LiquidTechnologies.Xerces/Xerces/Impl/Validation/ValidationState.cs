@@ -19,10 +19,11 @@
 
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Globalization;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
+using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 
@@ -56,9 +57,13 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         //REVISIT: Should replace with a lighter structure.
         private readonly Hashtable fIdTable = new Hashtable();
 
-        private readonly Hashtable fIdRefTable = new LiquidTechnologies.Xerces.Compat.JavaHashMap(); // PORT: Java HashMap order
+        private readonly System.Collections.Specialized.OrderedDictionary fIdRefTable = new System.Collections.Specialized.OrderedDictionary(); // PORT: Java LinkedHashMap
 
         private static readonly object fNullValue = new object();
+
+        private TypeValidatorHelper fTypeValidatorHelper = null;
+
+        private short fXMLVersion = Constants.XML_VERSION_1_0;
 
         //
         // public methods
@@ -105,19 +110,24 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         /// </summary>
         public virtual Iterator CheckIDRefID()
         {
-            Hashtable missingIDs = null; // PORT: a Java HashSet, in its order
+            System.Collections.Specialized.OrderedDictionary missingIDs = null; // PORT: a Java LinkedHashSet
             Iterator iter = fIdRefTable.Keys.ToIterator();
             string key;
             while (iter.HasNext()) {
                 key = (string) iter.Next();
-                if (!fIdTable.ContainsKey(key)) {
+                if (!ContainsID(key)) {
                     if (missingIDs == null) {
-                        missingIDs = new LiquidTechnologies.Xerces.Compat.JavaHashMap();
+                        missingIDs = new System.Collections.Specialized.OrderedDictionary();
                     }
                     missingIDs[key] = key;
                 }
             }
             return (missingIDs != null) ? missingIDs.Keys.ToIterator() : null;
+        }
+
+        protected internal virtual bool ContainsID(string name)
+        {
+            return fIdTable.ContainsKey(name);
         }
 
         public virtual void Reset()
@@ -234,6 +244,30 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
             set
             {
                 fLocale = value;
+            }
+        }
+
+        public virtual TypeValidatorHelper TypeValidatorHelper
+        {
+            get
+            {
+                return fTypeValidatorHelper;
+            }
+            set
+            {
+                fTypeValidatorHelper = value;
+            }
+        }
+
+        public virtual short DatatypeXMLVersion
+        {
+            get
+            {
+                return fXMLVersion;
+            }
+            set
+            {
+                fXMLVersion = value;
             }
         }
     }

@@ -174,10 +174,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fNamespacesList = new StringListImpl(fNamespaces, fGrammarCount);
 
             // build substitution groups
-            fSubGroupMap = BuildSubGroups();
+            fSubGroupMap = BuildSubGroups(s4sVersion);
         }
 
-        private SymbolHash BuildSubGroups_Org()
+        private SymbolHash BuildSubGroups_Org(short s4sVersion)
         {
             SubstitutionGroupHandler sgHandler = new SubstitutionGroupHandler(null);
             for (int i = 0 ; i < fGrammarCount; i++) {
@@ -191,14 +191,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             XSElementDeclaration[] subGroup;
             for (int i = 0; i < len; i++) {
                 head = (XSElementDecl)elements.Item(i);
-                subGroup = sgHandler.GetSubstitutionGroup(head);
+                subGroup = sgHandler.GetSubstitutionGroup(head, s4sVersion);
                 subGroupMap.Put(head, subGroup.Length > 0 ?
                         new XSObjectListImpl(subGroup, subGroup.Length) : XSObjectListImpl.EMPTY_LIST);
             }
             return subGroupMap;
         }
 
-        private SymbolHash BuildSubGroups()
+        private SymbolHash BuildSubGroups(short s4sVersion)
         {
             SubstitutionGroupHandler sgHandler = new SubstitutionGroupHandler(null);
             for (int i = 0 ; i < fGrammarCount; i++) {
@@ -212,7 +212,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             XSElementDeclaration[] subGroup;
             for (int i = 0; i < len; i++) {
                 head = (XSElementDecl)elements.Item(i);
-                subGroup = sgHandler.GetSubstitutionGroup(head);
+                subGroup = sgHandler.GetSubstitutionGroup(head, s4sVersion);
                 subGroupMap.Put(head, subGroup.Length > 0 ?
                         new XSObjectListImpl(subGroup, subGroup.Length) : XSObjectListImpl.EMPTY_LIST);
             }

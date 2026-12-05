@@ -20,7 +20,9 @@
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
+using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
@@ -41,6 +43,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
     ///   ref = QName
     ///   type = QName
     ///   use = (optional | prohibited | required) : optional
+    ///   inheritable = boolean
     ///   {any attributes with non-schema namespace . . .}&gt;
     ///   Content: (annotation?, (simpleType?))
     /// &lt;/attribute&gt;
@@ -51,7 +54,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         {
         }
 
-        protected internal virtual XSAttributeUseImpl TraverseLocal(Element attrDecl, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSComplexTypeDecl enclosingCT)
+        protected internal virtual XSAttributeUseImpl TraverseLocal(Element attrDecl, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSObject enclosingParent)
         {
 
             // General Attribute Checking
@@ -62,6 +65,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string nameAtt    = (string) attrValues[XSAttributeChecker.ATTIDX_NAME];
             QName  refAtt     = (QName)  attrValues[XSAttributeChecker.ATTIDX_REF];
             XInt   useAtt     = (XInt)   attrValues[XSAttributeChecker.ATTIDX_USE];
+            bool? inheritableAtt = (bool?) attrValues[XSAttributeChecker.ATTIDX_INHERITABLE];
 
             // get 'attribute declaration'
             XSAttributeDecl attribute = null;
@@ -91,7 +95,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attribute = null;
                 }
             } else {
-                attribute = TraverseNamedAttr(attrDecl, attrValues, schemaDoc, grammar, false, enclosingCT);
+                attribute = TraverseNamedAttr(attrDecl, attrValues, schemaDoc, grammar, false, enclosingParent);
             }
 
             // get 'value constraint'
@@ -118,7 +122,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attrUse.fDefault = new ValidatedInfo();
                     attrUse.fDefault.normalizedValue = defaultAtt;
                 }
-                // Get the annotation associated witht the local attr decl
+
+                if (fSchemaHandler.fSchemaVersion >= Constants.SCHEMA_VERSION_1_1) {
+                    if (attrDecl.GetAttributeNode(SchemaSymbols.ATT_INHERITABLE) != null) {
+                        attrUse.fInheritable = inheritableAtt.Value;
+                    }
+                    else {
+                        attrUse.fInheritable = attribute.Inheritable;
+                    }
+                }
+                else {
+                    attrUse.fInheritable = false;
+                }
+
+                // Get the annotation associated with the local attr decl
                 if (attrDecl.GetAttributeNode(SchemaSymbols.ATT_REF) == null) {
                     attrUse.fAnnotations = attribute.Annotations;
                 } else {
@@ -148,11 +165,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 attrUse.fUse = SchemaSymbols.USE_OPTIONAL;
             }
 
+            // 5 If fixed and use are both present, use must not have the actual value prohibited
+            if (consType == XSConstants.VC_FIXED &&
+                    useAtt != null && useAtt.IntValue() == SchemaSymbols.USE_PROHIBITED && fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                ReportSchemaError("src-attribute.5", new object[]{nameAtt}, attrDecl);
+                // Recover by honouring the default value
+                attrUse.fUse = SchemaSymbols.USE_OPTIONAL;
+            }
+
             // a-props-correct
 
             if (defaultAtt != null && attrUse != null) {
                 // 2 if there is a {value constraint}, the canonical lexical representation of its value must be valid with respect to the {type definition} as defined in String Valid (3.14.4).
                 fValidationState.SetNamespaceSupport(schemaDoc.fNamespaceSupport);
+                fValidationState.DatatypeXMLVersion = schemaDoc.fDatatypeXMLVersion;
                 try {
                     CheckDefaultValid(attrUse);
                 }
@@ -165,7 +191,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
 
                 // 3 If the {type definition} is or is derived from ID then there must not be a {value constraint}.
-                if (((XSSimpleType)attribute.TypeDefinition).IsIDType ) {
+                //
+                // Only applies to XML Schema 1.0
+                if (fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1 && ((XSSimpleType)attribute.TypeDefinition).IsIDType ) {
                     ReportSchemaError("a-props-correct.3", new object[]{nameAtt}, attrDecl);
                     // Recover by removing the default value
                     attrUse.fDefault = null;
@@ -178,7 +206,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 if (attrUse.fAttrDecl.ConstraintType == XSConstants.VC_FIXED &&
                         attrUse.fConstraintType != XSConstants.VC_NONE) {
                     if (attrUse.fConstraintType != XSConstants.VC_FIXED ||
-                            !attrUse.fAttrDecl.ValInfo.actualValue.Equals(attrUse.fDefault.actualValue)) {
+                            !EqualityHelper.IsEqual(attrUse.fAttrDecl.ValInfo, attrUse.fDefault, fSchemaHandler.fSchemaVersion)) {
                         ReportSchemaError("au-props-correct.2", new object[]{nameAtt, attrUse.fAttrDecl.ValInfo.StringValue()}, attrDecl);
                         // Recover by using the decl's {value constraint}
                         attrUse.fDefault = attrUse.fAttrDecl.ValInfo;
@@ -208,18 +236,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         /// <param name="grammar"></param>
         /// <param name="isGlobal"></param>
         /// <returns>the attribute declaration index</returns>
-        internal virtual XSAttributeDecl TraverseNamedAttr(Element attrDecl, object[] attrValues, XSDocumentInfo schemaDoc, SchemaGrammar grammar, bool isGlobal, XSComplexTypeDecl enclosingCT)
+        internal virtual XSAttributeDecl TraverseNamedAttr(Element attrDecl, object[] attrValues, XSDocumentInfo schemaDoc, SchemaGrammar grammar, bool isGlobal, XSObject enclosingParent)
         {
 
-            string  defaultAtt = (string) attrValues[XSAttributeChecker.ATTIDX_DEFAULT];
-            string  fixedAtt   = (string) attrValues[XSAttributeChecker.ATTIDX_FIXED];
-            XInt    formAtt    = (XInt)   attrValues[XSAttributeChecker.ATTIDX_FORM];
-            string  nameAtt    = (string) attrValues[XSAttributeChecker.ATTIDX_NAME];
-            QName   typeAtt    = (QName)  attrValues[XSAttributeChecker.ATTIDX_TYPE];
+            string  defaultAtt     = (string) attrValues[XSAttributeChecker.ATTIDX_DEFAULT];
+            string  fixedAtt       = (string) attrValues[XSAttributeChecker.ATTIDX_FIXED];
+            XInt    formAtt        = (XInt)   attrValues[XSAttributeChecker.ATTIDX_FORM];
+            string  nameAtt        = (string) attrValues[XSAttributeChecker.ATTIDX_NAME];
+            string  targetNsAtt    = (string) attrValues[XSAttributeChecker.ATTIDX_TARGETNAMESPACE];
+            QName   typeAtt        = (QName)  attrValues[XSAttributeChecker.ATTIDX_TYPE];
+            bool?  inheritableAtt   = (bool?) attrValues[XSAttributeChecker.ATTIDX_INHERITABLE];
 
             // Step 1: get declaration information
             XSAttributeDecl attribute = null;
-            if (fSchemaHandler.fDeclPool !=null) {
+            if (fSchemaHandler.fDeclPool != null) {
                 attribute = fSchemaHandler.fDeclPool.AttributeDecl;
             } else {
                 attribute = new XSAttributeDecl();
@@ -232,17 +262,30 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // get 'target namespace'
             string tnsAtt = null;
             XSComplexTypeDecl enclCT = null;
+            XSObject enclParent = null;
             short scope = XSAttributeDecl.SCOPE_ABSENT;
             if (isGlobal) {
                 tnsAtt = schemaDoc.fTargetNamespace;
                 scope = XSAttributeDecl.SCOPE_GLOBAL;
             }
             else {
-                if (enclosingCT != null) {
-                    enclCT = enclosingCT;
-                    scope = XSAttributeDecl.SCOPE_LOCAL;
+                // For XML 1.0, we only store information about enclosing complex types
+                // For XML 1.1, we store information about enclosing complex types or attribute groups
+                if (enclosingParent != null) {
+                    if (enclosingParent is XSComplexTypeDecl) {
+                        enclCT = (XSComplexTypeDecl) enclosingParent;
+                        enclParent = enclosingParent;
+                        scope = XSAttributeDecl.SCOPE_LOCAL;
+                    }
+                    else if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        enclParent = enclosingParent;
+                        scope = XSAttributeDecl.SCOPE_LOCAL;
+                    }
                 }
-                if (formAtt != null) {
+                if (targetNsAtt != null) {
+                    // XML Schema 1.1, set the target namespace to be the value of the targetNamespace attribute if one is defined
+                    tnsAtt = fSymbolTable.AddSymbol(targetNsAtt);
+                } else if (formAtt != null) {
                     if (formAtt.IntValue() == SchemaSymbols.FORM_QUALIFIED)
                         tnsAtt = schemaDoc.fTargetNamespace;
                 } else if (schemaDoc.fAreLocalAttributesQualified) {
@@ -288,7 +331,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 string childName = DOMUtil.GetLocalName(child);
 
                 if (childName.Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
-                    attrType = fSchemaHandler.fSimpleTypeTraverser.TraverseLocal(child, schemaDoc, grammar);
+                    attrType = fSchemaHandler.fSimpleTypeTraverser.TraverseLocal(child, schemaDoc, grammar, attribute);
                     haveAnonType = true;
                     child = DOMUtil.GetNextSiblingElement(child);
                 }
@@ -319,8 +362,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             } else {
                 annotations = XSObjectListImpl.EMPTY_LIST;
             }
+
+            bool inheritable = false;
+            if (inheritableAtt != null) {
+                inheritable = inheritableAtt.Value;
+            }
+
             attribute.SetValues(nameAtt, tnsAtt, attrType, constraintType, scope,
-                    attDefault, enclCT, annotations);
+                    attDefault, enclParent, annotations, inheritable);
 
             // Step 3: check against schema for schemas
 
@@ -364,13 +413,37 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             // Step 5: check 3.2.6 constraints
             // check for NOTATION type
-            CheckNotationType(nameAtt, attrType, attrDecl);
+            // Only for XML Schema 1.0
+            if (fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1) {
+                CheckNotationType(nameAtt, attrType, attrDecl);
+            }
+
+            // 6 If the targetNamespace attribute is present then all of the following must be true:
+            if (targetNsAtt != null) {
+                // 6.2 The form attribute must not be present.
+                if (formAtt != null) {
+                    ReportSchemaError("src-attribute.6.2", new object[] {nameAtt}, attrDecl);
+                }
+                // 6.3 If the ancestor <schema> does not have a targetNamespace [attribute] or its 'actual value' is different from the 'actual value' of targetNamespace of <attribute>:
+                string schemaTns = schemaDoc.fTargetNamespace;
+                if (schemaTns==null || tnsAtt!=schemaTns) {
+                    // 6.3.1 <attribute> must have <complexType> as an ancestor
+                    if (enclCT == null) {
+                        ReportSchemaError("src-attribute.6.3.1", new object[] {nameAtt}, attrDecl);
+                    }
+                    // 6.3.2 There must be a <restriction> ancestor between the <attribute> and the nearest <complexType> ancestor, and the 'actual value' of the base [attribute] of <restriction> does not 'match' the name of 'xs:anyType'.
+                    else if ((enclCT.DerivationMethod != XSConstants.DERIVATION_RESTRICTION) || enclCT.BaseType == SchemaGrammar.GetXSAnyType(fSchemaHandler.fSchemaVersion)) {
+                        ReportSchemaError("src-attribute.6.3.2", new object[] {nameAtt}, attrDecl);
+                    }
+                }
+            }
 
             // a-props-correct
 
             // 2 if there is a {value constraint}, the canonical lexical representation of its value must be valid with respect to the {type definition} as defined in String Valid (3.14.4).
             if (attDefault != null) {
                 fValidationState.SetNamespaceSupport(schemaDoc.fNamespaceSupport);
+                fValidationState.DatatypeXMLVersion = schemaDoc.fDatatypeXMLVersion;
                 try {
                     CheckDefaultValid(attribute);
                 }
@@ -381,19 +454,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attDefault = null;
                     constraintType = XSConstants.VC_NONE;
                     attribute.SetValues(nameAtt, tnsAtt, attrType, constraintType, scope,
-                            attDefault, enclCT, annotations);
+                            attDefault, enclParent, annotations, inheritable);
                 }
             }
 
             // 3 If the {type definition} is or is derived from ID then there must not be a {value constraint}.
-            if (attDefault != null) {
+            //
+            // Only applies to XML Schema 1.0
+            if (fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1 && attDefault != null) {
                 if (attrType.IsIDType ) {
                     ReportSchemaError("a-props-correct.3", new object[]{nameAtt}, attrDecl);
                     // Recover by removing the default value
                     attDefault = null;
                     constraintType = XSConstants.VC_NONE;
                     attribute.SetValues(nameAtt, tnsAtt, attrType, constraintType, scope,
-                            attDefault, enclCT, annotations);
+                            attDefault, enclParent, annotations, inheritable);
                 }
             }
 

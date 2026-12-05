@@ -91,6 +91,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// <summary>Feature identifier: tolerate duplicates</summary>
         protected internal static readonly string TOLERATE_DUPLICATES = Constants.XERCES_FEATURE_PREFIX + Constants.TOLERATE_DUPLICATES_FEATURE;
 
+        /// <summary>Feature identifier: full XPath 2.0 support for CTA</summary>
+        protected internal static readonly string CTA_FULL_XPATH = Constants.XERCES_FEATURE_PREFIX + Constants.CTA_FULL_XPATH_CHECKING_FEATURE;
+
+        /// <summary>Feature identifier: comment and PI nodes for <assert></summary>
+        protected internal static readonly string ASSERT_COMMENT_PI = Constants.XERCES_FEATURE_PREFIX + Constants.ASSERT_COMMENT_PI_CHECKING_FEATURE;
+
         /// <summary>Property identifier: Schema DV Factory</summary>
         protected internal static readonly string SCHEMA_DV_FACTORY = Constants.XERCES_PROPERTY_PREFIX + Constants.SCHEMA_DV_FACTORY_PROPERTY;
 
@@ -106,7 +112,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         VALIDATE_ANNOTATIONS,
         HONOUR_ALL_SCHEMALOCATIONS,
         NAMESPACE_GROWTH,
-        TOLERATE_DUPLICATES
+        TOLERATE_DUPLICATES,
+        CTA_FULL_XPATH,
+        ASSERT_COMMENT_PI,
     };
 
         // property identifiers
@@ -141,6 +149,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         protected internal static readonly string ENTITY_MANAGER = Constants.XERCES_PROPERTY_PREFIX + Constants.ENTITY_MANAGER_PROPERTY;
 
+        protected internal static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
+        protected internal static readonly string DATATYPE_XML_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
+
         // recognized properties
         private static readonly string[] RECOGNIZED_PROPERTIES = {
         ENTITY_MANAGER,
@@ -154,8 +166,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         JAXP_SCHEMA_SOURCE,
         SECURITY_MANAGER,
         LOCALE,
-        SCHEMA_DV_FACTORY
+        SCHEMA_DV_FACTORY,
+        XML_SCHEMA_VERSION,
+        DATATYPE_XML_VERSION
     };
+
+        private const string EXTENDED_SCHEMA_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.ExtendedSchemaDVFactoryImpl";
+
+        private const string SCHEMA11_FACTORY_CLASS = "org.apache.xerces.impl.dv.xs.Schema11DVFactoryImpl";
 
         // Data
         
@@ -213,6 +231,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         /// <summary>DOM L3 resource resolver</summary>
         private DOMEntityResolverWrapper fResourceResolver = null;
+
+        /// <summary>XML Schema 1.1 flag</summary>
+        private short fSchemaVersion = Constants.SCHEMA_VERSION_1_0;
+
+        /// <summary>XML Schema Constraints checker</summary>
+        private XSConstraints fXSConstraints = XSConstraints.XS_1_0_CONSTRAINTS;
 
         // default constructor.  Create objects we absolutely need:
         public XMLSchemaLoader() : this(new SymbolTable(), null, new XMLEntityManager(), null, null, null)
@@ -282,7 +306,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 builder = new CMBuilder(nodeFactory);
             }
             fCMBuilder = builder;
-            fSchemaHandler = new XSDHandler(fGrammarBucket);
+            fSchemaHandler = new XSDHandler(fGrammarBucket, fSchemaVersion, fXSConstraints);
             fJAXPCache = new();
 
             fSettingsChanged = true;
@@ -359,30 +383,33 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         {
             fSettingsChanged = true;
             fLoaderConfig.SetProperty(propertyId, state);
-            if (propertyId.Equals(JAXP_SCHEMA_SOURCE, StringComparison.Ordinal)) {
+            if(propertyId.Equals( JAXP_SCHEMA_SOURCE, StringComparison.Ordinal)) {
                 fJAXPSource = state;
                 fJAXPProcessed = false;
             }
-            else if (propertyId.Equals(XMLGRAMMAR_POOL, StringComparison.Ordinal)) {
+            else if(propertyId.Equals( XMLGRAMMAR_POOL, StringComparison.Ordinal)) {
                 fGrammarPool = (XMLGrammarPool)state;
             }
-            else if (propertyId.Equals(SCHEMA_LOCATION, StringComparison.Ordinal)) {
+            else if (propertyId.Equals(SCHEMA_LOCATION, StringComparison.Ordinal)){
                 fExternalSchemas = (string)state;
             }
-            else if (propertyId.Equals(SCHEMA_NONS_LOCATION, StringComparison.Ordinal)) {
+            else if (propertyId.Equals(SCHEMA_NONS_LOCATION, StringComparison.Ordinal)){
                 fExternalNoNSSchema = (string) state;
             }
             else if (propertyId.Equals(LOCALE, StringComparison.Ordinal)) {
                 Locale = (CultureInfo) state;
             }
-            else if (propertyId.Equals(ENTITY_RESOLVER, StringComparison.Ordinal)) {
+            else if (propertyId.Equals(ENTITY_RESOLVER, StringComparison.Ordinal)){
                 fEntityManager.SetProperty(ENTITY_RESOLVER, state);
             }
-            else if (propertyId.Equals(ERROR_REPORTER, StringComparison.Ordinal)) {
+            else if (propertyId.Equals(ERROR_REPORTER, StringComparison.Ordinal)){
                 fErrorReporter = (XMLErrorReporter)state;
                 if (fErrorReporter.GetMessageFormatter(XSMessageFormatter.SCHEMA_DOMAIN) == null) {
                     fErrorReporter.PutMessageFormatter(XSMessageFormatter.SCHEMA_DOMAIN, new XSMessageFormatter());
                 }
+            }
+            else if (propertyId.Equals(XML_SCHEMA_VERSION, StringComparison.Ordinal)) {
+                SetSchemaVersion((string)state);
             }
         }
 
@@ -442,6 +469,43 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // getEntityResolver():  XMLEntityResolver
+        /// <summary>Sets the XML Schema Version</summary>
+        private void SetSchemaVersion(string version)
+        {
+            if (version.Equals(Constants.W3C_XML_SCHEMA10_NS_URI, StringComparison.Ordinal)) {
+                fSchemaVersion = Constants.SCHEMA_VERSION_1_0;
+                fXSConstraints = XSConstraints.XS_1_0_CONSTRAINTS;
+            }
+            else if (version.Equals(Constants.W3C_XML_SCHEMA11_NS_URI, StringComparison.Ordinal)) {
+                fSchemaVersion = Constants.SCHEMA_VERSION_1_1;
+                fXSConstraints = XSConstraints.XS_1_1_CONSTRAINTS;
+            }
+            else {
+                fSchemaVersion = Constants.SCHEMA_VERSION_1_0_EXTENDED;
+                fXSConstraints = XSConstraints.XS_1_0_CONSTRAINTS_EXTENDED;
+            }
+            fSchemaHandler.SetSchemaVersionInfo(fSchemaVersion, fXSConstraints);
+            fCMBuilder.SetSchemaVersion(fSchemaVersion);
+        }
+
+        /// <summary>Return XML Schema 1.1 support flag</summary>
+        internal virtual short SchemaVersion
+        {
+            get
+            {
+                return fSchemaVersion;
+            }
+        }
+
+        /// <summary>Return XML Schema Constraints</summary>
+        internal virtual XSConstraints XSConstraints
+        {
+            get
+            {
+                return fXSConstraints;
+            }
+        }
+
         /// <summary>
         /// Returns a Grammar object by parsing the contents of the
         /// entities pointed to by sources.
@@ -503,7 +567,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 // NOTE: we only need to verify full checking in case the schema was not provided via JAXP
                 // since full checking already verified for all JAXP schemas
                 if(fIsCheckedFully && fJAXPCache.Get(grammar) != grammar) {
-                    XSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
+                    fXSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
                 }
             }
             return grammar;
@@ -535,7 +599,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             return grammar;
         }
 
-        // loadSchema(XSDDescription, XMLInputSource):  SchemaGrammar
+        // loadSchema(XSDDescription, XMLInputSource, Hashtable):  SchemaGrammar
         /// <summary>
         /// This method tries to resolve location of the given schema.
         /// The loader stores the namespace/location pairs in a hashtable (use "" as the
@@ -712,7 +776,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                             fJAXPSource is InputSource) {
                         fJAXPCache.Put(fJAXPSource, g);
                         if (fIsCheckedFully) {
-                            XSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
+                            fXSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
                         }
                     }
                     fGrammarBucket.PutGrammar(g);
@@ -767,7 +831,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 SchemaGrammar grammar = fSchemaHandler.ParseSchema(xis,fXSDDescription, locationPairs);
 
                 if (fIsCheckedFully) {
-                    XSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
+                    fXSConstraints.FullSchemaChecking(fGrammarBucket, fSubGroupHandler, fCMBuilder, fErrorReporter);
                 }
                 if (grammar != null) {
                     targetNamespace = grammar.TargetNamespace;
@@ -978,7 +1042,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
             if (dvFactory == null) {
                 if (fDefaultSchemaDVFactory == null) {
-                    fDefaultSchemaDVFactory = SchemaDVFactory.GetInstance();
+                    fDefaultSchemaDVFactory = GetSchemaDVFactory(fSchemaVersion);
                 }
                 dvFactory = fDefaultSchemaDVFactory;
             }
@@ -1033,15 +1097,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 }
                 fCMBuilder.SetDeclPool(fDeclPool);
                 fSchemaHandler.SetDeclPool(fDeclPool);
-                if (dvFactory is SchemaDVFactoryImpl) {
-                    fDeclPool.SetDVFactory((SchemaDVFactoryImpl)dvFactory);
-                    ((SchemaDVFactoryImpl)dvFactory).SetDeclPool(fDeclPool);
+                if (dvFactory is BaseSchemaDVFactory) {
+                    fDeclPool.SetDVFactory((BaseSchemaDVFactory)dvFactory);
+                    ((BaseSchemaDVFactory)dvFactory).SetDeclPool(fDeclPool);
                 }
             } else {
                 fCMBuilder.SetDeclPool(null);
                 fSchemaHandler.SetDeclPool(null);
-                if (dvFactory is SchemaDVFactoryImpl) {
-                    ((SchemaDVFactoryImpl)dvFactory).SetDeclPool(null);
+                if (dvFactory is BaseSchemaDVFactory) {
+                    ((BaseSchemaDVFactory)dvFactory).SetDeclPool(null);
                 }
             }
 
@@ -1066,6 +1130,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 fSchemaHandler.SetGenerateSyntheticAnnotations(false);
             }
             fSchemaHandler.Reset(componentManager);
+        }
+
+        private SchemaDVFactory GetSchemaDVFactory(short schemaVersion)
+        {
+            if (schemaVersion != Constants.SCHEMA_VERSION_1_0) {
+                if (schemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    return SchemaDVFactory.GetInstance(SCHEMA11_FACTORY_CLASS);
+                }
+                else {
+                    return  SchemaDVFactory.GetInstance(EXTENDED_SCHEMA_FACTORY_CLASS);
+                }
+            }
+
+            return SchemaDVFactory.GetInstance();
         }
 
         private bool ParserSettingsUpdated(XMLComponentManager componentManager)

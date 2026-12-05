@@ -97,6 +97,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
 
         internal readonly int type;
 
+        internal static RangeToken token_all;
+
         internal static Token token_dot;
 
         internal static Token token_0to9;
@@ -135,6 +137,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
 
         static Token()
         {
+            token_all = Token.CreateRange();
+            token_all.AddRange(0, UTF16_MAX);
+
             Token.token_empty = new Token(Token.EMPTY);
 
             Token.token_linebeginning = Token.CreateAnchor('^');

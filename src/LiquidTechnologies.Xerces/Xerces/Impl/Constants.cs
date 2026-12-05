@@ -36,6 +36,10 @@ namespace LiquidTechnologies.Xerces.Impl
         // Schema Versions:
         public static readonly string W3C_XML_SCHEMA10_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.0";
 
+        public static readonly string W3C_XML_SCHEMA11_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.1";
+
+        public static readonly string W3C_XML_SCHEMA10EX_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.0EX";
+
         // sax features
         /// <summary>SAX feature prefix ("http://xml.org/sax/features/").</summary>
         public static readonly string SAX_FEATURE_PREFIX = "http://xml.org/sax/features/";
@@ -331,6 +335,15 @@ namespace LiquidTechnologies.Xerces.Impl
         /// <summary>Feature to ignore errors caused by identity constraints ("validation/identity-constraint-checking")</summary>
         public const string IDC_CHECKING_FEATURE = "validation/identity-constraint-checking";
 
+        /// <summary>Feature to ignore errors caused by type alternatives</summary>
+        public const string TYPE_ALTERNATIVES_CHEKING_FEATURE = "validation/type-alternative-checking";
+
+        /// <summary>Feature to allow full XPath 2.0 checking for CTA processing</summary>
+        public const string CTA_FULL_XPATH_CHECKING_FEATURE = "validation/cta-full-xpath-checking";
+
+        /// <summary>Feature to allow if comments and PIs should be available in <assert> XDM trees</summary>
+        public const string ASSERT_COMMENT_PI_CHECKING_FEATURE = "validation/assert-comments-and-pi-checking";
+
         /// <summary>Feature to ignore errors caused by unparsed entities ("validation/unparsed-entity-checking")</summary>
         public const string UNPARSED_ENTITY_CHECKING_FEATURE = "validation/unparsed-entity-checking";
 
@@ -436,6 +449,12 @@ namespace LiquidTechnologies.Xerces.Impl
         /// <summary>Schema element declaration for the root element in a document ("internal/validation/schema/dv-factory").</summary>
         public const string SCHEMA_DV_FACTORY_PROPERTY = "internal/validation/schema/dv-factory";
 
+        /// <summary>XML Schema version property ("validation/schema/version").</summary>
+        public const string XML_SCHEMA_VERSION_PROPERTY = "validation/schema/version";
+
+        /// <summary>Datatype XML version property ("validation/schema/datatype-xml-version").</summary>
+        public const string DATATYPE_XML_VERSION_PROPERTY = "validation/schema/datatype-xml-version";
+
         // general constants
         /// <summary>Element PSVI is stored in augmentations using string "ELEMENT_PSVI"</summary>
         public const string ELEMENT_PSVI = "ELEMENT_PSVI";
@@ -479,11 +498,29 @@ namespace LiquidTechnologies.Xerces.Impl
         public const short XML_VERSION_1_1 = 2;
 
         // Constant to enable Schema 1.1 support
-        public static readonly bool SCHEMA_1_1_SUPPORT = false;
+        public static readonly bool SCHEMA_1_1_SUPPORT = true;
 
         public const short SCHEMA_VERSION_1_0 = 1;
 
         public const short SCHEMA_VERSION_1_0_EXTENDED = 2;
+
+        public const short SCHEMA_VERSION_1_1 = 4;
+
+        // Constants to support XML Schema 1.1 conditional inclusion functionality
+        public const short IS_TYPE = 0;
+
+        public const short IS_FACET = 1;
+
+        public const short TYPE_AND_FACET_AVAILABILITY = 2;
+
+        public const short TYPE_AND_FACET_UNAVAILABILITY = 3;
+
+        // Constants to support XPath 2.0 processor uses
+        public const string XPATH2_NAMESPACE_CONTEXT = "XPATH2_NS_CONTEXT";
+
+        public const string XML_BASE_URI = "XML_BASE_URI";
+
+        public const string IS_CTA_EVALUATOR = "CTA-EVALUATOR";
 
         // private
         /// <summary>SAX features.</summary>
@@ -540,6 +577,9 @@ namespace LiquidTechnologies.Xerces.Impl
             NAMESPACE_GROWTH_FEATURE,
             TOLERATE_DUPLICATES_FEATURE,
             STRINGS_INTERNED_FEATURE,
+            TYPE_ALTERNATIVES_CHEKING_FEATURE,
+            CTA_FULL_XPATH_CHECKING_FEATURE,
+            ASSERT_COMMENT_PI_CHECKING_FEATURE,
     };
 
         /// <summary>Xerces properties.</summary>
@@ -565,6 +605,8 @@ namespace LiquidTechnologies.Xerces.Impl
             ROOT_TYPE_DEFINITION_PROPERTY,
             ROOT_ELEMENT_DECLARATION_PROPERTY,
             SCHEMA_DV_FACTORY_PROPERTY,
+            XML_SCHEMA_VERSION_PROPERTY,
+            DATATYPE_XML_VERSION_PROPERTY
     };
 
         /// <summary>Empty enumeration.</summary>

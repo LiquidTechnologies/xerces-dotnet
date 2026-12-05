@@ -44,11 +44,15 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             string DURATION          = "duration";
             string YEARMONTHDURATION = "yearMonthDuration";
             string DAYTIMEDURATION   = "dayTimeDuration";
+            string ERROR             = "error";
 
             CreateBuiltInTypes(fBuiltInTypes, XSSimpleTypeDecl.fAnyAtomicType);
 
             // add anyAtomicType
             fBuiltInTypes.Put(ANYATOMICTYPE, XSSimpleTypeDecl.fAnyAtomicType);
+
+            // add error
+            fBuiltInTypes.Put(ERROR, XSSimpleTypeDecl.fError);
 
             // add 2 duration types
             XSSimpleTypeDecl durationDV = (XSSimpleTypeDecl)fBuiltInTypes.Get(DURATION);

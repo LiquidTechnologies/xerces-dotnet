@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private SoftReference fConfiguration = new SoftReference(null);
 
         /// <summary>Schema validator. *</summary>
-        private readonly XMLSchemaValidator fSchemaValidator;
+        private readonly XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Component manager. *</summary>
         private readonly XMLSchemaValidatorComponentManager fComponentManager;
@@ -83,7 +83,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         public StreamValidatorHelper(XMLSchemaValidatorComponentManager componentManager)
         {
             fComponentManager = componentManager;
-            fSchemaValidator = (XMLSchemaValidator) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
+            fSchemaValidator = (XMLSchemaValidatorImpl) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
         }
 
         public void Validate(Source source, Result result)

@@ -31,7 +31,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Zero length grammar array.</summary>
         private static readonly Grammar[] ZERO_LENGTH_GRAMMAR_ARRAY = new Grammar [0];
 
-        public EmptyXMLSchema()
+        public EmptyXMLSchema(string xsdVersion) : base(xsdVersion)
         {
         }
 

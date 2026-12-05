@@ -162,5 +162,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         }
 
         // setProperty(String,Object)
+        
+        // Called by XS11CMRestriction to make sure we don't use too much memory
+        // when we have to represent an "all" model group as a DFA. The parameter
+        // "occurs" is the number of distinct states in that DFA.
+        internal virtual void TestOccurrences(int occurs)
+        {
+            if (fSecurityManager != null && (occurs < 0 || occurs > maxNodeLimit)) {
+                fErrorReporter.ReportError(XSMessageFormatter.SCHEMA_DOMAIN, "maxOccurLimit", new object[]{ new int?(maxNodeLimit) }, XMLErrorReporter.SEVERITY_FATAL_ERROR);
+            }
+        }
     }
 }

@@ -42,11 +42,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string XSI_NIL = "nil";
 
+        public const string EMPTY_STRING = "";
+
         // schema namespace
         public static readonly string URI_SCHEMAFORSCHEMA = "http://www.w3.org/2001/XMLSchema";
 
+        // schema version namespace
+        public static readonly string URI_SCHEMAVERSION = "http://www.w3.org/2007/XMLSchema-versioning";
+
+        // xerces extensions namespace
+        public static readonly string URI_XERCES_EXTENSIONS = "http://xerces.apache.org";
+
         // all possible schema element names
         public const string ELT_ALL = "all";
+
+        public const string ELT_ASSERT = "assert";
+
+        public const string ELT_ASSERTION = "assertion";
+
+        public const string ELT_ALTERNATIVE = "alternative";
 
         public const string ELT_ANNOTATION = "annotation";
 
@@ -66,11 +80,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ELT_COMPLEXTYPE = "complexType";
 
+        public const string ELT_DEFAULTOPENCONTENT = "defaultOpenContent";
+
         public const string ELT_DOCUMENTATION = "documentation";
 
         public const string ELT_ELEMENT = "element";
 
         public const string ELT_ENUMERATION = "enumeration";
+
+        public const string ELT_EXPLICITTIMEZONE = "explicitTimezone";
 
         public const string ELT_EXTENSION = "extension";
 
@@ -98,13 +116,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ELT_MAXLENGTH = "maxLength";
 
+        public const string ELT_MAXSCALE = "maxScale";
+
         public const string ELT_MINEXCLUSIVE = "minExclusive";
 
         public const string ELT_MININCLUSIVE = "minInclusive";
 
         public const string ELT_MINLENGTH = "minLength";
 
+        public const string ELT_MINSCALE = "minScale";
+
         public const string ELT_NOTATION = "notation";
+
+        public const string ELT_OPENCONTENT = "openContent";
+
+        public const string ELT_OVERRIDE = "override";
 
         public const string ELT_PATTERN = "pattern";
 
@@ -133,6 +159,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // all possible schema attribute names (and xml:lang defined on <schema> and <documentation>)
         public const string ATT_ABSTRACT = "abstract";
 
+        public const string ATT_APPLIESTOEMPTY = "appliesToEmpty";
+
         public const string ATT_ATTRIBUTEFORMDEFAULT = "attributeFormDefault";
 
         public const string ATT_BASE = "base";
@@ -142,6 +170,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public const string ATT_BLOCKDEFAULT = "blockDefault";
 
         public const string ATT_DEFAULT = "default";
+
+        public const string ATT_DEFAULTATTRIBUTESAPPLY = "defaultAttributesApply";
+
+        public const string ATT_DEFAULTATTRIBUTES = "defaultAttributes";
 
         public const string ATT_ELEMENTFORMDEFAULT = "elementFormDefault";
 
@@ -165,11 +197,17 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATT_MIXED = "mixed";
 
+        public const string ATT_MODE = "mode";
+
         public const string ATT_NAME = "name";
 
         public const string ATT_NAMESPACE = "namespace";
 
         public const string ATT_NILLABLE = "nillable";
+
+        public const string ATT_NOTNAMESPACE = "notNamespace";
+
+        public const string ATT_NOTQNAME = "notQName";
 
         public const string ATT_PROCESSCONTENTS = "processContents";
 
@@ -189,6 +227,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATT_TARGETNAMESPACE = "targetNamespace";
 
+        public const string ATT_TEST = "test";
+
         public const string ATT_TYPE = "type";
 
         public const string ATT_USE = "use";
@@ -201,8 +241,32 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATT_XPATH = "xpath";
 
+        public const string ATT_XPATH_DEFAULT_NS = "xpathDefaultNamespace";
+
+        public const string ATT_MINVERSION = "minVersion";
+
+        public const string ATT_MAXVERSION = "maxVersion";
+
+        public const string ATT_TYPEAVAILABLE = "typeAvailable";
+
+        public const string ATT_TYPEUNAVAILABLE = "typeUnavailable";
+
+        public const string ATT_FACETAVAILABLE = "facetAvailable";
+
+        public const string ATT_FACETUNAVAILABLE = "facetUnavailable";
+
+        public const string ATT_INHERITABLE = "inheritable";
+
+        public const string ATT_ASSERT_MESSAGE = "message";
+
         // all possible schema attribute values
         public const string ATTVAL_TWOPOUNDANY = "##any";
+
+        public const string ATTVAL_TWOPOUNDDEFAULTNS = "##defaultNamespace";
+
+        public const string ATTVAL_TWOPOUNDDEFINED = "##defined";
+
+        public const string ATTVAL_TWOPOUNDDEFINEDSIBLING = "##definedSibling";
 
         public const string ATTVAL_TWOPOUNDLOCAL = "##local";
 
@@ -215,6 +279,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public const string ATTVAL_FALSE_0 = "0";
 
         public const string ATTVAL_TRUE_1 = "1";
+
+        public const string ATTVAL_ANYATOMICTYPE = "anyAtomicType";
 
         public const string ATTVAL_ANYSIMPLETYPE = "anySimpleType";
 
@@ -264,6 +330,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATTVAL_INTEGER = "integer";
 
+        public const string ATTVAL_INTERLEAVE = "interleave";
+
         public const string ATTVAL_LANGUAGE = "language";
 
         public const string ATTVAL_LAX = "lax";
@@ -285,6 +353,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public const string ATTVAL_NMTOKEN = "NMTOKEN";
 
         public const string ATTVAL_NMTOKENS = "NMTOKENS";
+
+        public const string ATTVAL_NONE = "none";
 
         public const string ATTVAL_NONNEGATIVEINTEGER = "nonNegativeInteger";
 
@@ -322,6 +392,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATTVAL_SUBSTITUTION = "substitution";
 
+        public const string ATTVAL_SUFFIX = "suffix";
+
         public const string ATTVAL_TIME = "time";
 
         public const string ATTVAL_TOKEN = "token";
@@ -346,6 +418,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         public const string ATTVAL_YEARMONTH = "gYearMonth";
 
+        public const string ATTVAL_PRECISIONDECIMAL = "precisionDecimal";
+
+        public const string ATTVAL_YEARMONTHDURATION = "yearMonthDuration";
+
+        public const string ATTVAL_DAYTIMEDURATION = "dayTimeDuration";
+
+        public const string ATTVAL_DATETIMESTAMP = "dateTimeStamp";
+
         // form qualified/unqualified
         public const short FORM_UNQUALIFIED = 0;
 
@@ -360,5 +440,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         // maxOccurs = "unbounded"
         public const int OCCURRENCE_UNBOUNDED = -1;
+
+        // a placeholder definition used for assertions error messages
+        public const string ASSERT_ERRORMSG_PLACEHOLDER_REGEX = "\\{\\$value\\}";
+
+        // warning message string when an assert or, a CTA XPath expression (in full mode) contains tokens '/' or '//'
+        public static readonly string XS11_XPATHEXPR_COMPILE_WRN_MESG_1 = "Expression starts with / or //";
     }
 }

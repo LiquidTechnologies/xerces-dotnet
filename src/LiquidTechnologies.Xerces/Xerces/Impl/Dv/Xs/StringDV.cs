@@ -19,21 +19,12 @@
 
 using System;
 using LiquidTechnologies.Xerces.Impl.Dv;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "string"</summary>
     public class StringDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return (XSSimpleTypeDefinitionConstants.FACET_LENGTH | XSSimpleTypeDefinitionConstants.FACET_MINLENGTH | XSSimpleTypeDefinitionConstants.FACET_MAXLENGTH | XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE );
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
             return content;

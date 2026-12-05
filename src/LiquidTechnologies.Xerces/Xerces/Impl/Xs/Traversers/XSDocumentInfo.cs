@@ -22,15 +22,17 @@ using System.Collections;
 using System.Text;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Validation;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
+using LiquidTechnologies.Xerces.Xni;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 {
     /// <summary>
-    /// Objects of this class hold all information pecular to a
+    /// Objects of this class hold all information peculiar to a
     /// particular XML Schema document.  This is needed because
     /// namespace bindings and other settings on the <schema/> element
     /// affect the contents of that schema document alone.
@@ -58,6 +60,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // targetNamespace
         internal string fTargetNamespace;
 
+        // xpathDefaultNamespace
+        internal string fXpathDefaultNamespace;
+
+        internal bool fXpathDefaultNamespaceIs2PoundDefault;
+
         // represents whether this is a chameleon schema (i.e., whether its TNS is natural or comes from without)
         protected internal bool fIsChameleonSchema;
 
@@ -83,9 +90,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // once removeAnnotations has been called.
         protected internal XSAnnotationInfo fAnnotations = null;
 
+        // defaultAttributes and its corresponding attribute group
+        internal QName fDefaultAttributes = null;
+
+        internal XSAttributeGroupDecl fDefaultAGroup = null;
+
+        // defaultOpenContent
+        internal XSOpenContentDecl fDefaultOpenContent = null;
+
+        // dataype xml version
+        internal short fDatatypeXMLVersion;
+
         // note that the caller must ensure to call returnSchemaAttrs()
         // to avoid memory leaks!
-        internal XSDocumentInfo(Element schemaRoot, XSAttributeChecker attrChecker, SymbolTable symbolTable)
+        internal XSDocumentInfo(Element schemaRoot, XSAttributeChecker attrChecker, SymbolTable symbolTable, TypeValidatorHelper typeValidatorHelper, short datatypeXMLVersion)
         {
 
             fSchemaElement = schemaRoot;
@@ -95,9 +113,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             fSymbolTable = symbolTable;
             fAttrChecker = attrChecker;
+            fDatatypeXMLVersion = datatypeXMLVersion;
 
             if (schemaRoot != null) {
                 Element root = schemaRoot;
+
+                // set namespace support
+                fValidationContext.SetNamespaceSupport(fNamespaceSupport);
+                fValidationContext.SetSymbolTable(symbolTable);
+                fValidationContext.TypeValidatorHelper = typeValidatorHelper;
+                fValidationContext.DatatypeXMLVersion = datatypeXMLVersion;
+
+                // get the target namespace
+                fTargetNamespace = attrChecker.CheckTargetNamespace(root, this);
+
                 fSchemaAttrs = attrChecker.CheckAttributes(root, true, this);
                 // schemaAttrs == null means it's not an <xsd:schema> element
                 // throw an exception, but we don't know the document systemId,
@@ -113,16 +142,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     ((XInt)fSchemaAttrs[XSAttributeChecker.ATTIDX_BLOCKDEFAULT]).ShortValue();
                 fFinalDefault =
                     ((XInt)fSchemaAttrs[XSAttributeChecker.ATTIDX_FINALDEFAULT]).ShortValue();
-                fTargetNamespace =
-                    (string)fSchemaAttrs[XSAttributeChecker.ATTIDX_TARGETNAMESPACE];
-                if (fTargetNamespace != null)
-                    fTargetNamespace = symbolTable.AddSymbol(fTargetNamespace);
+                fXpathDefaultNamespace =
+                    (string)fSchemaAttrs[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS];
+                fXpathDefaultNamespaceIs2PoundDefault =
+                    ((bool?) fSchemaAttrs[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS_TWOPOUNDDFLT]).Value;
 
                 fNamespaceSupportRoot = new SchemaNamespaceSupport(fNamespaceSupport);
 
+                fDefaultAttributes = (QName) fSchemaAttrs[XSAttributeChecker.ATTIDX_DEFAULTATTRIBUTES];
+
                 //set namespace support
-                fValidationContext.SetNamespaceSupport(fNamespaceSupport);
-                fValidationContext.SetSymbolTable(symbolTable);
+                //fValidationContext.setNamespaceSupport(fNamespaceSupport);
+                //fValidationContext.setSymbolTable(symbolTable);
+
                 // pass null as the schema document, so that the namespace
                 // context is not popped.
 

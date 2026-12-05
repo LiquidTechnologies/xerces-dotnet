@@ -40,9 +40,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         /// <summary>Identity constraint name.</summary>
         protected internal readonly string fIdentityConstraintName;
 
-        /// <summary>name of owning element</summary>
-        protected internal readonly string fElementName;
-
         /// <summary>Selector.</summary>
         protected internal Selector fSelector;
 
@@ -62,11 +59,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         // Constructors
         //
         /// <summary>Default constructor.</summary>
-        protected internal IdentityConstraint(string @namespace, string identityConstraintName, string elemName)
+        protected internal IdentityConstraint(string @namespace, string identityConstraintName)
         {
             fNamespace = @namespace;
             fIdentityConstraintName = identityConstraintName;
-            fElementName = elemName;
         }
 
         // <init>(String,String)
@@ -127,17 +123,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         }
 
         // getFieldAt(int):Field
-        
-        // get the name of the owning element
-        public virtual string ElementName
-        {
-            get
-            {
-                return fElementName;
-            }
-        }
-
-        // getElementName(): String
         
         //
         // Object methods

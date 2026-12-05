@@ -158,6 +158,11 @@ namespace LiquidTechnologies.Xerces.Util
             return true;
         }
 
+        public bool DeletePrefix(string prefix)
+        {
+            return true;
+        }
+
         public int DeclaredPrefixCount
         {
             get

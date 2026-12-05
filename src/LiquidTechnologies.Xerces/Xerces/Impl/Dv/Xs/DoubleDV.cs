@@ -22,28 +22,18 @@ using System.Runtime.CompilerServices;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using LiquidTechnologies.Xerces.Xs;
+using TypeValidatorHelper1_1 = LiquidTechnologies.Xerces.Impl.Dv.Xs.TypeValidatorHelper.TypeValidatorHelper1_1;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "double"</summary>
     public class DoubleDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return ( XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION |XSSimpleTypeDefinitionConstants.FACET_MAXINCLUSIVE |XSSimpleTypeDefinitionConstants.FACET_MININCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_MAXEXCLUSIVE  | XSSimpleTypeDefinitionConstants.FACET_MINEXCLUSIVE  );
-            }
-        }
-
-        //getAllowedFacets()
-        
         //convert a String to Double form, we have to take care of cases specified in spec like INF, -INF and NaN
         public override object GetActualValue(string content, ValidationContext context)
         {
-            try{
-                return new XDouble(content);
+            try {
+                return new XDouble(content, context.TypeValidatorHelper is TypeValidatorHelper1_1);
             } catch (FormatException){
                 throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "double"});
             }
@@ -92,12 +82,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         {
             private readonly double value;
 
-            public XDouble(string s)
+            public XDouble(string s, bool isSchema11)
             {
                 if (IsPossibleFP(s)) {
                     value = JavaDouble.Parse(s);
                 }
-                else if ( s.Equals("INF", StringComparison.Ordinal) ) {
+                else if ( s.Equals("INF", StringComparison.Ordinal) || (isSchema11 && s.Equals("+INF", StringComparison.Ordinal))) {
                     value = double.PositiveInfinity;
                 }
                 else if ( s.Equals("-INF", StringComparison.Ordinal) ) {

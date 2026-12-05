@@ -45,6 +45,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // optional annotation
         public XSObjectList fAnnotations = null;
 
+        // inheritable attribute flag
+        public bool fInheritable = false;
+
         public virtual void Reset()
         {
             fDefault = null;
@@ -52,6 +55,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fUse = SchemaSymbols.USE_OPTIONAL;
             fConstraintType = XSConstants.VC_NONE;
             fAnnotations = null;
+            fInheritable = false;
         }
 
         /// <summary>Get the type of the object, i.e ELEMENT_DECLARATION.</summary>
@@ -190,6 +194,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             get
             {
                 return (fAnnotations != null) ? fAnnotations : XSObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        /// <summary>Tells whether this attribute is declared inheritable.</summary>
+        public virtual bool Inheritable
+        {
+            get
+            {
+                return fInheritable;
             }
         }
     }

@@ -570,7 +570,7 @@ namespace LiquidTechnologies.Xerces.Xpointer
             }
 
             /// <summary>
-            /// Returns true if the <see cref="GetNextToken"/> method
+            /// Returns true if the <see cref="NextToken"/> method
             /// returns a valid token.
             /// </summary>
             internal bool HasMore()

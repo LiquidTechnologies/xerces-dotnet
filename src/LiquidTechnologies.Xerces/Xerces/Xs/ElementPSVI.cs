@@ -18,6 +18,7 @@
 // (org/apache/xerces/xs/ElementPSVI.java, commit d1046958).
 
 using System;
+using LiquidTechnologies.Xerces.Xs.Datatypes;
 using static LiquidTechnologies.Xerces.Xs.ItemPSVIConstants;
 
 namespace LiquidTechnologies.Xerces.Xs
@@ -49,5 +50,14 @@ namespace LiquidTechnologies.Xerces.Xs
         /// </summary>
         /// <returns>the schema information or null</returns>
         XSModel SchemaInformation { get; }
+
+        /// <summary>[inherited attributes]: inherited attributes.</summary>
+        ObjectList InheritedAttributes { get; }
+
+        /// <summary>[failed assertions]: failed assertions.</summary>
+        ObjectList FailedAssertions { get; }
+
+        /// <summary>[type alternative]: type alternative.</summary>
+        XSTypeAlternative TypeAlternative { get; }
     }
 }

@@ -63,6 +63,9 @@ namespace LiquidTechnologies.Xerces.Jaxp
         /// <summary>Property identifier: security manager.</summary>
         private static readonly string SECURITY_MANAGER = Constants.XERCES_PROPERTY_PREFIX + Constants.SECURITY_MANAGER_PROPERTY;
 
+        /// <summary>Property identifier: XML Schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         private readonly JAXPSAXParser xmlReader;
 
         private string schemaLanguage = null;
@@ -141,7 +144,11 @@ namespace LiquidTechnologies.Xerces.Jaxp
                 XMLComponent validatorComponent = null;
                 /** For Xerces grammars, use built-in schema validator. **/
                 if (grammar is XSGrammarPoolContainer) {
-                    validatorComponent = new XMLSchemaValidator();
+                    string xmlSchemaVersion = ((XSGrammarPoolContainer) grammar).XMLSchemaVersion;
+                    validatorComponent = new XMLSchemaValidatorImpl();
+                    if ((Constants.W3C_XML_SCHEMA11_NS_URI).Equals(xmlSchemaVersion, StringComparison.Ordinal)) {
+                        validatorComponent.SetProperty(XML_SCHEMA_VERSION, Constants.W3C_XML_SCHEMA11_NS_URI);
+                    }
                     fSchemaValidationManager = new ValidationManager();
                     fUnparsedEntityHandler = new UnparsedEntityHandler(fSchemaValidationManager);
                     config.DTDHandler = fUnparsedEntityHandler;

@@ -88,6 +88,12 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <summary>A sequence of [annotations] or an empty <c>XSObjectList</c>.</summary>
         /// <returns>a sequence of annotations or an empty <c>XSObjectList</c></returns>
         XSObjectList Annotations { get; }
+
+        /// <summary>An open content</summary>
+        XSOpenContent OpenContent { get; }
+
+        /// <summary>A sequence of [assertions] or an empty <c>XSObjectList</c>.</summary>
+        XSObjectList Assertions { get; }
     }
 
     /// <summary>Constants of <see cref="XSComplexTypeDefinition"/> (Java interface constants; see PortingConventions §3.2).</summary>

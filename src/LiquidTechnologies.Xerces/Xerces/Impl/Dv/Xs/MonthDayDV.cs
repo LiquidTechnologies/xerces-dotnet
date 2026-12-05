@@ -36,7 +36,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         public override object GetActualValue(string content, ValidationContext context)
         {
             try{
-                return Parse(content);
+                return Parse(content, context.TypeValidatorHelper.IsXMLSchema11);
             } catch (Exception){
                 throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{content, "gMonthDay"});
             }
@@ -49,7 +49,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         /// </param>
         /// <returns>normalized date representation</returns>
         /// <exception cref="SchemaDateTimeException">Invalid lexical representation</exception>
-        protected internal virtual DateTimeData Parse(string str)
+        protected internal virtual DateTimeData Parse(string str, bool isXMLSchema11)
         {
             DateTimeData date = new DateTimeData(str, this);
             int len = str.Length;
@@ -79,7 +79,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             }
             //validate and normalize
 
-            ValidateDateTime(date);
+            ValidateDateTime(date, isXMLSchema11);
 
             //save unnormalized values
             SaveUnnormalized(date);

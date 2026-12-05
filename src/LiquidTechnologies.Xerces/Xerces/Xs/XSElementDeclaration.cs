@@ -46,6 +46,15 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <returns>the enclosing complex type definition or null if no such definition exists</returns>
         XSComplexTypeDefinition EnclosingCTDefinition { get; }
 
+        /// <summary>
+        /// XML Schema 1.1
+        ///
+        /// The complex type definition or model group definition for
+        /// locally scoped declarations (see  <c>scope</c>), otherwise
+        /// <c>null</c> if no such definition exists.
+        /// </summary>
+        XSObject Parent { get; }
+
         /// <summary>[Value constraint]: one of <c>VC_NONE, VC_DEFAULT, VC_FIXED</c>.</summary>
         /// <returns>the constraint type</returns>
         /// <seealso cref="XSConstants.VC_NONE"/>

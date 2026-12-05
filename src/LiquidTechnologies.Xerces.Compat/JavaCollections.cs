@@ -111,6 +111,29 @@ namespace LiquidTechnologies.Xerces.Compat
             return old;
         }
 
+        /// <summary>Java <c>List.remove(Object)</c> on a raw list: removes the first element equal to
+        /// <paramref name="o"/> and returns whether there was one.</summary>
+        public static bool JavaRemove(this IList list, object o)
+        {
+            int i = list.IndexOf(o);
+            if (i < 0)
+            {
+                return false;
+            }
+            list.RemoveAt(i);
+            return true;
+        }
+
+        /// <summary>Java <c>List.addAll(Collection)</c> on a raw list declared as <c>List</c>
+        /// (<see cref="ArrayList"/> has its own <c>AddRange</c>): appends the elements in order.</summary>
+        public static void AddRange(this IList list, ICollection c)
+        {
+            foreach (object o in c)
+            {
+                list.Add(o);
+            }
+        }
+
         /// <summary>Java <c>ArrayList.clone()</c> / <c>Vector.clone()</c>: a shallow copy.</summary>
         public static List<T> Clone<T>(this List<T> list)
         {

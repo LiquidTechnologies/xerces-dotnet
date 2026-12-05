@@ -45,7 +45,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
     /// Implementation of ValidatorHandler for W3C XML Schemas and
     /// also a validator helper for <c>SAXSource</c>s.
     /// </summary>
-    internal sealed class ValidatorHandlerImpl : ValidatorHandler, DTDHandler, EntityState, PSVIProvider, ValidatorHelper, XMLDocumentHandler
+    internal sealed class ValidatorHandlerImpl : ValidatorHandler, DTDHandler, EntityState, LexicalHandler, PSVIProvider, ValidatorHelper, XMLDocumentHandler
     {
         // feature identifiers
         /// <summary>Feature identifier: namespace prefixes.</summary>
@@ -79,6 +79,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Property identifier: validation manager.</summary>
         private static readonly string VALIDATION_MANAGER = Constants.XERCES_PROPERTY_PREFIX + Constants.VALIDATION_MANAGER_PROPERTY;
 
+        /// <summary>Property identifier: xml schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         //
         // Data
         //
@@ -89,7 +92,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private readonly NamespaceContext fNamespaceContext;
 
         /// <summary>Schema validator. *</summary>
-        private readonly XMLSchemaValidator fSchemaValidator;
+        private readonly XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Symbol table *</summary>
         private readonly SymbolTable fSymbolTable;
@@ -112,7 +115,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Flag used to track whether XML names and Namespace URIs have been internalized.</summary>
         private bool fStringsInternalized = false;
 
-        /// <summary>Fields for start element, end element and characters.</summary>
+        /// <summary>Fields for start element, end element, characters, comments and processing instructions. *</summary>
         private readonly QName fElementQName = new QName();
 
         private readonly QName fAttributeQName = new QName();
@@ -124,10 +127,15 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
 
         private readonly XMLString fTempString = new XMLString();
 
+        /// <summary>Flag indicating whether the schema version is 1.1.</summary>
+        private readonly bool fIsXSD11;
+
         //
         // User Objects
         //
         private ContentHandler fContentHandler = null;
+
+        private LexicalHandler fLexicalHandler = null;
 
         /*
         * Constructors
@@ -148,9 +156,10 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     fComponentManager = componentManager;
                     fErrorReporter = (XMLErrorReporter) fComponentManager.GetProperty(ERROR_REPORTER);
                     fNamespaceContext = (NamespaceContext) fComponentManager.GetProperty(NAMESPACE_CONTEXT);
-                    fSchemaValidator = (XMLSchemaValidator) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
+                    fSchemaValidator = (XMLSchemaValidatorImpl) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
                     fSymbolTable = (SymbolTable) fComponentManager.GetProperty(SYMBOL_TABLE);
                     fValidationManager = (ValidationManager) fComponentManager.GetProperty(VALIDATION_MANAGER);
+                    fIsXSD11 = Constants.W3C_XML_SCHEMA11_NS_URI.Equals(fComponentManager.GetProperty(XML_SCHEMA_VERSION));
         }
 
         public override ContentHandler ContentHandler
@@ -282,6 +291,11 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                 throw new NullReferenceException(JAXPValidationMessageFormatter.FormatMessage(fComponentManager.Locale,
                         "ProperyNameNull", null));
             }
+            if (XML_SCHEMA_VERSION.Equals(name, StringComparison.Ordinal)) {
+                throw new SAXNotSupportedException(
+                        SAXMessageFormatter.FormatMessage(fComponentManager.Locale,
+                        "property-read-only", new object [] {name}));
+            }
             try {
                 fComponentManager.SetProperty(name, @object);
             }
@@ -345,14 +359,6 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
 
         public void ProcessingInstruction(string target, XMLString data, Augmentations augs)
         {
-            if (fContentHandler != null) {
-                try {
-                    fContentHandler.ProcessingInstruction(target, data.ToString());
-                }
-                catch (SAXException e) {
-                    throw new XNIException(e);
-                }
-            }
         }
 
         public void StartElement(QName element, XMLAttributes attributes, Augmentations augs)
@@ -621,11 +627,17 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
 
         public override void ProcessingInstruction(string target, string data)
         {
-            /**
-             * Processing instructions do not participate in schema validation,
-             * so just forward the event to the application's content
-             * handler.
-             */
+            // The XSD 1.0 validator does nothing with processing instructions so bypass it unless it's 1.1.
+            if (fIsXSD11) {
+                if (data != null) {
+                    fTempString.SetValues(data.ToCharArray(), 0, data.Length);
+                }
+                else {
+                    fTempString.SetValues(new char[0], 0, 0);
+                }
+                fSchemaValidator.ProcessingInstruction(target, fTempString, null);
+            }
+            // Send the processing instruction event directly to the application's ContentHandler.
             if (fContentHandler != null) {
                 fContentHandler.ProcessingInstruction(target, data);
             }
@@ -656,6 +668,64 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         }
 
         /*
+        * LexicalHandler methods
+        */
+        public void Comment(char[] ch, int start, int length)
+        {
+            // The XSD 1.0 validator does nothing with comments so bypass it unless it's 1.1.
+            if (fIsXSD11) {
+                fTempString.SetValues(ch, start, length);
+                fSchemaValidator.Comment(fTempString, null);
+            }
+            // Send the comment event directly to the application's LexicalHandler.
+            if (fLexicalHandler != null) {
+                fLexicalHandler.Comment(ch, start, length);
+            }
+        }
+
+        public void EndCDATA()
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.EndCDATA();
+            }
+        }
+
+        public void EndDTD()
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.EndDTD();
+            }
+        }
+
+        public void EndEntity(string name)
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.EndEntity(name);
+            }
+        }
+
+        public void StartCDATA()
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.StartCDATA();
+            }
+        }
+
+        public void StartDTD(string name, string publicId, string systemId)
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.StartDTD(name, publicId, systemId);
+            }
+        }
+
+        public void StartEntity(string name)
+        {
+            if (fLexicalHandler != null) {
+                fLexicalHandler.StartEntity(name);
+            }
+        }
+
+        /*
         * ValidatorHelper methods
         */
         public void Validate(Source source, Result result)
@@ -673,6 +743,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                         lh = (LexicalHandler) ch;
                     }
                     ContentHandler = ch;
+                    fLexicalHandler = lh;
                 }
 
                 XMLReader suppliedReader = saxSource.XMLReader;
@@ -730,7 +801,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     reader.ContentHandler = this;
                     reader.DTDHandler = this;
                     try {
-                        reader.SetProperty(LEXICAL_HANDLER, lh);
+                        reader.SetProperty(LEXICAL_HANDLER, fIsXSD11 ? this : lh);
                     }
                     // Ignore the exception if the lexical handler cannot be set.
                     catch (SAXException) {}
@@ -743,8 +814,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     throw;
                 }
                 finally {
-                    // Release the reference to user's ContentHandler ASAP
+                    // Release the reference to user's ContentHandler and LexicalHandler ASAP
                     ContentHandler = null;
+                    fLexicalHandler = null;
                     // Disconnect the validator and other objects from the XMLReader
                     if (readerConnected) {
                         try {

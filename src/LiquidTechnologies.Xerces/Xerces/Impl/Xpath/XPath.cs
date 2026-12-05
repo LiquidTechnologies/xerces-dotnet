@@ -994,7 +994,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath
             }
 
             /// <summary>
-            /// Returns true if the <see cref="GetNextToken"/> method
+            /// Returns true if the <see cref="NextToken"/> method
             /// returns a valid token.
             /// </summary>
             public bool HasMore()

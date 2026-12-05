@@ -30,7 +30,7 @@ using LiquidTechnologies.Xerces.Xs;
 namespace LiquidTechnologies.Xerces.Impl.Xs
 {
     /// <summary>Constraints shared by traversers and validator</summary>
-    public class XSConstraints
+    public abstract class XSConstraints
     {
         // IHR: Visited on 2006-11-17
         // Added a boolean return value to particleValidRestriction (it was a void function)
@@ -38,7 +38,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // (IHR@xbrl.org) (Ignacio@Hernandez-Ros.com)
         internal const int OCCURRENCE_UNKNOWN = SchemaSymbols.OCCURRENCE_UNBOUNDED-1;
 
-        internal static readonly XSSimpleType STRING_TYPE = (XSSimpleType)SchemaGrammar.SG_SchemaNS.GetGlobalTypeDecl(SchemaSymbols.ATTVAL_STRING);
+        // TODO: using 1.0 xs:string
+        internal static readonly XSSimpleType STRING_TYPE = (XSSimpleType)SchemaGrammar.GetS4SGrammar(Constants.SCHEMA_VERSION_1_0).GetGlobalTypeDecl(SchemaSymbols.ATTVAL_STRING);
 
         private static readonly XSParticleDecl fEmptyParticle = CreateEmptyParticle();
 
@@ -61,57 +62,48 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             return particle;
         }
 
-        private static readonly Comparator ELEMENT_PARTICLE_COMPARATOR = new ElementParticleComparator();
+        internal static readonly XSConstraints XS_1_0_CONSTRAINTS = new XS10Constraints(Constants.SCHEMA_VERSION_1_0);
 
-        /// <summary>PORT: Java anonymous Comparator (namespace, then local name).</summary>
-        private sealed class ElementParticleComparator : Comparator
+        internal static readonly XSConstraints XS_1_0_CONSTRAINTS_EXTENDED = new XS10Constraints(Constants.SCHEMA_VERSION_1_0_EXTENDED);
+
+        internal static readonly XSConstraints XS_1_1_CONSTRAINTS = new XS11Constraints();
+
+        private readonly XSComplexTypeDecl fAnyType;
+
+        protected internal readonly short fSchemaVersion;
+
+        protected internal XSConstraints(XSComplexTypeDecl anyType, short schemaVersion)
         {
-            public int Compare(object o1, object o2) {
-                XSParticleDecl pDecl1 = (XSParticleDecl) o1;
-                XSParticleDecl pDecl2 = (XSParticleDecl) o2;
-                XSElementDecl decl1 = (XSElementDecl) pDecl1.fValue;
-                XSElementDecl decl2 = (XSElementDecl) pDecl2.fValue;
+            fAnyType = anyType;
+            fSchemaVersion = schemaVersion;
+        }
 
-                string namespace1 = decl1.Namespace;
-                string namespace2 = decl2.Namespace;
-                string name1 = decl1.Name;
-                string name2 = decl2.Name;
-
-                bool sameNamespace = (namespace1 == namespace2);
-                int namespaceComparison = 0;
-
-                if (!sameNamespace) {
-                    if (namespace1 != null) {
-                        if (namespace2 != null){
-                            namespaceComparison = namespace1.CompareToOrdinal(namespace2);
-                        }
-                        else {
-                            namespaceComparison = 1;
-                        }
-                    }
-                    else {
-                        namespaceComparison = -1;
-                    }
-                }
-                //This assumes that the names are never null.
-                return namespaceComparison != 0 ? namespaceComparison : name1.CompareToOrdinal(name2);
+        public short SchemaVersion
+        {
+            get
+            {
+                return fSchemaVersion;
             }
+        }
 
+        public virtual bool IsTypeTablesEquivalent(XSElementDecl elementDecl1, XSElementDecl elementDecl2)
+        {
+            return true;
         }
 
         /// <summary>
         /// check whether derived is valid derived from base, given a subset
         /// of {restriction, extension}.B
         /// </summary>
-        public static bool CheckTypeDerivationOk(XSTypeDefinition derived, XSTypeDefinition @base, short block)
+        public virtual bool CheckTypeDerivationOk(XSTypeDefinition derived, XSTypeDefinition @base, short block)
         {
             // if derived is anyType, then it's valid only if base is anyType too
-            if (derived == SchemaGrammar.fAnyType)
+            if (derived == fAnyType)
                 return derived == @base;
             // if derived is anySimpleType, then it's valid only if the base
             // is ur-type
             if (derived == SchemaGrammar.fAnySimpleType) {
-                return (@base == SchemaGrammar.fAnyType ||
+                return (@base == fAnyType ||
                         @base == SchemaGrammar.fAnySimpleType);
             }
 
@@ -121,7 +113,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 if (@base.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE) {
                     // if base is anyType, change base to anySimpleType,
                     // otherwise, not valid
-                    if (@base == SchemaGrammar.fAnyType)
+                    if (@base == fAnyType)
                         @base = SchemaGrammar.fAnySimpleType;
                     else
                         return false;
@@ -138,12 +130,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// check whether simple type derived is valid derived from base,
         /// given a subset of {restriction, extension}.
         /// </summary>
-        public static bool CheckSimpleDerivationOk(XSSimpleType derived, XSTypeDefinition @base, short block)
+        public virtual bool CheckSimpleDerivationOk(XSSimpleType derived, XSTypeDefinition @base, short block)
         {
             // if derived is anySimpleType, then it's valid only if the base
             // is ur-type
             if (derived == SchemaGrammar.fAnySimpleType) {
-                return (@base == SchemaGrammar.fAnyType ||
+                return (@base == fAnyType ||
                         @base == SchemaGrammar.fAnySimpleType);
             }
 
@@ -151,7 +143,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             if (@base.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE) {
                 // if base is anyType, change base to anySimpleType,
                 // otherwise, not valid
-                if (@base == SchemaGrammar.fAnyType)
+                if (@base == fAnyType)
                     @base = SchemaGrammar.fAnySimpleType;
                 else
                     return false;
@@ -164,10 +156,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// check whether complex type derived is valid derived from base,
         /// given a subset of {restriction, extension}.
         /// </summary>
-        public static bool CheckComplexDerivationOk(XSComplexTypeDecl derived, XSTypeDefinition @base, short block)
+        public virtual bool CheckComplexDerivationOk(XSComplexTypeDecl derived, XSTypeDefinition @base, short block)
         {
             // if derived is anyType, then it's valid only if base is anyType too
-            if (derived == SchemaGrammar.fAnyType)
+            if (derived == fAnyType)
                 return derived == @base;
             return CheckComplexDerivation((XSComplexTypeDecl)derived, @base, block);
         }
@@ -177,7 +169,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         ///       anySimpleType, and base is not anyType. Another method will be
         ///       introduced for public use, which will call this method.
         /// </summary>
-        private static bool CheckSimpleDerivation(XSSimpleType derived, XSSimpleType @base, short block)
+        private bool CheckSimpleDerivation(XSSimpleType derived, XSSimpleType @base, short block)
         {
             // 1 They are the same type definition.
             if (derived == @base)
@@ -211,12 +203,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
             // 2.2.4 B's {variety} is union and D is validly derived from a type definition in B's {member type definitions} given the subset, as defined by this constraint.
             if (@base.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
-                XSObjectList subUnionMemberDV = @base.MemberTypes;
-                int subUnionSize = subUnionMemberDV.Length;
-                for (int i=0; i<subUnionSize; i++) {
-                    @base = (XSSimpleType)subUnionMemberDV.Item(i);
-                    if (CheckSimpleDerivation(derived, @base, block))
-                        return true;
+                if (CheckEmptyFacets(@base)) {
+                    XSObjectList subUnionMemberDV = @base.MemberTypes;
+                    int subUnionSize = subUnionMemberDV.Length;
+                    for (int i=0; i<subUnionSize; i++) {
+                        @base = (XSSimpleType)subUnionMemberDV.Item(i);
+                        if (CheckSimpleDerivation(derived, @base, block)) {
+                            return true;
+                        }
+                    }
                 }
             }
 
@@ -228,7 +223,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         ///       anyType. Another method will be introduced for public use,
         ///       which will call this method.
         /// </summary>
-        private static bool CheckComplexDerivation(XSComplexTypeDecl derived, XSTypeDefinition @base, short block)
+        private bool CheckComplexDerivation(XSComplexTypeDecl derived, XSTypeDefinition @base, short block)
         {
             // 2.1 B and D must be the same type definition.
             if (derived == @base)
@@ -246,7 +241,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
             // 2.3 All of the following must be true:
             // 2.3.1 D's {base type definition} must not be the ur-type definition.
-            if (directBase == SchemaGrammar.fAnyType ||
+            if (directBase == fAnyType ||
                     directBase == SchemaGrammar.fAnySimpleType) {
                 return false;
             }
@@ -262,7 +257,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 if (@base.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE) {
                     // if base is anyType, change base to anySimpleType,
                     // otherwise, not valid
-                    if (@base == SchemaGrammar.fAnyType)
+                    if (@base == fAnyType)
                         @base = SchemaGrammar.fAnySimpleType;
                     else
                         return false;
@@ -279,7 +274,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// returns the compiled form of the value
         /// The parameter value could be either a String or a ValidatedInfo object
         /// </summary>
-        public static object ElementDefaultValidImmediate(XSTypeDefinition type, string value, ValidationContext context, ValidatedInfo vinfo)
+        public virtual object ElementDefaultValidImmediate(XSTypeDefinition type, string value, ValidationContext context, ValidatedInfo vinfo)
         {
 
             XSSimpleType dv = null;
@@ -331,7 +326,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             return actualValue;
         }
 
-        internal static void ReportSchemaError(XMLErrorReporter errorReporter, SimpleLocator loc, string key, object[] args)
+        internal virtual void ReportSchemaError(XMLErrorReporter errorReporter, SimpleLocator loc, string key, object[] args)
         {
             if (loc != null) {
                 errorReporter.ReportError(loc, XSMessageFormatter.SCHEMA_DOMAIN,
@@ -349,7 +344,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// Unique Particle Attribution, Particle Derivation (Restriction),
         /// Element Declrations Consistent.
         /// </summary>
-        public static void FullSchemaChecking(XSGrammarBucket grammarBucket, SubstitutionGroupHandler SGHandler, CMBuilder cmBuilder, XMLErrorReporter errorReporter)
+        public virtual void FullSchemaChecking(XSGrammarBucket grammarBucket, SubstitutionGroupHandler SGHandler, CMBuilder cmBuilder, XMLErrorReporter errorReporter)
         {
             // get all grammars, and put all substitution group information
             // in the substitution group handler
@@ -387,17 +382,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                                     new object[]{derivedGrp.fName, "rcase-Recurse.2"});
                         }
                     } else {
-                        try {
-                            ParticleValidRestriction(fakeDerived, SGHandler, fakeBase, SGHandler);
-                        } catch (XMLSchemaException e) {
-                            string key = e.Key;
-                            ReportSchemaError(errorReporter, rgLocators[i/2-1],
-                                    key,
-                                    e.Args);
-                            ReportSchemaError(errorReporter, rgLocators[i/2-1],
-                                    "src-redefine.6.2.2",
-                                    new object[]{derivedGrp.fName, key});
-                        }
+                        GroupSubsumption(fakeDerived, fakeBase, grammarBucket,
+                                SGHandler, cmBuilder, errorReporter, derivedGrp.fName,
+                                rgLocators[i/2-1]);
                     }
                 }
             }
@@ -417,6 +404,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // i: grammar; j: type; k: error
             // for all grammars
             SymbolHash elemTable = new SymbolHash();
+            JavaStack stack = new JavaStack();
+            ArrayList wcList = (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) ? new ArrayList() : null;
             for (int i = grammars.Length-1, j; i >= 0; i--) {
                 // get whether to skip EDC, and types need to be checked
                 keepType = 0;
@@ -433,7 +422,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                             elemTable.Clear();
                             try {
                                 CheckElementDeclsConsistent(types[j], types[j].fParticle,
-                                        elemTable, SGHandler);
+                                        elemTable, SGHandler, grammarBucket,
+                                        wcList, stack);
                             }
                             catch (XMLSchemaException e) {
                                 ReportSchemaError(errorReporter, ctLocators[j],
@@ -446,13 +436,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     // 2. Particle Derivation
 
                     if (types[j].fBaseType != null &&
-                            types[j].fBaseType != SchemaGrammar.fAnyType &&
+                            types[j].fBaseType != fAnyType &&
                             types[j].fDerivedBy == XSConstants.DERIVATION_RESTRICTION &&
                             (types[j].fBaseType is XSComplexTypeDecl)) {
 
                         XSParticleDecl derivedParticle=types[j].fParticle;
-                        XSParticleDecl baseParticle=
-                            ((XSComplexTypeDecl)(types[j].fBaseType)).fParticle;
+                        XSComplexTypeDecl bType = (XSComplexTypeDecl)(types[j].fBaseType);
+                        XSParticleDecl baseParticle= bType.fParticle;
+                        // When there is open content, particle is never null.
+                        // Open contents are handled in typeSubsumption().
                         if (derivedParticle==null) {
                             if (baseParticle!=null && !baseParticle.Emptiable()) {
                                 ReportSchemaError(errorReporter,ctLocators[j],
@@ -461,19 +453,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                             }
                         }
                         else if (baseParticle!=null) {
-                            try {
-                                ParticleValidRestriction(types[j].fParticle,
-                                        SGHandler,
-                                        ((XSComplexTypeDecl)(types[j].fBaseType)).fParticle,
-                                        SGHandler);
-                            } catch (XMLSchemaException e) {
-                                ReportSchemaError(errorReporter, ctLocators[j],
-                                        e.Key,
-                                        e.Args);
-                                ReportSchemaError(errorReporter, ctLocators[j],
-                                        "derivation-ok-restriction.5.4.2",
-                                        new object[]{types[j].fName});
-                            }
+                            TypeSubsumption(types[j], bType, grammarBucket,
+                                    SGHandler, cmBuilder, errorReporter, ctLocators[j]);
                         }
                         else {
                             ReportSchemaError(errorReporter, ctLocators[j],
@@ -487,7 +468,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     further = false;
                     if (cm != null) {
                         try {
-                            further = cm.CheckUniqueParticleAttribution(SGHandler);
+                            further = cm.CheckUniqueParticleAttribution(SGHandler, this);
                         } catch (XMLSchemaException e) {
                             ReportSchemaError(errorReporter, ctLocators[j],
                                     e.Key,
@@ -523,9 +504,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         /*
-        Check that a given particle is a valid restriction of a base particle.
+        * Check that a given particle is a valid restriction of a base particle.
+        * NOTE: deprecated
         */
-        public static void CheckElementDeclsConsistent(XSComplexTypeDecl type, XSParticleDecl particle, SymbolHash elemDeclHash, SubstitutionGroupHandler sgHandler)
+        public virtual void CheckElementDeclsConsistent(XSComplexTypeDecl type, XSParticleDecl particle, SymbolHash elemDeclHash, SubstitutionGroupHandler sgHandler)
         {
 
             // check for elements in the tree with the same name and namespace
@@ -541,7 +523,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
                 if (elem.fScope == XSConstants.SCOPE_GLOBAL) {
                     // Check for subsitution groups.
-                    XSElementDecl[] subGroup = sgHandler.GetSubstitutionGroup(elem);
+                    XSElementDecl[] subGroup = sgHandler.GetSubstitutionGroup(elem, fSchemaVersion);
                     for (int i = 0; i < subGroup.Length; i++) {
                         FindElemInTable(type, subGroup[i], elemDeclHash);
                     }
@@ -554,861 +536,78 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 CheckElementDeclsConsistent(type, group.fParticles[i], elemDeclHash, sgHandler);
         }
 
-        public static void FindElemInTable(XSComplexTypeDecl type, XSElementDecl elem, SymbolHash elemDeclHash)
+        protected internal virtual void CheckElementDeclsConsistent(XSComplexTypeDecl type, XSParticleDecl particle, SymbolHash elemDeclHash, SubstitutionGroupHandler sgHandler, XSGrammarBucket grammarBucket, IList wcList, JavaStack stack)
         {
 
-            // How can we avoid this concat?  LM.
-            string name = elem.fName + "," + elem.fTargetNamespace;
+            // check for elements in the tree with the same name and namespace
 
-            XSElementDecl existingElem = null;
-            if ((existingElem = (XSElementDecl)(elemDeclHash.Get(name))) == null) {
-                // just add it in
-                elemDeclHash.Put(name, elem);
+            if (stack.Count > 0) {
+                stack.Clear();
             }
-            else {
-                // If this is the same check element, we're O.K.
-                if (elem == existingElem)
-                    return;
 
-                if (elem.fType != existingElem.fType) {
-                    // Types are not the same
-                    throw new XMLSchemaException("cos-element-consistent",
-                            new object[] {type.fName, elem.fName});
+            for (;;) {
+                int pType = particle.fType;
 
+                if (pType == XSParticleDecl.PARTICLE_WILDCARD) {
+                    // no op
                 }
-            }
-        }
+                else  if (pType == XSParticleDecl.PARTICLE_ELEMENT) {
+                    XSElementDecl elem = (XSElementDecl)(particle.fValue);
+                    FindElemInTable(type, elem, elemDeclHash);
 
-        // Check that a given particle is a valid restriction of a base particle.
-        //
-        // IHR: 2006/11/17
-        // Returns a boolean indicating if there has been expansion of substitution group
-        // in the bParticle.
-        // With this information the checkRecurseLax function knows when is
-        // to keep the order and when to ignore it.
-        private static bool ParticleValidRestriction(XSParticleDecl dParticle, SubstitutionGroupHandler dSGHandler, XSParticleDecl bParticle, SubstitutionGroupHandler bSGHandler)
-        {
-            return ParticleValidRestriction(dParticle, dSGHandler, bParticle, bSGHandler, true);
-        }
-
-        private static bool ParticleValidRestriction(XSParticleDecl dParticle, SubstitutionGroupHandler dSGHandler, XSParticleDecl bParticle, SubstitutionGroupHandler bSGHandler, bool checkWCOccurrence)
-        {
-
-            ArrayList dChildren = null;
-            ArrayList bChildren = null;
-            int dMinEffectiveTotalRange=OCCURRENCE_UNKNOWN;
-            int dMaxEffectiveTotalRange=OCCURRENCE_UNKNOWN;
-
-            // By default there has been no expansion
-            bool bExpansionHappened = false;
-
-            // Check for empty particles.   If either base or derived particle is empty,
-            // (and the other isn't) it's an error.
-            if (dParticle.IsEmpty && !bParticle.Emptiable()) {
-                throw new XMLSchemaException("cos-particle-restrict.a", null);
-            }
-            else if (!dParticle.IsEmpty && bParticle.IsEmpty) {
-                throw new XMLSchemaException("cos-particle-restrict.b", null);
-            }
-
-            //
-            // Do setup prior to invoking the Particle (Restriction) cases.
-            // This involves:
-            //   - removing pointless occurrences for groups, and retrieving a vector of
-            //     non-pointless children
-            //   - turning top-level elements with substitution groups into CHOICE groups.
-            //
-
-            short dType = dParticle.fType;
-            //
-            // Handle pointless groups for the derived particle
-            //
-            if (dType == XSParticleDecl.PARTICLE_MODELGROUP) {
-                dType = ((XSModelGroupImpl)dParticle.fValue).fCompositor;
-
-                // Find a group, starting with this particle, with more than 1 child.   There
-                // may be none, and the particle of interest trivially becomes an element or
-                // wildcard.
-                XSParticleDecl dtmp = GetNonUnaryGroup(dParticle);
-                if (dtmp != dParticle) {
-                    // Particle has been replaced.   Retrieve new type info.
-                    dParticle = dtmp;
-                    dType = dParticle.fType;
-                    if (dType == XSParticleDecl.PARTICLE_MODELGROUP)
-                        dType = ((XSModelGroupImpl)dParticle.fValue).fCompositor;
-                }
-
-                // Fill in a vector with the children of the particle, removing any
-                // pointless model groups in the process.
-                dChildren = RemovePointlessChildren(dParticle);
-            }
-
-            int dMinOccurs = dParticle.fMinOccurs;
-            int dMaxOccurs = dParticle.fMaxOccurs;
-
-            //
-            // For elements which are the heads of substitution groups, treat as CHOICE
-            //
-            if (dSGHandler != null && dType == XSParticleDecl.PARTICLE_ELEMENT) {
-                XSElementDecl dElement = (XSElementDecl)dParticle.fValue;
-
-                if (dElement.fScope == XSConstants.SCOPE_GLOBAL) {
-                    // Check for subsitution groups.   Treat any element that has a
-                    // subsitution group as a choice.   Fill in the children vector with the
-                    // members of the substitution group
-                    XSElementDecl[] subGroup = dSGHandler.GetSubstitutionGroup(dElement);
-                    if (subGroup.Length >0 ) {
-                        // Now, set the type to be CHOICE.  The "group" will have the same
-                        // occurrence information as the original particle.
-                        dType = XSModelGroupImpl.MODELGROUP_CHOICE;
-                        dMinEffectiveTotalRange = dMinOccurs;
-                        dMaxEffectiveTotalRange = dMaxOccurs;
-
-                        // Fill in the vector of children
-                        dChildren = new ArrayList(subGroup.Length+1);
+                    if (elem.fScope == XSConstants.SCOPE_GLOBAL) {
+                        // Check for subsitution groups.
+                        XSElementDecl[] subGroup = sgHandler.GetSubstitutionGroup(elem, fSchemaVersion);
                         for (int i = 0; i < subGroup.Length; i++) {
-                            AddElementToParticleVector(dChildren, subGroup[i]);
+                            FindElemInTable(type, subGroup[i], elemDeclHash);
                         }
-                        AddElementToParticleVector(dChildren, dElement);
-                        JavaCollections.Sort(dChildren, ELEMENT_PARTICLE_COMPARATOR);
-
-                        // Set the handler to null, to indicate that we've finished handling
-                        // substitution groups for this particle.
-                        dSGHandler = null;
                     }
                 }
+                else {
+                    XSModelGroupImpl group = (XSModelGroupImpl)particle.fValue;
+                    for (int i = group.fParticleCount - 1; i >= 0 ; i--)
+                        stack.Push(group.fParticles[i]);
+                }
+
+                if (stack.JavaIsEmpty()) {
+                    break;
+                }
+                particle = (XSParticleDecl) stack.Pop();
             }
-
-            short bType = bParticle.fType;
-            //
-            // Handle pointless groups for the base particle
-            //
-            if (bType == XSParticleDecl.PARTICLE_MODELGROUP) {
-                bType = ((XSModelGroupImpl)bParticle.fValue).fCompositor;
-
-                // Find a group, starting with this particle, with more than 1 child.   There
-                // may be none, and the particle of interest trivially becomes an element or
-                // wildcard.
-                XSParticleDecl btmp = GetNonUnaryGroup(bParticle);
-                if (btmp != bParticle) {
-                    // Particle has been replaced.   Retrieve new type info.
-                    bParticle = btmp;
-                    bType = bParticle.fType;
-                    if (bType == XSParticleDecl.PARTICLE_MODELGROUP)
-                        bType = ((XSModelGroupImpl)bParticle.fValue).fCompositor;
-                }
-
-                // Fill in a vector with the children of the particle, removing any
-                // pointless model groups in the process.
-                bChildren = RemovePointlessChildren(bParticle);
-            }
-
-            int bMinOccurs = bParticle.fMinOccurs;
-            int bMaxOccurs = bParticle.fMaxOccurs;
-
-            if (bSGHandler != null && bType == XSParticleDecl.PARTICLE_ELEMENT) {
-                XSElementDecl bElement = (XSElementDecl)bParticle.fValue;
-
-                if (bElement.fScope == XSConstants.SCOPE_GLOBAL) {
-                    // Check for subsitution groups.   Treat any element that has a
-                    // subsitution group as a choice.   Fill in the children vector with the
-                    // members of the substitution group
-                    XSElementDecl[] bsubGroup = bSGHandler.GetSubstitutionGroup(bElement);
-                    if (bsubGroup.Length >0 ) {
-                        // Now, set the type to be CHOICE
-                        bType = XSModelGroupImpl.MODELGROUP_CHOICE;
-
-                        bChildren = new ArrayList(bsubGroup.Length+1);
-                        for (int i = 0; i < bsubGroup.Length; i++) {
-                            AddElementToParticleVector(bChildren, bsubGroup[i]);
-                        }
-                        AddElementToParticleVector(bChildren, bElement);
-                        JavaCollections.Sort(bChildren, ELEMENT_PARTICLE_COMPARATOR);
-                        // Set the handler to null, to indicate that we've finished handling
-                        // substitution groups for this particle.
-                        bSGHandler = null;
-
-                        // if we are here expansion of bParticle happened
-                        bExpansionHappened = true;
-                    }
-                }
-            }
-
-            //
-            // O.K. - Figure out which particle derivation rule applies and call it
-            //
-            switch (dType) {
-                case XSParticleDecl.PARTICLE_ELEMENT:
-                {
-                    switch (bType) {
-
-                        // Elt:Elt NameAndTypeOK
-                        case XSParticleDecl.PARTICLE_ELEMENT:
-                        {
-                            CheckNameAndTypeOK((XSElementDecl)dParticle.fValue,dMinOccurs,dMaxOccurs,
-                                    (XSElementDecl)bParticle.fValue,bMinOccurs,bMaxOccurs);
-                            return bExpansionHappened;
-                        }
-
-                        // Elt:Any NSCompat
-                        case XSParticleDecl.PARTICLE_WILDCARD:
-                        {
-                            CheckNSCompat((XSElementDecl)dParticle.fValue,dMinOccurs,dMaxOccurs,
-                                    (XSWildcardDecl)bParticle.fValue,bMinOccurs,bMaxOccurs,
-                                    checkWCOccurrence);
-                            return bExpansionHappened;
-                        }
-
-                        // Elt:All RecurseAsIfGroup
-                        case XSModelGroupImpl.MODELGROUP_CHOICE:
-                        {
-                            // Treat the element as if it were in a group of the same type
-                            // as the base Particle
-                            dChildren = new ArrayList();
-                            dChildren.Add(dParticle);
-
-                            CheckRecurseLax(dChildren, 1, 1, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-                        case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                        case XSModelGroupImpl.MODELGROUP_ALL:
-                        {
-                            // Treat the element as if it were in a group of the same type
-                            // as the base Particle
-                            dChildren = new ArrayList();
-                            dChildren.Add(dParticle);
-
-                            CheckRecurse(dChildren, 1, 1, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        default:
-                        {
-                            throw new XMLSchemaException("Internal-Error",
-                                    new object[]{"in particleValidRestriction"});
-                        }
-                    }
-                }
-
-                case XSParticleDecl.PARTICLE_WILDCARD:
-                {
-                    switch (bType) {
-
-                        // Any:Any NSSubset
-                        case XSParticleDecl.PARTICLE_WILDCARD:
-                        {
-                            CheckNSSubset((XSWildcardDecl)dParticle.fValue, dMinOccurs, dMaxOccurs,
-                                    (XSWildcardDecl)bParticle.fValue, bMinOccurs, bMaxOccurs);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_CHOICE:
-                        case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                        case XSModelGroupImpl.MODELGROUP_ALL:
-                        case XSParticleDecl.PARTICLE_ELEMENT:
-                        {
-                            throw new XMLSchemaException("cos-particle-restrict.2",
-                                    new object[]{"any:choice,sequence,all,elt"});
-                        }
-
-                        default:
-                        {
-                            throw new XMLSchemaException("Internal-Error",
-                                    new object[]{"in particleValidRestriction"});
-                        }
-                    }
-                }
-
-                case XSModelGroupImpl.MODELGROUP_ALL:
-                {
-                    switch (bType) {
-
-                        // All:Any NSRecurseCheckCardinality
-                        case XSParticleDecl.PARTICLE_WILDCARD:
-                        {
-                            if (dMinEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMinEffectiveTotalRange = dParticle.MinEffectiveTotalRange();
-                            if (dMaxEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMaxEffectiveTotalRange = dParticle.MaxEffectiveTotalRange();
-
-                            CheckNSRecurseCheckCardinality(dChildren, dMinEffectiveTotalRange,
-                                    dMaxEffectiveTotalRange,
-                                    dSGHandler,
-                                    bParticle,bMinOccurs,bMaxOccurs,
-                                    checkWCOccurrence);
-
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_ALL:
-                        {
-                            CheckRecurse(dChildren, dMinOccurs, dMaxOccurs, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_CHOICE:
-                        case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                        case XSParticleDecl.PARTICLE_ELEMENT:
-                        {
-                            throw new XMLSchemaException("cos-particle-restrict.2",
-                                    new object[]{"all:choice,sequence,elt"});
-                        }
-
-                        default:
-                        {
-                            throw new XMLSchemaException("Internal-Error",
-                                    new object[]{"in particleValidRestriction"});
-                        }
-                    }
-                }
-
-                case XSModelGroupImpl.MODELGROUP_CHOICE:
-                {
-                    switch (bType) {
-
-                        // Choice:Any NSRecurseCheckCardinality
-                        case XSParticleDecl.PARTICLE_WILDCARD:
-                        {
-                            if (dMinEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMinEffectiveTotalRange = dParticle.MinEffectiveTotalRange();
-                            if (dMaxEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMaxEffectiveTotalRange = dParticle.MaxEffectiveTotalRange();
-
-                            CheckNSRecurseCheckCardinality(dChildren, dMinEffectiveTotalRange,
-                                    dMaxEffectiveTotalRange,
-                                    dSGHandler,
-                                    bParticle,bMinOccurs,bMaxOccurs,
-                                    checkWCOccurrence);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_CHOICE:
-                        {
-                            CheckRecurseLax(dChildren, dMinOccurs, dMaxOccurs, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_ALL:
-                        case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                        case XSParticleDecl.PARTICLE_ELEMENT:
-                        {
-                            throw new XMLSchemaException("cos-particle-restrict.2",
-                                    new object[]{"choice:all,sequence,elt"});
-                        }
-
-                        default:
-                        {
-                            throw new XMLSchemaException("Internal-Error",
-                                    new object[]{"in particleValidRestriction"});
-                        }
-                    }
-                }
-
-
-                case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                {
-                    switch (bType) {
-
-                        // Choice:Any NSRecurseCheckCardinality
-                        case XSParticleDecl.PARTICLE_WILDCARD:
-                        {
-                            if (dMinEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMinEffectiveTotalRange = dParticle.MinEffectiveTotalRange();
-                            if (dMaxEffectiveTotalRange == OCCURRENCE_UNKNOWN)
-                                dMaxEffectiveTotalRange = dParticle.MaxEffectiveTotalRange();
-
-                            CheckNSRecurseCheckCardinality(dChildren, dMinEffectiveTotalRange,
-                                    dMaxEffectiveTotalRange,
-                                    dSGHandler,
-                                    bParticle,bMinOccurs,bMaxOccurs,
-                                    checkWCOccurrence);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_ALL:
-                        {
-                            CheckRecurseUnordered(dChildren, dMinOccurs, dMaxOccurs, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_SEQUENCE:
-                        {
-                            CheckRecurse(dChildren, dMinOccurs, dMaxOccurs, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        case XSModelGroupImpl.MODELGROUP_CHOICE:
-                        {
-                            int min1 = dMinOccurs * dChildren.Count;
-                            int max1 = (dMaxOccurs == SchemaSymbols.OCCURRENCE_UNBOUNDED)?
-                                    dMaxOccurs : dMaxOccurs * dChildren.Count;
-                            CheckMapAndSum(dChildren, min1, max1, dSGHandler,
-                                    bChildren, bMinOccurs, bMaxOccurs, bSGHandler);
-                            return bExpansionHappened;
-                        }
-
-                        case XSParticleDecl.PARTICLE_ELEMENT:
-                        {
-                            throw new XMLSchemaException("cos-particle-restrict.2",
-                                    new object[]{"seq:elt"});
-                        }
-
-                        default:
-                        {
-                            throw new XMLSchemaException("Internal-Error",
-                                    new object[]{"in particleValidRestriction"});
-                        }
-                    }
-                }
-
-            }
-
-            return bExpansionHappened;
         }
 
-        private static void AddElementToParticleVector(IList v, XSElementDecl d)
+        public virtual void FindElemInTable(XSComplexTypeDecl type, XSElementDecl elem, SymbolHash elemDeclHash)
         {
 
-            XSParticleDecl p = new XSParticleDecl();
-            p.fValue = d;
-            p.fType = XSParticleDecl.PARTICLE_ELEMENT;
-            v.Add(p);
-        }
+            XSElementDecl existingElem = FindExistingElement(elem, elemDeclHash);
 
-        private static XSParticleDecl GetNonUnaryGroup(XSParticleDecl p)
-        {
-
-            if (p.fType == XSParticleDecl.PARTICLE_ELEMENT ||
-                    p.fType == XSParticleDecl.PARTICLE_WILDCARD)
-                return p;
-
-            if (p.fMinOccurs==1 && p.fMaxOccurs==1 &&
-                    p.fValue!=null && ((XSModelGroupImpl)p.fValue).fParticleCount == 1)
-                return GetNonUnaryGroup(((XSModelGroupImpl)p.fValue).fParticles[0]);
-            else
-                return p;
-        }
-
-        private static ArrayList RemovePointlessChildren(XSParticleDecl p)
-        {
-
-            if (p.fType == XSParticleDecl.PARTICLE_ELEMENT ||
-                    p.fType == XSParticleDecl.PARTICLE_WILDCARD)
-                return null;
-
-            ArrayList children = new ArrayList();
-
-            XSModelGroupImpl group = (XSModelGroupImpl)p.fValue;
-            for (int i = 0; i < group.fParticleCount; i++)
-                GatherChildren(group.fCompositor, group.fParticles[i], children);
-
-            return children;
-        }
-
-        private static void GatherChildren(int parentType, XSParticleDecl p, IList children)
-        {
-
-            int min = p.fMinOccurs;
-            int max = p.fMaxOccurs;
-            int type = p.fType;
-            if (type == XSParticleDecl.PARTICLE_MODELGROUP)
-                type = ((XSModelGroupImpl)p.fValue).fCompositor;
-
-            if (type == XSParticleDecl.PARTICLE_ELEMENT ||
-                    type== XSParticleDecl.PARTICLE_WILDCARD) {
-                children.Add(p);
+            // First time or is same element
+            if (existingElem == null || existingElem == elem) {
                 return;
             }
 
-            if (! (min==1 && max==1)) {
-                children.Add(p);
-            }
-            else if (parentType == type) {
-                XSModelGroupImpl group = (XSModelGroupImpl)p.fValue;
-                for (int i = 0; i < group.fParticleCount; i++)
-                    GatherChildren(type, group.fParticles[i], children);
-            }
-            else if (!p.IsEmpty) {
-                children.Add(p);
+            if (elem.fType != existingElem.fType) {
+                // Types are not the same
+                throw new XMLSchemaException("cos-element-consistent", new object[] {type.fName, elem.fName});
             }
         }
 
-        private static void CheckNameAndTypeOK(XSElementDecl dElement, int dMin, int dMax, XSElementDecl bElement, int bMin, int bMax)
+        protected internal virtual XSElementDecl FindExistingElement(XSElementDecl elem, SymbolHash elemDeclHash)
         {
+            // How can we avoid this concat?  LM.
+            string name = elem.fName + "," + elem.fTargetNamespace;
+            XSElementDecl existingElem = (XSElementDecl)(elemDeclHash.Get(name));
 
-
-            //
-            // Check that the names are the same
-            //
-            if (dElement.fName != bElement.fName ||
-                    dElement.fTargetNamespace != bElement.fTargetNamespace) {
-                throw new XMLSchemaException(
-                        "rcase-NameAndTypeOK.1",new object[]{dElement.fName,
-                                dElement.fTargetNamespace, bElement.fName, bElement.fTargetNamespace});
+            if (existingElem == null) {
+                // just add it in
+                elemDeclHash.Put(name, elem);
             }
 
-            //
-            // Check nillable
-            //
-            if (!bElement.Nillable && dElement.Nillable) {
-                throw new XMLSchemaException("rcase-NameAndTypeOK.2",
-                        new object[]{dElement.fName});
-            }
-
-            //
-            // Check occurrence range
-            //
-            if (!CheckOccurrenceRange(dMin, dMax, bMin, bMax)) {
-                throw new XMLSchemaException("rcase-NameAndTypeOK.3",
-                        new object[]{
-                        dElement.fName,
-                        JavaInteger.ToString(dMin),
-                        dMax==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(dMax),
-                                JavaInteger.ToString(bMin),
-                                bMax==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(bMax)});
-            }
-
-            //
-            // Check for consistent fixed values
-            //
-            if (bElement.ConstraintType == XSConstants.VC_FIXED) {
-                // derived one has to have a fixed value
-                if (dElement.ConstraintType != XSConstants.VC_FIXED) {
-                    throw new XMLSchemaException("rcase-NameAndTypeOK.4.a",
-                            new object[]{dElement.fName, bElement.fDefault.StringValue()});
-                }
-
-                // get simple type
-                bool isSimple = false;
-                if (dElement.fType.TypeCategory == XSTypeDefinitionConstants.SIMPLE_TYPE ||
-                        ((XSComplexTypeDecl)dElement.fType).fContentType == XSComplexTypeDefinitionConstants.CONTENTTYPE_SIMPLE) {
-                    isSimple = true;
-                }
-
-                // if there is no simple type, then compare based on string
-                if (!isSimple && !bElement.fDefault.normalizedValue.Equals(dElement.fDefault.normalizedValue, StringComparison.Ordinal) ||
-                        isSimple && !bElement.fDefault.actualValue.Equals(dElement.fDefault.actualValue)) {
-                    throw new XMLSchemaException("rcase-NameAndTypeOK.4.b",
-                            new object[]{dElement.fName,
-                            dElement.fDefault.StringValue(),
-                            bElement.fDefault.StringValue()});
-                }
-            }
-
-            //
-            // Check identity constraints
-            //
-            CheckIDConstraintRestriction(dElement, bElement);
-
-            //
-            // Check for disallowed substitutions
-            //
-            int blockSet1 = dElement.fBlock;
-            int blockSet2 = bElement.fBlock;
-            if (((blockSet1 & blockSet2)!=blockSet2) ||
-                    (blockSet1==XSConstants.DERIVATION_NONE && blockSet2!=XSConstants.DERIVATION_NONE))
-                throw new XMLSchemaException("rcase-NameAndTypeOK.6",
-                        new object[]{dElement.fName});
-
-
-            //
-            // Check that the derived element's type is derived from the base's.
-            //
-            if (!CheckTypeDerivationOk(dElement.fType, bElement.fType,
-                    (short)(XSConstants.DERIVATION_EXTENSION|XSConstants.DERIVATION_LIST|XSConstants.DERIVATION_UNION))) {
-                throw new XMLSchemaException("rcase-NameAndTypeOK.7",
-                        new object[]{dElement.fName, dElement.fType.Name, bElement.fType.Name});
-            }
-        }
-
-        private static void CheckIDConstraintRestriction(XSElementDecl derivedElemDecl, XSElementDecl baseElemDecl)
-        {
-            // The restriction must refer to the same identity-constraint components.
-            for (int i = 0; i < derivedElemDecl.fIDCPos; i++) {
-                for (int j = 0; j < baseElemDecl.fIDCPos; j++) {
-                    if (derivedElemDecl.fIDConstraints[i] == baseElemDecl.fIDConstraints[j]) {
-                        goto derivedConstraints_continue;
-                    }
-                }
-                throw new XMLSchemaException("rcase-NameAndTypeOK.5",
-                        new object[]{derivedElemDecl.fName});
-                derivedConstraints_continue: ;
-            }
-        }
-
-        // checkIDConstraintRestriction
-        private static bool CheckOccurrenceRange(int min1, int max1, int min2, int max2)
-        {
-
-            if ((min1 >= min2) &&
-                    ((max2==SchemaSymbols.OCCURRENCE_UNBOUNDED) ||
-                            (max1!=SchemaSymbols.OCCURRENCE_UNBOUNDED && max1<=max2)))
-                return true;
-            else
-                return false;
-        }
-
-        private static void CheckNSCompat(XSElementDecl elem, int min1, int max1, XSWildcardDecl wildcard, int min2, int max2, bool checkWCOccurrence)
-        {
-
-            // check Occurrence ranges
-            if (checkWCOccurrence && !CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-NSCompat.2",
-                        new object[]{
-                        elem.fName,
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                                JavaInteger.ToString(min2),
-                                max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            // check wildcard allows namespace of element
-            if (!wildcard.AllowNamespace(elem.fTargetNamespace))  {
-                throw new XMLSchemaException("rcase-NSCompat.1",
-                        new object[]{elem.fName,elem.fTargetNamespace});
-            }
-        }
-
-        private static void CheckNSSubset(XSWildcardDecl dWildcard, int min1, int max1, XSWildcardDecl bWildcard, int min2, int max2)
-        {
-
-            // check Occurrence ranges
-            if (!CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-NSSubset.2", new object[]{
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                                JavaInteger.ToString(min2),
-                                max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            // check wildcard subset
-            if (!dWildcard.IsSubsetOf(bWildcard)) {
-                throw new XMLSchemaException("rcase-NSSubset.1", null);
-            }
-
-            if (dWildcard.WeakerProcessContents(bWildcard)) {
-                throw new XMLSchemaException("rcase-NSSubset.3",
-                        new object[]{dWildcard.ProcessContentsAsString,
-                        bWildcard.ProcessContentsAsString});
-            }
-        }
-
-        private static void CheckNSRecurseCheckCardinality(IList children, int min1, int max1, SubstitutionGroupHandler dSGHandler, XSParticleDecl wildcard, int min2, int max2, bool checkWCOccurrence)
-        {
-
-
-            // check Occurrence ranges
-            if (checkWCOccurrence && !CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-NSRecurseCheckCardinality.2", new object[]{
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                                JavaInteger.ToString(min2),
-                                max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            // Check that each member of the group is a valid restriction of the wildcard
-            int count = children.Count;
-            try {
-                for (int i = 0; i < count; i++) {
-                    XSParticleDecl particle1 = (XSParticleDecl)children[i];
-                    ParticleValidRestriction(particle1, dSGHandler, wildcard, null, false);
-
-                }
-            }
-            // REVISIT: should we really just ignore original cause of this error?
-            //          how can we report it?
-            catch (XMLSchemaException) {
-                throw new XMLSchemaException("rcase-NSRecurseCheckCardinality.1", null);
-            }
-        }
-
-        private static void CheckRecurse(IList dChildren, int min1, int max1, SubstitutionGroupHandler dSGHandler, IList bChildren, int min2, int max2, SubstitutionGroupHandler bSGHandler)
-        {
-
-            // check Occurrence ranges
-            if (!CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-Recurse.1", new object[]{
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                        JavaInteger.ToString(min2),
-                        max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            int count1= dChildren.Count;
-            int count2= bChildren.Count;
-
-            int current = 0;
-            for (int i = 0; i<count1; i++) {
-
-                XSParticleDecl particle1 = (XSParticleDecl)dChildren[i];
-                for (int j = current; j<count2; j++) {
-                    XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                    current +=1;
-                    try {
-                        ParticleValidRestriction(particle1, dSGHandler, particle2, bSGHandler);
-                        goto label_continue;
-                    }
-                    catch (XMLSchemaException) {
-                        if (!particle2.Emptiable())
-                            throw new XMLSchemaException("rcase-Recurse.2", null);
-                    }
-                }
-                throw new XMLSchemaException("rcase-Recurse.2", null);
-                label_continue: ;
-            }
-
-            // Now, see if there are some elements in the base we didn't match up
-            for (int j=current; j < count2; j++) {
-                XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                if (!particle2.Emptiable()) {
-                    throw new XMLSchemaException("rcase-Recurse.2", null);
-                }
-            }
-        }
-
-        private static void CheckRecurseUnordered(IList dChildren, int min1, int max1, SubstitutionGroupHandler dSGHandler, IList bChildren, int min2, int max2, SubstitutionGroupHandler bSGHandler)
-        {
-
-
-            // check Occurrence ranges
-            if (!CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-RecurseUnordered.1", new object[]{
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                        JavaInteger.ToString(min2),
-                        max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            int count1= dChildren.Count;
-            int count2 = bChildren.Count;
-
-            bool[] foundIt= new bool[count2];
-
-            for (int i = 0; i<count1; i++) {
-                XSParticleDecl particle1 = (XSParticleDecl)dChildren[i];
-
-                for (int j = 0; j<count2; j++) {
-                    XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                    try {
-                        ParticleValidRestriction(particle1, dSGHandler, particle2, bSGHandler);
-                        if (foundIt[j])
-                            throw new XMLSchemaException("rcase-RecurseUnordered.2", null);
-                        else
-                            foundIt[j]=true;
-
-                        goto label_continue;
-                    }
-                    catch (XMLSchemaException) {
-                    }
-                }
-                // didn't find a match.  Detect an error
-                throw new XMLSchemaException("rcase-RecurseUnordered.2", null);
-                label_continue: ;
-            }
-
-            // Now, see if there are some elements in the base we didn't match up
-            for (int j=0; j < count2; j++) {
-                XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                if (!foundIt[j] && !particle2.Emptiable()) {
-                    throw new XMLSchemaException("rcase-RecurseUnordered.2", null);
-                }
-            }
-        }
-
-        private static void CheckRecurseLax(IList dChildren, int min1, int max1, SubstitutionGroupHandler dSGHandler, IList bChildren, int min2, int max2, SubstitutionGroupHandler bSGHandler)
-        {
-
-            // check Occurrence ranges
-            if (!CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-RecurseLax.1", new object[]{
-                        JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                                JavaInteger.ToString(min2),
-                                max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            int count1= dChildren.Count;
-            int count2 = bChildren.Count;
-
-            int current = 0;
-            for (int i = 0; i<count1; i++) {
-
-                XSParticleDecl particle1 = (XSParticleDecl)dChildren[i];
-                for (int j = current; j<count2; j++) {
-                    XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                    current +=1;
-                    try {
-                        // IHR: go back one element on b list because the next element may match
-                        // this as well.
-                        if (ParticleValidRestriction(particle1, dSGHandler, particle2, bSGHandler))
-                            current--;
-                        goto label_continue;
-                    }
-                    catch (XMLSchemaException) {
-                    }
-                }
-                // didn't find a match.  Detect an error
-                throw new XMLSchemaException("rcase-RecurseLax.2", null);
-
-                label_continue: ;
-            }
-        }
-
-        private static void CheckMapAndSum(IList dChildren, int min1, int max1, SubstitutionGroupHandler dSGHandler, IList bChildren, int min2, int max2, SubstitutionGroupHandler bSGHandler)
-        {
-
-            // See if the sequence group is a valid restriction of the choice
-
-            // Here is an example of a valid restriction:
-            //   <choice minOccurs="2">
-            //       <a/>
-            //       <b/>
-            //       <c/>
-            //   </choice>
-            //
-            //   <sequence>
-            //        <b/>
-            //        <a/>
-            //   </sequence>
-
-            // check Occurrence ranges
-            if (!CheckOccurrenceRange(min1,max1,min2,max2)) {
-                throw new XMLSchemaException("rcase-MapAndSum.2",
-                        new object[]{JavaInteger.ToString(min1),
-                        max1==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max1),
-                                JavaInteger.ToString(min2),
-                                max2==SchemaSymbols.OCCURRENCE_UNBOUNDED?"unbounded":JavaInteger.ToString(max2)});
-            }
-
-            int count1 = dChildren.Count;
-            int count2 = bChildren.Count;
-
-            for (int i = 0; i<count1; i++) {
-
-                XSParticleDecl particle1 = (XSParticleDecl)dChildren[i];
-                for (int j = 0; j<count2; j++) {
-                    XSParticleDecl particle2 = (XSParticleDecl)bChildren[j];
-                    try {
-                        ParticleValidRestriction(particle1, dSGHandler, particle2, bSGHandler);
-                        goto label_continue;
-                    }
-                    catch (XMLSchemaException) {
-                    }
-                }
-                // didn't find a match.  Detect an error
-                throw new XMLSchemaException("rcase-MapAndSum.1", null);
-                label_continue: ;
-            }
+            return existingElem;
         }
 
         // to check whether two element overlap, as defined in constraint UPA
-        public static bool OverlapUPA(XSElementDecl element1, XSElementDecl element2, SubstitutionGroupHandler sgHandler)
+        protected internal virtual bool OverlapUPA(XSElementDecl element1, XSElementDecl element2, SubstitutionGroupHandler sgHandler)
         {
             // if the two element have the same name and namespace,
             if (element1.fName == element2.fName &&
@@ -1418,49 +617,42 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
             // or if there is an element decl in element1's substitution group,
             // who has the same name/namespace with element2
-            XSElementDecl[] subGroup = sgHandler.GetSubstitutionGroup(element1);
-            for (int i = subGroup.Length-1; i >= 0; i--) {
-                if (subGroup[i].fName == element2.fName &&
-                        subGroup[i].fTargetNamespace == element2.fTargetNamespace) {
+            XSElementDecl[] subGroup1 = sgHandler.GetSubstitutionGroup(element1, fSchemaVersion);
+            for (int i = subGroup1.Length-1; i >= 0; i--) {
+                if (subGroup1[i].fName == element2.fName &&
+                        subGroup1[i].fTargetNamespace == element2.fTargetNamespace) {
                     return true;
                 }
             }
 
             // or if there is an element decl in element2's substitution group,
             // who has the same name/namespace with element1
-            subGroup = sgHandler.GetSubstitutionGroup(element2);
-            for (int i = subGroup.Length-1; i >= 0; i--) {
-                if (subGroup[i].fName == element1.fName &&
-                        subGroup[i].fTargetNamespace == element1.fTargetNamespace) {
+            XSElementDecl[] subGroup2 = sgHandler.GetSubstitutionGroup(element2, fSchemaVersion);
+            for (int i = subGroup2.Length-1; i >= 0; i--) {
+                if (subGroup2[i].fName == element1.fName &&
+                        subGroup2[i].fTargetNamespace == element1.fTargetNamespace) {
                     return true;
+                }
+            }
+
+            // or if the 2 substitution groups overlap.
+            for (int i = subGroup1.Length-1; i >= 0; i--) {
+                for (int j = subGroup2.Length-1; j >= 0; j--) {
+                    if (subGroup1[i].fName == subGroup2[j].fName &&
+                            subGroup1[i].fTargetNamespace == subGroup2[j].fTargetNamespace) {
+                        return true;
+                    }
                 }
             }
 
             return false;
         }
 
-        // to check whether an element overlaps with a wildcard,
-        // as defined in constraint UPA
-        public static bool OverlapUPA(XSElementDecl element, XSWildcardDecl wildcard, SubstitutionGroupHandler sgHandler)
+        public virtual bool OverlapUPA(XSWildcardDecl wildcard1, XSWildcardDecl wildcard2)
         {
-            // if the wildcard allows the element
-            if (wildcard.AllowNamespace(element.fTargetNamespace))
-                return true;
-
-            // or if the wildcard allows any element in the substitution group
-            XSElementDecl[] subGroup = sgHandler.GetSubstitutionGroup(element);
-            for (int i = subGroup.Length-1; i >= 0; i--) {
-                if (wildcard.AllowNamespace(subGroup[i].fTargetNamespace))
-                    return true;
-            }
-
-            return false;
-        }
-
-        public static bool OverlapUPA(XSWildcardDecl wildcard1, XSWildcardDecl wildcard2)
-        {
-            // if the intersection of the two wildcard is not empty list
-            XSWildcardDecl intersect = wildcard1.PerformIntersectionWith(wildcard2, wildcard1.fProcessContents);
+            // if the intersection of the two wildcards is not any and
+            // and the {namespaces} of such intersection is not the empty set
+            XSWildcardDecl intersect = PerformIntersectionWith(wildcard1, wildcard2, wildcard1.fProcessContents);
             if (intersect == null ||
                     intersect.fType != XSWildcardConstants.NSCONSTRAINT_LIST ||
                     intersect.fNamespaceList.Length != 0) {
@@ -1471,7 +663,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // call one of the above methods according to the type of decls
-        public static bool OverlapUPA(object decl1, object decl2, SubstitutionGroupHandler sgHandler)
+        public virtual bool OverlapUPA(object decl1, object decl2, SubstitutionGroupHandler sgHandler)
         {
             if (decl1 is XSElementDecl) {
                 if (decl2 is XSElementDecl) {
@@ -1497,5 +689,123 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 }
             }
         }
+
+        /// <summary>Wildcard constraints - helper methods</summary>
+        internal virtual bool AreSame(XSWildcardDecl wildcard, XSWildcardDecl otherWildcard)
+        {
+            if (wildcard.fType == otherWildcard.fType) {
+                // ##any, true
+                if (wildcard.fType == XSWildcardConstants.NSCONSTRAINT_ANY) {
+                    return true;
+                }
+
+                // ##other, only check the negated value
+                // * when we support not(list), we need to check in the same way
+                //   as for NSCONSTRAINT_LIST.
+                // not(list) is supported - no need for that check
+                if (wildcard.fType == XSWildcardConstants.NSCONSTRAINT_NOT) {
+                    return wildcard.fNamespaceList[0] == otherWildcard.fNamespaceList[0];
+                }
+
+                // ## list, must have the same length,
+                // and each item in one list must appear in the other one
+                // (we are assuming that there are no duplicate items in a list)
+                if (wildcard.fNamespaceList.Length == otherWildcard.fNamespaceList.Length) {
+                    for (int i=0; i<wildcard.fNamespaceList.Length; i++) {
+                        if (!ElementInSet(wildcard.fNamespaceList[i], otherWildcard.fNamespaceList)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // areSame
+        internal virtual string[] Intersect2sets(string[] one, string[] theOther)
+        {
+            string[] result = new string[Math.Min(one.Length,theOther.Length)];
+
+            // simple implemention,
+            int count = 0;
+            for (int i=0; i<one.Length; i++) {
+                if (ElementInSet(one[i], theOther))
+                    result[count++] = one[i];
+            }
+
+            string[] result2 = new string[count];
+            Array.Copy(result, 0, result2, 0, count);
+
+            return result2;
+        }
+
+        internal virtual string[] Union2sets(string[] one, string[] theOther)
+        {
+            string[] result1 = new string[one.Length];
+
+            // simple implemention,
+            int count = 0;
+            for (int i=0; i<one.Length; i++) {
+                if (!ElementInSet(one[i], theOther))
+                    result1[count++] = one[i];
+            }
+
+            string[] result2 = new string[count+theOther.Length];
+            Array.Copy(result1, 0, result2, 0, count);
+            Array.Copy(theOther, 0, result2, count, theOther.Length);
+
+            return result2;
+        }
+
+        internal virtual bool Subset2sets(string[] subSet, string[] superSet)
+        {
+            for (int i=0; i<subSet.Length; i++) {
+                if (!ElementInSet(subSet[i], superSet))
+                    return false;
+            }
+
+            return true;
+        }
+
+        internal virtual bool ElementInSet(string ele, string[] set)
+        {
+            bool found = false;
+            for (int i=0; i<set.Length && !found; i++) {
+                if (ele==set[i])
+                    found = true;
+            }
+
+            return found;
+        }
+
+        internal virtual bool Disjoint2sets(string[] one, string[] theOther)
+        {
+            for (int i=0; i<one.Length; i++) {
+                if (ElementInSet(one[i], theOther))
+                    return false;
+            }
+            return true;
+        }
+
+        // End wildcard constraints - helper methods
+        
+        // Wildcard constraint checking - abstract methods
+        public abstract bool IsSubsetOf(XSWildcardDecl wildcard, XSWildcardDecl superWildcard);
+
+        public abstract XSWildcardDecl PerformUnionWith(XSWildcardDecl wildcard, XSWildcardDecl otherWildcard, short processContents);
+
+        public abstract XSWildcardDecl PerformIntersectionWith(XSWildcardDecl wildcard, XSWildcardDecl otherWildcard, short processContents);
+
+        protected internal abstract bool CheckEmptyFacets(XSSimpleType baseType);
+
+        // to check whether an element overlaps with a wildcard,
+        // as defined in constraint UPA
+        public abstract bool OverlapUPA(XSElementDecl element, XSWildcardDecl wildcard, SubstitutionGroupHandler sgHandler);
+
+        protected internal abstract void GroupSubsumption(XSParticleDecl dParticle, XSParticleDecl bParticle, XSGrammarBucket grammarBucket, SubstitutionGroupHandler SGHandler, CMBuilder cmBuilder, XMLErrorReporter errorReporter, string dName, SimpleLocator locator);
+
+        protected internal abstract void TypeSubsumption(XSComplexTypeDecl dType, XSComplexTypeDecl bType, XSGrammarBucket grammarBucket, SubstitutionGroupHandler SGHandler, CMBuilder cmBuilder, XMLErrorReporter errorReporter, SimpleLocator locator);
     }
 }

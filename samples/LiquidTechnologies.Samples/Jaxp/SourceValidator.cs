@@ -74,6 +74,18 @@ namespace LiquidTechnologies.Samples.Jaxp
         /// <summary>Generate synthetic schema annotations feature id (http://apache.org/xml/features/generate-synthetic-annotations).</summary>
         protected internal static readonly string GENERATE_SYNTHETIC_ANNOTATIONS_ID = "http://apache.org/xml/features/generate-synthetic-annotations";
 
+        /// <summary>XSD 1.1 CTA full XPath 2.0 checking feature id (http://apache.org/xml/features/validation/cta-full-xpath-checking).</summary>
+        protected internal static readonly string XS11_CTA_FULL_XPATH_CHECKING_ID = "http://apache.org/xml/features/validation/cta-full-xpath-checking";
+
+        /// <summary>SAX namespace prefixes feature id (http://xml.org/sax/features/namespace-prefixes).</summary>
+        protected internal static readonly string SAX_NAMESPACE_PREFIXES_FEATURE_ID = "http://xml.org/sax/features/namespace-prefixes";
+
+        /// <summary>SAX namespace xmlns URIs feature id (http://xml.org/sax/features/xmlns-uris).</summary>
+        protected internal static readonly string SAX_XMLNS_URIS_FEATURE_ID = "http://xml.org/sax/features/xmlns-uris";
+
+        /// <summary>XSD 1.1 assert comments and PI checking feature id (http://apache.org/xml/features/validation/assert-comments-and-pi-checking).</summary>
+        protected internal static readonly string XS11_ASSERT_COMMENT_PI_CHECKING_ID = "http://apache.org/xml/features/validation/assert-comments-and-pi-checking";
+
         // property ids
         /// <summary>StAX support for reporting line and column numbers property id (javax.xml.stream.isSupportingLocationCoordinates).</summary>
         protected internal const string IS_SUPPORTING_LOCATION_COORDINATES = "javax.xml.stream.isSupportingLocationCoordinates";
@@ -81,6 +93,9 @@ namespace LiquidTechnologies.Samples.Jaxp
         // default settings
         /// <summary>Default schema language (http://www.w3.org/2001/XMLSchema).</summary>
         protected internal const string DEFAULT_SCHEMA_LANGUAGE = XMLConstants.W3C_XML_SCHEMA_NS_URI;
+
+        /// <summary>XSD 1.1 schema language (http://www.w3.org/XML/XMLSchema/v1.1).</summary>
+        protected internal static readonly string XSD11_SCHEMA_LANGUAGE = "http://www.w3.org/XML/XMLSchema/v1.1";
 
         /// <summary>Default repetition (1).</summary>
         protected internal const int DEFAULT_REPETITION = 1;
@@ -99,6 +114,18 @@ namespace LiquidTechnologies.Samples.Jaxp
 
         /// <summary>Default generate synthetic schema annotations (false).</summary>
         protected internal static readonly bool DEFAULT_GENERATE_SYNTHETIC_ANNOTATIONS = false;
+
+        /// <summary>Default sax namespace prefixes (true).</summary>
+        protected internal static readonly bool DEFAULT_SAX_NAMESPACE_PREFIXES = true;
+
+        /// <summary>Default sax xmlns uris (true).</summary>
+        protected internal static readonly bool DEFAULT_SAX_XMLNS_URIS = true;
+
+        /// <summary>Default XSD 1.1 CTA full XPath 2.0 checking (false).</summary>
+        protected internal static readonly bool DEFAULT_XS11_CTA_XPATH_FULL_CHECKING = false;
+
+        /// <summary>Default XSD 1.1 assert comments and PI checking (false).</summary>
+        protected internal static readonly bool DEFAULT_XS11_ASSERT_COMMENT_PI_CHECKING = false;
 
         /// <summary>Default memory usage report (false).</summary>
         protected internal static readonly bool DEFAULT_MEMORY_USAGE = false;
@@ -299,6 +326,10 @@ namespace LiquidTechnologies.Samples.Jaxp
             bool honourAllSchemaLocations = DEFAULT_HONOUR_ALL_SCHEMA_LOCATIONS;
             bool validateAnnotations = DEFAULT_VALIDATE_ANNOTATIONS;
             bool generateSyntheticAnnotations = DEFAULT_GENERATE_SYNTHETIC_ANNOTATIONS;
+            bool saxNamespacePrefixes = DEFAULT_SAX_NAMESPACE_PREFIXES;
+            bool saxXmlnsUris = DEFAULT_SAX_XMLNS_URIS;
+            bool xs11CtaFullxpathchecking = DEFAULT_XS11_CTA_XPATH_FULL_CHECKING;
+            bool xs11AssertCommentsAndPIchecking = DEFAULT_XS11_ASSERT_COMMENT_PI_CHECKING;
             bool memoryUsage = DEFAULT_MEMORY_USAGE;
 
             // process arguments
@@ -315,6 +346,10 @@ namespace LiquidTechnologies.Samples.Jaxp
                             schemaLanguage = argv[i];
                         }
                         continue;
+                    }
+                    if (option.Equals("xsd11", StringComparison.Ordinal)) {
+                       schemaLanguage = XSD11_SCHEMA_LANGUAGE;
+                       continue;
                     }
                     if (option.Equals("x", StringComparison.Ordinal)) {
                         if (++i == argv.Length) {
@@ -384,6 +419,14 @@ namespace LiquidTechnologies.Samples.Jaxp
                         generateSyntheticAnnotations = option.Equals("ga", StringComparison.Ordinal);
                         continue;
                     }
+                    if (option.EqualsIgnoreCase("fx")) {
+                        xs11CtaFullxpathchecking = option.Equals("fx", StringComparison.Ordinal);
+                        continue;
+                    }
+                    if (option.EqualsIgnoreCase("acp")) {
+                        xs11AssertCommentsAndPIchecking = option.Equals("acp", StringComparison.Ordinal);
+                        continue;
+                    }
                     if (option.EqualsIgnoreCase("m")) {
                         memoryUsage = option.Equals("m", StringComparison.Ordinal);
                         continue;
@@ -442,6 +485,18 @@ namespace LiquidTechnologies.Samples.Jaxp
                     Console.Error.WriteLine("warning: SchemaFactory does not support feature ("+GENERATE_SYNTHETIC_ANNOTATIONS_ID+")");
                 }
 
+                if (XSD11_SCHEMA_LANGUAGE.Equals(schemaLanguage, StringComparison.Ordinal)) {
+                    try {
+                        factory.SetFeature(XS11_CTA_FULL_XPATH_CHECKING_ID, xs11CtaFullxpathchecking);
+                    }
+                    catch (SAXNotRecognizedException) {
+                        Console.Error.WriteLine("warning: SchemaFactory does not recognize feature ("+XS11_CTA_FULL_XPATH_CHECKING_ID+")");
+                    }
+                    catch (SAXNotSupportedException) {
+                        Console.Error.WriteLine("warning: SchemaFactory does not support feature ("+XS11_CTA_FULL_XPATH_CHECKING_ID+")");
+                    }
+                }
+
                 // Build Schema from sources
                 Schema schema;
                 if (schemas != null && schemas.Count > 0) {
@@ -497,12 +552,38 @@ namespace LiquidTechnologies.Samples.Jaxp
                     Console.Error.WriteLine("warning: Validator does not support feature ("+GENERATE_SYNTHETIC_ANNOTATIONS_ID+")");
                 }
 
+                if (XSD11_SCHEMA_LANGUAGE.Equals(schemaLanguage, StringComparison.Ordinal)) {
+                    try {
+                        validator.SetFeature(XS11_CTA_FULL_XPATH_CHECKING_ID, xs11CtaFullxpathchecking);
+                    }
+                    catch (SAXNotRecognizedException) {
+                        Console.Error.WriteLine("warning: Validator does not recognize feature ("+XS11_CTA_FULL_XPATH_CHECKING_ID+")");
+                    }
+                    catch (SAXNotSupportedException) {
+                        Console.Error.WriteLine("warning: Validator does not support feature ("+XS11_CTA_FULL_XPATH_CHECKING_ID+")");
+                    }
+                }
+
+                if (XSD11_SCHEMA_LANGUAGE.Equals(schemaLanguage, StringComparison.Ordinal)) {
+                    try {
+                        validator.SetFeature(XS11_ASSERT_COMMENT_PI_CHECKING_ID, xs11AssertCommentsAndPIchecking);
+                    }
+                    catch (SAXNotRecognizedException) {
+                        Console.Error.WriteLine("warning: Validator does not recognize feature ("+XS11_ASSERT_COMMENT_PI_CHECKING_ID+")");
+                    }
+                    catch (SAXNotSupportedException) {
+                        Console.Error.WriteLine("warning: Validator does not support feature ("+XS11_ASSERT_COMMENT_PI_CHECKING_ID+")");
+                    }
+                }
+
                 // Validate instance documents
                 if (instances != null && instances.Count > 0) {
                     int length = instances.Count;
                     if (validationSource.Equals("sax", StringComparison.Ordinal)) {
                         // SAXSource
                         XMLReader reader = XMLReaderFactory.CreateXMLReader();
+                        reader.SetFeature(SAX_NAMESPACE_PREFIXES_FEATURE_ID, saxNamespacePrefixes);
+                        reader.SetFeature(SAX_XMLNS_URIS_FEATURE_ID, saxXmlnsUris);
                         reader.ErrorHandler = sourceValidator;
                         for (int j = 0; j < length; ++j) {
                             string systemId = (string) instances[j];
@@ -580,32 +661,43 @@ namespace LiquidTechnologies.Samples.Jaxp
             Console.Error.WriteLine("  -a uri ...  Provide a list of schema documents");
             Console.Error.WriteLine("  -i uri ...  Provide a list of instance documents to validate");
             Console.Error.WriteLine("  -vs source  Select validation source (sax|dom|stax|stream)");
-            Console.Error.WriteLine("  -f  | -F    Turn on/off Schema full checking.");
+            Console.Error.WriteLine("  -f   | -F   Turn on/off Schema full checking.");
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
-            Console.Error.WriteLine("  -hs | -HS   Turn on/off honouring of all schema locations.");
+            Console.Error.WriteLine("  -hs  | -HS  Turn on/off honouring of all schema locations.");
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
-            Console.Error.WriteLine("  -va | -VA   Turn on/off validation of schema annotations.");
+            Console.Error.WriteLine("  -va  | -VA  Turn on/off validation of schema annotations.");
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
-            Console.Error.WriteLine("  -ga | -GA   Turn on/off generation of synthetic schema annotations.");
+            Console.Error.WriteLine("  -ga  | -GA  Turn on/off generation of synthetic schema annotations.");
             Console.Error.WriteLine("              NOTE: Not supported by all schema factories and validators.");
-            Console.Error.WriteLine("  -m  | -M    Turn on/off memory usage report");
+            Console.Error.WriteLine("  -m   | -M   Turn on/off memory usage report");
+            Console.Error.WriteLine("  -xsd11      Turn on/off XSD 1.1 support.");
+            Console.Error.WriteLine("  -fx         Turn on/off full XPath 2.0 checks with CTA when working");
+            Console.Error.WriteLine("              with XSD 1.1.");
+            Console.Error.WriteLine("  -acp        Turn on/off assert comments and PI processing when working");
+            Console.Error.WriteLine("              with XSD 1.1.");
             Console.Error.WriteLine("  -h          This help screen.");
 
             Console.Error.WriteLine();
             Console.Error.WriteLine("defaults:");
-            Console.Error.WriteLine("  Schema language:                 " + DEFAULT_SCHEMA_LANGUAGE);
-            Console.Error.WriteLine("  Repetition:                      " + DEFAULT_REPETITION);
-            Console.Error.WriteLine("  Validation source:               " + DEFAULT_VALIDATION_SOURCE);
-            Console.Error.Write("  Schema full checking:            ");
+            Console.Error.WriteLine("  Schema language:                    " + DEFAULT_SCHEMA_LANGUAGE);
+            Console.Error.WriteLine("  Repetition:                         " + DEFAULT_REPETITION);
+            Console.Error.WriteLine("  Validation source:                  " + DEFAULT_VALIDATION_SOURCE);
+            Console.Error.Write("  Schema full checking:               ");
             Console.Error.WriteLine(DEFAULT_SCHEMA_FULL_CHECKING ? "on" : "off");
-            Console.Error.Write("  Honour all schema locations:     ");
+            Console.Error.Write("  Honour all schema locations:        ");
             Console.Error.WriteLine(DEFAULT_HONOUR_ALL_SCHEMA_LOCATIONS ? "on" : "off");
-            Console.Error.Write("  Validate annotations:            ");
+            Console.Error.Write("  Validate annotations:               ");
             Console.Error.WriteLine(DEFAULT_VALIDATE_ANNOTATIONS ? "on" : "off");
-            Console.Error.Write("  Generate synthetic annotations:  ");
+            Console.Error.Write("  Generate synthetic annotations:     ");
             Console.Error.WriteLine(DEFAULT_GENERATE_SYNTHETIC_ANNOTATIONS ? "on" : "off");
-            Console.Error.Write("  Memory:                          ");
+            Console.Error.Write("  Memory:                             ");
             Console.Error.WriteLine(DEFAULT_MEMORY_USAGE ? "on" : "off");
+            Console.Error.Write("  XSD 1.1 [-xsd11 option]:            ");
+            Console.Error.WriteLine("off");
+            Console.Error.Write("  CTA XPath 2.0:                      ");
+            Console.Error.WriteLine(DEFAULT_XS11_CTA_XPATH_FULL_CHECKING ? "on" : "off");
+            Console.Error.Write("  Assert comments and PI processing:  ");
+            Console.Error.WriteLine(DEFAULT_XS11_ASSERT_COMMENT_PI_CHECKING ? "on" : "off");
 
             Console.Error.WriteLine();
             Console.Error.WriteLine("notes:");

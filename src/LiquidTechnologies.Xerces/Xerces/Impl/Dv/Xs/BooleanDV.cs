@@ -19,21 +19,12 @@
 
 using System;
 using LiquidTechnologies.Xerces.Impl.Dv;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "boolean"</summary>
     public class BooleanDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                return (XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE);
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
             if ("false".Equals(content, StringComparison.Ordinal) || "0".Equals(content, StringComparison.Ordinal)) {

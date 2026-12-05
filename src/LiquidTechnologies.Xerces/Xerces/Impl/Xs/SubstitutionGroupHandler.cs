@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         // 3.9.4 Element Sequence Locally Valid (Particle) 2.3.3
         // check whether one element decl matches an element with the given qname
-        public virtual XSElementDecl GetMatchingElemDecl(QName element, XSElementDecl exemplar)
+        public virtual XSElementDecl GetMatchingElemDecl(QName element, XSElementDecl exemplar, short schemaVersion)
         {
             // SAX filters can supply equal name strings from outside the symbol table.
             if (object.Equals(exemplar.fName, element.localpart)
@@ -66,7 +66,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
 
             // and check by using substitutionGroup information
-            if (SubstitutionGroupOK(eDecl, exemplar, exemplar.fBlock)) {
+            if (SubstitutionGroupOK(eDecl, exemplar, exemplar.fBlock, schemaVersion)) {
                 return eDecl;
             }
 
@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
         // 3.3.6 Substitution Group OK (Transitive)
         // check whether element can substitute exemplar
-        protected internal virtual bool SubstitutionGroupOK(XSElementDecl element, XSElementDecl exemplar, short blockingConstraint)
+        protected internal virtual bool SubstitutionGroupOK(XSElementDecl element, XSElementDecl exemplar, short blockingConstraint, short schemaVersion)
         {
             // For an element declaration (call it D) to be validly substitutable for another element declaration (call it C) subject to a blocking constraint (a subset of {substitution, extension, restriction}, the value of a {disallowed substitutions}) one of the following must be true:
             // 1. D and C are the same element declaration.
@@ -90,22 +90,31 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
 
             // 2.2 There is a chain of {substitution group affiliation}s from D to C, that is, either D's {substitution group affiliation} is C, or D's {substitution group affiliation}'s {substitution group affiliation} is C, or . . .
-            XSElementDecl subGroup = element.fSubGroup;
-            while (subGroup != null && subGroup != exemplar) {
-                subGroup = subGroup.fSubGroup;
-            }
-
-            if (subGroup == null) {
+            XSElementDecl[] subGroup = element.fSubGroup;
+            if (subGroup == null || !CheckSubstitutionGroupAffil(subGroup, exemplar)) {
                 return false;
             }
 
             // 2.3 The set of all {derivation method}s involved in the derivation of D's {type definition} from C's {type definition} does not intersect with the union of the blocking constraint, C's {prohibited substitutions} (if C is complex, otherwise the empty set) and the {prohibited substitutions} (respectively the empty set) of any intermediate {type definition}s in the derivation of D's {type definition} from C's {type definition}.
             // prepare the combination of {derivation method} and
             // {disallowed substitution}
-            return TypeDerivationOK(element.fType, exemplar.fType, blockingConstraint);
+            return TypeDerivationOK(element.fType, exemplar.fType, blockingConstraint, schemaVersion);
         }
 
-        private bool TypeDerivationOK(XSTypeDefinition derived, XSTypeDefinition @base, short blockingConstraint)
+        // Recursively check if there is a element in substitution group matching exemplar
+        private bool CheckSubstitutionGroupAffil(XSElementDecl[] subGroupArray, XSElementDecl examplar)
+        {
+            for (int i=0; i<subGroupArray.Length; i++) {
+                XSElementDecl element = subGroupArray[i];
+                if (element == examplar)
+                    return true;
+                if (element.fSubGroup != null)
+                    if (CheckSubstitutionGroupAffil(element.fSubGroup, examplar)) return true;
+            }
+            return false;
+        }
+
+        private bool TypeDerivationOK(XSTypeDefinition derived, XSTypeDefinition @base, short blockingConstraint, short schemaVersion)
         {
 
             short devMethod = 0, blockConstraint = blockingConstraint;
@@ -114,7 +123,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // add derivation methods of derived types to devMethod;
             // add block of base types to blockConstraint.
             XSTypeDefinition type = derived;
-            while (type != @base && type != SchemaGrammar.fAnyType) {
+            while (type != @base && !SchemaGrammar.IsAnyType(type)) {
                 if (type.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE) {
                     devMethod |= ((XSComplexTypeDecl)type).fDerivedBy;
                 }
@@ -125,7 +134,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 // type == null means the current type is anySimpleType,
                 // whose base type should be anyType
                 if (type == null) {
-                    type = SchemaGrammar.fAnyType;
+                    type = SchemaGrammar.GetXSAnyType(schemaVersion);
                 }
                 if (type.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE) {
                     blockConstraint |= ((XSComplexTypeDecl)type).fBlock;
@@ -139,7 +148,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                         XSObjectList memberTypes = st.MemberTypes;
                         int length = memberTypes.Length;
                         for (int i = 0; i < length; ++i) {
-                            if (TypeDerivationOK(derived, (XSTypeDefinition) memberTypes.Item(i), blockingConstraint)) {
+                            if (TypeDerivationOK(derived, (XSTypeDefinition) memberTypes.Item(i), blockingConstraint, schemaVersion)) {
                                 return true;
                             }
                         }
@@ -154,7 +163,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // check whether element is in exemplar's substitution group
-        public virtual bool InSubstitutionGroup(XSElementDecl element, XSElementDecl exemplar)
+        public virtual bool InSubstitutionGroup(XSElementDecl element, XSElementDecl exemplar, short schemaVersion)
         {
             // [Definition:]  Every element declaration (call this HEAD) in the {element declarations} of a schema defines a substitution group, a subset of those {element declarations}, as follows:
             // Define PSG, the potential substitution group for HEAD, as follows:
@@ -163,7 +172,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // HEAD's actual substitution group is then the set consisting of each member of PSG such that all of the following must be true:
             // 1 Its {abstract} is false.
             // 2 It is validly substitutable for HEAD subject to an empty blocking constraint, as defined in Substitution Group OK (Transitive) (3.3.6).
-            return SubstitutionGroupOK(element, exemplar, exemplar.fBlock);
+            return SubstitutionGroupOK(element, exemplar, exemplar.fBlock, schemaVersion);
         }
 
         // to store substitution group information
@@ -188,21 +197,26 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// <summary>add a list of substitution group information.</summary>
         public virtual void AddSubstitutionGroup(XSElementDecl[] elements)
         {
-            XSElementDecl subHead, element;
+            XSElementDecl element;
+            XSElementDecl[] subHeads;
             ArrayList subGroup;
             // for all elements with substitution group affiliation
             for (int i = elements.Length-1; i >= 0; i--) {
                 element = elements[i];
-                subHead = element.fSubGroup;
+                subHeads = element.fSubGroup;
+
                 // check whether this an entry for this element
-                subGroup = (ArrayList)fSubGroupsB[subHead];
-                if (subGroup == null) {
-                    // if not, create a new one
-                    subGroup = new ArrayList();
-                    fSubGroupsB[subHead] = subGroup;
+                for (int j=0; j<subHeads.Length; j++) {
+                    XSElementDecl subHead = subHeads[j];
+                    subGroup = (ArrayList)fSubGroupsB[subHead];
+                    if (subGroup == null) {
+                        // if not, create a new one
+                        subGroup = new ArrayList();
+                        fSubGroupsB[subHead] = subGroup;
+                    }
+                    // add to the vector
+                    subGroup.Add(element);
                 }
-                // add to the vactor
-                subGroup.Add(element);
             }
         }
 
@@ -214,7 +228,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// the element itself. but the array returned from this method doesn't
         /// containt this element.
         /// </summary>
-        public virtual XSElementDecl[] GetSubstitutionGroup(XSElementDecl element)
+        public virtual XSElementDecl[] GetSubstitutionGroup(XSElementDecl element, short schemaVersion)
         {
             // If we already have sub group for this element, just return it.
             object subGroup = fSubGroups[element];
@@ -228,7 +242,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
 
             // Otherwise, get all potential sub group elements
             // (without considering "block" on this element
-            OneSubGroup[] groupB = GetSubGroupB(element, new OneSubGroup());
+            OneSubGroup[] groupB = GetSubGroupB(element, new OneSubGroup(), schemaVersion);
             int len = groupB.Length, rlen = 0;
             XSElementDecl[] ret = new XSElementDecl[len];
             // For each of such elements, check whether the derivation methods
@@ -250,7 +264,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // Get potential sub group element (without considering "block")
-        private OneSubGroup[] GetSubGroupB(XSElementDecl element, OneSubGroup methods)
+        private OneSubGroup[] GetSubGroupB(XSElementDecl element, OneSubGroup methods, short schemaVersion)
         {
             object subGroup = fSubGroupsB[element];
 
@@ -273,7 +287,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             for (int i = group.Count-1, j; i >= 0; i--) {
                 // Check whether this element is blocked. If so, ignore it.
                 XSElementDecl sub = (XSElementDecl)group[i];
-                if (!GetDBMethods(sub.fType, element.fType, methods))
+                if (!GetDBMethods(sub.fType, element.fType, methods, schemaVersion))
                     continue;
                 // Remember derivation methods and blocks from the types
                 dMethod = methods.dMethod;
@@ -281,7 +295,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 // Add this one to potential group
                 newGroup.Add(new OneSubGroup(sub, methods.dMethod, methods.bMethod));
                 // Get potential group for this element
-                group1 = GetSubGroupB(sub, methods);
+                group1 = GetSubGroupB(sub, methods, schemaVersion);
                 for (j = group1.Length-1; j >= 0; j--) {
                     // For each of them, check whether it's blocked (by type)
                     dSubMethod = (short)(dMethod | group1[j].dMethod);
@@ -303,10 +317,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             return ret;
         }
 
-        private bool GetDBMethods(XSTypeDefinition typed, XSTypeDefinition typeb, OneSubGroup methods)
+        private bool GetDBMethods(XSTypeDefinition typed, XSTypeDefinition typeb, OneSubGroup methods, short schemaVersion)
         {
             short dMethod = 0, bMethod = 0;
-            while (typed != typeb && typed != SchemaGrammar.fAnyType) {
+            while (typed != typeb && !SchemaGrammar.IsAnyType(typed)) {
                 if (typed.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE)
                     dMethod |= ((XSComplexTypeDecl)typed).fDerivedBy;
                 else
@@ -315,7 +329,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 // type == null means the current type is anySimpleType,
                 // whose base type should be anyType
                 if (typed == null)
-                    typed = SchemaGrammar.fAnyType;
+                    typed = SchemaGrammar.GetXSAnyType(schemaVersion);
                 if (typed.TypeCategory == XSTypeDefinitionConstants.COMPLEX_TYPE)
                     bMethod |= ((XSComplexTypeDecl)typed).fBlock;
             }

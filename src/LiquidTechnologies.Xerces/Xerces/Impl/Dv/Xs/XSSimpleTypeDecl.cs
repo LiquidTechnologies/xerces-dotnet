@@ -28,11 +28,13 @@ using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Xpath.Regex;
 using LiquidTechnologies.Xerces.Impl.Xs;
+using LiquidTechnologies.Xerces.Impl.Xs.Assertion;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
+using AssertionError = LiquidTechnologies.Xerces.Impl.Xs.XMLAssertXPath2EngineImpl.AssertionError;
 using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
 using static LiquidTechnologies.Xerces.Impl.Dv.XSSimpleTypeConstants;
 using static LiquidTechnologies.Xerces.Xs.XSSimpleTypeDefinitionConstants;
@@ -102,6 +104,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         protected internal const short DV_ANYATOMICTYPE = DV_NOTATION + 9;
 
+        protected internal const short DV_ERROR = DV_NOTATION + 10;
+
+        protected internal const short DV_DATETIMESTAMP = DV_NOTATION + 11;
+
         private static readonly TypeValidator[] gDVs = {
         new AnySimpleDV(),
         new StringDV(),
@@ -132,7 +138,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         new UnionDV(),
         new YearMonthDurationDV(), // XML Schema 1.1 type
         new DayTimeDurationDV(), // XML Schema 1.1 type
-        new AnyAtomicDV() // XML Schema 1.1 type
+        new AnyAtomicDV(), // XML Schema 1.1 type
+        new ErrorDV(), // XML Schema 1.1 type
+        new DateTimeStampDV() //XML Schema 1.1 type
     };
 
         internal const short NORMALIZE_NONE = 0;
@@ -172,6 +180,8 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         NORMALIZE_TRIM, //YearMonthDurationDV() (Schema 1.1)
         NORMALIZE_TRIM, //DayTimeDurationDV() (Schema 1.1)
         NORMALIZE_NONE, //AnyAtomicDV() (Schema 1.1)
+        NORMALIZE_NONE, //ErrorDV() (Schema 1.1)
+        NORMALIZE_TRIM, //DateTimeStampDV(), (Schema 1.1)
     };
 
         internal const short SPECIAL_PATTERN_NONE = 0;
@@ -190,6 +200,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         "preserve", "replace", "collapse"
     };
 
+        internal static readonly string[] ET_FACET_STRING = {
+        "optional", "required", "prohibited"
+    };
+
         internal static readonly string URI_SCHEMAFORSCHEMA = "http://www.w3.org/2001/XMLSchema";
 
         internal const string ANY_TYPE = "anyType";
@@ -202,6 +216,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         public const short PRECISIONDECIMAL_DT = 48;
 
         public const short ANYATOMICTYPE_DT = 49;
+
+        public const short ERROR_DT = 50;
+
+        public const short DATETIMESTAMP_DT = 51;
 
         // DOM Level 3 TypeInfo Derivation Method constants
         internal const int DERIVATION_ANY = 0;
@@ -254,6 +272,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             {
                 get { return CultureInfo.CurrentCulture; }
             }
+                    public TypeValidatorHelper TypeValidatorHelper
+            {
+                get { return TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_0); }
+            }
+                    public short DatatypeXMLVersion
+            {
+                get { return Constants.XML_VERSION_1_0; }
+            }
 
         }
 
@@ -269,6 +295,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         {
             fDVs = dvs;
         }
+
+        // Default TypeValidatorHelper
+        private static TypeValidatorHelper fDefaultTypeValidatorHelper = TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_0);
 
         // this will be true if this is a static XSSimpleTypeDecl
         // and hence must remain immutable (i.e., applyFacets
@@ -301,6 +330,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         //for constraining facets
         private short fWhiteSpace = 0;
 
+        private short fExplicitTimezone = ET_OPTIONAL;
+
+        //for XML Schema 1.1
         private int fLength = -1;
 
         private int fMinLength = -1;
@@ -311,6 +343,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         private int fFractionDigits = -1;
 
+        private int fMaxScale;
+
+        //for XML Schema 1.1
+        private int fMinScale;
+
+        //for XML Schema 1.1
         private ArrayList fPattern;
 
         private ArrayList fPatternStr;
@@ -337,6 +375,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         private object fMinInclusive;
 
+        private ArrayList fAssertion;
+
+        // added for XML Schema 1.1, assertions
+        
         // annotations for constraining facets
         public XSAnnotation lengthAnnotation;
 
@@ -362,6 +404,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         public XSAnnotation minExclusiveAnnotation;
 
+        public XSAnnotation maxScaleAnnotation;
+
+        public XSAnnotation minScaleAnnotation;
+
+        public XSAnnotation explicitTimezoneAnnotation;
+
         // facets as objects
         private XSObjectListImpl fFacets;
 
@@ -385,6 +433,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         // The namespace schema information item corresponding to the target namespace
         // of the simple type definition, if it is globally declared; or null otherwise.
         private XSNamespaceItem fNamespaceItem = null;
+
+        // context
+        internal XSObject fContext = null;
 
         // default constructor
         public XSSimpleTypeDecl()
@@ -463,6 +514,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fPatternStr = fBase.fPatternStr;
             fEnumeration = fBase.fEnumeration;
             fEnumerationSize = fBase.fEnumerationSize;
+            fAssertion = fBase.fAssertion; // added for XML Schema 1.1
             fWhiteSpace = fBase.fWhiteSpace;
             fMaxExclusive = fBase.fMaxExclusive;
             fMaxInclusive = fBase.fMaxInclusive;
@@ -473,6 +525,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fPatternType = fBase.fPatternType;
             fFixedFacet = fBase.fFixedFacet;
             fFacetsDefined = fBase.fFacetsDefined;
+            fMaxScale = fBase.fMaxScale;
+            fMinScale = fBase.fMinScale;
+            fExplicitTimezone = fBase.fExplicitTimezone;
 
             // always inherit facet annotations in case applyFacets is not called.
             lengthAnnotation = fBase.lengthAnnotation;
@@ -487,6 +542,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             minInclusiveAnnotation = fBase.minInclusiveAnnotation;
             totalDigitsAnnotation = fBase.totalDigitsAnnotation;
             fractionDigitsAnnotation = fBase.fractionDigitsAnnotation;
+            maxScaleAnnotation = fBase.maxScaleAnnotation;
+            minScaleAnnotation = fBase.minScaleAnnotation;
+            explicitTimezoneAnnotation = fBase.explicitTimezoneAnnotation;
 
             //we also set fundamental facets information in case applyFacets is not called.
             CalcFundamentalFacets();
@@ -507,7 +565,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fAnnotations = annotations;
 
             fVariety = VARIETY_LIST;
-            fItemType = (XSSimpleTypeDecl)itemType;
+            fItemType = itemType;
             fValidationDV = DV_LIST;
             fFacetsDefined = FACET_WHITESPACE;
             fFixedFacet = FACET_WHITESPACE;
@@ -595,6 +653,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fPatternType = fBase.fPatternType;
             fFixedFacet = fBase.fFixedFacet;
             fFacetsDefined = fBase.fFacetsDefined;
+            fMaxScale = fBase.fMaxScale;
+            fMinScale = fBase.fMinScale;
+            fExplicitTimezone = fBase.fExplicitTimezone;
 
             //we also set fundamental facets information in case applyFacets is not called.
             CalcFundamentalFacets();
@@ -618,7 +679,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fAnnotations = annotations;
 
             fVariety = VARIETY_LIST;
-            fItemType = (XSSimpleTypeDecl)itemType;
+            fItemType = itemType;
             fValidationDV = DV_LIST;
             fFacetsDefined = FACET_WHITESPACE;
             fFixedFacet = FACET_WHITESPACE;
@@ -712,6 +773,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             }
         }
 
+        public virtual TypeValidator TypeValidator
+        {
+            get
+            {
+                return fDVs[fValidationDV];
+            }
+        }
+
         public virtual bool IsFinal(short derivation)
         {
             return (fFinalSet & derivation) != 0;
@@ -781,7 +850,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         {
             get
             {
-                if (fVariety == VARIETY_ATOMIC && fValidationDV != DV_ANYSIMPLETYPE) {
+                if (fVariety == VARIETY_ATOMIC && fValidationDV != DV_ANYSIMPLETYPE && fValidationDV != DV_ANYATOMICTYPE) {
                     if (fValidationDV == DV_ID || fValidationDV == DV_IDREF || fValidationDV == DV_ENTITY) {
                         return DV_STRING;
                     }
@@ -814,11 +883,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         {
             get
             {
-                if (fVariety == VARIETY_ATOMIC && fValidationDV != DV_ANYSIMPLETYPE) {
+                if (fVariety == VARIETY_ATOMIC && fValidationDV != DV_ANYSIMPLETYPE && fValidationDV != DV_ANYATOMICTYPE) {
                     XSSimpleTypeDecl pri = this;
                     // recursively get base, until we reach anySimpleType
-                    while (pri.fBase != fAnySimpleType)
+                    while (pri.fBase != fAnySimpleType && pri.fBase != fAnyAtomicType) {
                         pri = pri.fBase;
+                    }
                     return pri;
                 }
                 else {
@@ -855,7 +925,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             }
         }
 
-        public virtual void ApplyFacets(XSFacets facets, short presentFacet, short fixedFacet, ValidationContext context)
+        public virtual void ApplyFacets(XSFacets facets, int presentFacet, int fixedFacet, ValidationContext context)
         {
             if (context == null) {
                 context = fEmptyContext;
@@ -864,7 +934,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         /// <summary>built-in derived types by restriction</summary>
-        internal virtual void ApplyFacets1(XSFacets facets, short presentFacet, short fixedFacet)
+        internal virtual void ApplyFacets1(XSFacets facets, int presentFacet, int fixedFacet)
         {
 
             try {
@@ -878,7 +948,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         /// <summary>built-in derived types by restriction</summary>
-        internal virtual void ApplyFacets1(XSFacets facets, short presentFacet, short fixedFacet, short patternType)
+        internal virtual void ApplyFacets1(XSFacets facets, int presentFacet, int fixedFacet, short patternType)
         {
 
             try {
@@ -892,8 +962,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         /// <summary>If <c>restriction</c> is chosen, or built-in derived types by restriction</summary>
-        internal virtual void ApplyFacets(XSFacets facets, short presentFacet, short fixedFacet, short patternType, ValidationContext context)
+        internal virtual void ApplyFacets(XSFacets facets, int presentFacet, int fixedFacet, short patternType, ValidationContext context)
         {
+
+            bool isXsd11 = context.TypeValidatorHelper.IsXMLSchema11;
 
             // if the object is immutable, should not apply facets...
             if(fIsImmutable) return;
@@ -912,7 +984,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             int result = 0 ;
 
             // step 1: parse present facets
-            short allowedFacet = fDVs[fValidationDV].AllowedFacets;
+            TypeValidatorHelper typeValidatorHelper = context.TypeValidatorHelper;
+            if (typeValidatorHelper == null) {
+                // fall back to 1.0 simple types
+                typeValidatorHelper = fDefaultTypeValidatorHelper;
+            }
+            int allowedFacet = typeValidatorHelper.GetAllowedFacets(fValidationDV);
 
             // length
             if ((presentFacet & FACET_LENGTH) != 0) {
@@ -957,8 +1034,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 } else {
                     patternAnnotations = facets.patternAnnotations;
                     RegularExpression regex = null;
+                    // In schema 1.1, enable the new behavior for '-' and
+                    // unrecognized block names.
+                    string options = context.TypeValidatorHelper.IsXMLSchema11 ? "Xbh" : "X";
                     try {
-                        regex = new RegularExpression(facets.pattern, "X", context.Locale);
+                        regex = new RegularExpression(facets.pattern, options, context.Locale, context.DatatypeXMLVersion);
                     } catch (Exception e) {
                         ReportError("InvalidRegex", new object[]{facets.pattern, e.Message});
                     }
@@ -998,6 +1078,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     ValidationContextImpl ctx = new ValidationContextImpl(context);
                     enumerationAnnotations = facets.enumAnnotations;
                     fEnumerationSize = 0;
+
                     for (int i = 0; i < size; i++) {
                         if (enumNSDecls != null)
                             ctx.SetNSContext((NamespaceContext)enumNSDecls[i]);
@@ -1009,9 +1090,149 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                             ReportError("enumeration-valid-restriction", new object[]{enumVals[i], this.BaseType.Name});
                         }
                     }
+
+                    if (isXsd11) {
+                        // added for XML Schema 1.1
+                        string enumVal = null;
+                        try {
+                            bool isTypeDerivedFromList = ((XSSimpleType) this.BaseType).Variety == XSSimpleTypeDefinitionConstants.VARIETY_LIST;
+                            bool isTypeDerivedFromUnion = ((XSSimpleType) this.BaseType).Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION;
+                            IDictionary assertProcessorParams = new Hashtable();
+                            assertProcessorParams[Constants.XPATH2_NAMESPACE_CONTEXT] = new NamespaceSupport();
+                            XMLAssertXPath2EngineImpl fAssertionProcessor = new XMLAssertXPath2EngineImpl(assertProcessorParams);
+                            fAssertionProcessor.InitXPathProcessor();
+
+                            QName elemQname = new QName(null, "enumeration", "enumeration", Constants.NS_XMLSCHEMA);
+                            QName attrQname = new QName(null, "value", "value", null);
+
+                            for (int i = 0; i < size; i++) {
+                               enumVal = (string)enumVals[i];
+                               if (fAssertion != null) {
+                                   for (int idx = 0; idx < fAssertion.Count; idx++) {
+                                      XSAssertImpl assertImpl = (XSAssertImpl)fAssertion[idx];
+                                      bool? isAssertSucceeded = fAssertionProcessor.EvaluateOneAssertionFromSimpleType(elemQname, enumVal, null,
+                                                                                               (XSSimpleTypeDefinition)this.BaseType, isTypeDerivedFromList,
+                                                                                                isTypeDerivedFromUnion, assertImpl, true, attrQname, true);
+                                      if (isAssertSucceeded.Value == false) {
+                                         throw new InvalidDatatypeFacetException(null, null);
+                                      }
+                                   }
+                               }
+
+                               if (isTypeDerivedFromList) {
+                                   bool? isAssertSucceeded = fAssertionProcessor.EvaluateAssertsFromItemTypeOfSTList(elemQname,
+                                                                                      ((XSSimpleTypeDefinition)this.BaseType).ItemType, enumVal, true);
+                                   if (isAssertSucceeded.Value == false) {
+                                     throw new InvalidDatatypeFacetException(null, null);
+                                   }
+                               }
+
+                               if (isTypeDerivedFromUnion) {
+                                   bool isValidationFailedForUnion = fAssertionProcessor.IsValidationFailedForSTUnion(((XSSimpleTypeDefinition)this.BaseType).MemberTypes, elemQname, enumVal, null, true);
+                                   if (isValidationFailedForUnion) {
+                                       throw new InvalidDatatypeFacetException(null, null);
+                                   }
+                               }
+
+                               // handling, assertions when the base simpleType definition, has variety list whose itemType is union
+                               if (((XSSimpleTypeDefinition)this.BaseType).Variety == XSSimpleTypeDefinitionConstants.VARIETY_LIST) {
+                                   XSSimpleTypeDefinition xsItemTypeDefn = ((XSSimpleTypeDefinition)this.BaseType).ItemType;
+                                   if (xsItemTypeDefn.Variety == XSSimpleTypeDefinitionConstants.VARIETY_UNION) {
+                                       XSObjectList memberTypes = xsItemTypeDefn.MemberTypes;
+                                       int unionTypeNoOfMembers = memberTypes.Length;
+                                       int noOfUnionAtomicTypes = 0;
+                                       IList memberTypeList = new ArrayList();
+                                       for (int idx = 0; idx < memberTypes.Length; idx++) {
+                                          XSSimpleTypeDefinition memberType = (XSSimpleTypeDefinition)memberTypes[idx];
+                                          if (memberType.Variety == XSSimpleTypeDefinitionConstants.VARIETY_ATOMIC) {
+                                             noOfUnionAtomicTypes++;
+                                             XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)memberType;
+                                             memberTypeList.Add(xsSimpleTypeDecl);
+                                          }
+                                       }
+
+                                       if (unionTypeNoOfMembers == noOfUnionAtomicTypes) {
+                                           // tokenize the list value by a sequence of white spaces
+                                           StringTokenizer listStrTokens = new StringTokenizer(enumVal, " \n\t\r");
+                                           while (listStrTokens.HasMoreTokens()) {
+                                              string listItemStrValue = listStrTokens.NextToken();
+                                              // iterate over all the member types of union
+                                              bool isValidationForListItemSuccessful = false;
+                                              for (int idx = 0; idx < memberTypeList.Count; idx++) {
+                                                  XSSimpleTypeDecl xsSimpleTypeDecl = (XSSimpleTypeDecl)memberTypeList[idx];
+                                                  if (XS11TypeHelper.IsStrValueValidForASimpleType(listItemStrValue, xsSimpleTypeDecl, Constants.SCHEMA_VERSION_1_1)) {
+                                                      ArrayList assertVector = xsSimpleTypeDecl.Assertions;
+                                                      if (assertVector != null) {
+                                                         int noOfAsserts = assertVector.Count;
+                                                         int noOfAssertSuccesses = 0;
+                                                         for (int idx1 = 0; idx1 < assertVector.Count; idx1++) {
+                                                             fAssertionProcessor.SetXDMTypedValueOf_valueForSTVarietyAtomic(listItemStrValue, fAssertionProcessor.GetXercesXSDTypeCodeFor_value((XSTypeDefinition)xsSimpleTypeDecl),
+                                                                                                                            fAssertionProcessor.DynamicContext);
+                                                             AssertionError assertError = fAssertionProcessor.EvaluateOneAssertion(elemQname, (XSAssertImpl)assertVector[idx1], listItemStrValue, false, true);
+                                                             if (assertError == null) {
+                                                                noOfAssertSuccesses++;
+                                                             }
+                                                         }
+                                                         if (noOfAsserts == noOfAssertSuccesses) {
+                                                            isValidationForListItemSuccessful = true;
+                                                            break;
+                                                         }
+                                                      }
+                                                      else {
+                                                         isValidationForListItemSuccessful = true;
+                                                      }
+                                                  }
+
+                                                  if (isValidationForListItemSuccessful) {
+                                                     break;
+                                                  }
+                                              }
+
+                                              if (!isValidationForListItemSuccessful) {
+                                                 throw new InvalidDatatypeFacetException(null, null);
+                                              }
+                                           }
+                                       }
+                                   }
+                               }
+                            }
+                        }
+                        catch (InvalidDatatypeFacetException) {
+                           ReportError("enumeration-valid-restriction", new object[]{enumVal, this.BaseType.Name});
+                        }
+                        catch (Exception) {
+                           // NO OP
+                        }
+                    }
+
                     fFacetsDefined |= FACET_ENUMERATION;
                     if ((fixedFacet & FACET_ENUMERATION) != 0)
                         fFixedFacet |= FACET_ENUMERATION;
+                }
+            }
+
+            // assertion. added for XML Schema 1.1
+            if ((presentFacet & FACET_ASSERT) != 0) {
+                fAssertion = new ArrayList();
+                ArrayList asserts = facets.assertFacets;
+                for (int i = 0; i < asserts.Count; i++) {
+                    fAssertion.Add(asserts[i]);
+                }
+                fFacetsDefined |= FACET_ASSERT;
+                if ((fixedFacet & FACET_ASSERT) != 0)
+                    fFixedFacet |= FACET_ASSERT;
+            }
+
+            //explicitTimezone
+            if ((presentFacet & FACET_EXPLICITTIMEZONE) != 0) {
+                if ((allowedFacet & FACET_EXPLICITTIMEZONE) == 0) {
+                    ReportError("cos-applicable-facets", new object[]{"explicitTimezone", fTypeName});
+                } else {
+                    fExplicitTimezone = facets.explicitTimezone;
+                    explicitTimezoneAnnotation = facets.explicitTimezoneAnnotation;
+                    fFacetsDefined |= FACET_EXPLICITTIMEZONE;
+                    if ((fixedFacet & FACET_EXPLICITTIMEZONE) != 0)
+                        fFixedFacet |= FACET_EXPLICITTIMEZONE;
                 }
             }
 
@@ -1022,7 +1243,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 } else {
                     maxInclusiveAnnotation = facets.maxInclusiveAnnotation;
                     try {
-                        fMaxInclusive = fBase.GetActualValue(facets.maxInclusive, context, tempInfo, true);
+                        fMaxInclusive = fBase.GetActualValue(facets.maxInclusive, context, tempInfo, true, false);
                         fFacetsDefined |= FACET_MAXINCLUSIVE;
                         if ((fixedFacet & FACET_MAXINCLUSIVE) != 0)
                             fFixedFacet |= FACET_MAXINCLUSIVE;
@@ -1058,7 +1279,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 } else {
                     maxExclusiveAnnotation = facets.maxExclusiveAnnotation;
                     try {
-                        fMaxExclusive = fBase.GetActualValue(facets.maxExclusive, context, tempInfo, true);
+                        fMaxExclusive = fBase.GetActualValue(facets.maxExclusive, context, tempInfo, true, false);
                         fFacetsDefined |= FACET_MAXEXCLUSIVE;
                         if ((fixedFacet & FACET_MAXEXCLUSIVE) != 0)
                             fFixedFacet |= FACET_MAXEXCLUSIVE;
@@ -1105,7 +1326,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 } else {
                     minExclusiveAnnotation = facets.minExclusiveAnnotation;
                     try {
-                        fMinExclusive = fBase.GetActualValue(facets.minExclusive, context, tempInfo, true);
+                        fMinExclusive = fBase.GetActualValue(facets.minExclusive, context, tempInfo, true, false);
                         fFacetsDefined |= FACET_MINEXCLUSIVE;
                         if ((fixedFacet & FACET_MINEXCLUSIVE) != 0)
                             fFixedFacet |= FACET_MINEXCLUSIVE;
@@ -1151,7 +1372,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 } else {
                     minInclusiveAnnotation = facets.minInclusiveAnnotation;
                     try {
-                        fMinInclusive = fBase.GetActualValue(facets.minInclusive, context, tempInfo, true);
+                        fMinInclusive = fBase.GetActualValue(facets.minInclusive, context, tempInfo, true, false);
                         fFacetsDefined |= FACET_MININCLUSIVE;
                         if ((fixedFacet & FACET_MININCLUSIVE) != 0)
                             fFixedFacet |= FACET_MININCLUSIVE;
@@ -1201,6 +1422,31 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     fFacetsDefined |= FACET_FRACTIONDIGITS;
                     if ((fixedFacet & FACET_FRACTIONDIGITS) != 0)
                         fFixedFacet |= FACET_FRACTIONDIGITS;
+                }
+            }
+
+            //maxScale
+            if ((presentFacet & FACET_MAXSCALE) !=0 ){
+                if ((allowedFacet & FACET_MAXSCALE) == 0) {
+                    ReportError("cos-applicable-facets", new object[]{"maxScale", fTypeName});
+                }else {
+                    maxScaleAnnotation = facets.maxScaleAnnotation;
+                    fMaxScale = facets.maxScale;
+                    fFacetsDefined |= FACET_MAXSCALE;
+                    if ((fixedFacet & FACET_MAXSCALE) != 0)
+                        fFixedFacet |= FACET_MAXSCALE;
+                    }
+            }
+            //minScale
+            if ((presentFacet & FACET_MINSCALE) !=0 ){
+                if ((allowedFacet & FACET_MINSCALE) == 0) {
+                    ReportError("cos-applicable-facets", new object[]{"minScale", fTypeName});
+                }else {
+                    minScaleAnnotation = facets.minScaleAnnotation;
+                    fMinScale = facets.minScale;
+                    fFacetsDefined |= FACET_MINSCALE;
+                    if ((fixedFacet & FACET_MINSCALE) != 0)
+                        fFixedFacet |= FACET_MINSCALE;
                 }
             }
 
@@ -1260,6 +1506,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                         ((fFacetsDefined & FACET_TOTALDIGITS) != 0)) {
                     if (fFractionDigits > fTotalDigits)
                         ReportError( "fractionDigits-totalDigits", new object[]{JavaInteger.ToString(fFractionDigits), JavaInteger.ToString(fTotalDigits), fTypeName});
+                }
+
+                // check 4.3.14.4 must: minScale <= maxScale
+                if (((fFacetsDefined & FACET_MAXSCALE) != 0 ) && ((fFacetsDefined & FACET_MINSCALE) != 0)) {
+                    if (fMinScale > fMaxScale)
+                        ReportError("minScale-totalDigits", new object[]{JavaInteger.ToString(fMinScale), JavaInteger.ToString(fMaxScale), fTypeName});
                 }
 
                 // step 3: check facets against base
@@ -1497,6 +1749,42 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     }
                 }
 
+                //check maxScale > fBase.maxScale
+                if ( (fFacetsDefined & FACET_MAXSCALE) != 0 ) {
+                    if ( (fBase.fFacetsDefined & FACET_MAXSCALE) != 0 ){
+                        if(( (fBase.fFixedFacet & FACET_MAXSCALE) != 0 )&& fMaxScale != fBase.fMaxScale ) {
+                            ReportError( "FixedFacetValue", new object[]{"maxScale", JavaInteger.ToString(fMaxScale), JavaInteger.ToString(fBase.fMaxScale), fTypeName});
+                        }
+                        if ( fMaxScale > fBase.fMaxScale) {
+                            ReportError( "maxScale-valid-restriction", new object[]{JavaInteger.ToString(fMaxScale), JavaInteger.ToString(fBase.fMaxScale), fTypeName});
+                        }
+                    }
+                }
+                //check minScale < fBase.minScale
+                if ( (fFacetsDefined & FACET_MINSCALE) != 0 ) {
+                    if ( (fBase.fFacetsDefined & FACET_MINSCALE) != 0 ){
+                        if(( (fBase.fFixedFacet & FACET_MINSCALE) != 0 )&& fMinScale != fBase.fMinScale ) {
+                            ReportError( "FixedFacetValue", new object[]{"minScale", JavaInteger.ToString(fMinScale), JavaInteger.ToString(fBase.fMinScale), fTypeName});
+                        }
+                        if (fMinScale < fBase.fMinScale) {
+                            ReportError( "minScale-valid-restriction", new object[]{JavaInteger.ToString(fMinScale), JavaInteger.ToString(fBase.fMinScale), fTypeName});
+                        }
+                    }
+                }
+                //check must maxScale >= fBase.minScale
+                if ( ((fFacetsDefined & FACET_MAXSCALE ) != 0 ) && ((fBase.fFacetsDefined & FACET_MINSCALE ) != 0 )) {
+                    if ( fMaxScale < fBase.fMinScale) {
+                        ReportError("minScale-totalDigits", new object[]{JavaInteger.ToString(fBase.fMinScale), JavaInteger.ToString(fMaxScale), fTypeName});
+                    }
+                }
+
+                //check must minScale <= fBase.maxScale
+                if ( ((fFacetsDefined & FACET_MINSCALE ) != 0 ) && ((fBase.fFacetsDefined & FACET_MAXSCALE ) != 0 )) {
+                    if ( fMinScale > fBase.fMaxScale) {
+                        ReportError("minScale-totalDigits", new object[]{JavaInteger.ToString(fMinScale), JavaInteger.ToString(fBase.fMaxScale), fTypeName});
+                    }
+                }
+
                 // check 4.3.12.c1 must: fractionDigits <= base.totalDigits
                 if ((fFacetsDefined & FACET_FRACTIONDIGITS) != 0) {
                     if ((fBase.fFacetsDefined & FACET_TOTALDIGITS) != 0) {
@@ -1541,6 +1829,26 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                         ReportError( "whiteSpace-valid-restriction.2", new object[]{fTypeName});
                     }
                 }
+
+                if ((fFacetsDefined & FACET_EXPLICITTIMEZONE) != 0) {
+                    if ((fBase.fFacetsDefined & FACET_EXPLICITTIMEZONE ) != 0 && fExplicitTimezone != fBase.fExplicitTimezone){
+                        string explicitTZStr = ExplicitTimezoneValue(fExplicitTimezone);
+                        string baseExplicitTZStr = ExplicitTimezoneValue(fBase.fExplicitTimezone);
+                        if ((fBase.fFixedFacet & FACET_EXPLICITTIMEZONE) != 0) {
+                            ReportError( "FixedFacetValue", new object[]{"explicitTimezone", explicitTZStr, baseExplicitTZStr, fTypeName});
+                        }
+                        //check 4.3.16.4 error:
+                        //(explicitTimezone != prohibited && fBase.explicitTimezone = prohibited)
+                        //or (explicitTimezone != required && fBase.explicitTimezone = required)
+                        if (fBase.fExplicitTimezone != ET_OPTIONAL) {
+                            ReportError("timezone-valid-restriction", new object[]{fTypeName, explicitTZStr, baseExplicitTZStr});
+                        }
+                    }
+                    if ( (fValidationDV == DV_DATETIMESTAMP) && fExplicitTimezone != XSSimpleTypeConstants.ET_REQUIRED){
+                        ReportError( "FixedFacetValue", new object[]{"explicitTimezone", ExplicitTimezoneValue(fExplicitTimezone), ExplicitTimezoneValue(ET_REQUIRED), fTypeName});
+                    }
+                }
+
             }//fFacetsDefined != null
 
             // step 4: inherit other facets from base (including fTokeyType)
@@ -1594,6 +1902,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 fWhiteSpace = fBase.fWhiteSpace;
                 whiteSpaceAnnotation = fBase.whiteSpaceAnnotation;
             }
+
+            //inherit explicitTimezone
+            if ( (fFacetsDefined & FACET_EXPLICITTIMEZONE) == 0 &&  (fBase.fFacetsDefined & FACET_EXPLICITTIMEZONE) != 0 ) {
+                fFacetsDefined |= FACET_EXPLICITTIMEZONE;
+                fExplicitTimezone = fBase.fExplicitTimezone;
+                explicitTimezoneAnnotation = fBase.explicitTimezoneAnnotation;
+            }
+
             // inherit enumeration
             if ((fFacetsDefined & FACET_ENUMERATION) == 0 && (fBase.fFacetsDefined & FACET_ENUMERATION) != 0) {
                 fFacetsDefined |= FACET_ENUMERATION;
@@ -1629,6 +1945,22 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 fMinInclusive = fBase.fMinInclusive;
                 minInclusiveAnnotation = fBase.minInclusiveAnnotation;
             }
+
+            //inherit maxScale
+            if ((( fBase.fFacetsDefined & FACET_MAXSCALE) != 0) &&
+                    !((fFacetsDefined & FACET_MAXSCALE) != 0)) {
+                fFacetsDefined |= FACET_MAXSCALE;
+                fMaxScale = fBase.fMaxScale;
+                maxScaleAnnotation = fBase.maxScaleAnnotation;
+            }
+            //inherit minScale
+            if ((( fBase.fFacetsDefined & FACET_MINSCALE) != 0) &&
+                    !((fFacetsDefined & FACET_MINSCALE) != 0)) {
+                fFacetsDefined |= FACET_MINSCALE;
+                fMinScale = fBase.fMinScale;
+                minScaleAnnotation = fBase.minScaleAnnotation;
+            }
+
             // inherit totalDigits
             if ((( fBase.fFacetsDefined & FACET_TOTALDIGITS) != 0) &&
                     !((fFacetsDefined & FACET_TOTALDIGITS) != 0)) {
@@ -1643,6 +1975,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 fFractionDigits = fBase.fFractionDigits;
                 fractionDigitsAnnotation = fBase.fractionDigitsAnnotation;
             }
+
+            // inherit assertion. added for XML Schema 1.1
+            if (((fBase.fFacetsDefined & FACET_ASSERT) != 0)
+                    && !((fFacetsDefined & FACET_ASSERT) != 0)) {
+                fFacetsDefined |= FACET_ASSERT;
+                fAssertion = fBase.fAssertion;
+            }
+
             //inherit tokeytype
             if ((fPatternType == SPECIAL_PATTERN_NONE ) && (fBase.fPatternType != SPECIAL_PATTERN_NONE)) {
                 fPatternType = fBase.fPatternType ;
@@ -1669,7 +2009,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             // first normalize string value, and convert it to actual value
             bool needNormalize = context==null||context.NeedToNormalize();
-            object ob = GetActualValue(content, context, validatedInfo, needNormalize);
+            object ob = GetActualValue(content, context, validatedInfo, needNormalize, false);
 
             Validate(context, validatedInfo);
 
@@ -1678,7 +2018,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         protected internal virtual ValidatedInfo GetActualEnumValue(string lexical, ValidationContext ctx, ValidatedInfo info)
         {
-            return fBase.ValidateWithInfo(lexical, ctx, info);
+            return fBase.ValidateWithInfo(lexical, ctx, info, true);
         }
 
         /// <summary>Validate a value, and return the compiled form.</summary>
@@ -1687,6 +2027,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         /// <param name="validatedInfo">if null is passed in a new instance will be created</param>
         /// <returns>a validated value</returns>
         public virtual ValidatedInfo ValidateWithInfo(string content, ValidationContext context, ValidatedInfo validatedInfo)
+        {
+            return ValidateWithInfo(content, context, validatedInfo, false);
+        }
+
+        private ValidatedInfo ValidateWithInfo(string content, ValidationContext context, ValidatedInfo validatedInfo, bool enumerationValidation)
         {
 
             if (context == null)
@@ -1699,7 +2044,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             // first normalize string value, and convert it to actual value
             bool needNormalize = context==null||context.NeedToNormalize();
-            GetActualValue(content, context, validatedInfo, needNormalize);
+            GetActualValue(content, context, validatedInfo, needNormalize, enumerationValidation);
 
             Validate(context, validatedInfo);
 
@@ -1719,7 +2064,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             // first normalize string value, and convert it to actual value
             bool needNormalize = context==null||context.NeedToNormalize();
-            object ob = GetActualValue(content, context, validatedInfo, needNormalize);
+            object ob = GetActualValue(content, context, validatedInfo, needNormalize, false);
 
             Validate(context, validatedInfo);
 
@@ -1738,7 +2083,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             // then validate the actual value against the facets
             if (context.NeedFacetChecking() &&
                     (fFacetsDefined != 0 && fFacetsDefined != FACET_WHITESPACE)) {
-                CheckFacets(validatedInfo);
+                CheckFacets(validatedInfo, context);
             }
 
             // now check extra rules: for ID/IDREF/ENTITY
@@ -1747,13 +2092,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             }
         }
 
-        private void CheckFacets(ValidatedInfo validatedInfo)
+        private void CheckFacets(ValidatedInfo validatedInfo, ValidationContext context)
         {
 
             object ob = validatedInfo.actualValue;
             string content = validatedInfo.normalizedValue;
-            short type = validatedInfo.actualValueType;
-            ShortList itemType = validatedInfo.itemValueTypes;
+            short schemaVersion = (context.TypeValidatorHelper.IsXMLSchema11) ? Constants.SCHEMA_VERSION_1_1 : Constants.SCHEMA_VERSION_1_0;
 
             // For QName and NOTATION types, we don't check length facets
             if (fValidationDV != DV_QNAME && fValidationDV != DV_NOTATION) {
@@ -1788,42 +2132,13 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             if ( ((fFacetsDefined & FACET_ENUMERATION) != 0 ) ) {
                 bool present = false;
                 int enumSize = fEnumerationSize;
-                short primitiveType1 = ConvertToPrimitiveKind(type);
                 for (int i = 0; i < enumSize; i++) {
-                    short primitiveType2 = ConvertToPrimitiveKind(fEnumeration[i].actualValueType);
-                    if ((primitiveType1 == primitiveType2 ||
-                            primitiveType1 == XSConstants.ANYSIMPLETYPE_DT && primitiveType2 == XSConstants.STRING_DT ||
-                            primitiveType1 == XSConstants.STRING_DT && primitiveType2 == XSConstants.ANYSIMPLETYPE_DT)
-                            && fEnumeration[i].actualValue.Equals(ob)) {
-                        if (primitiveType1 == XSConstants.LIST_DT || primitiveType1 == XSConstants.LISTOFUNION_DT) {
-                            ShortList enumItemType = fEnumeration[i].itemValueTypes;
-                            int typeList1Length = itemType != null ? itemType.Length : 0;
-                            int typeList2Length = enumItemType != null ? enumItemType.Length : 0;
-                            if (typeList1Length == typeList2Length) {
-                                int j;
-                                for (j = 0; j < typeList1Length; ++j) {
-                                    short primitiveItem1 = ConvertToPrimitiveKind(itemType.Item(j));
-                                    short primitiveItem2 = ConvertToPrimitiveKind(enumItemType.Item(j));
-                                    if (primitiveItem1 != primitiveItem2) {
-                                        if (primitiveItem1 == XSConstants.ANYSIMPLETYPE_DT && primitiveItem2 == XSConstants.STRING_DT ||
-                                                primitiveItem1 == XSConstants.STRING_DT && primitiveItem2 == XSConstants.ANYSIMPLETYPE_DT) {
-                                            continue;
-                                        }
-                                        break;
-                                    }
-                                }
-                                if (j == typeList1Length) {
-                                    present = true;
-                                    break;
-                                }
-                            }
-                        }
-                        else {
-                            present = true;
-                            break;
-                        }
+                    if (EqualityHelper.IsEqual(validatedInfo, fEnumeration[i], schemaVersion)) {
+                        present = true;
+                        break;
                     }
                 }
+
                 if(!present){
                     StringBuilder sb = new StringBuilder();
                     AppendEnumString(sb);
@@ -1834,10 +2149,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             //fractionDigits
             if ((fFacetsDefined & FACET_FRACTIONDIGITS) != 0) {
-                int scale = fDVs[fValidationDV].GetFractionDigits(ob);
-                if (scale > fFractionDigits) {
+                int fracDigits = fDVs[fValidationDV].GetFractionDigits(ob);
+                if (fracDigits > fFractionDigits) {
                     throw new InvalidDatatypeValueException("cvc-fractionDigits-valid",
-                            new object[] {content, JavaInteger.ToString(scale), JavaInteger.ToString(fFractionDigits)});
+                            new object[] {content, JavaInteger.ToString(fracDigits), JavaInteger.ToString(fFractionDigits)});
                 }
             }
 
@@ -1847,6 +2162,43 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 if (totalDigits > fTotalDigits) {
                     throw new InvalidDatatypeValueException("cvc-totalDigits-valid",
                             new object[] {content, JavaInteger.ToString(totalDigits), JavaInteger.ToString(fTotalDigits)});
+                }
+            }
+
+            //maxScale
+            if ((fFacetsDefined & FACET_MAXSCALE) != 0) {
+                if (fDVs[fValidationDV].HasPrecision(ob)) {
+                    int precision = fDVs[fValidationDV].GetPrecision(ob);
+                    if (precision > fMaxScale){
+                        throw new InvalidDatatypeValueException("cvc-maxScale-valid",
+                                new object[] {content, JavaInteger.ToString(fMaxScale), fTypeName, JavaInteger.ToString(precision)});
+                    }
+                }
+            }
+
+            //minScale
+            if ((fFacetsDefined & FACET_MINSCALE) != 0) {
+                if (fDVs[fValidationDV].HasPrecision(ob)) {
+                    int precision = fDVs[fValidationDV].GetPrecision(ob);
+                    if (precision < fMinScale){
+                        throw new InvalidDatatypeValueException("cvc-minScale-valid",
+                                new object[] {content, JavaInteger.ToString(fMinScale), fTypeName, JavaInteger.ToString(precision)} );
+                    }
+                }
+            }
+
+            //explicitTimezone
+            if ( ( fFacetsDefined & FACET_EXPLICITTIMEZONE) !=0 ) {
+                bool hasTimezone = fDVs[fValidationDV].HasTimeZone(ob);
+                if (hasTimezone) {
+                    if (fExplicitTimezone == ET_PROHIBITED ) {
+                        throw new InvalidDatatypeValueException("cvc-explicitTimezone-valid",
+                            new object[] {content, "prohibited", fTypeName});
+                    }
+                }
+                else if (fExplicitTimezone == ET_REQUIRED) {
+                    throw new InvalidDatatypeValueException("cvc-explicitTimezone-valid",
+                            new object[] {content, "required", fTypeName});
                 }
             }
 
@@ -1933,9 +2285,8 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         // checkExtraRules()
         
         //we can still return object for internal use.
-        private object GetActualValue(object content, ValidationContext context, ValidatedInfo validatedInfo, bool needNormalize)
+        private object GetActualValue(object content, ValidationContext context, ValidatedInfo validatedInfo, bool needNormalize, bool enumerationValidation)
         {
-
             string nvalue;
             if (needNormalize) {
                 nvalue = Normalize(content, fWhiteSpace);
@@ -1962,17 +2313,19 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 if (fPatternType != SPECIAL_PATTERN_NONE) {
 
                     bool seenErr = false;
+                    bool isXML11 = context.DatatypeXMLVersion == Constants.XML_VERSION_1_1;
+                    // if using XSD 1.1, use the XML 1.1 rules of validating the NMTOKEN, Name and NCName else use the XML 1.0 rules
                     if (fPatternType == SPECIAL_PATTERN_NMTOKEN) {
                         // PATTERN "\\c+"
-                        seenErr = !XMLChar.IsValidNmtoken(nvalue);
+                        seenErr = (isXML11) ? !XML11Char.IsXML11ValidNmtoken(nvalue) : !XMLChar.IsValidNmtoken(nvalue);
                     }
                     else if (fPatternType == SPECIAL_PATTERN_NAME) {
                         // PATTERN "\\i\\c*"
-                        seenErr = !XMLChar.IsValidName(nvalue);
+                        seenErr = (isXML11) ? !XML11Char.IsXML11ValidName(nvalue) : !XMLChar.IsValidName(nvalue);
                     }
                     else if (fPatternType == SPECIAL_PATTERN_NCNAME) {
                         // PATTERN "[\\i-[:]][\\c-[:]]*"
-                        seenErr = !XMLChar.IsValidNCName(nvalue);
+                        seenErr = (isXML11) ? !XML11Char.IsXML11ValidNCName(nvalue) : !XMLChar.IsValidNCName(nvalue);
                     }
                     if (seenErr) {
                         throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1",
@@ -1981,6 +2334,18 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 }
 
                 validatedInfo.normalizedValue = nvalue;
+
+                // XML Schema 1.1
+                // xs:Notation cannot be used directly to validate values
+                // without enumeration facet - exception is enumeration values
+                if (context.TypeValidatorHelper.IsXMLSchema11) {
+                    if (fValidationDV == DV_NOTATION &&
+                        (DefinedFacets & XSSimpleTypeDefinitionConstants.FACET_ENUMERATION) == 0 &&
+                        !enumerationValidation) {
+                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.4",
+                                new object[]{fTypeName, content});
+                    }
+                }
                 object avalue = fDVs[fValidationDV].GetActualValue(nvalue, context);
                 validatedInfo.actualValue = avalue;
                 validatedInfo.actualValueType = fBuiltInKind;
@@ -2005,10 +2370,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     // so we take two steps to get the actual value:
                     // 1. fItemType.getActualValue()
                     // 2. fItemType.chekcFacets()
-                    avalue[i] = fItemType.GetActualValue(parsedList.NextToken(), context, validatedInfo, false);
+                    avalue[i] = fItemType.GetActualValue(parsedList.NextToken(), context, validatedInfo, false, enumerationValidation);
                     if (context.NeedFacetChecking() &&
                             (fItemType.fFacetsDefined != 0 && fItemType.fFacetsDefined != FACET_WHITESPACE)) {
-                        fItemType.CheckFacets(validatedInfo);
+                        fItemType.CheckFacets(validatedInfo, context);
                     }
                     memberTypes[i] = (XSSimpleTypeDecl)validatedInfo.memberType;
                     if (isUnion)
@@ -2037,12 +2402,16 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                         // so we take two steps to get the actual value:
                         // 1. fMemberType[i].getActualValue()
                         // 2. fMemberType[i].chekcFacets()
-                        object aValue = fMemberTypes[i].GetActualValue(_content, context, validatedInfo, true);
+                        object aValue = fMemberTypes[i].GetActualValue(_content, context, validatedInfo, true, enumerationValidation);
                         if (context.NeedFacetChecking() &&
                                 (fMemberTypes[i].fFacetsDefined != 0 && fMemberTypes[i].fFacetsDefined != FACET_WHITESPACE)) {
-                            fMemberTypes[i].CheckFacets(validatedInfo);
+                            fMemberTypes[i].CheckFacets(validatedInfo, context);
                         }
-                        validatedInfo.memberType = fMemberTypes[i];
+
+                        if (fMemberTypes[i].fVariety != VARIETY_UNION) {
+                            validatedInfo.memberType = fMemberTypes[i];
+                        }
+
                         // Need to set it here or it will become the member type
                         validatedInfo.actualType = this;
                         return aValue;
@@ -2219,6 +2588,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             return WS_FACET_STRING[ws];
         }
 
+        private string ExplicitTimezoneValue(short et)
+        {
+            return ET_FACET_STRING[et];
+        }
+
         /// <summary>Fundamental Facet: ordered.</summary>
         public virtual short Ordered
         {
@@ -2368,6 +2742,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     return (fMinInclusive == null)?null:fMinInclusive.ToString();
                 case FACET_TOTALDIGITS:
                     return (fTotalDigits == -1)?null:JavaInteger.ToString(fTotalDigits);
+                case FACET_MAXSCALE:
+                    return ((fFacetsDefined & FACET_MAXSCALE) == 0)?null:JavaInteger.ToString(fMaxScale);
+                case FACET_MINSCALE:
+                    return ((fFacetsDefined & FACET_MINSCALE) == 0)?null:JavaInteger.ToString(fMinScale);
+                case FACET_EXPLICITTIMEZONE:
+                    return ET_FACET_STRING[fExplicitTimezone];
                 case FACET_FRACTIONDIGITS:
                     if (fValidationDV == DV_INTEGER) {
                         return "0";
@@ -2533,27 +2913,36 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     this.fOrdered = ORDERED_PARTIAL;
                     return;
                 }
-                // we need to process the first member type before entering the loop
-                short ancestorId = GetPrimitiveDV(fMemberTypes[0].fValidationDV);
-                bool commonAnc = ancestorId != DV_ANYSIMPLETYPE;
-                bool allFalse = fMemberTypes[0].fOrdered == ORDERED_FALSE;
-                // for the other member types, check whether the value is false
-                // and whether they have the same ancestor as the first one
-                for (int i = 1; i < fMemberTypes.Length && (commonAnc || allFalse); i++) {
-                    if (commonAnc)
-                        commonAnc = ancestorId == GetPrimitiveDV(fMemberTypes[i].fValidationDV);
-                    if (allFalse)
-                        allFalse = fMemberTypes[i].fOrdered == ORDERED_FALSE;
-                }
-                if (commonAnc) {
-                    // REVISIT: all member types should have the same ordered value
-                    //          just use the first one. Can we assume this?
-                    this.fOrdered = fMemberTypes[0].fOrdered;
-                } else if (allFalse) {
-                    this.fOrdered = ORDERED_FALSE;
-                } else {
+
+                short firstMemberOrderVal = fMemberTypes[0].fOrdered;
+                // if any one of the memberTypes have partial order, set the order of this union to partial
+                if (firstMemberOrderVal==ORDERED_PARTIAL) {
                     this.fOrdered = ORDERED_PARTIAL;
+                    return;
                 }
+
+                // if any of the memberTypes are of different order, set the order of this union to partial
+                short ancestorId = GetPrimitiveDV(GetFirstExpandedSimpleTypeValidationDV(fMemberTypes[0]));
+                bool commonAnc = true;
+                for (int i=1; i<fMemberTypes.Length; i++) {
+                    if (fMemberTypes[i].fOrdered != firstMemberOrderVal) {
+                        this.fOrdered = ORDERED_PARTIAL;
+                        return;
+                    }
+                    if (commonAnc) {
+                        commonAnc = (GetPrimitiveDV(GetFirstExpandedSimpleTypeValidationDV(fMemberTypes[i])) == ancestorId);
+                    }
+                }
+
+                // if all the memberTypes are false order, set the order of this union to false
+                if (firstMemberOrderVal == ORDERED_FALSE) {
+                    this.fOrdered = ORDERED_FALSE;
+                    return;
+                }
+
+                // all the memberTypes are total order
+                // if they're from the same primitive type, set the order of this union to total, otherwise partial
+                this.fOrdered = commonAnc ? ORDERED_TOTAL : ORDERED_PARTIAL;
             }
         }
 
@@ -2606,11 +2995,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 short ancestorId = 0 ;
 
                 if(memberTypes.Length > 0){
-                    ancestorId = GetPrimitiveDV(memberTypes[0].fValidationDV);
+                    ancestorId = GetPrimitiveDV(GetFirstExpandedSimpleTypeValidationDV(memberTypes[0]));
                 }
 
                 for(int i = 0 ; i < memberTypes.Length ; i++){
-                    if(!memberTypes[i].Bounded || (ancestorId != GetPrimitiveDV(memberTypes[i].fValidationDV)) ){
+                    if(!memberTypes[i].Bounded || (ancestorId != GetPrimitiveDV(GetFirstExpandedSimpleTypeValidationDV(memberTypes[i]))) ){
                         this.fBounded = false;
                         return;
                     }
@@ -2620,6 +3009,23 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         }
 
         //setBounded
+        
+        // returns the validation DV of the first simple type not a union
+        private short GetFirstExpandedSimpleTypeValidationDV(XSSimpleTypeDecl simpleType)
+        {
+            if (simpleType.fVariety == VARIETY_UNION) {
+                for (int i=0; i<simpleType.fMemberTypes.Length; i++) {
+                    short validationDV = GetFirstExpandedSimpleTypeValidationDV(simpleType.fMemberTypes[i]);
+                    if (validationDV != -1) {
+                        return validationDV;
+                    }
+                }
+                return -1;
+            }
+            return simpleType.fValidationDV;
+        }
+
+        // getFirstPrimitiveValidationDV()
         private bool SpecialCardinalityCheck()
         {
             if( (fBase.fValidationDV == XSSimpleTypeDecl.DV_DATE) || (fBase.fValidationDV == XSSimpleTypeDecl.DV_GYEARMONTH)
@@ -2742,7 +3148,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     ((ancestorNS == null && type.Namespace == null) ||
                             (ancestorNS != null && ancestorNS.Equals(type.Namespace, StringComparison.Ordinal)))) &&   // compare with ancestor
                             type != fAnySimpleType) {  // reached anySimpleType
-                type = (XSTypeDefinition)type.BaseType;
+                type = type.BaseType;
             }
 
             return type != fAnySimpleType;
@@ -2958,6 +3364,8 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
         internal static readonly XSSimpleTypeDecl fAnyAtomicType = new XSSimpleTypeDecl(fAnySimpleType, "anyAtomicType", DV_ANYATOMICTYPE, ORDERED_FALSE, false, true, false, true, XSSimpleTypeDecl.ANYATOMICTYPE_DT);
 
+        internal static readonly XSSimpleTypeDecl fError = new XSSimpleTypeDecl(fAnySimpleType, "error", DV_ERROR, ORDERED_FALSE, false, true, false, true, XSSimpleTypeDecl.ERROR_DT);
+
         /// <summary>Validation context used to validate facet values.</summary>
         internal static readonly ValidationContext fDummyContext = new DummyValidationContext();
 
@@ -3007,6 +3415,16 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     public CultureInfo Locale
             {
                 get { return CultureInfo.CurrentCulture; }
+            }
+
+                    public TypeValidatorHelper TypeValidatorHelper
+            {
+                get { return TypeValidatorHelper.GetInstance(Constants.SCHEMA_VERSION_1_0); }
+            }
+
+                    public short DatatypeXMLVersion
+            {
+                get { return Constants.XML_VERSION_1_0; }
             }
 
         }
@@ -3101,6 +3519,22 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                     return fExternal.Locale;
                 }
             }
+
+            public TypeValidatorHelper TypeValidatorHelper
+            {
+                get
+                {
+                    return fExternal.TypeValidatorHelper;
+                }
+            }
+
+            public short DatatypeXMLVersion
+            {
+                get
+                {
+                    return fExternal.DatatypeXMLVersion;
+                }
+            }
         }
 
         public virtual void Reset()
@@ -3123,6 +3557,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             //for constraining facets
             fWhiteSpace = 0;
+            fExplicitTimezone = ET_OPTIONAL;
             fLength = -1;
             fMinLength = -1;
             fMaxLength = -1;
@@ -3140,6 +3575,8 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             fMaxExclusive = null;
             fMinExclusive = null;
             fMinInclusive = null;
+            fMaxScale = 0;
+            fMinScale = 0;
             lengthAnnotation = null;
             minLengthAnnotation = null;
             maxLengthAnnotation = null;
@@ -3152,10 +3589,15 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             maxExclusiveAnnotation = null;
             minInclusiveAnnotation = null;
             minExclusiveAnnotation = null;
+            maxScaleAnnotation = null;
+            minScaleAnnotation = null;
+            explicitTimezoneAnnotation = null;
 
             fPatternType = SPECIAL_PATTERN_NONE;
             fAnnotations = null;
             fFacets = null;
+
+            fContext = null;
 
             // REVISIT: reset for fundamental facets
         }
@@ -3170,6 +3612,18 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             set
             {
                 fNamespaceItem = value;
+            }
+        }
+
+        public virtual XSObject Context
+        {
+            get
+            {
+                return fContext;
+            }
+            set
+            {
+                fContext = value;
             }
         }
 
@@ -3192,7 +3646,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 if (fFacets == null &&
                         (fFacetsDefined != 0 || fValidationDV == DV_INTEGER)) {
 
-                    XSFacetImpl[] facets = new XSFacetImpl[10];
+                    XSFacetImpl[] facets = new XSFacetImpl[13];
                     int count = 0;
                     if ((fFacetsDefined & FACET_WHITESPACE) != 0 &&
                         fValidationDV != DV_ANYSIMPLETYPE &&
@@ -3317,6 +3771,39 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                                     minInclusiveAnnotation);
                         count++;
                     }
+                    if ((fFacetsDefined & FACET_EXPLICITTIMEZONE) != 0) {
+                        facets[count] =
+                            new XSFacetImpl (
+                                    FACET_EXPLICITTIMEZONE,
+                                    ET_FACET_STRING[fExplicitTimezone],
+                                    0,
+                                    null,
+                                    (fFixedFacet & FACET_EXPLICITTIMEZONE) != 0,
+                                    explicitTimezoneAnnotation);
+                        count++;
+                    }
+                    if ((fFacetsDefined & FACET_MAXSCALE) != 0) {
+                        facets[count] =
+                            new XSFacetImpl (
+                                    FACET_MAXSCALE,
+                                    JavaInteger.ToString(fMaxScale),
+                                    fMaxScale,
+                                    null,
+                                    (fFixedFacet & FACET_MAXSCALE) != 0,
+                                    maxScaleAnnotation);
+                        count++;
+                    }
+                    if ((fFacetsDefined & FACET_MINSCALE) != 0) {
+                        facets[count] =
+                            new XSFacetImpl (
+                                    FACET_MINSCALE,
+                                    JavaInteger.ToString(fMinScale),
+                                    fMinScale,
+                                    null,
+                                    (fFixedFacet & FACET_MINSCALE) != 0,
+                                    minScaleAnnotation);
+                        count++;
+                    }
                     fFacets = (count > 0) ? new XSObjectListImpl(facets, count) : XSObjectListImpl.EMPTY_LIST;
                 }
                 return (fFacets != null) ? fFacets : XSObjectListImpl.EMPTY_LIST;
@@ -3356,11 +3843,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             {
                 if (fMultiValueFacets == null &&
                         ((fFacetsDefined & FACET_ENUMERATION) != 0 ||
+                                (fFacetsDefined & FACET_ASSERT) != 0 ||
                                 (fFacetsDefined & FACET_PATTERN) != 0 ||
                                 fPatternType != SPECIAL_PATTERN_NONE ||
                                 fValidationDV == DV_INTEGER)) {
 
-                    XSMVFacetImpl[] facets = new XSMVFacetImpl[2];
+                    XSMVFacetImpl[] facets = new XSMVFacetImpl[3];
                     int count = 0;
                     if ((fFacetsDefined & FACET_PATTERN) != 0 ||
                             fPatternType != SPECIAL_PATTERN_NONE ||
@@ -3380,6 +3868,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                                     this.LexicalEnumeration,
                                     new ObjectListImpl(fEnumeration, fEnumerationSize),
                                     enumerationAnnotations);
+                        count++;
+                    }
+                    if (fAssertion != null) {
+                        facets[count] = new XSMVFacetImpl(FACET_ASSERT, fAssertion);
                         count++;
                     }
                     fMultiValueFacets = new XSObjectListImpl(facets, count);
@@ -3507,7 +3999,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 get
                 {
                     if (avalue == null) {
-                        if (kind == FACET_WHITESPACE) {
+                        if (kind == FACET_WHITESPACE || kind == FACET_EXPLICITTIMEZONE) {
                             avalue = svalue;
                         }
                         else {
@@ -3594,12 +4086,27 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 
             internal readonly ObjectList avalues;
 
+            internal readonly ArrayList asserts;
+
             public XSMVFacetImpl(short kind, StringList svalues, ObjectList avalues, XSObjectList annotations)
             {
                 this.kind = kind;
                 this.svalues = svalues;
                 this.avalues = avalues;
                 this.annotations = (annotations != null) ? annotations : XSObjectListImpl.EMPTY_LIST;
+                this.asserts = null;
+            }
+
+            /*
+            * overloaded constructor. added to support assertions.
+            */
+            public XSMVFacetImpl(short kind, ArrayList asserts)
+            {
+                this.kind = kind;
+                this.asserts = asserts;
+                this.svalues = null;
+                this.avalues = null;
+                this.annotations = null;
             }
 
             /* (non-Javadoc)
@@ -3685,6 +4192,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 get
                 {
                     return XSConstants.MULTIVALUE_FACET;
+                }
+            }
+
+            public ArrayList Asserts
+            {
+                get
+                {
+                    return asserts;
                 }
             }
         }
@@ -3795,24 +4310,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             return IsDOMDerivedFrom(typeNamespaceArg, typeNameArg, derivationMethod);
         }
 
-        private short ConvertToPrimitiveKind(short valueType)
-        {
-            /** Primitive datatypes. */
-            if (valueType <= XSConstants.NOTATION_DT) {
-                return valueType;
-            }
-            /** Types derived from string. */
-            if (valueType <= XSConstants.ENTITY_DT) {
-                return XSConstants.STRING_DT;
-            }
-            /** Types derived from decimal. */
-            if (valueType <= XSConstants.POSITIVEINTEGER_DT) {
-                return XSConstants.DECIMAL_DT;
-            }
-            /** Other types. */
-            return valueType;
-        }
-
         private void AppendEnumString(StringBuilder sb)
         {
             sb.Append('[');
@@ -3823,6 +4320,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 sb.Append(fEnumeration[i].actualValue);
             }
             sb.Append(']');
+        }
+
+        public virtual ArrayList Assertions
+        {
+            get
+            {
+                return fAssertion;
+            }
         }
     }
 }

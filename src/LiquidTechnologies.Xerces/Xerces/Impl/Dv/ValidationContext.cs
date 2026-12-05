@@ -19,6 +19,7 @@
 
 using System;
 using System.Globalization;
+using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv
 {
@@ -61,5 +62,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
 
         // Locale
         CultureInfo Locale { get; }
+
+        // TypeValidatorHelper
+        TypeValidatorHelper TypeValidatorHelper { get; }
+
+        // Datatype XML version
+        short DatatypeXMLVersion { get; }
     }
 }

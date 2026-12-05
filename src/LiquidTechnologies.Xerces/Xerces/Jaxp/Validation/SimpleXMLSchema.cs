@@ -38,8 +38,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
 
         private readonly XMLGrammarDescription fGrammarDescription;
 
-        public SimpleXMLSchema(Grammar grammar)
+        public SimpleXMLSchema(Grammar grammar, string xsdVersion) : base(xsdVersion)
         {
+
             fGrammar = grammar;
             fGrammars = new Grammar[] {grammar};
             fGrammarDescription = grammar.GrammarDescription;

@@ -274,7 +274,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             }
         }
 
-        public virtual void ApplyFacets(XSFacets facets, short presentFacet, short fixedFacet, ValidationContext context)
+        public virtual void ApplyFacets(XSFacets facets, int presentFacet, int fixedFacet, ValidationContext context)
         {
             type.ApplyFacets(facets, presentFacet, fixedFacet, context);
         }
@@ -321,6 +321,14 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
         public virtual object Validate(object content, ValidationContext context, ValidatedInfo validatedInfo)
         {
             return type.Validate(content, context, validatedInfo);
+        }
+
+        public virtual XSObject Context
+        {
+            get
+            {
+                return type.Context;
+            }
         }
 
         public override string ToString()

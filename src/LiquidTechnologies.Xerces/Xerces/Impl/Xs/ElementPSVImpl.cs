@@ -23,6 +23,7 @@ using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xs;
+using LiquidTechnologies.Xerces.Xs.Datatypes;
 using static LiquidTechnologies.Xerces.Xs.ItemPSVIConstants;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs
@@ -80,6 +81,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         /// <summary>true if this object is immutable *</summary>
         protected internal bool fIsConstant;
 
+        /// <summary>inherited attributes *</summary>
+        protected internal ObjectList fInheritedAttributes = null;
+
+        /// <summary>failed assertions *</summary>
+        protected internal ObjectList fFailedAssertions = null;
+
+        /// <summary>type alternative *</summary>
+        protected internal XSTypeAlternative fTypeAlternative = null;
+
         public ElementPSVImpl()
         {
         }
@@ -95,6 +105,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fValidationAttempted = elementPSVI.ValidationAttempted;
             fValidity = elementPSVI.Validity;
             fValidationContext = elementPSVI.ValidationContext;
+            fTypeAlternative = elementPSVI.TypeAlternative;
+            fInheritedAttributes = elementPSVI.InheritedAttributes;
+            fFailedAssertions = elementPSVI.FailedAssertions;
             if (elementPSVI is ElementPSVImpl) {
                 ElementPSVImpl elementPSVIImpl = (ElementPSVImpl) elementPSVI;
                 fErrors = (elementPSVIImpl.fErrors != null) ?
@@ -365,6 +378,50 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             }
         }
 
+        /// <summary>Inherited attributes.</summary>
+        /// <returns>
+        /// inherited attributes list, or an empty list
+        /// if there are no inherited attributes.
+        /// </returns>
+        public virtual ObjectList InheritedAttributes
+        {
+            get
+            {
+                if (fInheritedAttributes != null) {
+                    return fInheritedAttributes;
+                }
+                return ObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        /// <summary>Failed assertions.</summary>
+        /// <returns>
+        /// failed assertions list, or an empty list
+        /// if none of assertions failed.
+        /// </returns>
+        public virtual ObjectList FailedAssertions
+        {
+            get
+            {
+                if (fFailedAssertions != null) {
+                    return fFailedAssertions;
+                }
+                return ObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        /*
+        * (non-Javadoc)
+        * @see org.apache.xerces.xs.ElementPSVI#getTypeAlternative()
+        */
+        public virtual XSTypeAlternative TypeAlternative
+        {
+            get
+            {
+                return fTypeAlternative;
+            }
+        }
+
         /// <summary>Reset() should be called in validator startElement(..) method.</summary>
         public virtual void Reset()
         {
@@ -378,6 +435,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fErrors = null;
             fValidationContext = null;
             fValue.Reset();
+            fTypeAlternative = null;
+            fInheritedAttributes = null;
+            fFailedAssertions = null;
         }
 
         public virtual void CopySchemaInformationTo(ElementPSVImpl target)

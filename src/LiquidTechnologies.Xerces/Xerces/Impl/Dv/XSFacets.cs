@@ -30,6 +30,12 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
         /// <summary>value of length facet.</summary>
         public int length;
 
+        /// <summary>value of maxScale facet.</summary>
+        public int maxScale;
+
+        /// <summary>value of minScale facet.</summary>
+        public int minScale;
+
         /// <summary>value of minLength facet.</summary>
         public int minLength;
 
@@ -38,6 +44,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
 
         /// <summary>value of whiteSpace facet.</summary>
         public short whiteSpace;
+
+        /// <summary>value of explicitTimezone facet.</summary>
+        public short explicitTimezone;
 
         /// <summary>value of totalDigits facet.</summary>
         public int totalDigits;
@@ -73,6 +82,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
         /// <summary>value of minExclusive facet.</summary>
         public string minExclusive;
 
+        /*
+        * Vector containing reference to the assert facets. introduced in XML Schema 1.1
+        */
+        public ArrayList assertFacets;
+
         public XSAnnotation lengthAnnotation;
 
         public XSAnnotation minLengthAnnotation;
@@ -97,6 +111,18 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
 
         public XSAnnotation minExclusiveAnnotation;
 
+        public XSAnnotation maxScaleAnnotation;
+
+        //XML Schema 1.1
+        public XSAnnotation minScaleAnnotation;
+
+        //XML Schema 1.1
+        public XSAnnotation explicitTimezoneAnnotation;
+
+        //XML schema 1.1
+        
+        // the annotations of the assertions are stored in XSAssertImpl objects
+        // stored in the 'assertFacets' Vector.
         public virtual void Reset()
         {
             lengthAnnotation = null;
@@ -111,6 +137,10 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
             maxExclusiveAnnotation = null;
             minInclusiveAnnotation = null;
             minExclusiveAnnotation = null;
+            assertFacets = null;
+            maxScaleAnnotation = null;//XML Schema 1.1
+            minScaleAnnotation = null;//XML Schema 1.1
+            explicitTimezoneAnnotation = null; //XML Schema 1.1
         }
     }
 }

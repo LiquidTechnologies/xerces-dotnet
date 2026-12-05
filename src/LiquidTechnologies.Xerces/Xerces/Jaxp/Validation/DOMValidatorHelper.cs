@@ -64,6 +64,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Property identifier: validation manager.</summary>
         private static readonly string VALIDATION_MANAGER = Constants.XERCES_PROPERTY_PREFIX + Constants.VALIDATION_MANAGER_PROPERTY;
 
+        /// <summary>Property identifier: xml schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         //
         // Data
         //
@@ -78,7 +81,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private readonly DOMNamespaceContext fDOMNamespaceContext;
 
         /// <summary>Schema validator. *</summary>
-        private readonly XMLSchemaValidator fSchemaValidator;
+        private readonly XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Symbol table *</summary>
         private readonly SymbolTable fSymbolTable;
@@ -115,7 +118,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Current element. *</summary>
         private Node fCurrentElement;
 
-        /// <summary>Fields for start element, end element and characters. *</summary>
+        /// <summary>Fields for start element, end element, characters, comments and processing instructions. *</summary>
         internal readonly QName fElementQName = new QName();
 
         internal readonly QName fAttributeQName = new QName();
@@ -123,6 +126,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         internal readonly XMLAttributesImpl fAttributes = new XMLAttributesImpl();
 
         internal readonly XMLString fTempString = new XMLString();
+
+        /// <summary>Flag indicating whether the schema version is 1.1.</summary>
+        private readonly bool fIsXSD11;
 
         public DOMValidatorHelper(XMLSchemaValidatorComponentManager componentManager)
         {
@@ -132,9 +138,10 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     fComponentManager = componentManager;
                     fErrorReporter = (XMLErrorReporter) fComponentManager.GetProperty(ERROR_REPORTER);
                     fNamespaceContext = (NamespaceSupport) fComponentManager.GetProperty(NAMESPACE_CONTEXT);
-                    fSchemaValidator = (XMLSchemaValidator) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
+                    fSchemaValidator = (XMLSchemaValidatorImpl) fComponentManager.GetProperty(SCHEMA_VALIDATOR);
                     fSymbolTable = (SymbolTable) fComponentManager.GetProperty(SYMBOL_TABLE);
                     fValidationManager = (ValidationManager) fComponentManager.GetProperty(VALIDATION_MANAGER);
+                    fIsXSD11 = Constants.W3C_XML_SCHEMA11_NS_URI.Equals(fComponentManager.GetProperty(XML_SCHEMA_VERSION));
         }
 
         /*
@@ -285,19 +292,23 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     }
                     break;
                 case NodeConstants.PROCESSING_INSTRUCTION_NODE:
-                    /**
-                     * The validator does nothing with processing instructions so bypass it.
-                     * Send the ProcessingInstruction node directly to the result builder.
-                     */
+                    // The XSD 1.0 validator does nothing with processing instructions so bypass it unless it's 1.1.
+                    if (fIsXSD11) {
+                        FillXMLString(fTempString, node.NodeValue);
+                        fSchemaValidator.ProcessingInstruction(node.NodeName, fTempString, null);
+                    }
+                    // Send the ProcessingInstruction node directly to the result builder.
                     if (fDOMValidatorHandler != null) {
                         fDOMValidatorHandler.ProcessingInstruction((ProcessingInstruction) node);
                     }
                     break;
                 case NodeConstants.COMMENT_NODE:
-                    /**
-                     * The validator does nothing with comments so bypass it.
-                     * Send the Comment node directly to the result builder.
-                     */
+                    // The XSD 1.0 validator does nothing with comments so bypass it unless it's 1.1.
+                    if (fIsXSD11) {
+                        FillXMLString(fTempString, node.NodeValue);
+                        fSchemaValidator.Comment(fTempString, null);
+                    }
+                    // Send the Comment node directly to the result builder.
                     if (fDOMValidatorHandler != null) {
                         fDOMValidatorHandler.Comment((Comment) node);
                     }
@@ -439,6 +450,20 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             }
         }
 
+        private void FillXMLString(XMLString toFill, string str)
+        {
+            int length = str.Length;
+            char[] strArray;
+            if (length <= fCharBuffer.Length) {
+                str.GetChars(0, length, fCharBuffer, 0);
+                strArray = fCharBuffer;
+            }
+            else {
+                strArray = str.ToCharArray();
+            }
+            toFill.SetValues(strArray, 0, length);
+        }
+
         /// <summary>
         /// Use isSameNode() for testing node identity if the DOM implementation
         /// supports DOM Level 3 core and it isn't the Xerces implementation.
@@ -510,6 +535,11 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             public bool DeclarePrefix(string prefix, string uri)
             {
                 return outer.fNamespaceContext.DeclarePrefix(prefix, uri);
+            }
+
+            public bool DeletePrefix(string prefix)
+            {
+                return outer.fNamespaceContext.DeletePrefix(prefix);
             }
 
             public string GetURI(string prefix)

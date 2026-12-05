@@ -22,6 +22,7 @@ using System.Collections;
 using System.Text;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
@@ -37,7 +38,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
     /// - reports an error for invalid element (invalid namespace, invalid name)
     /// - reports an error for invalid attribute (invalid namespace, invalid name)
     /// - reports an error for invalid attribute value
-    /// - return compiled values for attriute values
+    /// - return compiled values for attribute values
     /// - provide default value for missing optional attributes
     /// - provide default value for incorrect attribute values
     ///
@@ -63,6 +64,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         private const string ATTRIBUTE_N = "attribute_n";
 
         private const string ATTRIBUTE_R = "attribute_r";
+
+        private const string UNIQUE_R = "unique_r";
+
+        private const string KEY_R = "key_r";
+
+        private const string KEYREF_R = "keyref_r";
 
         private static int ATTIDX_COUNT = 0;
 
@@ -144,8 +151,27 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         public static readonly int ATTIDX_FROMDEFAULT = ATTIDX_COUNT++;
 
-        //public static final int ATTIDX_OTHERVALUES     = ATTIDX_COUNT++;
+        //public static final int ATTIDX_OTHERVALUES       = ATTIDX_COUNT++;
         public static readonly int ATTIDX_ISRETURNED = ATTIDX_COUNT++;
+
+        //  Schema 1.1
+        public static readonly int ATTIDX_APPLIESTOEMPTY = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_DEFAULTATTRAPPLY = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_DEFAULTATTRIBUTES = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_MODE = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_NOTNAMESPACE = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_NOTQNAME = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_XPATHDEFAULTNS = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_INHERITABLE = ATTIDX_COUNT++;
+
+        public static readonly int ATTIDX_XPATHDEFAULTNS_TWOPOUNDDFLT = ATTIDX_COUNT++;
 
         private static readonly XIntPool fXIntPool = new XIntPool();
 
@@ -180,14 +206,35 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         private static readonly XInt INT_WS_COLLAPSE = fXIntPool.GetXInt(XSSimpleTypeConstants.WS_COLLAPSE);
 
+        private static readonly XInt INT_ET_OPTION = fXIntPool.GetXInt(XSSimpleTypeConstants.ET_OPTIONAL);
+
+        private static readonly XInt INT_ET_REQUIRED = fXIntPool.GetXInt(XSSimpleTypeConstants.ET_REQUIRED);
+
+        private static readonly XInt INT_ET_PROHIBITED = fXIntPool.GetXInt(XSSimpleTypeConstants.ET_PROHIBITED);
+
         private static readonly XInt INT_UNBOUNDED = fXIntPool.GetXInt(SchemaSymbols.OCCURRENCE_UNBOUNDED);
+
+        private static readonly XInt INT_MODE_NONE = fXIntPool.GetXInt(XSOpenContentConstants.MODE_NONE);
+
+        private static readonly XInt INT_MODE_INTERLEAVE = fXIntPool.GetXInt(XSOpenContentConstants.MODE_INTERLEAVE);
+
+        private static readonly XInt INT_MODE_SUFFIX = fXIntPool.GetXInt(XSOpenContentConstants.MODE_SUFFIX);
 
         // used to store the map from element name to attribute list
         // for 14 global elements
         private static readonly Hashtable fEleAttrsMapG = new Hashtable(29);
 
-        // for 39 local elememnts
+        // for 39 local elements
         private static readonly Hashtable fEleAttrsMapL = new Hashtable(79);
+
+        // XML Schema 1.1
+        //
+        // used to store the map from element name to attribute list
+        // for 15 global elements
+        private static readonly Hashtable fEleAttrs11MapG = new Hashtable(31);
+
+        // for 47 local elements
+        private static readonly Hashtable fEleAttrs11MapL = new Hashtable(102);
 
         // used to initialize fEleAttrsMap
         // step 1: all possible data types
@@ -221,7 +268,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // PORT: Java static initializer 1 of 2 (C# allows one static constructor).
             {
                     // step 5: register all datatype validators for new types
-                    SchemaGrammar grammar = SchemaGrammar.SG_SchemaNS;
+                    // REVISIT: using 1.0 dataypes for validation
+                    SchemaGrammar grammar = SchemaGrammar.GetS4SGrammar(Constants.SCHEMA_VERSION_1_0);
                     // anyURI
                     fExtraDVs[DT_ANYURI] = (XSSimpleType)grammar.GetGlobalTypeDecl(SchemaSymbols.ATTVAL_ANYURI);
                     // ID
@@ -246,248 +294,317 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             {
                     // step 2: all possible attributes for all elements
                     int attCount = 0;
-                    int ATT_ABSTRACT_D          = attCount++;
-                    int ATT_ATTRIBUTE_FD_D      = attCount++;
-                    int ATT_BASE_R              = attCount++;
-                    int ATT_BASE_N              = attCount++;
-                    int ATT_BLOCK_N             = attCount++;
-                    int ATT_BLOCK1_N            = attCount++;
-                    int ATT_BLOCK_D_D           = attCount++;
-                    int ATT_DEFAULT_N           = attCount++;
-                    int ATT_ELEMENT_FD_D        = attCount++;
-                    int ATT_FINAL_N             = attCount++;
-                    int ATT_FINAL1_N            = attCount++;
-                    int ATT_FINAL_D_D           = attCount++;
-                    int ATT_FIXED_N             = attCount++;
-                    int ATT_FIXED_D             = attCount++;
-                    int ATT_FORM_N              = attCount++;
-                    int ATT_ID_N                = attCount++;
-                    int ATT_ITEMTYPE_N          = attCount++;
-                    int ATT_MAXOCCURS_D         = attCount++;
-                    int ATT_MAXOCCURS1_D        = attCount++;
-                    int ATT_MEMBER_T_N          = attCount++;
-                    int ATT_MINOCCURS_D         = attCount++;
-                    int ATT_MINOCCURS1_D        = attCount++;
-                    int ATT_MIXED_D             = attCount++;
-                    int ATT_MIXED_N             = attCount++;
-                    int ATT_NAME_R              = attCount++;
-                    int ATT_NAMESPACE_D         = attCount++;
-                    int ATT_NAMESPACE_N         = attCount++;
-                    int ATT_NILLABLE_D          = attCount++;
-                    int ATT_PROCESS_C_D         = attCount++;
-                    int ATT_PUBLIC_R            = attCount++;
-                    int ATT_REF_R               = attCount++;
-                    int ATT_REFER_R             = attCount++;
-                    int ATT_SCHEMA_L_R          = attCount++;
-                    int ATT_SCHEMA_L_N          = attCount++;
-                    int ATT_SOURCE_N            = attCount++;
-                    int ATT_SUBSTITUTION_G_N    = attCount++;
-                    int ATT_SYSTEM_N            = attCount++;
-                    int ATT_TARGET_N_N          = attCount++;
-                    int ATT_TYPE_N              = attCount++;
-                    int ATT_USE_D               = attCount++;
-                    int ATT_VALUE_NNI_N         = attCount++;
-                    int ATT_VALUE_PI_N          = attCount++;
-                    int ATT_VALUE_STR_N         = attCount++;
-                    int ATT_VALUE_WS_N          = attCount++;
-                    int ATT_VERSION_N           = attCount++;
-                    int ATT_XML_LANG            = attCount++;
-                    int ATT_XPATH_R             = attCount++;
-                    int ATT_XPATH1_R            = attCount++;
+                    int ATT_ABSTRACT_D           = attCount++;
+                    int ATT_ATTRIBUTE_FD_D       = attCount++;
+                    int ATT_BASE_R               = attCount++;
+                    int ATT_BASE_N               = attCount++;
+                    int ATT_BLOCK_N              = attCount++;
+                    int ATT_BLOCK1_N             = attCount++;
+                    int ATT_BLOCK_D_D            = attCount++;
+                    int ATT_DEFAULT_N            = attCount++;
+                    int ATT_ELEMENT_FD_D         = attCount++;
+                    int ATT_FINAL_N              = attCount++;
+                    int ATT_FINAL1_N             = attCount++;
+                    int ATT_FINAL_D_D            = attCount++;
+                    int ATT_FIXED_N              = attCount++;
+                    int ATT_FIXED_D              = attCount++;
+                    int ATT_FORM_N               = attCount++;
+                    int ATT_ID_N                 = attCount++;
+                    int ATT_ITEMTYPE_N           = attCount++;
+                    int ATT_MAXOCCURS_D          = attCount++;
+                    int ATT_MAXOCCURS1_D         = attCount++;
+                    int ATT_MEMBER_T_N           = attCount++;
+                    int ATT_MINOCCURS_D          = attCount++;
+                    int ATT_MINOCCURS1_D         = attCount++;
+                    int ATT_MIXED_D              = attCount++;
+                    int ATT_MIXED_N              = attCount++;
+                    int ATT_NAME_R               = attCount++;
+                    int ATT_NAMESPACE_D          = attCount++;
+                    int ATT_NAMESPACE_N          = attCount++;
+                    int ATT_NILLABLE_D           = attCount++;
+                    int ATT_PROCESS_C_D          = attCount++;
+                    int ATT_PUBLIC_R             = attCount++;
+                    int ATT_REF_R                = attCount++;
+                    int ATT_REFER_R              = attCount++;
+                    int ATT_SCHEMA_L_R           = attCount++;
+                    int ATT_SCHEMA_L_N           = attCount++;
+                    int ATT_SOURCE_N             = attCount++;
+                    int ATT_SUBSTITUTION_G_N     = attCount++;
+                    int ATT_SYSTEM_N             = attCount++;
+                    int ATT_TARGET_N_N           = attCount++;
+                    int ATT_TYPE_N               = attCount++;
+                    int ATT_USE_D                = attCount++;
+                    int ATT_VALUE_NNI_N          = attCount++;
+                    int ATT_VALUE_PI_N           = attCount++;
+                    int ATT_VALUE_STR_N          = attCount++;
+                    int ATT_VALUE_WS_N           = attCount++;
+                    int ATT_VERSION_N            = attCount++;
+                    int ATT_XML_LANG             = attCount++;
+                    int ATT_XPATH_R              = attCount++;
+                    int ATT_XPATH1_R             = attCount++;
+                    int ATT_VALUE_INT            = attCount++;
+
+                    // XML Schema 1.1 attributes
+                    int ATT_APPLIESTO_EMPTY_D    = attCount++;
+                    int ATT_DEFAULT_ATTRIBUTES_N = attCount++;
+                    int ATT_DEFAULT_ATTR_APPLY_D = attCount++;
+                    int ATT_DEFAULT_XPATH_NS_N   = attCount++;
+                    int ATT_MODE_D               = attCount++;
+                    int ATT_MODE1_D              = attCount++;
+                    int ATT_NAMESPACE1_N         = attCount++;
+                    int ATT_NOTNAMESPACE_N       = attCount++;
+                    int ATT_NOTQNAME_N           = attCount++;
+                    int ATT_TEST_XPATH_R         = attCount++;
+                    int ATT_INHERITABLE_N        = attCount++;
+                    int ATT_VALUE_ET_N           = attCount++;
 
                     // step 3: store all these attributes in an array
                     OneAttr[] allAttrs = new OneAttr[attCount];
-                    allAttrs[ATT_ABSTRACT_D]        =   new OneAttr(SchemaSymbols.ATT_ABSTRACT,
+                    allAttrs[ATT_ABSTRACT_D]           = new OneAttr(SchemaSymbols.ATT_ABSTRACT,
                                                                     DT_BOOLEAN,
                                                                     ATTIDX_ABSTRACT,
                                                                     false);
-                    allAttrs[ATT_ATTRIBUTE_FD_D]    =   new OneAttr(SchemaSymbols.ATT_ATTRIBUTEFORMDEFAULT,
+                    allAttrs[ATT_ATTRIBUTE_FD_D]       = new OneAttr(SchemaSymbols.ATT_ATTRIBUTEFORMDEFAULT,
                                                                     DT_FORM,
                                                                     ATTIDX_AFORMDEFAULT,
                                                                     INT_UNQUALIFIED);
-                    allAttrs[ATT_BASE_R]            =   new OneAttr(SchemaSymbols.ATT_BASE,
+                    allAttrs[ATT_BASE_R]               = new OneAttr(SchemaSymbols.ATT_BASE,
                                                                     DT_QNAME,
                                                                     ATTIDX_BASE,
                                                                     null);
-                    allAttrs[ATT_BASE_N]            =   new OneAttr(SchemaSymbols.ATT_BASE,
+                    allAttrs[ATT_BASE_N]               = new OneAttr(SchemaSymbols.ATT_BASE,
                                                                     DT_QNAME,
                                                                     ATTIDX_BASE,
                                                                     null);
-                    allAttrs[ATT_BLOCK_N]           =   new OneAttr(SchemaSymbols.ATT_BLOCK,
+                    allAttrs[ATT_BLOCK_N]              = new OneAttr(SchemaSymbols.ATT_BLOCK,
                                                                     DT_BLOCK,
                                                                     ATTIDX_BLOCK,
                                                                     null);
-                    allAttrs[ATT_BLOCK1_N]          =   new OneAttr(SchemaSymbols.ATT_BLOCK,
+                    allAttrs[ATT_BLOCK1_N]             = new OneAttr(SchemaSymbols.ATT_BLOCK,
                                                                     DT_BLOCK1,
                                                                     ATTIDX_BLOCK,
                                                                     null);
-                    allAttrs[ATT_BLOCK_D_D]         =   new OneAttr(SchemaSymbols.ATT_BLOCKDEFAULT,
+                    allAttrs[ATT_BLOCK_D_D]            = new OneAttr(SchemaSymbols.ATT_BLOCKDEFAULT,
                                                                     DT_BLOCK,
                                                                     ATTIDX_BLOCKDEFAULT,
                                                                     INT_EMPTY_SET);
-                    allAttrs[ATT_DEFAULT_N]         =   new OneAttr(SchemaSymbols.ATT_DEFAULT,
+                    allAttrs[ATT_DEFAULT_N]            = new OneAttr(SchemaSymbols.ATT_DEFAULT,
                                                                     DT_STRING,
                                                                     ATTIDX_DEFAULT,
                                                                     null);
-                    allAttrs[ATT_ELEMENT_FD_D]      =   new OneAttr(SchemaSymbols.ATT_ELEMENTFORMDEFAULT,
+                    allAttrs[ATT_ELEMENT_FD_D]         = new OneAttr(SchemaSymbols.ATT_ELEMENTFORMDEFAULT,
                                                                     DT_FORM,
                                                                     ATTIDX_EFORMDEFAULT,
                                                                     INT_UNQUALIFIED);
-                    allAttrs[ATT_FINAL_N]           =   new OneAttr(SchemaSymbols.ATT_FINAL,
+                    allAttrs[ATT_FINAL_N]              = new OneAttr(SchemaSymbols.ATT_FINAL,
                                                                     DT_FINAL,
                                                                     ATTIDX_FINAL,
                                                                     null);
-                    allAttrs[ATT_FINAL1_N]          =   new OneAttr(SchemaSymbols.ATT_FINAL,
+                    allAttrs[ATT_FINAL1_N]             = new OneAttr(SchemaSymbols.ATT_FINAL,
                                                                     DT_FINAL1,
                                                                     ATTIDX_FINAL,
                                                                     null);
-                    allAttrs[ATT_FINAL_D_D]         =   new OneAttr(SchemaSymbols.ATT_FINALDEFAULT,
+                    allAttrs[ATT_FINAL_D_D]            = new OneAttr(SchemaSymbols.ATT_FINALDEFAULT,
                                                                     DT_FINAL2,
                                                                     ATTIDX_FINALDEFAULT,
                                                                     INT_EMPTY_SET);
-                    allAttrs[ATT_FIXED_N]           =   new OneAttr(SchemaSymbols.ATT_FIXED,
+                    allAttrs[ATT_FIXED_N]              = new OneAttr(SchemaSymbols.ATT_FIXED,
                                                                     DT_STRING,
                                                                     ATTIDX_FIXED,
                                                                     null);
-                    allAttrs[ATT_FIXED_D]           =   new OneAttr(SchemaSymbols.ATT_FIXED,
+                    allAttrs[ATT_FIXED_D]              = new OneAttr(SchemaSymbols.ATT_FIXED,
                                                                     DT_BOOLEAN,
                                                                     ATTIDX_FIXED,
                                                                     false);
-                    allAttrs[ATT_FORM_N]            =   new OneAttr(SchemaSymbols.ATT_FORM,
+                    allAttrs[ATT_FORM_N]               = new OneAttr(SchemaSymbols.ATT_FORM,
                                                                     DT_FORM,
                                                                     ATTIDX_FORM,
                                                                     null);
-                    allAttrs[ATT_ID_N]              =   new OneAttr(SchemaSymbols.ATT_ID,
+                    allAttrs[ATT_ID_N]                 = new OneAttr(SchemaSymbols.ATT_ID,
                                                                     DT_ID,
                                                                     ATTIDX_ID,
                                                                     null);
-                    allAttrs[ATT_ITEMTYPE_N]        =   new OneAttr(SchemaSymbols.ATT_ITEMTYPE,
+                    allAttrs[ATT_ITEMTYPE_N]           = new OneAttr(SchemaSymbols.ATT_ITEMTYPE,
                                                                     DT_QNAME,
                                                                     ATTIDX_ITEMTYPE,
                                                                     null);
-                    allAttrs[ATT_MAXOCCURS_D]       =   new OneAttr(SchemaSymbols.ATT_MAXOCCURS,
+                    allAttrs[ATT_MAXOCCURS_D]          = new OneAttr(SchemaSymbols.ATT_MAXOCCURS,
                                                                     DT_MAXOCCURS,
                                                                     ATTIDX_MAXOCCURS,
                                                                     fXIntPool.GetXInt(1));
-                    allAttrs[ATT_MAXOCCURS1_D]      =   new OneAttr(SchemaSymbols.ATT_MAXOCCURS,
+                    allAttrs[ATT_MAXOCCURS1_D]         = new OneAttr(SchemaSymbols.ATT_MAXOCCURS,
                                                                     DT_MAXOCCURS1,
                                                                     ATTIDX_MAXOCCURS,
                                                                     fXIntPool.GetXInt(1));
-                    allAttrs[ATT_MEMBER_T_N]        =   new OneAttr(SchemaSymbols.ATT_MEMBERTYPES,
+                    allAttrs[ATT_MEMBER_T_N]           = new OneAttr(SchemaSymbols.ATT_MEMBERTYPES,
                                                                     DT_MEMBERTYPES,
                                                                     ATTIDX_MEMBERTYPES,
                                                                     null);
-                    allAttrs[ATT_MINOCCURS_D]       =   new OneAttr(SchemaSymbols.ATT_MINOCCURS,
+                    allAttrs[ATT_MINOCCURS_D]          = new OneAttr(SchemaSymbols.ATT_MINOCCURS,
                                                                     DT_NONNEGINT,
                                                                     ATTIDX_MINOCCURS,
                                                                     fXIntPool.GetXInt(1));
-                    allAttrs[ATT_MINOCCURS1_D]      =   new OneAttr(SchemaSymbols.ATT_MINOCCURS,
+                    allAttrs[ATT_MINOCCURS1_D]         = new OneAttr(SchemaSymbols.ATT_MINOCCURS,
                                                                     DT_MINOCCURS1,
                                                                     ATTIDX_MINOCCURS,
                                                                     fXIntPool.GetXInt(1));
-                    allAttrs[ATT_MIXED_D]           =   new OneAttr(SchemaSymbols.ATT_MIXED,
+                    allAttrs[ATT_MIXED_D]              = new OneAttr(SchemaSymbols.ATT_MIXED,
                                                                     DT_BOOLEAN,
                                                                     ATTIDX_MIXED,
                                                                     false);
-                    allAttrs[ATT_MIXED_N]           =   new OneAttr(SchemaSymbols.ATT_MIXED,
+                    allAttrs[ATT_MIXED_N]              = new OneAttr(SchemaSymbols.ATT_MIXED,
                                                                     DT_BOOLEAN,
                                                                     ATTIDX_MIXED,
                                                                     null);
-                    allAttrs[ATT_NAME_R]            =   new OneAttr(SchemaSymbols.ATT_NAME,
+                    allAttrs[ATT_NAME_R]               = new OneAttr(SchemaSymbols.ATT_NAME,
                                                                     DT_NCNAME,
                                                                     ATTIDX_NAME,
                                                                     null);
-                    allAttrs[ATT_NAMESPACE_D]       =   new OneAttr(SchemaSymbols.ATT_NAMESPACE,
+                    allAttrs[ATT_NAMESPACE_D]          = new OneAttr(SchemaSymbols.ATT_NAMESPACE,
                                                                     DT_NAMESPACE,
                                                                     ATTIDX_NAMESPACE,
                                                                     INT_ANY_ANY);
-                    allAttrs[ATT_NAMESPACE_N]       =   new OneAttr(SchemaSymbols.ATT_NAMESPACE,
+                    allAttrs[ATT_NAMESPACE_N]          = new OneAttr(SchemaSymbols.ATT_NAMESPACE,
                                                                     DT_ANYURI,
                                                                     ATTIDX_NAMESPACE,
                                                                     null);
-                    allAttrs[ATT_NILLABLE_D]        =   new OneAttr(SchemaSymbols.ATT_NILLABLE,
+                    allAttrs[ATT_NILLABLE_D]           = new OneAttr(SchemaSymbols.ATT_NILLABLE,
                                                                     DT_BOOLEAN,
                                                                     ATTIDX_NILLABLE,
                                                                     false);
-                    allAttrs[ATT_PROCESS_C_D]       =   new OneAttr(SchemaSymbols.ATT_PROCESSCONTENTS,
+                    allAttrs[ATT_PROCESS_C_D]          = new OneAttr(SchemaSymbols.ATT_PROCESSCONTENTS,
                                                                     DT_PROCESSCONTENTS,
                                                                     ATTIDX_PROCESSCONTENTS,
                                                                     INT_ANY_STRICT);
-                    allAttrs[ATT_PUBLIC_R]          =   new OneAttr(SchemaSymbols.ATT_PUBLIC,
+                    allAttrs[ATT_PUBLIC_R]             = new OneAttr(SchemaSymbols.ATT_PUBLIC,
                                                                     DT_TOKEN,
                                                                     ATTIDX_PUBLIC,
                                                                     null);
-                    allAttrs[ATT_REF_R]             =   new OneAttr(SchemaSymbols.ATT_REF,
+                    allAttrs[ATT_REF_R]                = new OneAttr(SchemaSymbols.ATT_REF,
                                                                     DT_QNAME,
                                                                     ATTIDX_REF,
                                                                     null);
-                    allAttrs[ATT_REFER_R]           =   new OneAttr(SchemaSymbols.ATT_REFER,
+                    allAttrs[ATT_REFER_R]              = new OneAttr(SchemaSymbols.ATT_REFER,
                                                                     DT_QNAME,
                                                                     ATTIDX_REFER,
                                                                     null);
-                    allAttrs[ATT_SCHEMA_L_R]        =   new OneAttr(SchemaSymbols.ATT_SCHEMALOCATION,
+                    allAttrs[ATT_SCHEMA_L_R]           = new OneAttr(SchemaSymbols.ATT_SCHEMALOCATION,
                                                                     DT_ANYURI,
                                                                     ATTIDX_SCHEMALOCATION,
                                                                     null);
-                    allAttrs[ATT_SCHEMA_L_N]        =   new OneAttr(SchemaSymbols.ATT_SCHEMALOCATION,
+                    allAttrs[ATT_SCHEMA_L_N]           = new OneAttr(SchemaSymbols.ATT_SCHEMALOCATION,
                                                                     DT_ANYURI,
                                                                     ATTIDX_SCHEMALOCATION,
                                                                     null);
-                    allAttrs[ATT_SOURCE_N]          =   new OneAttr(SchemaSymbols.ATT_SOURCE,
+                    allAttrs[ATT_SOURCE_N]             = new OneAttr(SchemaSymbols.ATT_SOURCE,
                                                                     DT_ANYURI,
                                                                     ATTIDX_SOURCE,
                                                                     null);
-                    allAttrs[ATT_SUBSTITUTION_G_N]  =   new OneAttr(SchemaSymbols.ATT_SUBSTITUTIONGROUP,
+                    allAttrs[ATT_SUBSTITUTION_G_N]     = new OneAttr(SchemaSymbols.ATT_SUBSTITUTIONGROUP,
                                                                     DT_QNAME,
                                                                     ATTIDX_SUBSGROUP,
                                                                     null);
-                    allAttrs[ATT_SYSTEM_N]          =   new OneAttr(SchemaSymbols.ATT_SYSTEM,
+                    allAttrs[ATT_SYSTEM_N]             = new OneAttr(SchemaSymbols.ATT_SYSTEM,
                                                                     DT_ANYURI,
                                                                     ATTIDX_SYSTEM,
                                                                     null);
-                    allAttrs[ATT_TARGET_N_N]        =   new OneAttr(SchemaSymbols.ATT_TARGETNAMESPACE,
+                    allAttrs[ATT_TARGET_N_N]           = new OneAttr(SchemaSymbols.ATT_TARGETNAMESPACE,
                                                                     DT_ANYURI,
                                                                     ATTIDX_TARGETNAMESPACE,
                                                                     null);
-                    allAttrs[ATT_TYPE_N]            =   new OneAttr(SchemaSymbols.ATT_TYPE,
+                    allAttrs[ATT_TYPE_N]               = new OneAttr(SchemaSymbols.ATT_TYPE,
                                                                     DT_QNAME,
                                                                     ATTIDX_TYPE,
                                                                     null);
-                    allAttrs[ATT_USE_D]             =   new OneAttr(SchemaSymbols.ATT_USE,
+                    allAttrs[ATT_USE_D]                = new OneAttr(SchemaSymbols.ATT_USE,
                                                                     DT_USE,
                                                                     ATTIDX_USE,
                                                                     INT_USE_OPTIONAL);
-                    allAttrs[ATT_VALUE_NNI_N]       =   new OneAttr(SchemaSymbols.ATT_VALUE,
+                    allAttrs[ATT_VALUE_NNI_N]          = new OneAttr(SchemaSymbols.ATT_VALUE,
                                                                     DT_NONNEGINT,
                                                                     ATTIDX_VALUE,
                                                                     null);
-                    allAttrs[ATT_VALUE_PI_N]        =   new OneAttr(SchemaSymbols.ATT_VALUE,
+                    allAttrs[ATT_VALUE_PI_N]           = new OneAttr(SchemaSymbols.ATT_VALUE,
                                                                     DT_POSINT,
                                                                     ATTIDX_VALUE,
                                                                     null);
-                    allAttrs[ATT_VALUE_STR_N]       =   new OneAttr(SchemaSymbols.ATT_VALUE,
+                    allAttrs[ATT_VALUE_STR_N]          = new OneAttr(SchemaSymbols.ATT_VALUE,
                                                                     DT_STRING,
                                                                     ATTIDX_VALUE,
                                                                     null);
-                    allAttrs[ATT_VALUE_WS_N]        =   new OneAttr(SchemaSymbols.ATT_VALUE,
+                    allAttrs[ATT_VALUE_WS_N]           = new OneAttr(SchemaSymbols.ATT_VALUE,
                                                                     DT_WHITESPACE,
                                                                     ATTIDX_VALUE,
                                                                     null);
-                    allAttrs[ATT_VERSION_N]         =   new OneAttr(SchemaSymbols.ATT_VERSION,
+                    allAttrs[ATT_VERSION_N]            = new OneAttr(SchemaSymbols.ATT_VERSION,
                                                                     DT_TOKEN,
                                                                     ATTIDX_VERSION,
                                                                     null);
-                    allAttrs[ATT_XML_LANG]          =   new OneAttr(SchemaSymbols.ATT_XML_LANG,
+                    allAttrs[ATT_XML_LANG]             = new OneAttr(SchemaSymbols.ATT_XML_LANG,
                                                                     DT_LANGUAGE,
                                                                     ATTIDX_XML_LANG,
                                                                     null);
-                    allAttrs[ATT_XPATH_R]           =   new OneAttr(SchemaSymbols.ATT_XPATH,
+                    allAttrs[ATT_XPATH_R]              = new OneAttr(SchemaSymbols.ATT_XPATH,
                                                                     DT_XPATH,
                                                                     ATTIDX_XPATH,
                                                                     null);
-                    allAttrs[ATT_XPATH1_R]          =   new OneAttr(SchemaSymbols.ATT_XPATH,
+                    allAttrs[ATT_XPATH1_R]             = new OneAttr(SchemaSymbols.ATT_XPATH,
                                                                     DT_XPATH1,
                                                                     ATTIDX_XPATH,
+                                                                    null);
+                    allAttrs[ATT_VALUE_INT]            = new OneAttr(SchemaSymbols.ATT_VALUE,
+                                                                    DT_INT,
+                                                                    ATTIDX_VALUE,
+                                                                    null);
+
+                    // XML Schema 1.1
+                    allAttrs[ATT_APPLIESTO_EMPTY_D]    = new OneAttr(SchemaSymbols.ATT_APPLIESTOEMPTY,
+                                                                    DT_BOOLEAN,
+                                                                    ATTIDX_APPLIESTOEMPTY,
+                                                                    false);
+                    allAttrs[ATT_DEFAULT_ATTRIBUTES_N] = new OneAttr(SchemaSymbols.ATT_DEFAULTATTRIBUTES,
+                                                                    DT_QNAME,
+                                                                    ATTIDX_DEFAULTATTRIBUTES,
+                                                                    null);
+                    allAttrs[ATT_DEFAULT_ATTR_APPLY_D] = new OneAttr(SchemaSymbols.ATT_DEFAULTATTRIBUTESAPPLY,
+                                                                    DT_BOOLEAN,
+                                                                    ATTIDX_DEFAULTATTRAPPLY,
+                                                                    true);
+                    allAttrs[ATT_DEFAULT_XPATH_NS_N]   = new OneAttr(SchemaSymbols.ATT_XPATH_DEFAULT_NS,
+                                                                    DT_XPATH_DEFAULT_NS,
+                                                                    ATTIDX_XPATHDEFAULTNS,
+                                                                    null);
+                    allAttrs[ATT_MODE_D]               = new OneAttr(SchemaSymbols.ATT_MODE,
+                                                                    DT_MODE,
+                                                                    ATTIDX_MODE,
+                                                                    INT_MODE_INTERLEAVE);
+                    allAttrs[ATT_MODE1_D]              = new OneAttr(SchemaSymbols.ATT_MODE,
+                                                                    DT_MODE1,
+                                                                    ATTIDX_MODE,
+                                                                    INT_MODE_INTERLEAVE);
+                    allAttrs[ATT_NAMESPACE1_N]         = new OneAttr(SchemaSymbols.ATT_NAMESPACE,
+                                                                    DT_NAMESPACE,
+                                                                    ATTIDX_NAMESPACE,
+                                                                    null);
+                    allAttrs[ATT_NOTNAMESPACE_N]       = new OneAttr(SchemaSymbols.ATT_NAMESPACE,
+                                                                    DT_NOTNAMESPACE,
+                                                                    ATTIDX_NOTNAMESPACE,
+                                                                    null);
+                    allAttrs[ATT_NOTQNAME_N]           = new OneAttr(SchemaSymbols.ATT_NOTQNAME,
+                                                                    DT_NOTQNAME,
+                                                                    ATTIDX_NOTQNAME,
+                                                                    null);
+                    allAttrs[ATT_TEST_XPATH_R]         = new OneAttr(SchemaSymbols.ATT_TEST,
+                                                                    DT_XPATH1,
+                                                                    ATTIDX_XPATH,
+                                                                    null);
+                    allAttrs[ATT_INHERITABLE_N]        = new OneAttr(SchemaSymbols.ATT_INHERITABLE,
+                                                                    DT_BOOLEAN,
+                                                                    ATTIDX_INHERITABLE,
+                                                                    false);
+                    allAttrs[ATT_VALUE_ET_N]           = new OneAttr(SchemaSymbols.ATT_VALUE,
+                                                                    DT_EXPLICITTIMEZONE,
+                                                                    ATTIDX_VALUE,
                                                                     null);
 
                     // step 4: for each element, make a list of possible attributes
@@ -506,6 +623,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // type = QName
                     attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
                     fEleAttrsMapG[SchemaSymbols.ELT_ATTRIBUTE] = attrList;
+                    // XML Schema 1.1
+                    attrList = Container.GetContainer(6);
+                    // default = string
+                    attrList.Put(SchemaSymbols.ATT_DEFAULT, allAttrs[ATT_DEFAULT_N]);
+                    // fixed = string
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_N]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // name = NCName
+                    attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
+                    // type = QName
+                    attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
+                    // inheritable = boolean
+                    attrList.Put(SchemaSymbols.ATT_INHERITABLE, allAttrs[ATT_INHERITABLE_N]);
+                    fEleAttrs11MapG[SchemaSymbols.ELT_ATTRIBUTE] = attrList;
 
                     // for element "attribute" - local name
                     attrList = Container.GetContainer(7);
@@ -538,6 +670,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // use = (optional | prohibited | required) : optional
                     attrList.Put(SchemaSymbols.ATT_USE, allAttrs[ATT_USE_D]);
                     fEleAttrsMapL[ATTRIBUTE_R] = attrList;
+                    // XML Schema 1.1
+                    attrList = Container.GetContainer(6);
+                    // default = string
+                    attrList.Put(SchemaSymbols.ATT_DEFAULT, allAttrs[ATT_DEFAULT_N]);
+                    // fixed = string
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_N]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // ref = QName
+                    attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
+                    // use = (optional | prohibited | required) : optional
+                    attrList.Put(SchemaSymbols.ATT_USE, allAttrs[ATT_USE_D]);
+                    // inheritable = boolean
+                    attrList.Put(SchemaSymbols.ATT_INHERITABLE, allAttrs[ATT_INHERITABLE_N]);
+                    fEleAttrs11MapL[ATTRIBUTE_R] = attrList;
 
                     // for element "element" - global
                     attrList = Container.GetContainer(10);
@@ -562,6 +709,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // type = QName
                     attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
                     fEleAttrsMapG[SchemaSymbols.ELT_ELEMENT] = attrList;
+                    // REVISIT: XML Schema 1.1 - different list?
+                    fEleAttrs11MapG[SchemaSymbols.ELT_ELEMENT] = attrList;
 
                     // for element "element" - local name
                     attrList = Container.GetContainer(10);
@@ -598,6 +747,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // ref = QName
                     attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
                     fEleAttrsMapL[ELEMENT_R] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[ELEMENT_R] = attrList;
 
                     // for element "complexType" - global
                     attrList = Container.GetContainer(6);
@@ -626,7 +777,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // system = anyURI
                     attrList.Put(SchemaSymbols.ATT_SYSTEM, allAttrs[ATT_SYSTEM_N]);
                     fEleAttrsMapG[SchemaSymbols.ELT_NOTATION] = attrList;
-
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_NOTATION] = attrList;
 
                     // for element "complexType" - local
                     attrList = Container.GetContainer(2);
@@ -641,6 +793,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // id = ID
                     attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_SIMPLECONTENT] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_SIMPLECONTENT] = attrList;
 
                     // for element "restriction" - local
                     attrList = Container.GetContainer(2);
@@ -649,6 +803,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // id = ID
                     attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_RESTRICTION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_RESTRICTION] = attrList;
 
                     // for element "extension" - local
                     attrList = Container.GetContainer(2);
@@ -657,6 +813,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // id = ID
                     attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_EXTENSION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_EXTENSION] = attrList;
 
                     // for element "attributeGroup" - local ref
                     attrList = Container.GetContainer(2);
@@ -665,6 +823,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // ref = QName
                     attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
                     fEleAttrsMapL[SchemaSymbols.ELT_ATTRIBUTEGROUP] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ATTRIBUTEGROUP] = attrList;
 
                     // for element "anyAttribute" - local
                     attrList = Container.GetContainer(3);
@@ -683,6 +843,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // mixed = boolean
                     attrList.Put(SchemaSymbols.ATT_MIXED, allAttrs[ATT_MIXED_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_COMPLEXCONTENT] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_COMPLEXCONTENT] = attrList;
 
                     // for element "attributeGroup" - global
                     attrList = Container.GetContainer(2);
@@ -691,6 +853,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // name = NCName
                     attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
                     fEleAttrsMapG[SchemaSymbols.ELT_ATTRIBUTEGROUP] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_ATTRIBUTEGROUP] = attrList;
 
                     // for element "group" - global
                     attrList = Container.GetContainer(2);
@@ -699,6 +863,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // name = NCName
                     attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
                     fEleAttrsMapG[SchemaSymbols.ELT_GROUP] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_GROUP] = attrList;
 
                     // for element "group" - local ref
                     attrList = Container.GetContainer(4);
@@ -711,6 +877,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // ref = QName
                     attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
                     fEleAttrsMapL[SchemaSymbols.ELT_GROUP] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_GROUP] = attrList;
 
                     // for element "all" - local
                     attrList = Container.GetContainer(3);
@@ -721,6 +889,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // minOccurs = (0 | 1) : 1
                     attrList.Put(SchemaSymbols.ATT_MINOCCURS, allAttrs[ATT_MINOCCURS1_D]);
                     fEleAttrsMapL[SchemaSymbols.ELT_ALL] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ALL] = attrList;
 
                     // for element "choice" - local
                     attrList = Container.GetContainer(3);
@@ -733,6 +903,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapL[SchemaSymbols.ELT_CHOICE] = attrList;
                     // for element "sequence" - local
                     fEleAttrsMapL[SchemaSymbols.ELT_SEQUENCE] = attrList;
+                    // XML Schema 1.1 - same list
+                    // for element "choice" - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_CHOICE] = attrList;
+                    // for element "sequence" - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_SEQUENCE] = attrList;
 
                     // for element "any" - local
                     attrList = Container.GetContainer(5);
@@ -748,7 +923,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attrList.Put(SchemaSymbols.ATT_PROCESSCONTENTS, allAttrs[ATT_PROCESS_C_D]);
                     fEleAttrsMapL[SchemaSymbols.ELT_ANY] = attrList;
 
-                    // for element "unique" - local
+                    // for element "unique" with the name attribute - local
                     attrList = Container.GetContainer(2);
                     // id = ID
                     attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
@@ -757,6 +932,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapL[SchemaSymbols.ELT_UNIQUE] = attrList;
                     // for element "key" - local
                     fEleAttrsMapL[SchemaSymbols.ELT_KEY] = attrList;
+                    // XML Schema 1.1 - same list
+                    // for element "unique" - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_UNIQUE] = attrList;
+                    // for element "key" - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_KEY] = attrList;
+
+                    // for element "unique", "key", "keyref" with the ref attribute
+                    attrList = Container.GetContainer(2);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // ref = QName
+                    attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
+                    fEleAttrs11MapL[UNIQUE_R] = attrList;
+                    // for element "key" with the ref attribute - same list
+                    fEleAttrs11MapL[KEY_R] = attrList;
+                    // for element "keyref" with the ref attribute - same list
+                    fEleAttrs11MapL[KEYREF_R] = attrList;
 
                     // for element "keyref" - local
                     attrList = Container.GetContainer(3);
@@ -767,6 +959,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // refer = QName
                     attrList.Put(SchemaSymbols.ATT_REFER, allAttrs[ATT_REFER_R]);
                     fEleAttrsMapL[SchemaSymbols.ELT_KEYREF] = attrList;
+                    // XML Schema 1.1
+                    fEleAttrs11MapL[SchemaSymbols.ELT_KEYREF] = attrList;
+
+                    // for element "unique" with the ref attribute
+                    attrList = Container.GetContainer(2);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // ref = QName
+                    attrList.Put(SchemaSymbols.ATT_REF, allAttrs[ATT_REF_R]);
+                    fEleAttrs11MapL[UNIQUE_R] = attrList;
+                    // for element "key" with the ref attribute - same list
+                    fEleAttrs11MapL[KEY_R] = attrList;
+                    // for element "keyref" with the ref attribute - same list
+                    fEleAttrs11MapL[KEYREF_R] = attrList;
 
                     // for element "selector" - local
                     attrList = Container.GetContainer(2);
@@ -791,6 +997,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapG[SchemaSymbols.ELT_ANNOTATION] = attrList;
                     // for element "annotation" - local
                     fEleAttrsMapL[SchemaSymbols.ELT_ANNOTATION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_ANNOTATION] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ANNOTATION] = attrList;
 
                     // for element "appinfo" - local
                     attrList = Container.GetContainer(1);
@@ -798,6 +1007,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attrList.Put(SchemaSymbols.ATT_SOURCE, allAttrs[ATT_SOURCE_N]);
                     fEleAttrsMapG[SchemaSymbols.ELT_APPINFO] = attrList;
                     fEleAttrsMapL[SchemaSymbols.ELT_APPINFO] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_APPINFO] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_APPINFO] = attrList;
 
                     // for element "documentation" - local
                     attrList = Container.GetContainer(2);
@@ -807,6 +1019,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     attrList.Put(SchemaSymbols.ATT_XML_LANG, allAttrs[ATT_XML_LANG]);
                     fEleAttrsMapG[SchemaSymbols.ELT_DOCUMENTATION] = attrList;
                     fEleAttrsMapL[SchemaSymbols.ELT_DOCUMENTATION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_DOCUMENTATION] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_DOCUMENTATION] = attrList;
 
                     // for element "simpleType" - global
                     attrList = Container.GetContainer(3);
@@ -817,6 +1032,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // name = NCName
                     attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
                     fEleAttrsMapG[SchemaSymbols.ELT_SIMPLETYPE] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_SIMPLETYPE] = attrList;
 
                     // for element "simpleType" - local
                     attrList = Container.GetContainer(2);
@@ -825,6 +1042,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // id = ID
                     attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_SIMPLETYPE] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_SIMPLETYPE] = attrList;
 
                     // for element "restriction" - local
                     // already registered for complexType
@@ -836,6 +1055,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // itemType = QName
                     attrList.Put(SchemaSymbols.ATT_ITEMTYPE, allAttrs[ATT_ITEMTYPE_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_LIST] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_LIST] = attrList;
 
                     // for element "union" - local
                     attrList = Container.GetContainer(2);
@@ -844,6 +1065,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // memberTypes = List of QName
                     attrList.Put(SchemaSymbols.ATT_MEMBERTYPES, allAttrs[ATT_MEMBER_T_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_UNION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_UNION] = attrList;
 
                     // for element "schema" - global
                     attrList = Container.GetContainer(8);
@@ -874,6 +1097,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapG[SchemaSymbols.ELT_INCLUDE] = attrList;
                     // for element "redefine" - global
                     fEleAttrsMapG[SchemaSymbols.ELT_REDEFINE] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_INCLUDE] = attrList;
+                    fEleAttrs11MapG[SchemaSymbols.ELT_REDEFINE] = attrList;
+                    // for element "override" - global
+                    fEleAttrs11MapG[SchemaSymbols.ELT_OVERRIDE] = attrList;
 
                     // for element "import" - global
                     attrList = Container.GetContainer(3);
@@ -884,6 +1112,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // schemaLocation = anyURI
                     attrList.Put(SchemaSymbols.ATT_SCHEMALOCATION, allAttrs[ATT_SCHEMA_L_N]);
                     fEleAttrsMapG[SchemaSymbols.ELT_IMPORT] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapG[SchemaSymbols.ELT_IMPORT] = attrList;
 
                     // for element "length" - local
                     attrList = Container.GetContainer(3);
@@ -900,6 +1130,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapL[SchemaSymbols.ELT_MAXLENGTH] = attrList;
                     // for element "fractionDigits" - local
                     fEleAttrsMapL[SchemaSymbols.ELT_FRACTIONDIGITS] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_LENGTH] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MINLENGTH] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MAXLENGTH] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_FRACTIONDIGITS] = attrList;
 
                     // for element "totalDigits" - local
                     attrList = Container.GetContainer(3);
@@ -910,6 +1145,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // fixed = boolean : false
                     attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_D]);
                     fEleAttrsMapL[SchemaSymbols.ELT_TOTALDIGITS] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_TOTALDIGITS] = attrList;
 
                     // for element "pattern" - local
                     attrList = Container.GetContainer(2);
@@ -918,6 +1155,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // value = string
                     attrList.Put(SchemaSymbols.ATT_VALUE, allAttrs[ATT_VALUE_STR_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_PATTERN] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_PATTERN] = attrList;
 
                     // for element "enumeration" - local
                     attrList = Container.GetContainer(2);
@@ -926,6 +1165,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // value = anySimpleType
                     attrList.Put(SchemaSymbols.ATT_VALUE, allAttrs[ATT_VALUE_STR_N]);
                     fEleAttrsMapL[SchemaSymbols.ELT_ENUMERATION] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ENUMERATION] = attrList;
 
                     // for element "whiteSpace" - local
                     attrList = Container.GetContainer(3);
@@ -936,6 +1177,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // fixed = boolean : false
                     attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_D]);
                     fEleAttrsMapL[SchemaSymbols.ELT_WHITESPACE] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_WHITESPACE] = attrList;
 
                     // for element "maxInclusive" - local
                     attrList = Container.GetContainer(3);
@@ -952,6 +1195,234 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fEleAttrsMapL[SchemaSymbols.ELT_MININCLUSIVE] = attrList;
                     // for element "minExclusive" - local
                     fEleAttrsMapL[SchemaSymbols.ELT_MINEXCLUSIVE] = attrList;
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MAXINCLUSIVE] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MAXEXCLUSIVE] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MININCLUSIVE] = attrList;
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MINEXCLUSIVE] = attrList;
+
+                    //for element "maxScale", "minScale - local
+                    attrList = Container.GetContainer(3);
+                    //id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // value = integer
+                    //attrList.put(SchemaSymbols.ATT_VALUE, allAttrs[ATT_VALUE_INT_N]);
+                    attrList.Put(SchemaSymbols.ATT_VALUE, allAttrs[ATT_VALUE_INT]);
+                    // fixed = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_D]);
+                    //for element "maxScale", in Schema 1.1 - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MAXSCALE] = attrList;
+                    //for element "minScale", in Schema 1.1 - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_MINSCALE] = attrList;
+
+                    // for element "explicitTimezone" - local
+                    attrList = Container.GetContainer(3);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // value = optional | required | prohibited
+                    attrList.Put(SchemaSymbols.ATT_VALUE, allAttrs[ATT_VALUE_ET_N]);
+                    // fixed = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_D]);
+                    // XML Schema 1.1 - same list
+                    fEleAttrs11MapL[SchemaSymbols.ELT_EXPLICITTIMEZONE] = attrList;
+                    // XML Schema 1.1
+                    // same components - modified representation
+
+                    // for element "schema" - global
+                    attrList = Container.GetContainer(10);
+                    // attributeFormDefault = (qualified | unqualified) : unqualified
+                    attrList.Put(SchemaSymbols.ATT_ATTRIBUTEFORMDEFAULT, allAttrs[ATT_ATTRIBUTE_FD_D]);
+                    // defaultAttributes = xs:QName
+                    attrList.Put(SchemaSymbols.ATT_DEFAULTATTRIBUTES, allAttrs[ATT_DEFAULT_ATTRIBUTES_N]);
+                    // blockDefault = (#all | List of (extension | restriction | substitution))  : ''
+                    attrList.Put(SchemaSymbols.ATT_BLOCKDEFAULT, allAttrs[ATT_BLOCK_D_D]);
+                    // xpathDefaultNamespace = (anyURI | (##defaultNamespace | ##targetNamespace | ##local))  : ##local
+                    attrList.Put(SchemaSymbols.ATT_XPATH_DEFAULT_NS, allAttrs[ATT_DEFAULT_XPATH_NS_N]);
+                    // elementFormDefault = (qualified | unqualified) : unqualified
+                    attrList.Put(SchemaSymbols.ATT_ELEMENTFORMDEFAULT, allAttrs[ATT_ELEMENT_FD_D]);
+                    // finalDefault = (#all | List of (extension | restriction | list | union))  : ''
+                    attrList.Put(SchemaSymbols.ATT_FINALDEFAULT, allAttrs[ATT_FINAL_D_D]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // targetNamespace = anyURI
+                    attrList.Put(SchemaSymbols.ATT_TARGETNAMESPACE, allAttrs[ATT_TARGET_N_N]);
+                    // version = token
+                    attrList.Put(SchemaSymbols.ATT_VERSION, allAttrs[ATT_VERSION_N]);
+                    // xml:lang = language
+                    attrList.Put(SchemaSymbols.ATT_XML_LANG, allAttrs[ATT_XML_LANG]);
+                    fEleAttrs11MapG[SchemaSymbols.ELT_SCHEMA] = attrList;
+
+                    // for element "attribute" - local name
+                    attrList = Container.GetContainer(9);
+                    // default = string
+                    attrList.Put(SchemaSymbols.ATT_DEFAULT, allAttrs[ATT_DEFAULT_N]);
+                    // fixed = string
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_N]);
+                    // form = (qualified | unqualified)
+                    attrList.Put(SchemaSymbols.ATT_FORM, allAttrs[ATT_FORM_N]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // name = NCName
+                    attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
+                    // targeNamespace = anyURI
+                    attrList.Put(SchemaSymbols.ATT_TARGETNAMESPACE, allAttrs[ATT_TARGET_N_N]);
+                    // type = QName
+                    attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
+                    // use = (optional | prohibited | required) : optional
+                    attrList.Put(SchemaSymbols.ATT_USE, allAttrs[ATT_USE_D]);
+                    // inheritable = boolean
+                    attrList.Put(SchemaSymbols.ATT_INHERITABLE, allAttrs[ATT_INHERITABLE_N]);
+                    fEleAttrs11MapL[ATTRIBUTE_N] = attrList;
+
+                    // for element "element" - local name
+                    attrList = Container.GetContainer(11);
+                    // block = (#all | List of (extension | restriction | substitution))
+                    attrList.Put(SchemaSymbols.ATT_BLOCK, allAttrs[ATT_BLOCK_N]);
+                    // default = string
+                    attrList.Put(SchemaSymbols.ATT_DEFAULT, allAttrs[ATT_DEFAULT_N]);
+                    // fixed = string
+                    attrList.Put(SchemaSymbols.ATT_FIXED, allAttrs[ATT_FIXED_N]);
+                    // form = (qualified | unqualified)
+                    attrList.Put(SchemaSymbols.ATT_FORM, allAttrs[ATT_FORM_N]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // maxOccurs = (nonNegativeInteger | unbounded)  : 1
+                    attrList.Put(SchemaSymbols.ATT_MAXOCCURS, allAttrs[ATT_MAXOCCURS_D]);
+                    // minOccurs = nonNegativeInteger : 1
+                    attrList.Put(SchemaSymbols.ATT_MINOCCURS, allAttrs[ATT_MINOCCURS_D]);
+                    // name = NCName
+                    attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
+                    // nillable = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_NILLABLE, allAttrs[ATT_NILLABLE_D]);
+                    // targeNamespace = anyURI
+                    attrList.Put(SchemaSymbols.ATT_TARGETNAMESPACE, allAttrs[ATT_TARGET_N_N]);
+                    // type = QName
+                    attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
+                    fEleAttrs11MapL[ELEMENT_N] = attrList;
+
+                    // for element "complexType" - global
+                    attrList = Container.GetContainer(7);
+                    // abstract = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_ABSTRACT, allAttrs[ATT_ABSTRACT_D]);
+                    // block = (#all | List of (extension | restriction))
+                    attrList.Put(SchemaSymbols.ATT_BLOCK, allAttrs[ATT_BLOCK1_N]);
+                    // final = (#all | List of (extension | restriction))
+                    attrList.Put(SchemaSymbols.ATT_FINAL, allAttrs[ATT_FINAL_N]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // mixed = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_MIXED, allAttrs[ATT_MIXED_D]);
+                    // name = NCName
+                    attrList.Put(SchemaSymbols.ATT_NAME, allAttrs[ATT_NAME_R]);
+                    // defaultAttributesApply = boolean : true
+                    attrList.Put(SchemaSymbols.ATT_DEFAULTATTRIBUTESAPPLY, allAttrs[ATT_DEFAULT_ATTR_APPLY_D]);
+                    fEleAttrs11MapG[SchemaSymbols.ELT_COMPLEXTYPE] = attrList;
+
+                    // for element "complexType" - local
+                    attrList = Container.GetContainer(3);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // mixed = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_MIXED, allAttrs[ATT_MIXED_D]);
+                    // defaultAttributesApply = boolean : true
+                    attrList.Put(SchemaSymbols.ATT_DEFAULTATTRIBUTESAPPLY, allAttrs[ATT_DEFAULT_ATTR_APPLY_D]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_COMPLEXTYPE] = attrList;
+
+                    // for element "selector" - local
+                    attrList = Container.GetContainer(3);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // xpath = a subset of XPath expression
+                    attrList.Put(SchemaSymbols.ATT_XPATH, allAttrs[ATT_XPATH_R]);
+                    // xpathDefaultNamespace = (anyURI | (##defaultNamespace | ##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_XPATH_DEFAULT_NS, allAttrs[ATT_DEFAULT_XPATH_NS_N]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_SELECTOR] = attrList;
+
+                    // for element "field" - local
+                    attrList = Container.GetContainer(3);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // xpath = a subset of XPath expression
+                    attrList.Put(SchemaSymbols.ATT_XPATH, allAttrs[ATT_XPATH1_R]);
+                    // xpathDefaultNamespace = (anyURI | (##defaultNamespace | ##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_XPATH_DEFAULT_NS, allAttrs[ATT_DEFAULT_XPATH_NS_N]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_FIELD] = attrList;
+
+                    // for element "any" - local
+                    attrList = Container.GetContainer(7);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // maxOccurs = (nonNegativeInteger | unbounded)  : 1
+                    attrList.Put(SchemaSymbols.ATT_MAXOCCURS, allAttrs[ATT_MAXOCCURS_D]);
+                    // minOccurs = nonNegativeInteger : 1
+                    attrList.Put(SchemaSymbols.ATT_MINOCCURS, allAttrs[ATT_MINOCCURS_D]);
+                    // namespace = ((##any | ##other) | List of (anyURI | (##targetNamespace | ##local)) )
+                    attrList.Put(SchemaSymbols.ATT_NAMESPACE, allAttrs[ATT_NAMESPACE1_N]);
+                    // notNamespace = List of (anyURI | (##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_NOTNAMESPACE, allAttrs[ATT_NOTNAMESPACE_N]);
+                    // notQName = List of (QName | (##defined | ##definedSibling))
+                    attrList.Put(SchemaSymbols.ATT_NOTQNAME, allAttrs[ATT_NOTQNAME_N]);
+                    // processContents = (lax | skip | strict) : strict
+                    attrList.Put(SchemaSymbols.ATT_PROCESSCONTENTS, allAttrs[ATT_PROCESS_C_D]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ANY] = attrList;
+
+                    // for element "anyAttribute" - local
+                    attrList = Container.GetContainer(5);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // namespace = ((##any | ##other) | List of (anyURI | (##targetNamespace | ##local)) )
+                    attrList.Put(SchemaSymbols.ATT_NAMESPACE, allAttrs[ATT_NAMESPACE1_N]);
+                    // notNamespace = List of (anyURI | (##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_NOTNAMESPACE, allAttrs[ATT_NOTNAMESPACE_N]);
+                    // notQName = List of (QName | (##defined | ##definedSibling))
+                    attrList.Put(SchemaSymbols.ATT_NOTQNAME, allAttrs[ATT_NOTQNAME_N]);
+                    // processContents = (lax | skip | strict) : strict
+                    attrList.Put(SchemaSymbols.ATT_PROCESSCONTENTS, allAttrs[ATT_PROCESS_C_D]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ANYATTRIBUTE] = attrList;
+
+                    // new components
+
+                    // for element "alternative" - local
+                    attrList = Container.GetContainer(4);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // test = an XPath expression
+                    attrList.Put(SchemaSymbols.ATT_TEST, allAttrs[ATT_TEST_XPATH_R]);
+                    // type = QName
+                    attrList.Put(SchemaSymbols.ATT_TYPE, allAttrs[ATT_TYPE_N]);
+                    // xpathDefaultNamespace = (anyURI | (##defaultNamespace | ##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_XPATH_DEFAULT_NS, allAttrs[ATT_DEFAULT_XPATH_NS_N]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ALTERNATIVE] = attrList;
+
+                    // for element "assert" - local
+                    attrList = Container.GetContainer(3);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // test = an XPath expression
+                    attrList.Put(SchemaSymbols.ATT_TEST, allAttrs[ATT_TEST_XPATH_R]);
+                    // xpathDefaultNamespace = (anyURI | (##defaultNamespace | ##targetNamespace | ##local))
+                    attrList.Put(SchemaSymbols.ATT_XPATH_DEFAULT_NS, allAttrs[ATT_DEFAULT_XPATH_NS_N]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ASSERT] = attrList;
+                    // for element "assertion" - local
+                    fEleAttrs11MapL[SchemaSymbols.ELT_ASSERTION] = attrList;
+
+                    // for element "defaultOpenContent" - global
+                    attrList = Container.GetContainer(3);
+                    // appliesToEmpty = boolean : false
+                    attrList.Put(SchemaSymbols.ATT_APPLIESTOEMPTY, allAttrs[ATT_APPLIESTO_EMPTY_D]);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // mode = (interleave | suffix) : interleave
+                    attrList.Put(SchemaSymbols.ATT_MODE, allAttrs[ATT_MODE_D]);
+                    fEleAttrs11MapG[SchemaSymbols.ELT_DEFAULTOPENCONTENT] = attrList;
+
+                    // for element "openContent" - local
+                    attrList = Container.GetContainer(2);
+                    // id = ID
+                    attrList.Put(SchemaSymbols.ATT_ID, allAttrs[ATT_ID_N]);
+                    // mode = (none | interleave | suffix) : interleave
+                    attrList.Put(SchemaSymbols.ATT_MODE, allAttrs[ATT_MODE1_D]);
+                    fEleAttrs11MapL[SchemaSymbols.ELT_OPENCONTENT] = attrList;
                 }
         }
 
@@ -989,6 +1460,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         protected internal const int DT_POSINT = -17;
 
+        protected internal const int DT_XPATH_DEFAULT_NS = -18;
+
+        protected internal const int DT_MODE = -19;
+
+        protected internal const int DT_MODE1 = -20;
+
+        protected internal const int DT_NOTNAMESPACE = -21;
+
+        protected internal const int DT_NOTQNAME = -22;
+
+        protected internal const int DT_INT = -23;
+
+        protected internal const int DT_EXPLICITTIMEZONE = -24;
+
         // used to resolver namespace prefixes
         protected internal XSDHandler fSchemaHandler = null;
 
@@ -1020,8 +1505,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fNonSchemaAttrs.Clear();
         }
 
+        public virtual string CheckTargetNamespace(Element element, XSDocumentInfo schemaDoc)
+        {
+            if (DOMUtil.GetAttr(element, SchemaSymbols.ATT_TARGETNAMESPACE) != null) {
+                string value = DOMUtil.GetAttrValueTrimmed(element, SchemaSymbols.ATT_TARGETNAMESPACE);
+                try {
+                    fExtraDVs[DT_ANYURI].Validate(value, schemaDoc.fValidationContext, null);
+                    return fSymbolTable.AddSymbol(value);
+                } catch (InvalidDatatypeValueException) {
+                    // REVISIT: bypass checking in checkAttributes?
+                    // Ignore for now, it will be reported when we call checkAttributes
+                }
+            }
+            return null;
+        }
+
         /// <summary>
-        /// Check whether the specified element conforms to the attributes restriction
+        /// Check whether the specified element conforms to the attributes restriction.
         /// an array of attribute values is returned. the caller must call
         /// <c>returnAttrArray</c> to return that array.
         /// </summary>
@@ -1035,7 +1535,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         /// <summary>
-        /// Check whether the specified element conforms to the attributes restriction
+        /// Check whether the specified element conforms to the attributes restriction.
         /// an array of attribute values is returned. the caller must call
         /// <c>returnAttrArray</c> to return that array. This method also takes
         /// an extra parameter: if the element is "enumeration", whether to make a
@@ -1065,7 +1565,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 ReportSchemaError("s4s-elt-schema-ns", new object[] {elName}, element);
             }
 
-            Hashtable eleAttrsMap = fEleAttrsMapG;
+            Hashtable eleAttrsMap = (fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1)
+                   ? fEleAttrsMapG : fEleAttrs11MapG;
             string lookupName = elName;
 
             // REVISIT: only local element and attribute are different from others.
@@ -1073,7 +1574,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             //          are only allowed to have one of name or ref, or neither of them.
             //          we'd better move such checking to the traverser.
             if (!isGlobal) {
-                eleAttrsMap = fEleAttrsMapL;
+                eleAttrsMap = (fSchemaHandler.fSchemaVersion < Constants.SCHEMA_VERSION_1_1)
+                    ? fEleAttrsMapL : fEleAttrs11MapL;
                 if (elName.Equals(SchemaSymbols.ELT_ELEMENT, StringComparison.Ordinal)) {
                     if (DOMUtil.GetAttr(element, SchemaSymbols.ATT_REF) != null)
                         lookupName = ELEMENT_R;
@@ -1084,6 +1586,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         lookupName = ATTRIBUTE_R;
                     else
                         lookupName = ATTRIBUTE_N;
+                } else if (fSchemaHandler.fSchemaVersion==Constants.SCHEMA_VERSION_1_1 && DOMUtil.GetAttr(element, SchemaSymbols.ATT_REF)!=null) {
+                    if (elName.Equals(SchemaSymbols.ELT_UNIQUE, StringComparison.Ordinal))
+                        lookupName = UNIQUE_R;
+                    else if (elName.Equals(SchemaSymbols.ELT_KEY, StringComparison.Ordinal))
+                        lookupName = KEY_R;
+                    else if (elName.Equals(SchemaSymbols.ELT_KEYREF, StringComparison.Ordinal))
+                        lookupName = KEYREF_R;
                 }
             }
 
@@ -1191,14 +1700,34 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             oneAttr.dvIndex != DT_XPATH &&
                             oneAttr.dvIndex != DT_XPATH1) {
                             XSSimpleType dv = fExtraDVs[oneAttr.dvIndex];
-                            object avalue = dv.Validate(attrVal, schemaDoc.fValidationContext, null);
-                            // kludge to handle chameleon includes/redefines...
-                            if (oneAttr.dvIndex == DT_QNAME) {
-                                QName qname = (QName)avalue;
-                                if(qname.prefix == XMLSymbols.EMPTY_STRING && qname.uri == null && schemaDoc.fIsChameleonSchema)
-                                    qname.uri = schemaDoc.fTargetNamespace;
+
+                            // if version 1.1 and attr is subgroup, split the attrVal String and perform validation on each subgroup head
+                            // will end up with multiple avalue
+                            if (oneAttr.valueIndex == ATTIDX_SUBSGROUP) {
+                                if (attrValues[ATTIDX_SUBSGROUP] == null) {
+                                    attrValues[ATTIDX_SUBSGROUP] = new ArrayList();
+                                }
+                                if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                                    StringTokenizer st = new StringTokenizer(attrVal, " \n\t\r");
+                                    while (st.HasMoreTokens()) {
+                                        object avalue = dv.Validate(st.NextToken(), schemaDoc.fValidationContext, null);
+                                        ModifyQNameForChameleonProcessing(schemaDoc, avalue);
+                                        ((ArrayList)attrValues[ATTIDX_SUBSGROUP]).Add(avalue);
+                                    }
+                                }
+                                else {
+                                    object avalue = dv.Validate(attrVal, schemaDoc.fValidationContext, null);
+                                    ModifyQNameForChameleonProcessing(schemaDoc, avalue);
+                                    ((ArrayList)attrValues[ATTIDX_SUBSGROUP]).Add(avalue);
+                                }
                             }
-                            attrValues[oneAttr.valueIndex] = avalue;
+                            else {
+                                object avalue = dv.Validate(attrVal, schemaDoc.fValidationContext, null);
+                                if (oneAttr.dvIndex == DT_QNAME) {
+                                   ModifyQNameForChameleonProcessing(schemaDoc, avalue);
+                                }
+                                attrValues[oneAttr.valueIndex] = avalue;
+                            }
                         } else {
                             attrValues[oneAttr.valueIndex] = attrVal;
                         }
@@ -1257,6 +1786,22 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
 
             return attrValues;
+        }
+
+        /*
+        * If chameleon pre-processing is required, then this method would modify the QName value appropriately.
+        *
+        * @param schemaDoc     metadata about the schema document
+        * @param qnameVal      validated QName value
+        *
+        */
+        private void ModifyQNameForChameleonProcessing(XSDocumentInfo schemaDoc, object qnameVal)
+        {
+            // kludge to handle chameleon includes/redefines...
+            QName qname = (QName)qnameVal;
+            if(qname.prefix == XMLSymbols.EMPTY_STRING && qname.uri == null && schemaDoc.fIsChameleonSchema) {
+               qname.uri = schemaDoc.fTargetNamespace;
+            }
         }
 
         private object Validate(object[] attrValues, string attr, string ivalue, int dvIndex, XSDocumentInfo schemaDoc)
@@ -1526,41 +2071,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 } else {
                     // list
                     retValue = INT_ANY_LIST;
-
-                    fNamespaceList.Clear();
-
-                    // tokenize
-                    StringTokenizer tokens = new StringTokenizer(value, " \n\t\r");
-                    string token;
-                    string tempNamespace;
-                    try {
-                        while (tokens.HasMoreTokens()) {
-                            token = tokens.NextToken();
-                            if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDLOCAL, StringComparison.Ordinal)) {
-                                tempNamespace = null;
-                            } else if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDTARGETNS, StringComparison.Ordinal)) {
-                                tempNamespace = schemaDoc.fTargetNamespace;
-                            } else {
-                                // we have found namespace URI here
-                                // need to add it to the symbol table
-                                fExtraDVs[DT_ANYURI].Validate(token, schemaDoc.fValidationContext, null);
-                                tempNamespace = fSymbolTable.AddSymbol(token);
-                            }
-
-                            //check for duplicate namespaces in the list
-                            if (!fNamespaceList.Contains(tempNamespace)) {
-                                fNamespaceList.Add(tempNamespace);
-                            }
-                        }
-                    } catch (InvalidDatatypeValueException) {
-                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.3", new object[]{value, "((##any | ##other) | List of (anyURI | (##targetNamespace | ##local)) )"});
-                    }
-
-                    // convert the vector to an array
-                    int num = fNamespaceList.Count;
-                    string[] list = new string[num];
-                    fNamespaceList.CopyTo(list, 0);
-                    attrValues[ATTIDX_NAMESPACE_LIST] = list;
+                    attrValues[ATTIDX_NAMESPACE_LIST] = ProcessNamespaceList(value, schemaDoc);
                 }
                 break;
             case DT_PROCESSCONTENTS:
@@ -1587,6 +2098,78 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     throw new InvalidDatatypeValueException("cvc-enumeration-valid",
                                                             new object[]{value, "(optional | prohibited | required)"});
                 break;
+            case DT_MODE1:
+                // value = none | interleave | suffix
+                if (value.Equals(SchemaSymbols.ATTVAL_NONE, StringComparison.Ordinal)) {
+                    retValue = INT_MODE_NONE;
+                    break;
+                }
+                goto case DT_MODE; // PORT: Java falls through
+            case DT_MODE:
+                // value = interleave | suffix
+                if (value.Equals(SchemaSymbols.ATTVAL_INTERLEAVE, StringComparison.Ordinal))
+                    retValue = INT_MODE_INTERLEAVE;
+                else if (value.Equals(SchemaSymbols.ATTVAL_SUFFIX, StringComparison.Ordinal))
+                    retValue = INT_MODE_SUFFIX;
+                else
+                    throw new InvalidDatatypeValueException("cvc-enumeration-valid",
+                                                            (dvIndex == DT_MODE1) ? new object[]{value, "(none | interleave | suffix)"}
+                                                                                  : new object[]{value, "(interleave | sufix)"});
+                break;
+            case DT_NOTQNAME:
+                {
+                    // notQName = List of (QName | (##defined| ##definedSibling))
+                    if (attrValues[ATTIDX_NOTQNAME] == null) {
+                        attrValues[ATTIDX_NOTQNAME] = new ArrayList();
+                    }
+                    ArrayList notQNameList = (ArrayList)attrValues[ATTIDX_NOTQNAME];
+
+                    // tokenize
+                    StringTokenizer tokens = new StringTokenizer(value, " \n\t\r");
+                    string token;
+                    QName qname;
+                    bool? definedKeyword = false;
+                    bool? siblingKeyword = false;
+                    try {
+                        while (tokens.HasMoreTokens()) {
+                            token = tokens.NextToken();
+                            if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDDEFINED, StringComparison.Ordinal)) {
+                                definedKeyword = true;
+                            }
+                            else if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDDEFINEDSIBLING, StringComparison.Ordinal)) {
+                                siblingKeyword = true;
+                            }
+                            else {
+                                // we have found a qname here
+                                qname = (QName)fExtraDVs[DT_QNAME].Validate(token, schemaDoc.fValidationContext, null);
+                                // check for duplicate qnames in the list
+                                if (!notQNameList.Contains(qname)) {
+                                    notQNameList.Add(qname);
+                                }
+                            }
+                        }
+
+                        // convert to a QName[] and add it back to the list
+                        int num = notQNameList.Count;
+                        QName[] list = new QName[num];
+                        notQNameList.CopyTo(list, 0);
+                        notQNameList.Clear();
+                        notQNameList.Add(list);
+
+                        // add ##defined and ##definedSibling keyword to the list
+                        notQNameList.Add(definedKeyword);
+                        notQNameList.Add(siblingKeyword);
+                    } catch (InvalidDatatypeValueException) {
+                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.3", new object[]{value, "(List of (QName | ##defined) )"});
+                    }
+
+                    retValue = notQNameList;
+                }
+                break;
+            case DT_NOTNAMESPACE:
+                // notNamespace = List of (anyURI | (##targetNamespace | ##local))
+                retValue = ProcessNamespaceList(value, schemaDoc);
+                break;
             case DT_WHITESPACE:
                 // value = preserve | replace | collapse
                 if (value.Equals(SchemaSymbols.ATTVAL_PRESERVE, StringComparison.Ordinal))
@@ -1599,9 +2182,97 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     throw new InvalidDatatypeValueException("cvc-enumeration-valid",
                                                             new object[]{value, "(preserve | replace | collapse)"});
                 break;
+            case DT_XPATH_DEFAULT_NS:
+                // value = anyURI | ##defaultNamespace | ##targetNamespace | ##local
+                retValue = null;
+                if (value.Equals(SchemaSymbols.ATTVAL_TWOPOUNDTARGETNS, StringComparison.Ordinal)) {
+                    retValue = schemaDoc.fTargetNamespace;
+                } else if (value.Equals(SchemaSymbols.ATTVAL_TWOPOUNDDEFAULTNS, StringComparison.Ordinal)) {
+                    retValue = schemaDoc.fValidationContext.GetURI(XMLSymbols.EMPTY_STRING);
+                    if (retValue != null) {
+                        retValue = fSymbolTable.AddSymbol((string)retValue);
+                    }
+                    attrValues[ATTIDX_XPATHDEFAULTNS_TWOPOUNDDFLT] = true;
+                } else if (!value.Equals(SchemaSymbols.ATTVAL_TWOPOUNDLOCAL, StringComparison.Ordinal)){
+                    // we have found namespace URI here
+                    // need to add it to the symbol table
+                    try {
+                        fExtraDVs[DT_ANYURI].Validate(value, schemaDoc.fValidationContext, null);
+                        retValue = fSymbolTable.AddSymbol(value);
+                    } catch (InvalidDatatypeValueException) {
+                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.3", new object[]{value, "anyURI | ##defaultNamespace | ##targetNamespace | ##local"});
+                    }
+                }
+                break;
+            case DT_INT:
+                {
+                    bool isPositive = false;
+                    try {
+                        if (value.Length > 0 &&  value[0] == '+') {
+                            isPositive = true;
+                            value = value.Substring(1);
+                        }
+                        retValue = fXIntPool.GetXInt(JavaInteger.ParseInt(value));
+                    } catch (FormatException) {
+                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{value, "Integer"});
+                    }
+                    if (isPositive && (((XInt)retValue).IntValue() < 0)) {
+                        throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.1", new object[]{"+" + value, "Integer"});
+                    }
+                }
+                break;
+            case DT_EXPLICITTIMEZONE:
+                // value = optional | required | prohibited
+                if (value.Equals(SchemaSymbols.ATTVAL_OPTIONAL, StringComparison.Ordinal))
+                    retValue = INT_ET_OPTION;
+                else if (value.Equals(SchemaSymbols.ATTVAL_REQUIRED, StringComparison.Ordinal))
+                    retValue = INT_ET_REQUIRED;
+                else if (value.Equals(SchemaSymbols.ATTVAL_PROHIBITED, StringComparison.Ordinal))
+                    retValue = INT_ET_PROHIBITED;
+                else
+                    throw new InvalidDatatypeValueException("cvc-enumeration-valid",
+                                                            new object[]{value, "(optional | required | prohibited)"});
+                break;
+            }
+            return retValue;
+        }
+
+        private string[] ProcessNamespaceList(string value, XSDocumentInfo schemaDoc)
+        {
+            fNamespaceList.Clear();
+
+            // tokenize
+            StringTokenizer tokens = new StringTokenizer(value, " \n\t\r");
+            string token;
+            string tempNamespace;
+            try {
+                while (tokens.HasMoreTokens()) {
+                    token = tokens.NextToken();
+                    if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDLOCAL, StringComparison.Ordinal)) {
+                        tempNamespace = null;
+                    } else if (token.Equals(SchemaSymbols.ATTVAL_TWOPOUNDTARGETNS, StringComparison.Ordinal)) {
+                        tempNamespace = schemaDoc.fTargetNamespace;
+                    } else {
+                        // we have found namespace URI here
+                        // need to add it to the symbol table
+                        fExtraDVs[DT_ANYURI].Validate(token, schemaDoc.fValidationContext, null);
+                        tempNamespace = fSymbolTable.AddSymbol(token);
+                    }
+
+                    //check for duplicate namespaces in the list
+                    if (!fNamespaceList.Contains(tempNamespace)) {
+                        fNamespaceList.Add(tempNamespace);
+                    }
+                }
+            } catch (InvalidDatatypeValueException) {
+                throw new InvalidDatatypeValueException("cvc-datatype-valid.1.2.3", new object[]{value, "((##any | ##other) | List of (anyURI | (##targetNamespace | ##local)) )"});
             }
 
-            return retValue;
+            // convert the vector to an array
+            int num = fNamespaceList.Count;
+            string[] list = new string[num];
+            fNamespaceList.CopyTo(list, 0);
+            return list;
         }
 
         internal virtual void ReportSchemaError(string key, object[] args, Element ele)
@@ -1752,6 +2423,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // now set it to false.
                 Array.Copy(fTempArray, 0, retArray, 0, ATTIDX_COUNT-1);
                 retArray[ATTIDX_ISRETURNED] = false;
+                retArray[ATTIDX_XPATHDEFAULTNS_TWOPOUNDDFLT] = false;
 
                 return retArray;
             }
@@ -1779,6 +2451,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // better clear nonschema vector
             if(attrArray[ATTIDX_NONSCHEMA] != null)
                 ((ArrayList)attrArray[ATTIDX_NONSCHEMA]).Clear();
+            // clear the subsgroup vector
+            if(attrArray[ATTIDX_SUBSGROUP] != null)
+                ((ArrayList)attrArray[ATTIDX_SUBSGROUP]).Clear();
+            // clear notQname vector
+            if (attrArray[ATTIDX_NOTQNAME] != null)
+                ((ArrayList)attrArray[ATTIDX_NOTQNAME]).Clear();
             // and put it into the pool
             fArrayPool[--fPoolPos] = attrArray;
         }

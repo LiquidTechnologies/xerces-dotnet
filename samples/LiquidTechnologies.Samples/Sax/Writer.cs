@@ -19,7 +19,6 @@
 
 using System;
 using System.IO;
-using System.Text;
 using LiquidTechnologies.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
@@ -237,28 +236,21 @@ namespace LiquidTechnologies.Samples.Sax
 
             // Root Element
             if (fElementDepth == 0) {
-                string encoding = "UTF-8";
                 if (fLocator != null) {
-                    if (fLocator is Locator2) {
-                        Locator2 locator2 = (Locator2) fLocator;
-                        fXML11 = "1.1".Equals(locator2.XMLVersion, StringComparison.Ordinal);
-                        encoding = locator2.Encoding;
-                        if (encoding == null) {
-                            encoding = "UTF-8";
-                        }
-                    }
+                    fXML11 = "1.1".Equals(Version, StringComparison.Ordinal);
                     fLocator = null;
                 }
 
                 // The XML declaration cannot be printed in startDocument because
-                // the version and encoding information reported by the Locator
-                // cannot be relied on until the next event after startDocument.
+                // the version reported by the Locator cannot be relied on until after
+                // the XML declaration in the instance document has been read.
                 if (!fCanonical) {
-                    fOut.Write("<?xml version=\"");
-                    fOut.Write(fXML11 ? "1.1" : "1.0");
-                    fOut.Write("\" encoding=\"");
-                    fOut.Write(encoding);
-                    fOut.WriteLine("\"?>");
+                    if (fXML11) {
+                        fOut.WriteLine("<?xml version=\"1.1\" encoding=\"UTF-8\"?>");
+                    }
+                    else {
+                        fOut.WriteLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+                    }
                     fOut.Flush();
                 }
             }
@@ -551,6 +543,32 @@ namespace LiquidTechnologies.Samples.Sax
         }
 
         // printError(String,SAXParseException)
+        /// <summary>Extracts the XML version from the Locator.</summary>
+        protected internal virtual string Version
+        {
+            get
+            {
+                if (fLocator == null) {
+                    return null;
+                }
+                string version = null;
+                System.Reflection.MethodInfo getXMLVersion = null;
+                try {
+                    getXMLVersion = fLocator.GetType().GetMethod("getXMLVersion", new Type[]{});
+                    // If Locator implements Locator2, this method will exist.
+                    if (getXMLVersion != null) {
+                        version = (string) getXMLVersion.Invoke(fLocator, (object[]) null);
+                    }
+                }
+                catch (Exception) {
+                    // Either this locator object doesn't have
+                    // this method, or we're on an old JDK.
+                }
+                return version;
+            }
+        }
+
+        // getVersion()
         
         //
         // Main

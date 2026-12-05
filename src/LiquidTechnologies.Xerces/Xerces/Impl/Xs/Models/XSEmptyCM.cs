@@ -19,6 +19,7 @@
 
 using System;
 using System.Collections;
+using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Xni;
 using static LiquidTechnologies.Xerces.Impl.Xs.Models.XSCMValidatorConstants;
@@ -31,7 +32,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
     ///
     /// This model validated on the way in.
     /// </summary>
-    public class XSEmptyCM : XSCMValidator
+    public class XSEmptyCM : XSCMValidator, XS11CMRestriction.XS11CM
     {
         //
         // Constants
@@ -45,7 +46,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         //
         // Data
         //
+        private readonly XSOpenContentDecl fOpenContent;
+
+        //
+        // Constructors
+        //
         
+        // Only one instance of an XSEmptyCM with no openContent will be created.
+        public XSEmptyCM()
+        {
+            fOpenContent = null;
+        }
+
+        // This constructor will be called when the complexType is empty but
+        // contains openContent wildcard
+        public XSEmptyCM(XSOpenContentDecl openContent)
+        {
+            fOpenContent = openContent;
+        }
+
         //
         // XSCMValidator methods
         //
@@ -64,13 +83,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// <param name="currentState">Current state</param>
         /// <param name="subGroupHandler">the substitution group handler</param>
         /// <returns>element index corresponding to the element from the Schema grammar</returns>
-        public virtual object OneTransition(QName elementName, int[] currentState, SubstitutionGroupHandler subGroupHandler)
+        public virtual object OneTransition(QName elementName, int[] currentState, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
         {
 
             // error state
             if (currentState[0] < 0) {
                 currentState[0] = XSCMValidatorConstants.SUBSEQUENT_ERROR;
                 return null;
+            }
+
+            if (fOpenContent != null) {
+                if (AllowExpandedName(fOpenContent.fWildcard, elementName, subGroupHandler, eDeclHelper)) {
+                    return fOpenContent;
+                }
             }
 
             currentState[0] = XSCMValidatorConstants.FIRST_ERROR;
@@ -82,9 +107,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// <returns>true if the last state was a valid final state</returns>
         public virtual bool EndContentModel(int[] currentState)
         {
-            #pragma warning disable CS0219 // PORT: assigned but never used in the Java source too
-            bool isFinal =  false;
-            #pragma warning restore CS0219
             int state = currentState[0];
 
             // restore content model state:
@@ -100,8 +122,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         /// <summary>check whether this content violates UPA constraint.</summary>
         /// <param name="subGroupHandler">the substitution group handler</param>
+        /// <param name="xsConstraints">the XML Schema Constraint checker</param>
         /// <returns>true if this content model contains other or list wildcard</returns>
-        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler)
+        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler, XSConstraints xsConstraints)
         {
             return false;
         }
@@ -137,6 +160,63 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             {
                 return false;
             }
+        }
+
+        public virtual XSElementDecl NextElementTransition(int[] s, int[] sn, int[] index)
+        {
+            return null;
+        }
+
+        public virtual XSWildcardDecl NextWildcardTransition(int[] s, int[] sn, int[] index)
+        {
+            sn[0] = s[0];
+            if (fOpenContent == null) {
+                return null;
+            }
+            if (index[0] == -1) {
+                index[0] = 0;
+                return fOpenContent.fWildcard;
+            }
+            index[0] = -1;
+            return null;
+        }
+
+        public virtual bool IsOpenContent(XSWildcardDecl w)
+        {
+            return fOpenContent != null && fOpenContent.fWildcard == w;
+        }
+
+        public virtual bool AllowExpandedName(XSWildcardDecl wildcard, QName curElem, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
+        {
+            if (wildcard.AllowQName(curElem)) {
+                if (wildcard.fDisallowedDefined && eDeclHelper.GetGlobalElementDecl(curElem) != null) {
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        public virtual IList GetDefinedNames(SubstitutionGroupHandler subGroupHandler)
+        {
+            return JavaCollections.EMPTY_LIST;
+        }
+
+        public virtual void OptimizeStates(XS11CMRestriction.XS11CM @base, int[] b, int[] d, int indexb)
+        {
+        }
+
+        public virtual XSOpenContentDecl OpenContent
+        {
+            get
+            {
+                return fOpenContent;
+            }
+        }
+
+        public virtual XSElementDecl FindMatchingElemDecl(QName elementName, SubstitutionGroupHandler subGroupHandler)
+        {
+            return null;
         }
     }
 }

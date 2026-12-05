@@ -86,6 +86,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         // of the complex type definition, if it is globally declared; or null otherwise.
         private XSNamespaceItem fNamespaceItem = null;
 
+        // the open content
+        internal XSOpenContentDecl fOpenContent = null;
+
+        // list of assertions affiliated with this type
+        internal XSObjectListImpl fAssertions = null;
+
+        // context
+        internal XSObject fContext = null;
+
         // DOM Level 3 TypeInfo Derivation Method constants
         internal const int DERIVATION_ANY = 0;
 
@@ -102,7 +111,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             // do-nothing constructor for now.
         }
 
-        public virtual void SetValues(string name, string targetNamespace, XSTypeDefinition baseType, short derivedBy, short schemaFinal, short block, short contentType, bool isAbstract, XSAttributeGroupDecl attrGrp, XSSimpleType simpleType, XSParticleDecl particle, XSObjectListImpl annotations)
+        public virtual void SetValues(string name, string targetNamespace, XSTypeDefinition baseType, short derivedBy, short schemaFinal, short block, short contentType, bool isAbstract, XSAttributeGroupDecl attrGrp, XSSimpleType simpleType, XSParticleDecl particle, XSObjectListImpl annotations, XSOpenContentDecl openContent)
         {
             fTargetNamespace = targetNamespace;
             fBaseType = baseType;
@@ -116,6 +125,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             fXSSimpleType = simpleType;
             fParticle = particle;
             fAnnotations = annotations;
+            fOpenContent = openContent;
         }
 
         public virtual short TypeCategory
@@ -176,6 +186,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public virtual void SetIsAnonymous()
         {
             fMiscFlags |= CT_IS_ANONYMOUS;
+        }
+
+        public virtual void SetAssertions(XSObjectListImpl assertions)
+        {
+            fAssertions = assertions;
         }
 
         public virtual XSCMValidator GetContentModel(CMBuilder cmBuilder)
@@ -249,13 +264,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             if (ancestor == null)
                 return false;
             // ancestor is anyType, return true
-            if (ancestor == SchemaGrammar.fAnyType)
+            if (SchemaGrammar.IsAnyType(ancestor))
                 return true;
             // recursively get base, and compare it with ancestor
             XSTypeDefinition type = this;
             while (type != ancestor &&                     // compare with ancestor
                    type != SchemaGrammar.fAnySimpleType &&  // reached anySimpleType
-                   type != SchemaGrammar.fAnyType) {        // reached anyType
+                   !SchemaGrammar.IsAnyType(type)) {        // reached anyType
                 type = type.BaseType;
             }
 
@@ -280,12 +295,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                      ((ancestorNS == null && type.Namespace == null) ||
                       (ancestorNS != null && ancestorNS.Equals(type.Namespace, StringComparison.Ordinal)))) &&   // compare with ancestor
                    type != SchemaGrammar.fAnySimpleType &&  // reached anySimpleType
-                   type != SchemaGrammar.fAnyType) {        // reached anyType
+                   !SchemaGrammar.IsAnyType(type)) {        // reached anyType
                 type = (XSTypeDefinition)type.BaseType;
             }
 
-            return type != SchemaGrammar.fAnySimpleType &&
-            type != SchemaGrammar.fAnyType;
+            return type != SchemaGrammar.fAnySimpleType && !SchemaGrammar.IsAnyType(type);
         }
 
         /// <summary>
@@ -562,6 +576,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 fAnnotations.ClearXSObjectList();
             }
             fAnnotations = null;
+            if (fAssertions != null) {
+                fAssertions.Clear();
+            }
+            fAssertions = null;
+            fContext = null;
         }
 
         /// <summary>Get the type of the object, i.e ELEMENT_DECLARATION.</summary>
@@ -625,6 +644,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             {
                 return fBaseType;
             }
+            set
+            {
+                fBaseType = value;
+            }
         }
 
         /// <summary>
@@ -639,6 +662,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
             get
             {
                 return fDerivedBy;
+            }
+            set
+            {
+                fDerivedBy = value;
             }
         }
 
@@ -804,6 +831,34 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         public virtual bool IsDerivedFrom(string typeNamespaceArg, string typeNameArg, int derivationMethod)
         {
             return IsDOMDerivedFrom(typeNamespaceArg, typeNameArg, derivationMethod);
+        }
+
+        public virtual XSOpenContent OpenContent
+        {
+            get
+            {
+                return fOpenContent;
+            }
+        }
+
+        public virtual XSObjectList Assertions
+        {
+            get
+            {
+                return (fAssertions != null) ? fAssertions : XSObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        public virtual XSObject Context
+        {
+            get
+            {
+                return fContext;
+            }
+            set
+            {
+                fContext = value;
+            }
         }
     }
 }

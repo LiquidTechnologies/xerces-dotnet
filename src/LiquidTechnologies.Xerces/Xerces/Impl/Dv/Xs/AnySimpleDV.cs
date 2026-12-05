@@ -25,15 +25,6 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
     /// <summary>Represent the schema type "anySimpleType"</summary>
     public class AnySimpleDV : TypeValidator
     {
-        public override short AllowedFacets
-        {
-            get
-            {
-                // anySimpleType doesn't allow any facet, not even whiteSpace
-                return 0;
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
             return content;

@@ -18,12 +18,15 @@
 // (org/apache/xerces/impl/xs/traversers/XSDComplexTypeTraverser.java, commit d1046958).
 
 using System;
+using System.Collections;
 using System.Text;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs;
+using LiquidTechnologies.Xerces.Impl.Xs.Assertion;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -39,18 +42,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
     ///   block = (#all | List of (extension | restriction))
     ///   final = (#all | List of (extension | restriction))
     ///   id = ID
-    ///   mixed = boolean : false
+    ///   mixed = boolean
     ///   name = NCName
+    ///   defaultAttributesApply = boolean : true
     ///   {any attributes with non-schema namespace . . .}>
-    ///   Content: (annotation?, (simpleContent | complexContent |
-    ///            ((group | all | choice | sequence)?,
-    ///            ((attribute | attributeGroup)*, anyAttribute?))))
+    ///   Content: (annotation?, (simpleContent | complexContent | (openContent?, (group | all |
+    ///   choice | sequence)?, ((attribute | attributeGroup)*, anyAttribute?), assert*)))
     /// </complexType>
     /// </summary>
     internal class XSDComplexTypeTraverser : XSDAbstractParticleTraverser
     {
         // size of stack to hold globals:
-        private const int GLOBAL_NUM = 11;
+        private const int GLOBAL_NUM = 13;
 
         private static readonly XSWildcardDecl fErrorWildcard = CreateErrorWildcard();
 
@@ -118,6 +121,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         private XSAnnotationImpl[] fAnnotations = null;
 
+        private XSOpenContentDecl fOpenContent = null;
+
+        private XSAssertImpl[] fAssertions = null;
+
         // our own little stack to retain state when getGlobalDecls is called:
         private object[] fGlobalStore = null;
 
@@ -156,7 +163,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         /// <param name="XSDocumentInfo"></param>
         /// <param name="SchemaGrammar"></param>
         /// <returns>XSComplexTypeDecl</returns>
-        internal virtual XSComplexTypeDecl TraverseLocal(Element complexTypeNode, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
+        internal virtual XSComplexTypeDecl TraverseLocal(Element complexTypeNode, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSObject context)
         {
 
 
@@ -165,7 +172,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string complexTypeName = GenAnonTypeName(complexTypeNode);
             ContentBackup();
             XSComplexTypeDecl type = TraverseComplexTypeDecl(complexTypeNode,
-                    complexTypeName, attrValues, schemaDoc, grammar);
+                    complexTypeName, attrValues, schemaDoc, grammar, context);
             ContentRestore();
             // need to add the type to the grammar for later constraint checking
             grammar.AddComplexTypeDecl(type, fSchemaHandler.Element2Locator(complexTypeNode));
@@ -188,7 +195,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string complexTypeName = (string)  attrValues[XSAttributeChecker.ATTIDX_NAME];
             ContentBackup();
             XSComplexTypeDecl type = TraverseComplexTypeDecl(complexTypeNode,
-                    complexTypeName, attrValues, schemaDoc, grammar);
+                    complexTypeName, attrValues, schemaDoc, grammar, null);
             ContentRestore();
             // need to add the type to the grammar for later constraint checking
             grammar.AddComplexTypeDecl(type, fSchemaHandler.Element2Locator(complexTypeNode));
@@ -197,6 +204,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 ReportSchemaError("s4s-att-must-appear", new object[]{SchemaSymbols.ELT_COMPLEXTYPE, SchemaSymbols.ATT_NAME}, complexTypeNode);
                 type = null;
             } else {
+                if (DOMUtil.GetLocalName(DOMUtil.GetParent(complexTypeNode)).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                       // XML Schema 1.1
+                       // If parent of complex type is redefine, then we need to set the
+                       // context of the redefined complex type
+                       ((XSComplexTypeDecl)type.BaseType).Context = type;
+                    }
+                    grammar.AddGlobalComplexTypeDecl(type);
+                }
+
                 if (grammar.GetGlobalTypeDecl(type.Name) == null) {
                     grammar.AddGlobalComplexTypeDecl(type);
                 }
@@ -224,7 +241,91 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             return type;
         }
 
-        private XSComplexTypeDecl TraverseComplexTypeDecl(Element complexTypeDecl, string complexTypeName, object[] attrValues, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
+        internal virtual XSOpenContentDecl TraverseOpenContent(Element elmNode, XSDocumentInfo schemaDoc, SchemaGrammar grammar, bool isDefault)
+        {
+
+            // General Attribute Checking for elmNode
+            object[] attrValues = fAttrChecker.CheckAttributes(elmNode, isDefault, schemaDoc);
+
+            // Create open content declaration
+            XSOpenContentDecl ocDecl = new XSOpenContentDecl();
+
+            // get attribute values
+            XInt modeAttr = (XInt) attrValues[XSAttributeChecker.ATTIDX_MODE];
+            short ocMode = modeAttr.ShortValue();
+
+            if (isDefault) {
+                bool? appliesToEmptyAttr = ((bool?) attrValues[XSAttributeChecker.ATTIDX_APPLIESTOEMPTY]);
+                ocDecl.fAppliesToEmpty = appliesToEmptyAttr.Value;
+            }
+            ocDecl.fMode = ocMode;
+
+            // ---------------------------------------------------------------
+            // First, handle any ANNOTATION declaration and get next child
+            // ---------------------------------------------------------------
+            Element child = DOMUtil.GetFirstChildElement(elmNode);
+            if (child != null) {
+                if (DOMUtil.GetLocalName(child).Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                    AddAnnotation(TraverseAnnotationDecl(child, attrValues, false, schemaDoc));
+                    child = DOMUtil.GetNextSiblingElement(child);
+                }
+                else {
+                    string text = DOMUtil.GetSyntheticAnnotation(elmNode);
+                    if (text != null) {
+                        AddAnnotation(TraverseSyntheticAnnotation(elmNode, text, attrValues, false, schemaDoc));
+                    }
+                }
+                if (child !=null && DOMUtil.GetLocalName(child).Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                    ReportSchemaError("s4s-elt-invalid-content.1",
+                            new object[]{SchemaSymbols.ELT_OPENCONTENT,SchemaSymbols.ELT_ANNOTATION}, child);
+                }
+            }
+            else {
+                string text = DOMUtil.GetSyntheticAnnotation(elmNode);
+                if (text != null) {
+                    AddAnnotation(TraverseSyntheticAnnotation(elmNode, text, attrValues, false, schemaDoc));
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Process the wildcard
+            // ---------------------------------------------------------------
+            if (child == null) {
+                if (ocMode != XSOpenContentConstants.MODE_NONE) {
+                    ReportSchemaError("src-ct.6", new object[]{fName}, elmNode);
+                }
+            }
+            else {
+                string childName = DOMUtil.GetLocalName(child);
+                if (!childName.Equals(SchemaSymbols.ELT_ANY, StringComparison.Ordinal) ||
+                        DOMUtil.GetNextSiblingElement(child) != null) {
+                    ReportSchemaError("s4s-elt-must-match.1",
+                                        new object[]{SchemaSymbols.ELT_OPENCONTENT, "(annotation?, any?)", childName}, child);
+                    fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+                    return ocDecl;
+                }
+                Attr anyWcMinOccurs = DOMUtil.GetAttr(child, SchemaSymbols.ATT_MINOCCURS);
+                Attr anyWcMaxOccurs = DOMUtil.GetAttr(child, SchemaSymbols.ATT_MAXOCCURS);
+                if (anyWcMinOccurs != null || anyWcMaxOccurs != null) {
+                    // prohibit the attributes "minOccurs" and "maxOccurs" to appear on an <any> wild-card if it exists within <openContent> or <defaultOpenContent>
+                    // REVISIT...
+                    ReportSchemaError("s4s-att-not-allowed", new object[]{DOMUtil.GetLocalName(elmNode)+"=>"+SchemaSymbols.ELT_ANY, SchemaSymbols.ATT_MINOCCURS+"|"+SchemaSymbols.ATT_MAXOCCURS}, child);
+                }
+                object[] wcAttrValues = fAttrChecker.CheckAttributes(child, false, schemaDoc);
+                ocDecl.fWildcard = fSchemaHandler.fWildCardTraverser.TraverseWildcardDecl(child, wcAttrValues, schemaDoc, grammar);
+                fAttrChecker.ReturnAttrArray(wcAttrValues, schemaDoc);
+                if (ocMode == XSOpenContentConstants.MODE_NONE) {
+                    ocDecl.fWildcard = null;
+                    ReportSchemaError("src-ct11.3", new object[]{fName}, elmNode);
+                }
+            }
+
+            fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+
+            return ocDecl;
+        }
+
+        private XSComplexTypeDecl TraverseComplexTypeDecl(Element complexTypeDecl, string complexTypeName, object[] attrValues, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSObject context)
         {
 
             fComplexTypeDecl = new XSComplexTypeDecl();
@@ -246,10 +347,27 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             fIsAbstract = (abstractAtt != null && abstractAtt.Value);
             fAnnotations = null;
+            fOpenContent = null;
+            fAssertions = null;
 
             Element child = null;
 
             try {
+                // XML Schema 1.1 - {attribute uses}
+                //
+                // If the defaultAttributesApply [attribute] of the <complexType> element is not present
+                // or has actual value 'true', and the <schema> ancestor has an defaultAttributes attribute,
+                // then properties {attribute uses} and {attribute wildcard} are computed as if there were
+                // an <attributeGroup> [child] with empty content and a ref [attribute] whose actual value is
+                // the same as that of the defaultAttributes [attribute].
+                if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    /* NOTE: default value is true; i.e. if attribute is missing its value defaults to true */
+                    bool? defaultAttributeAppliesAttr = (bool?) attrValues[XSAttributeChecker.ATTIDX_DEFAULTATTRAPPLY];
+                    if (defaultAttributeAppliesAttr.Value == true && schemaDoc.fDefaultAGroup != null) {
+                        MergeAttributes(schemaDoc.fDefaultAGroup, fAttrGrp, fName, true, complexTypeDecl);
+                    }
+                }
+
                 // ---------------------------------------------------------------
                 // First, handle any ANNOTATION declaration and get next child
                 // ---------------------------------------------------------------
@@ -286,8 +404,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     //
 
                     // set the base to the anyType
-                    fBaseType = SchemaGrammar.fAnyType;
+                    fBaseType = SchemaGrammar.GetXSAnyType(fSchemaHandler.fSchemaVersion);
                     fDerivedBy = XSConstants.DERIVATION_RESTRICTION;
+
+                    // xsd 1.1 - the baseType and derivedBy fields are required to be set on the
+                    // complex type declaration for later checking for targetNamespace constraints
+                    // note that the default value for derivedBy is restriction
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        fComplexTypeDecl.BaseType = fBaseType;
+                    }
+
                     ProcessComplexContent(child, mixedAtt.Value, false,
                             schemaDoc, grammar);
                 }
@@ -305,8 +431,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
                 }
                 else if (DOMUtil.GetLocalName(child).Equals(SchemaSymbols.ELT_COMPLEXCONTENT, StringComparison.Ordinal)) {
+                    bool mixedAttPresent = (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1)
+                        ? DOMUtil.GetAttr(complexTypeDecl, SchemaSymbols.ATT_MIXED) != null : false;
                     TraverseComplexContent(child, mixedAtt.Value,
-                            schemaDoc, grammar);
+                            mixedAttPresent, schemaDoc, grammar);
                     Element elemTmp = DOMUtil.GetNextSiblingElement(child);
                     if (elemTmp != null) {
                         string siblingName = DOMUtil.GetLocalName(elemTmp);
@@ -318,13 +446,22 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 else {
                     //
                     // We must have ....
-                    // GROUP, ALL, SEQUENCE or CHOICE, followed by optional attributes
+                    // GROUP, ALL, SEQUENCE or CHOICE, followed by optional
+                    // attributes and assertions
                     // Note that it's possible that only attributes are specified.
                     //
 
                     // set the base to the anyType
-                    fBaseType = SchemaGrammar.fAnyType;
+                    fBaseType = SchemaGrammar.GetXSAnyType(fSchemaHandler.fSchemaVersion);
                     fDerivedBy = XSConstants.DERIVATION_RESTRICTION;
+
+                    // xsd 1.1 - these fields are set on the complex type declaration
+                    // for later checking for targetNamespace constraints
+                    // note that the default value for derivedBy is restriction
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        fComplexTypeDecl.BaseType = fBaseType;
+                    }
+
                     ProcessComplexContent(child, mixedAtt.Value, false,
                             schemaDoc, grammar);
                 }
@@ -341,7 +478,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fComplexTypeDecl.SetValues(fName, fTargetNamespace, fBaseType,
                     fDerivedBy, fFinal, fBlock, fContentType, fIsAbstract,
                     fAttrGrp, fXSSimpleType, fParticle, new XSObjectListImpl(fAnnotations,
-                            fAnnotations == null? 0 : fAnnotations.Length));
+                            fAnnotations == null? 0 : fAnnotations.Length), fOpenContent);
+
+            // XML Schema 1.1
+            // Store context information
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                fComplexTypeDecl.Context = context;
+            }
+
+            fComplexTypeDecl.SetAssertions(fAssertions != null
+                    ? new XSObjectListImpl(fAssertions, fAssertions.Length) : null);
             return fComplexTypeDecl;
         }
 
@@ -384,8 +530,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string simpleContentName = DOMUtil.GetLocalName(simpleContent);
             if (simpleContentName.Equals(SchemaSymbols.ELT_RESTRICTION, StringComparison.Ordinal))
                 fDerivedBy = XSConstants.DERIVATION_RESTRICTION;
-            else if (simpleContentName.Equals(SchemaSymbols.ELT_EXTENSION, StringComparison.Ordinal))
+            else if (simpleContentName.Equals(SchemaSymbols.ELT_EXTENSION, StringComparison.Ordinal)) {
                 fDerivedBy = XSConstants.DERIVATION_EXTENSION;
+                // xsd 1.1 - the derivedBy field is required to be set on the complex type
+                // declaration for later checking for targetNamespace constraints
+                if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    fComplexTypeDecl.DerivationMethod = XSConstants.DERIVATION_EXTENSION;
+                }
+            }
             else {
                 fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                 throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
@@ -426,6 +578,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
 
             fBaseType = type;
+
+            // xsd 1.1 - the baseType field is set on the complex type declaration
+            // for later checking for targetNamespace constraints
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                fComplexTypeDecl.BaseType = fBaseType;
+            }
 
             XSSimpleType baseValidator = null;
             XSComplexTypeDecl baseComplexType = null;
@@ -511,6 +669,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
             }
 
+            // add any assertions from the base types, for assertions to be processed
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                AddAssertsFromBaseTypes(fBaseType);
+            }
+
             // -----------------------------------------------------------------------
             // Process a RESTRICTION
             // -----------------------------------------------------------------------
@@ -520,11 +683,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // There may be a simple type definition in the restriction element
                 // The data type validator will be based on it, if specified
                 // -----------------------------------------------------------------------
+                bool needToSetContext = false;
                 if (simpleContent !=null &&
                         DOMUtil.GetLocalName(simpleContent).Equals(SchemaSymbols.ELT_SIMPLETYPE , StringComparison.Ordinal)) {
 
                     XSSimpleType dv = fSchemaHandler.fSimpleTypeTraverser.TraverseLocal(
-                            simpleContent, schemaDoc, grammar);
+                            simpleContent, schemaDoc, grammar, null);
                     if (dv == null) {
                         fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                         fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
@@ -534,7 +698,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     //according to derivation-ok-restriction 5.1.2.1
 
                     if (baseValidator != null &&
-                            !XSConstraints.CheckSimpleDerivationOk(dv, baseValidator,
+                            !fSchemaHandler.fXSConstraints.CheckSimpleDerivationOk(dv, baseValidator,
                                     baseValidator.Final)) {
                         fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                         fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
@@ -542,8 +706,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                                 new object[]{fName, dv.Name, baseValidator.Name},
                                 simpleContent);
                     }
+                    // XML Schema 1.1 - need to set context of dv
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                       if (dv is XSSimpleTypeDecl) {
+                           needToSetContext = true;
+                       }
+                    }
                     baseValidator = dv;
                     simpleContent = DOMUtil.GetNextSiblingElement(simpleContent);
+                }
+                // XML Schema 1.1 - anySimpleType or anyAtomicType are not allowed as base type
+                // (XML Schema 1.0 allows anySimpleType)
+                else if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 &&
+                        (baseValidator == SchemaGrammar.fAnySimpleType || baseValidator == SchemaGrammar.fAnyAtomicType)) {
+                    fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
+                    fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                    throw new ComplexTypeRecoverableError("cos-st-restricts.1.1",
+                            new object[]{baseValidator.Name, GenAnonTypeName(simpleContentElement)}, simpleContentElement);
                 }
 
                 // this only happens when restricting a mixed/emptiable CT
@@ -558,14 +737,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // -----------------------------------------------------------------------
                 // Traverse any facets
                 // -----------------------------------------------------------------------
-                Element attrNode = null;
+                Element attrOrAssertNode = null;
                 XSFacets facetData = null;
                 short presentFacets = 0 ;
                 short fixedFacets = 0 ;
 
                 if (simpleContent!=null) {
                     FacetInfo fi = TraverseFacets(simpleContent, fComplexTypeDecl, baseValidator, schemaDoc);
-                    attrNode = fi.nodeAfterFacets;
+                    attrOrAssertNode = fi.nodeAfterFacets;
                     facetData = fi.facetdata;
                     presentFacets = fi.fPresentFacets;
                     fixedFacets = fi.fFixedFacets;
@@ -575,6 +754,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 fXSSimpleType = fSchemaHandler.fDVFactory.CreateTypeRestriction(name,schemaDoc.fTargetNamespace,(short)0,baseValidator,null);
                 try{
                     fValidationState.SetNamespaceSupport(schemaDoc.fNamespaceSupport);
+                    fValidationState.DatatypeXMLVersion = schemaDoc.fDatatypeXMLVersion;
                     fXSSimpleType.ApplyFacets(facetData, presentFacets, fixedFacets, fValidationState);
                 }catch(InvalidDatatypeFacetException ex){
                     ReportSchemaError(ex.Key, ex.Args, simpleContent);
@@ -585,25 +765,39 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     ((XSSimpleTypeDecl)fXSSimpleType).Anonymous = true;
                 }
 
+                // set context of local simple type (baseValidator)
+                if (needToSetContext) {
+                    ((XSSimpleTypeDecl)baseValidator).Context = fXSSimpleType;
+                }
+
                 // -----------------------------------------------------------------------
-                // Traverse any attributes
+                // Traverse any attributes/asserts
                 // -----------------------------------------------------------------------
-                if (attrNode != null) {
-                    if (!IsAttrOrAttrGroup(attrNode)) {
+                if (attrOrAssertNode != null) {
+                    if (IsAttrOrAttrGroup(attrOrAssertNode)) {
+                        Element node=TraverseAttrsAndAttrGrps(attrOrAssertNode,fAttrGrp,
+                                schemaDoc,grammar,fComplexTypeDecl);
+                        if (node != null) {
+                            if (IsAssert(node)) {
+                                TraverseAsserts(node, schemaDoc, grammar, fComplexTypeDecl);
+                            } else {
+                                // either XML Schema 1.0 or a non assert element
+                                fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
+                                fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                                throw new ComplexTypeRecoverableError(
+                                        "s4s-elt-invalid-content.1",
+                                        new object[] { fName,
+                                                DOMUtil.GetLocalName(node) }, node);
+                            }
+                        }
+                    } else if (IsAssert(attrOrAssertNode)) {
+                        TraverseAsserts(attrOrAssertNode, schemaDoc, grammar, fComplexTypeDecl);
+                    } else  {
                         fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                         fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
                         throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                                new object[]{fName,DOMUtil.GetLocalName(attrNode)},
-                                attrNode);
-                    }
-                    Element node=TraverseAttrsAndAttrGrps(attrNode,fAttrGrp,
-                            schemaDoc,grammar,fComplexTypeDecl);
-                    if (node!=null) {
-                        fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
-                        fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
-                        throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                                new object[]{fName,DOMUtil.GetLocalName(node)},
-                                node);
+                                new object[]{fName,DOMUtil.GetLocalName(attrOrAssertNode)},
+                                attrOrAssertNode);
                     }
                 }
 
@@ -617,12 +811,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // Prohibited uses must be removed after merge for RESTRICTION
                 fAttrGrp.RemoveProhibitedAttrs();
 
-                object[] errArgs=fAttrGrp.ValidRestrictionOf(fName, baseComplexType.AttrGrp);
+                object[] errArgs=fAttrGrp.ValidRestrictionOf(fName, baseComplexType.AttrGrp, fSchemaHandler.fXSConstraints);
                 if (errArgs != null) {
                     fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                     fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
                     throw new ComplexTypeRecoverableError((string)errArgs[errArgs.Length-1],
-                            errArgs, attrNode);
+                            errArgs, attrOrAssertNode);
                 }
 
             }
@@ -633,25 +827,36 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 fXSSimpleType = baseValidator;
                 if (simpleContent != null) {
                     // -----------------------------------------------------------------------
-                    // Traverse any attributes
+                    // Traverse any attributes/asserts
                     // -----------------------------------------------------------------------
-                    Element attrNode = simpleContent;
-                    if (!IsAttrOrAttrGroup(attrNode)) {
-                        fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
-                        fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
-                        throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                                new object[]{fName,DOMUtil.GetLocalName(attrNode)},
-                                attrNode);
-                    }
-                    Element node=TraverseAttrsAndAttrGrps(attrNode,fAttrGrp,
-                            schemaDoc,grammar,fComplexTypeDecl);
+                    Element attrOrAssertNode = simpleContent;
+                    if (IsAttrOrAttrGroup(attrOrAssertNode)) {
+                        Element node = TraverseAttrsAndAttrGrps(attrOrAssertNode,
+                                fAttrGrp, schemaDoc, grammar, fComplexTypeDecl);
 
-                    if (node!=null) {
+                        if (node != null) {
+                            if (IsAssert(node)) {
+                                TraverseAsserts(node, schemaDoc, grammar, fComplexTypeDecl);
+                            } else {
+                                // a non assert element after attributes is an error
+                                fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
+                                fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                                throw new ComplexTypeRecoverableError(
+                                        "s4s-elt-invalid-content.1",
+                                        new object[] { fName,
+                                                DOMUtil.GetLocalName(node) }, node);
+                            }
+                        }
+                    }
+                    else if (IsAssert(attrOrAssertNode)) {
+                        TraverseAsserts(attrOrAssertNode, schemaDoc, grammar, fComplexTypeDecl);
+                    }
+                    else {
                         fAttrChecker.ReturnAttrArray(simpleContentAttrValues, schemaDoc);
                         fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
                         throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                                new object[]{fName,DOMUtil.GetLocalName(node)},
-                                node);
+                                new object[]{fName,DOMUtil.GetLocalName(attrOrAssertNode)},
+                                attrOrAssertNode);
                     }
                     // Remove prohibited uses.   Should be done prior to any merge.
                     fAttrGrp.RemoveProhibitedAttrs();
@@ -673,13 +878,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
         }
 
-        private void TraverseComplexContent(Element complexContentElement, bool mixedOnType, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
+        private void TraverseComplexContent(Element complexContentElement, bool mixedOnType, bool mixedOnTypePresent, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
         {
-
 
             object[] complexContentAttrValues = fAttrChecker.CheckAttributes(complexContentElement, false,
                     schemaDoc);
-
 
             // -----------------------------------------------------------------------
             // Determine if this is mixed content
@@ -688,8 +891,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             bool? mixedAtt     = (bool?) complexContentAttrValues[XSAttributeChecker.ATTIDX_MIXED];
             if (mixedAtt != null) {
                 mixedContent = mixedAtt.Value;
+                if (mixedOnTypePresent && mixedContent != mixedOnType) {
+                    fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
+                    throw new ComplexTypeRecoverableError("src-ct11.4",
+                            new object[]{fName}, complexContentElement);
+                }
             }
-
 
             // -----------------------------------------------------------------------
             // Since the type must have complex content, set the simple type validators
@@ -723,8 +930,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string complexContentName = DOMUtil.GetLocalName(complexContent);
             if (complexContentName.Equals(SchemaSymbols.ELT_RESTRICTION, StringComparison.Ordinal))
                 fDerivedBy = XSConstants.DERIVATION_RESTRICTION;
-            else if (complexContentName.Equals(SchemaSymbols.ELT_EXTENSION, StringComparison.Ordinal))
+            else if (complexContentName.Equals(SchemaSymbols.ELT_EXTENSION, StringComparison.Ordinal)) {
                 fDerivedBy = XSConstants.DERIVATION_EXTENSION;
+                // xsd 1.1 - the derivedBy field is set on the complex type declaration
+                // for later checking for targetNamespace constraints
+                if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    fComplexTypeDecl.DerivationMethod = XSConstants.DERIVATION_EXTENSION;
+                }
+            }
             else {
                 fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
                 throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
@@ -741,7 +954,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             object[] derivationTypeAttrValues = fAttrChecker.CheckAttributes(complexContent, false,
                     schemaDoc);
             QName baseTypeName = (QName)  derivationTypeAttrValues[XSAttributeChecker.ATTIDX_BASE];
-
 
             // -----------------------------------------------------------------------
             // Need a base type.  Check that it's a complex type
@@ -772,6 +984,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
             XSComplexTypeDecl baseType = (XSComplexTypeDecl)type;
             fBaseType = baseType;
+
+            // xsd 1.1 - the baseType field is set on the complex type declaration
+            // for later checking for targetNamespace constraints
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                fComplexTypeDecl.BaseType = fBaseType;
+            }
 
             // -----------------------------------------------------------------------
             // Check that the base permits the derivation
@@ -816,6 +1034,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     AddAnnotation(TraverseSyntheticAnnotation(complexContent, text, derivationTypeAttrValues, false, schemaDoc));
                 }
             }
+
+            // add any assertions from the base types, for assertions to be processed
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                AddAssertsFromBaseTypes(fBaseType);
+            }
+
             // -----------------------------------------------------------------------
             // Process the content.  Note:  should I try to catch any complexType errors
             // here in order to return the attr array?
@@ -833,6 +1057,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // Compose the final content and attribute uses
             // -----------------------------------------------------------------------
             XSParticleDecl baseContent = (XSParticleDecl)baseType.Particle;
+            // XML Schema 1.1
+            XSOpenContentDecl explicitOpenContent = null;
+
             if (fDerivedBy==XSConstants.DERIVATION_RESTRICTION) {
 
                 // This is an RESTRICTION
@@ -840,8 +1067,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // N.B. derivation-ok-restriction.5.3 is checked under schema
                 // full checking.   That's because we need to wait until locals are
                 // traversed so that occurrence information is correct.
-
-
                 if (fContentType == XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED &&
                         baseType.ContentType != XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED) {
                     fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
@@ -861,8 +1086,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // Remove prohibited uses.   Must be done after merge for RESTRICTION.
                 fAttrGrp.RemoveProhibitedAttrs();
 
-                if (baseType != SchemaGrammar.fAnyType) {
-                    object[] errArgs = fAttrGrp.ValidRestrictionOf(fName, baseType.AttrGrp);
+                if (baseType != SchemaGrammar.GetXSAnyType(fSchemaHandler.fSchemaVersion)) {
+                    object[] errArgs = fAttrGrp.ValidRestrictionOf(fName, baseType.AttrGrp, fSchemaHandler.fXSConstraints);
                     if (errArgs != null) {
                         fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
                         fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
@@ -880,6 +1105,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fContentType = baseType.ContentType;
                     fXSSimpleType = (XSSimpleType)baseType.SimpleType;
                     fParticle = baseContent;
+                    if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                        explicitOpenContent = (XSOpenContentDecl) baseType.OpenContent;
+                    }
                 }
                 else if (baseType.ContentType == XSComplexTypeDefinitionConstants.CONTENTTYPE_EMPTY) {
                 }
@@ -903,30 +1131,77 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
 
                     // if the content of either type is an "all" model group, error.
-                    if (fParticle.fType == XSParticleDecl.PARTICLE_MODELGROUP &&
-                            ((XSModelGroupImpl)fParticle.fValue).fCompositor == XSModelGroupImpl.MODELGROUP_ALL ||
-                            ((XSParticleDecl)baseType.Particle).fType == XSParticleDecl.PARTICLE_MODELGROUP &&
-                            ((XSModelGroupImpl)(((XSParticleDecl)baseType.Particle)).fValue).fCompositor == XSModelGroupImpl.MODELGROUP_ALL) {
-                        fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
-                        fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
-                        throw new ComplexTypeRecoverableError("cos-all-limited.1.2",
-                                new object[]{}, complexContent);
+                    bool baseIsAll = (((XSParticleDecl)baseType.Particle).fType == XSParticleDecl.PARTICLE_MODELGROUP
+                                        && ((XSModelGroupImpl)(((XSParticleDecl)baseType.Particle)).fValue).fCompositor == XSModelGroupImpl.MODELGROUP_ALL);
+                    bool derivedIsAll = (fParticle.fType == XSParticleDecl.PARTICLE_MODELGROUP
+                                           && ((XSModelGroupImpl)fParticle.fValue).fCompositor == XSModelGroupImpl.MODELGROUP_ALL);
+
+                    if (baseIsAll || derivedIsAll) {
+                        // XML Schema 1.1
+                        //
+                        // 4.2.3.2 If the {term} of the base particle has {compositor} all
+                        //   and the {term} of the effective content also has {compositor}
+                        //   all, then a Particle whose properties are as follows:
+                        // {min occurs}
+                        //      the {min occurs} of the effective content.
+                        // {max occurs}
+                        //      1
+                        // {term}
+                        //      a model group whose {compositor} is all and whose {particles}
+                        //        are the {particles} of the {term} of the base particle followed
+                        //        by the {particles} of the {term} of the effective content.
+                        if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && baseIsAll && derivedIsAll) {
+                            // Schema Component Constraint: Particle Valid (Extension)
+                            //   3.1 E's {min occurs} is the same as B's {min occurs}.
+                            if (fParticle.fMinOccurs != baseContent.fMinOccurs) {
+                                throw new ComplexTypeRecoverableError("cos-particle-extends.3.1",
+                                        new object[]{}, complexContent);
+                            }
+
+                            XSModelGroupImpl group = new XSModelGroupImpl();
+                            group.fCompositor = XSModelGroupImpl.MODELGROUP_ALL;
+                            group.fParticleCount = ((XSModelGroupImpl)baseContent.fValue).fParticleCount + ((XSModelGroupImpl)fParticle.fValue).fParticleCount;
+                            group.fParticles = new XSParticleDecl[group.fParticleCount];
+                            Array.Copy(((XSModelGroupImpl)baseContent.fValue).fParticles, 0, group.fParticles, 0, ((XSModelGroupImpl)baseContent.fValue).fParticleCount);
+                            Array.Copy(((XSModelGroupImpl)fParticle.fValue).fParticles, 0, group.fParticles, ((XSModelGroupImpl)baseContent.fValue).fParticleCount, ((XSModelGroupImpl)fParticle.fValue).fParticleCount);
+                            group.fAnnotations = XSObjectListImpl.EMPTY_LIST;
+                            // the particle to contain the above all
+                            XSParticleDecl particle = new XSParticleDecl();
+                            particle.fType = XSParticleDecl.PARTICLE_MODELGROUP;
+                            particle.fValue = group;
+                            particle.fAnnotations = XSObjectListImpl.EMPTY_LIST;
+                            particle.fMinOccurs = fParticle.fMinOccurs;
+
+                            fParticle = particle;
+                            explicitOpenContent = (XSOpenContentDecl) baseType.OpenContent;
+                        }
+                        else {
+                            fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
+                            fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                            throw new ComplexTypeRecoverableError("cos-all-limited.1.2",
+                                    new object[]{}, complexContent);
+                        }
                     }
                     // the "sequence" model group to contain both particles
-                    XSModelGroupImpl group = new XSModelGroupImpl();
-                    group.fCompositor = XSModelGroupImpl.MODELGROUP_SEQUENCE;
-                    group.fParticleCount = 2;
-                    group.fParticles = new XSParticleDecl[2];
-                    group.fParticles[0] = (XSParticleDecl)baseType.Particle;
-                    group.fParticles[1] = fParticle;
-                    group.fAnnotations = XSObjectListImpl.EMPTY_LIST;
-                    // the particle to contain the above sequence
-                    XSParticleDecl particle = new XSParticleDecl();
-                    particle.fType = XSParticleDecl.PARTICLE_MODELGROUP;
-                    particle.fValue = group;
-                    particle.fAnnotations = XSObjectListImpl.EMPTY_LIST;
+                    else {
+                        XSModelGroupImpl group = new XSModelGroupImpl();
+                        group.fCompositor = XSModelGroupImpl.MODELGROUP_SEQUENCE;
+                        group.fParticleCount = 2;
+                        group.fParticles = new XSParticleDecl[2];
+                        group.fParticles[0] = (XSParticleDecl)baseType.Particle;
+                        group.fParticles[1] = fParticle;
+                        group.fAnnotations = XSObjectListImpl.EMPTY_LIST;
+                        // the particle to contain the above sequence
+                        XSParticleDecl particle = new XSParticleDecl();
+                        particle.fType = XSParticleDecl.PARTICLE_MODELGROUP;
+                        particle.fValue = group;
+                        particle.fAnnotations = XSObjectListImpl.EMPTY_LIST;
 
-                    fParticle = particle;
+                        fParticle = particle;
+                        if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                            explicitOpenContent = (XSOpenContentDecl) baseType.OpenContent;
+                        }
+                    }
                 }
 
                 // Remove prohibited uses.   Must be done before merge for EXTENSION.
@@ -938,8 +1213,114 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
                     throw;
                 }
-
             }
+
+            //------------------------------------------------------------------------
+            // XML Schema 1.1
+            // Applies open content, if present
+            //------------------------------------------------------------------------
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                XSOpenContentDecl baseOpenContent = (XSOpenContentDecl) baseType.OpenContent;
+
+                // Let the wildcard element be  the appropriate case among the following:
+                //    5.1 If the <openContent> [child] is present , then the <openContent> [child].
+                //    5.2 If the <openContent> [child] is not present, the <schema> ancestor has an <defaultOpenContent> [child], and one of the following is true
+                //      5.2.1 the {variety} of the explicit content type is not empty
+                //      5.2.2 the {variety} of the explicit content type is empty and the actual value of the appliesToEmpty [attribute] is true
+                //      , then the <defaultOpenContent> [child] of the <schema>.
+                //    5.3 otherwise absent.
+                if (fOpenContent == null) {
+                    if (schemaDoc.fDefaultOpenContent != null) {
+                        if (fContentType != XSComplexTypeDefinitionConstants.CONTENTTYPE_EMPTY || schemaDoc.fDefaultOpenContent.fAppliesToEmpty) {
+                            fOpenContent = schemaDoc.fDefaultOpenContent;
+                        }
+                    }
+                }
+
+                // 6.1 If the wildcard element is absent or is present and has
+                // mode = 'none', then the explicit content type.
+                if (fOpenContent == null || fOpenContent.fMode == XSOpenContentConstants.MODE_NONE) {
+                    fOpenContent = explicitOpenContent;
+                }
+                else {
+                    // 6.2
+
+                    // If the {variety} is empty, then a Particle as follows:
+                    //   {min occurs} 1
+                    //   {max occurs} 1
+                    //   {term}       a model group whose {compositor} is sequence and whose {particles} is empty.
+                    if (fContentType == XSComplexTypeDefinitionConstants.CONTENTTYPE_EMPTY) {
+                        fParticle = XSConstraints.GetEmptySequence();
+                        fContentType = XSComplexTypeDefinitionConstants.CONTENTTYPE_ELEMENT;
+                    }
+
+                    // An Open Content as follows:
+                    // Property    Value
+                    // {mode}      The actual value of the mode [attribute] of the
+                    //             wildcard element, if present, otherwise
+                    //             interleave.
+                    //
+                    // {wildcard}  Let W be the wildcard corresponding to the <any>
+                    //             [child] of the wildcard element. If the
+                    //             {open content} of the explicit content type is
+                    //             absent, then W; otherwise a wildcard whose
+                    //             {process contents} and {annotations} are those of
+                    //             W, and whose {namespace constraint} is the
+                    //             wildcard union of the {namespace constraint} of W
+                    //             and of {open content}.{wildcard} of the explicit
+                    //             content type, as defined in Attribute Wildcard
+                    //             Union (3.10.6.3).
+
+                    // If explicit open content is null, no need to make any changes
+                    if (explicitOpenContent != null && fOpenContent.fWildcard != null) {
+                        XSOpenContentDecl oc = new XSOpenContentDecl();
+                        oc.fMode = fOpenContent.fMode; // interleave by default
+                        oc.fWildcard = fSchemaHandler.fXSConstraints.PerformUnionWith(fOpenContent.fWildcard, explicitOpenContent.fWildcard, fOpenContent.fWildcard.fProcessContents);
+                        oc.fWildcard.fAnnotations = fOpenContent.fWildcard.fAnnotations;
+                        fOpenContent = oc;
+                    }
+                }
+
+                if (fDerivedBy == XSConstants.DERIVATION_EXTENSION && baseType.ContentType != XSComplexTypeDefinitionConstants.CONTENTTYPE_EMPTY) {
+
+                    // 1.4.3.2.2.3  One or more of the following is true:
+                    //    1.4.3.2.2.3.1 B.{content type}.{open content} (call it BOT) is absent.
+                    //    1.4.3.2.2.3.2 T.{content type}.{open content} (call it EOT) has {mode} interleave.
+                    //    1.4.3.2.2.3.3 Both BOT and EOT have {mode} suffix.
+                    //    1.4.3.2.2.4 If neither BOT nor EOT is absent, then BOT.{wildcard}.{namespace constraint} is a subset
+                    //                of EOT.{wildcard}.{namespace constraint}, as defined by Wildcard Subset (3.10.6.2).
+
+                    if (baseOpenContent != null && fOpenContent != baseOpenContent) {
+                        // {open content} had a mode of 'none'
+                        if (fOpenContent == null) {
+                            fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
+                            fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                            throw new ComplexTypeRecoverableError("cos-ct-extends.1.4.3.2.2.3",
+                                    new object[]{fName}, complexContent);
+                        }
+                        else {
+                            // 1.4.3.2.2.3.2
+                            // 1.4.3.2.2.3.3
+                            if (fOpenContent.fMode == XSOpenContentConstants.MODE_SUFFIX) {
+                                if (baseOpenContent.fMode != XSOpenContentConstants.MODE_SUFFIX) {
+                                    fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
+                                    fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                                    throw new ComplexTypeRecoverableError("cos-ct-extends.1.4.3.2.2.3.3",
+                                            new object[]{fName}, complexContent);
+                                }
+                            }
+
+                            // 1.4.3.2.2.4
+                            if (!fSchemaHandler.fXSConstraints.IsSubsetOf(baseOpenContent.fWildcard, fOpenContent.fWildcard)) {
+                                fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
+                                fAttrChecker.ReturnAttrArray(derivationTypeAttrValues, schemaDoc);
+                                throw new ComplexTypeRecoverableError("cos-ct-extends.1.4.3.2.2.3.4",
+                                        new object[]{fName}, complexContent);
+                            }
+                        }
+                    }
+                }
+            } // end of fSchema11Support
 
             // and *finally* we can legitimately return the attributes!
             fAttrChecker.ReturnAttrArray(complexContentAttrValues, schemaDoc);
@@ -948,14 +1329,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         // end of traverseComplexContent
         
-        
         // This method merges attribute uses from the base, into the derived set.
+        // The first duplicate attribute, if any, is returned.
         // LM: may want to merge with attributeGroup processing.
         private void MergeAttributes(XSAttributeGroupDecl fromAttrGrp, XSAttributeGroupDecl toAttrGrp, string typeName, bool extension, Element elem)
         {
 
             XSObjectList attrUseS = fromAttrGrp.AttributeUses;
-            XSAttributeUseImpl oneAttrUse = null;
+            XSAttributeUseImpl  oneAttrUse = null;
             int attrCount = attrUseS.Length;
             for (int i=0; i<attrCount; i++) {
                 oneAttrUse = (XSAttributeUseImpl)attrUseS.Item(i);
@@ -963,7 +1344,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         oneAttrUse.fAttrDecl.Name);
                 if (existingAttrUse == null) {
 
-                    string idName = toAttrGrp.AddAttributeUse(oneAttrUse);
+                    string idName = toAttrGrp.AddAttributeUse(oneAttrUse, fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1);
                     if (idName != null) {
                         throw new ComplexTypeRecoverableError("ct-props-correct.5",
                                 new object[]{typeName, idName, oneAttrUse.fAttrDecl.Name},
@@ -987,7 +1368,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     toAttrGrp.fAttributeWC = fromAttrGrp.fAttributeWC;
                 }
                 else if (fromAttrGrp.fAttributeWC != null) {
-                    toAttrGrp.fAttributeWC = toAttrGrp.fAttributeWC.PerformUnionWith(fromAttrGrp.fAttributeWC, toAttrGrp.fAttributeWC.fProcessContents);
+                    toAttrGrp.fAttributeWC = fSchemaHandler.fXSConstraints.PerformUnionWith(toAttrGrp.fAttributeWC, fromAttrGrp.fAttributeWC, toAttrGrp.fAttributeWC.fProcessContents);
                     if (toAttrGrp.fAttributeWC == null) {
                         // REVISIT: XML Schema 1.0 2nd edition doesn't actually specify this constraint. It's a bug in the spec
                         // which will eventually be fixed. We're just guessing what the error code will be. If it turns out to be
@@ -995,32 +1376,112 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         throw new ComplexTypeRecoverableError("src-ct.5", new object[]{typeName}, elem);
                     }
                 }
-
             }
         }
 
+        /*
+        * Find all assertions up in schema type hierarchy, and add them to the list of assertions to be processed.
+        */
+        private void AddAssertsFromBaseTypes(XSTypeDefinition baseSchemaType)
+        {
+
+            if (baseSchemaType != null) {
+                if (baseSchemaType is XSComplexTypeDefinition) {
+                   // if schema type is a 'complex type'
+                   XSObjectList assertList = ((XSComplexTypeDefinition) baseSchemaType).Assertions;
+                   for (int assertLstIdx = 0; assertLstIdx < assertList.Count; assertLstIdx++) {
+                      // add assertion to the list, only if it's already not present
+                      if (!AssertExists((XSAssertImpl) assertList[assertLstIdx])) {
+                         AddAssertion((XSAssertImpl) assertList[assertLstIdx]);
+                      }
+                   }
+                }
+                else if (baseSchemaType is XSSimpleTypeDefinition) {
+                    // if schema type is a 'simple type'
+                    XSObjectList facets = ((XSSimpleTypeDefinition) baseSchemaType).MultiValueFacets;
+                    for (int facetIdx = 0; facetIdx < facets.Length; facetIdx++) {
+                        XSMultiValueFacet facet = (XSMultiValueFacet) facets.Item(facetIdx);
+                        if (facet.FacetKind == XSSimpleTypeDefinitionConstants.FACET_ASSERT) {
+                            ArrayList assertionFacets = facet.Asserts;
+                            for (int j = 0; j < assertionFacets.Count; j++) {
+                               XSAssertImpl assertImpl = (XSAssertImpl)assertionFacets[j];
+                               AddAssertion(assertImpl);
+                            }
+                            // among the facet list, there could be only one
+                            // assertion facet (which is multi-valued). break from
+                            // the loop.
+                            break;
+
+                        }
+                    }
+                }
+
+                // invoke the method recursively (traverse up the type hierarchy)
+                XSTypeDefinition ancestorType = baseSchemaType.BaseType;
+
+                if (ancestorType != null && !((XS11TypeHelper.GetSchemaTypeName(ancestorType)).Equals(SchemaSymbols.ATTVAL_ANYTYPE, StringComparison.Ordinal) ||
+                                               ancestorType.DerivedFrom(Constants.NS_XMLSCHEMA, SchemaSymbols.ATTVAL_ANYATOMICTYPE, XSConstants.DERIVATION_RESTRICTION))) {
+                     AddAssertsFromBaseTypes(ancestorType);
+                }
+            }
+        }
+
+        // addAssertsFromBaseTypes
+        
+        
+        /*
+        * Check if an assertion already exists in the buffer.
+        */
+        private bool AssertExists(XSAssertImpl assertVal)
+        {
+
+            bool assertExists = false;
+
+            if (fAssertions != null) {
+              for (int i = 0; i < fAssertions.Length; i++) {
+                if (fAssertions[i].Equals(assertVal)) {
+                    assertExists = true;
+                    break;
+                }
+              }
+            }
+
+            return assertExists;
+        }
+
+        // assertExists
         private void ProcessComplexContent(Element complexContentChild, bool isMixed, bool isDerivation, XSDocumentInfo schemaDoc, SchemaGrammar grammar)
         {
 
-            Element attrNode = null;
+            Element attrOrAssertNode = null;
             XSParticleDecl particle = null;
 
             // whether there is a particle with empty model group
             bool emptyParticle = false;
-            if (complexContentChild != null) {
-                // -------------------------------------------------------------
-                // GROUP, ALL, SEQUENCE or CHOICE, followed by attributes, if specified.
-                // Note that it's possible that only attributes are specified.
-                // -------------------------------------------------------------
+            string childName = (complexContentChild != null) ? DOMUtil.GetLocalName(complexContentChild) : null;
 
+            // -------------------------------------------------------------
+            // OPENCONTENT?, followed by GROUP, ALL, SEQUENCE or CHOICE,
+            //   followed by attributes, if specified, followed by
+            //   assertions if specified.
+            // Note that it's possible that only attributes are specified.
+            // -------------------------------------------------------------
 
-                string childName = DOMUtil.GetLocalName(complexContentChild);
+            // XML Schema 1.1
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && childName != null &&
+                    childName.Equals(SchemaSymbols.ELT_OPENCONTENT, StringComparison.Ordinal)) {
+                fOpenContent = TraverseOpenContent(complexContentChild, schemaDoc, grammar, false);
+                complexContentChild = DOMUtil.GetNextSiblingElement(complexContentChild);
+                childName = (complexContentChild != null) ? DOMUtil.GetLocalName(complexContentChild) : null;
+            }
+
+            if (childName != null) {
 
                 if (childName.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
 
                     particle = fSchemaHandler.fGroupTraverser.TraverseLocal(complexContentChild,
                             schemaDoc, grammar);
-                    attrNode = DOMUtil.GetNextSiblingElement(complexContentChild);
+                    attrOrAssertNode = DOMUtil.GetNextSiblingElement(complexContentChild);
                 }
                 else if (childName.Equals(SchemaSymbols.ELT_SEQUENCE, StringComparison.Ordinal)) {
                     particle = TraverseSequence(complexContentChild,schemaDoc,grammar,
@@ -1030,7 +1491,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         if (group.fParticleCount == 0)
                             emptyParticle = true;
                     }
-                    attrNode = DOMUtil.GetNextSiblingElement(complexContentChild);
+                    attrOrAssertNode = DOMUtil.GetNextSiblingElement(complexContentChild);
                 }
                 else if (childName.Equals(SchemaSymbols.ELT_CHOICE, StringComparison.Ordinal)) {
                     particle = TraverseChoice(complexContentChild,schemaDoc,grammar,
@@ -1040,7 +1501,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         if (group.fParticleCount == 0)
                             emptyParticle = true;
                     }
-                    attrNode = DOMUtil.GetNextSiblingElement(complexContentChild);
+                    attrOrAssertNode = DOMUtil.GetNextSiblingElement(complexContentChild);
                 }
                 else if (childName.Equals(SchemaSymbols.ELT_ALL, StringComparison.Ordinal)) {
                     particle = TraverseAll(complexContentChild,schemaDoc,grammar,
@@ -1050,14 +1511,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         if (group.fParticleCount == 0)
                             emptyParticle = true;
                     }
-                    attrNode = DOMUtil.GetNextSiblingElement(complexContentChild);
+                    attrOrAssertNode = DOMUtil.GetNextSiblingElement(complexContentChild);
                 }
                 else {
                     // Should be attributes here - will check below...
-                    attrNode = complexContentChild;
+                    attrOrAssertNode = complexContentChild;
                 }
             }
 
+            // Explicit content
+            //
             // if the particle is empty because there is no non-annotation chidren,
             // we need to make the particle itself null (so that the effective
             // content is empty).
@@ -1077,9 +1540,54 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 // minOccurs == maxOccurs == 0
             }
 
+            // Effective content
+            //
+            // 3.1 If the explicit content is empty then the appropriate case among the following:
+            //     3.1.1 If the effective mixed is true, then A particle whose properties are as follows:
+            //           {min occurs} 1
+            //           {max occurs} 1
+            //           {term}       a model group whose {compositor} is sequence and whose {particles} is empty
+            //     3.1.2 otherwise empty
+            // 3.2 otherwise the explicit content
+            //
             if (particle == null && isMixed) {
                 particle = XSConstraints.GetEmptySequence();
             }
+
+            // XML Schema 1.1
+            //
+            // When dealing with a complex type that does not have a complexContent
+            // or a simpleContent children, handle the wildcard element rules (open content)
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && !isDerivation) {
+                // Let the wildcard element be  the appropriate case among the following:
+                //    5.1 If the <openContent> [child] is present , then the <openContent> [child].
+                //    5.2 If the <openContent> [child] is not present, the <schema> ancestor has an <defaultOpenContent> [child], and one of the following is true
+                //      5.2.1 the {variety} of the explicit content type is not empty
+                //      5.2.2 the {variety} of the explicit content type is empty and the actual value of the appliesToEmpty [attribute] is true
+                //            , then the <defaultOpenContent> [child] of the <schema>.
+                //    5.3 otherwise absent.
+                if (fOpenContent == null) {
+                    if (schemaDoc.fDefaultOpenContent != null) {
+                        if (particle != null || schemaDoc.fDefaultOpenContent.fAppliesToEmpty) {
+                            fOpenContent = schemaDoc.fDefaultOpenContent;
+                        }
+                    }
+                }
+                // 6.2 If the actual value of its mode [attribute] is 'none', then an absent {open content}
+                else if (fOpenContent.fMode == XSOpenContentConstants.MODE_NONE) {
+                    fOpenContent = null;
+                }
+            }
+            // XML Schema 1.1
+            //
+            // Dealing with a complex type that has no complexContent/simpleContent child
+            //
+            // 6.3 Particle of Content type - based on wildcard element
+            //
+            if (particle == null && (!isDerivation && fOpenContent != null)) {
+                particle = XSConstraints.GetEmptySequence();
+            }
+
             fParticle = particle;
 
             // -----------------------------------------------------------------------
@@ -1096,23 +1604,36 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // -------------------------------------------------------------
             // Now, process attributes
             // -------------------------------------------------------------
-            if (attrNode != null) {
-                if (!IsAttrOrAttrGroup(attrNode)) {
-                    throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                            new object[]{fName,DOMUtil.GetLocalName(attrNode)},
-                            attrNode);
+            if (attrOrAssertNode != null) {
+                if (IsAttrOrAttrGroup(attrOrAssertNode)) {
+                    Element node = TraverseAttrsAndAttrGrps(attrOrAssertNode,
+                            fAttrGrp, schemaDoc, grammar, fComplexTypeDecl);
+
+                    // Only remove prohibited attribute uses if this isn't a derived type
+                    // Derivation-specific code worries about this elsewhere
+                    if (!isDerivation) {
+                        fAttrGrp.RemoveProhibitedAttrs();
+                    }
+
+                    if (node != null) {
+                        if (IsAssert(node)) {
+                            TraverseAsserts(node, schemaDoc, grammar, fComplexTypeDecl);
+                        } else {
+                            // a non assert element after attributes is an error
+                            throw new ComplexTypeRecoverableError(
+                                    "s4s-elt-invalid-content.1", new object[] {
+                                            fName, DOMUtil.GetLocalName(node) },
+                                    node);
+                        }
+                    }
                 }
-                Element node =
-                    TraverseAttrsAndAttrGrps(attrNode,fAttrGrp,schemaDoc,grammar,fComplexTypeDecl);
-                if (node!=null) {
-                    throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
-                            new object[]{fName,DOMUtil.GetLocalName(node)},
-                            node);
+                else if (IsAssert(attrOrAssertNode)) {
+                    TraverseAsserts(attrOrAssertNode, schemaDoc, grammar, fComplexTypeDecl);
                 }
-                // Only remove prohibited attribute uses if this isn't a derived type
-                // Derivation-specific code worries about this elsewhere
-                if (!isDerivation) {
-                    fAttrGrp.RemoveProhibitedAttrs();
+                else {
+                    throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1",
+                            new object[]{fName,DOMUtil.GetLocalName(attrOrAssertNode)},
+                            attrOrAssertNode);
                 }
             }
         }
@@ -1130,14 +1651,264 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 return false;
         }
 
-        private void TraverseSimpleContentDecl(Element simpleContentDecl)
+        /*
+        * Check if a schema instruction is an 'assert' instruction.
+        */
+        private bool IsAssert(Element e)
         {
+
+            return (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1
+                    && DOMUtil.GetLocalName(e).Equals(SchemaSymbols.ELT_ASSERT, StringComparison.Ordinal));
         }
 
-        private void TraverseComplexContentDecl(Element complexContentDecl, bool mixedOnComplexTypeDecl)
+        /*
+        * Traversal support for XML Schema 1.1, 'assertions'.
+        */
+        private void TraverseAsserts(Element assertElement, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSComplexTypeDecl enclosingCT)
         {
+
+            object[] attrValues = fAttrChecker.CheckAttributes(assertElement, false, schemaDoc);
+            string testStr = (string) attrValues[XSAttributeChecker.ATTIDX_XPATH];
+
+            if (testStr != null) {
+                // get 'annotation'
+                Element childNode = DOMUtil.GetFirstChildElement(assertElement);
+                XSAnnotationImpl annotation = null;
+                // first child could be an annotation
+                if (childNode != null) {
+                    if (DOMUtil.GetLocalName(childNode).Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                        annotation = TraverseAnnotationDecl(childNode, attrValues, false, schemaDoc);
+                        // now move on to the next child element
+                        childNode = DOMUtil.GetNextSiblingElement(childNode);
+
+                        if (childNode != null) {
+                            // it's an error to have something after the annotation, in 'assert'
+                            ReportSchemaError("s4s-elt-invalid-content.1", new object[] {
+                                               DOMUtil.GetLocalName(assertElement),
+                                               DOMUtil.GetLocalName(childNode) }, childNode);
+                        }
+                    } else {
+                        string text = DOMUtil.GetSyntheticAnnotation(childNode);
+                        if (text != null) {
+                            annotation = TraverseSyntheticAnnotation(childNode, text, attrValues, false, schemaDoc);
+                        }
+                    }
+                }
+
+                XSObjectList annotations = null;
+                if (annotation != null) {
+                    annotations = new XSObjectListImpl();
+                    ((XSObjectListImpl) annotations).AddXSObject(annotation);
+                } else {
+                    // if no annotations are present assign an empty list, for annotations.
+                    annotations = XSObjectListImpl.EMPTY_LIST;
+                }
+
+                // create an assertion object
+                XSAssertImpl assertImpl = new XSAssertImpl(enclosingCT, annotations, fSchemaHandler);
+                Test testExpr = new Test(testStr, schemaDoc.fNamespaceSupport, assertImpl);
+                string xpathDefaultNamespace = GetXPathDefaultNamespaceForAssert(assertElement, schemaDoc, attrValues);
+                assertImpl.SetTest(testExpr, assertElement);
+                assertImpl.XPathDefaultNamespace = xpathDefaultNamespace;
+                SchemaNamespaceSupport schemaNamespaceSupport = NormalizeNsContextForAssertInOverride(schemaDoc, assertElement);
+                assertImpl.XPath2NamespaceContext = schemaNamespaceSupport;
+                string assertMessage = XMLChar.Trim(assertElement.GetAttributeNS(SchemaSymbols.URI_XERCES_EXTENSIONS, SchemaSymbols.ATT_ASSERT_MESSAGE));
+                if (!"".Equals(assertMessage, StringComparison.Ordinal)) {
+                   assertImpl.Message = assertMessage;
+                }
+
+                // add assertion object, to the list of assertions to be processed
+                AddAssertion(assertImpl);
+
+                Element sibling = DOMUtil.GetNextSiblingElement(assertElement);
+                // if there is sibling element
+                if (sibling != null) {
+                    if (sibling.LocalName.Equals(SchemaSymbols.ELT_ASSERT, StringComparison.Ordinal)) {
+                        // traverse sibling assertion elements recursively, till none is found
+                        TraverseAsserts(sibling, schemaDoc, grammar, enclosingCT);
+                    } else {
+                        // a non-assert element after assert is an error
+                        fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
+                        throw new ComplexTypeRecoverableError("s4s-elt-invalid-content.1", new object[] { fName, DOMUtil.GetLocalName(sibling) }, sibling);
+                    }
+                }
+            } else {
+                // 'test' attribute is mandatory on an <assert> element
+                ReportSchemaError("src-assert.3.13.1", new object[] { DOMUtil.GetLocalName(assertElement), XS11TypeHelper.GetSchemaTypeName(enclosingCT) }, assertElement);
+            }
+
+            fAttrChecker.ReturnAttrArray(attrValues, schemaDoc);
         }
 
+        // traverseAsserts
+        
+        /*
+        * For the case when xs:assert is present as descendant of xs:override, restoring part of namespace context
+        * that is modified due to xs:override transformation.
+        */
+        private SchemaNamespaceSupport NormalizeNsContextForAssertInOverride(XSDocumentInfo schemaDoc, Element assertElement)
+        {
+
+            SchemaNamespaceSupport schemaNamespaceSupport = new SchemaNamespaceSupport(schemaDoc.fNamespaceSupport);
+            XSDocumentInfo overridingSchemaDoc = fSchemaHandler.GetOverridingSchemaDocument(schemaDoc);
+            Enumeration allPrefixes = null;
+
+            if (overridingSchemaDoc != null) {
+                allPrefixes = schemaNamespaceSupport.AllPrefixes;
+                while (allPrefixes.HasMoreElements()) {
+                    string prefix = (string)allPrefixes.NextElement();
+                    if (IsNsDeclOnSchemaElementOfOverridenSchema(prefix, assertElement)) {
+                        schemaNamespaceSupport.DeletePrefix(prefix);
+                    }
+                }
+
+                Element overridingXsElem = fSchemaHandler.GetOverridingXSElement(schemaDoc);
+                Attr[] attrNodes = DOMUtil.GetAttrs(overridingXsElem);
+                for (int idx = 0; idx < attrNodes.Length; idx++) {
+                    Attr attr = attrNodes[idx];
+                    string attrName = attr.Name;
+                    int indexOfColonInAttrName = attrName.IndexOf(':');
+                    if (indexOfColonInAttrName != -1) {
+                        string nsPrefix = attrName.Substring(indexOfColonInAttrName + 1);
+                        string nsUri = attr.Value;
+                        schemaNamespaceSupport.DeclarePrefix(nsPrefix, nsUri);
+                    }
+                }
+
+                allPrefixes = overridingSchemaDoc.fNamespaceSupport.AllPrefixes;
+                while (allPrefixes.HasMoreElements()) {
+                    string prefix = (string)allPrefixes.NextElement();
+                    if (!(prefix == XMLSymbols.PREFIX_XML || prefix == XMLSymbols.PREFIX_XMLNS || IsNsDeclOnComplexTypeTree(prefix, assertElement))) {
+                        schemaNamespaceSupport.DeclarePrefix(prefix, overridingSchemaDoc.fNamespaceSupport.GetURI(prefix));
+                    }
+                }
+            }
+
+            return schemaNamespaceSupport;
+        }
+
+        // normalizeNsContextForAssertInOverride
+        
+        /*
+        * During xs:assert evaluations that are descendant of xs:override, this method finds whether a given namespace prefix
+        * is declared on xs:schema element of the overridden schema.
+        */
+        private bool IsNsDeclOnSchemaElementOfOverridenSchema(string prefix, Element assertElement)
+        {
+
+            bool isNamespaceDeclOnSchemaElement = false;
+
+            Element docElement = DOMUtil.GetRoot(DOMUtil.GetDocument(assertElement));
+            Attr[] attrNodes = DOMUtil.GetAttrs(docElement);
+            for (int idx = 0; idx < attrNodes.Length; idx++) {
+                Attr attr = attrNodes[idx];
+                string attrName = attr.Name;
+                int indexOfColonInAttrName = attrName.IndexOf(':');
+                if (indexOfColonInAttrName != -1) {
+                    string nsPrefix = attrName.Substring(indexOfColonInAttrName + 1);
+                    if (nsPrefix.Equals(prefix, StringComparison.Ordinal)) {
+                        isNamespaceDeclOnSchemaElement = true;
+                        break;
+                    }
+                }
+            }
+
+            return isNamespaceDeclOnSchemaElement;
+        }
+
+        // isNsDeclOnSchemaElementOfOverridenSchema
+        
+        /*
+        * During xs:assert evaluations that are descendant of xs:override, this method finds whether a given namespace prefix
+        * is declared on XSD schema elements that are ancestors of xs:assert under evaluation, upto an XSD element that is child
+        * of xs:schema element.
+        */
+        private bool IsNsDeclOnComplexTypeTree(string prefix, Element elem)
+        {
+
+            bool isNsDeclOnComplexTypeTree = false;
+
+            Attr[] attrNodes = DOMUtil.GetAttrs(elem);
+            for (int idx = 0; idx < attrNodes.Length; idx++) {
+                Attr attr = attrNodes[idx];
+                string attrName = attr.Name;
+                int indexOfColonInAttrName = attrName.IndexOf(':');
+                if (indexOfColonInAttrName != -1) {
+                    string nsPrefix = attrName.Substring(indexOfColonInAttrName + 1);
+                    if (nsPrefix.Equals(prefix, StringComparison.Ordinal)) {
+                        isNsDeclOnComplexTypeTree = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!isNsDeclOnComplexTypeTree) {
+                Element parentElem = DOMUtil.GetParent(elem);
+                if (parentElem != DOMUtil.GetRoot(DOMUtil.GetDocument(parentElem))) {
+                    isNsDeclOnComplexTypeTree = IsNsDeclOnComplexTypeTree(prefix, parentElem);
+                }
+            }
+
+            return isNsDeclOnComplexTypeTree;
+        }
+
+        // isNsDeclOnComplexTypeTree
+        
+        /*
+        * Get effective value of 'xpathDefaultNamespace' for assert.
+        */
+        private string GetXPathDefaultNamespaceForAssert(Element assertElement, XSDocumentInfo schemaDoc, object[] attrValues)
+        {
+
+            string xpathDefaultNamespace = (string) attrValues[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS];
+
+            if (xpathDefaultNamespace == null) {
+                if (schemaDoc.fXpathDefaultNamespaceIs2PoundDefault) {
+                    xpathDefaultNamespace = schemaDoc.fValidationContext.GetURI(XMLSymbols.EMPTY_STRING);
+                    if (xpathDefaultNamespace != null) {
+                        xpathDefaultNamespace = fSymbolTable.AddSymbol(xpathDefaultNamespace);
+                    }
+                }
+                else {
+                    xpathDefaultNamespace = schemaDoc.fXpathDefaultNamespace;
+                }
+            }
+
+            if (xpathDefaultNamespace == null) {
+                // REVISIT ...
+                // attempt to determine value of 'xpathDefaultNamespace' by looking at ancestor xs:schema element. it's possible to
+                // get value of 'xpathDefaultNamespace' from here, for example in case of <include> processing.
+                Element schemaElementName = assertElement.OwnerDocument.DocumentElement;
+                Attr xpathDefNamespaceAttrNode = schemaElementName.GetAttributeNode(SchemaSymbols.ATT_XPATH_DEFAULT_NS);
+                if (xpathDefNamespaceAttrNode != null) {
+                    xpathDefaultNamespace = xpathDefNamespaceAttrNode.Value;
+                    if (SchemaSymbols.ATTVAL_TWOPOUNDTARGETNS.Equals(xpathDefaultNamespace, StringComparison.Ordinal)) {
+                        xpathDefaultNamespace = schemaDoc.fTargetNamespace;
+                    } else if (SchemaSymbols.ATTVAL_TWOPOUNDDEFAULTNS.Equals(xpathDefaultNamespace, StringComparison.Ordinal)) {
+                        xpathDefaultNamespace = schemaDoc.fValidationContext.GetURI(XMLSymbols.EMPTY_STRING);
+                        if (xpathDefaultNamespace != null) {
+                            xpathDefaultNamespace = fSymbolTable.AddSymbol((string)xpathDefaultNamespace);
+                        }
+                        attrValues[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS_TWOPOUNDDFLT] = true;
+                    } else if (!xpathDefaultNamespace.Equals(SchemaSymbols.ATTVAL_TWOPOUNDLOCAL, StringComparison.Ordinal)){
+                        // we have found namespace URI here
+                        try {
+                            TypeValidator anyUriDV = new AnyURIDV();
+                            anyUriDV.GetActualValue(xpathDefaultNamespace, schemaDoc.fValidationContext);
+                            xpathDefaultNamespace = fSymbolTable.AddSymbol(xpathDefaultNamespace);
+                        } catch (InvalidDatatypeValueException) {
+                            ReportSchemaError("cvc-datatype-valid.1.2.3", new object[] {xpathDefaultNamespace, "anyURI | ##defaultNamespace | ##targetNamespace | ##local"}, assertElement);
+                        }
+                    }
+                }
+            }
+
+            return xpathDefaultNamespace;
+        }
+
+        // getXPathDefaultNamespaceForAssert
+        
+        
         /*
         * Generate a name for an anonymous type
         */
@@ -1168,7 +1939,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             //  Mock up the typeInfo structure so that there won't be problems during
             //  validation
             //
-            fBaseType = SchemaGrammar.fAnyType;
+            fBaseType = SchemaGrammar.GetXSAnyType(fSchemaHandler.fSchemaVersion);
             fContentType = XSComplexTypeDefinitionConstants.CONTENTTYPE_MIXED;
             fXSSimpleType = null;
             fParticle = GetErrorContent();
@@ -1200,10 +1971,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fGlobalStore[fGlobalStorePos++] = fParticle;
             fGlobalStore[fGlobalStorePos++] = fXSSimpleType;
             fGlobalStore[fGlobalStorePos++] = fAnnotations;
+            fGlobalStore[fGlobalStorePos++] = fOpenContent;
+            fGlobalStore[fGlobalStorePos++] = fAssertions;
         }
 
         private void ContentRestore()
         {
+            fAssertions = (XSAssertImpl[])fGlobalStore[--fGlobalStorePos];
+            fOpenContent = (XSOpenContentDecl)fGlobalStore[--fGlobalStorePos];
             fAnnotations = (XSAnnotationImpl [])fGlobalStore[--fGlobalStorePos];
             fXSSimpleType = (XSSimpleType)fGlobalStore[--fGlobalStorePos];
             fParticle = (XSParticleDecl)fGlobalStore[--fGlobalStorePos];
@@ -1237,6 +2012,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 fAnnotations = tempArray;
             }
             fAnnotations[fAnnotations.Length-1] = annotation;
+        }
+
+        private void AddAssertion(XSAssertImpl assertion)
+        {
+            if (assertion == null) {
+                return;
+            }
+
+            if (fAssertions == null) {
+                fAssertions = new XSAssertImpl[1];
+            }
+            else {
+                XSAssertImpl [] tempArray = new XSAssertImpl[fAssertions.Length + 1];
+                Array.Copy(fAssertions, 0, tempArray, 0, fAssertions.Length);
+                fAssertions = tempArray;
+            }
+            fAssertions[fAssertions.Length-1] = assertion;
         }
     }
 }

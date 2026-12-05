@@ -127,7 +127,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // Traverse the attribute and attribute group elements and fill in the
             // attributeGroup structure
 
-            Element nextNode = TraverseAttrsAndAttrGrps(child, attrGrp, schemaDoc, grammar, null);
+            Element nextNode = TraverseAttrsAndAttrGrps(child, attrGrp, schemaDoc, grammar,attrGrp);
             if (nextNode!=null) {
                 // An invalid element was found...
                 object[] args = new object [] {nameAttr, "(annotation?, ((attribute | attributeGroup)*, anyAttribute?))", DOMUtil.GetLocalName(nextNode)};
@@ -149,7 +149,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     new QName(XMLSymbols.EMPTY_STRING, nameAttr, nameAttr, schemaDoc.fTargetNamespace),
                     schemaDoc, elmNode);
             if(redefinedAttrGrp != null) {
-                object[] errArgs = attrGrp.ValidRestrictionOf(nameAttr, redefinedAttrGrp);
+                object[] errArgs = attrGrp.ValidRestrictionOf(nameAttr, redefinedAttrGrp, fSchemaHandler.fXSConstraints);
                 if (errArgs != null) {
                     ReportSchemaError((string)errArgs[errArgs.Length-1], errArgs, child);
                     ReportSchemaError("src-redefine.7.2.2", new object [] {nameAttr, errArgs[errArgs.Length-1]}, child);
@@ -167,7 +167,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             attrGrp.fAnnotations = annotations;
 
             // make an entry in global declarations.
-            if (grammar.GetGlobalAttributeGroupDecl(attrGrp.fName) == null) {
+            if (grammar.GetGlobalAttributeGroupDecl(attrGrp.fName) == null ||
+                DOMUtil.GetLocalName(DOMUtil.GetParent(elmNode)).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
                 grammar.AddGlobalAttributeGroupDecl(attrGrp);
             }
 

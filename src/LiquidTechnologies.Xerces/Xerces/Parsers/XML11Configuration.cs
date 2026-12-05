@@ -127,6 +127,15 @@ namespace LiquidTechnologies.Xerces.Parsers
         /// <summary>Feature identifier: whether to ignore identity constraint errors</summary>
         protected internal static readonly string IDENTITY_CONSTRAINT_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.IDC_CHECKING_FEATURE;
 
+        /// <summary>Feature identifier: whether to ignore type alternatives errors</summary>
+        protected internal static readonly string TYPE_ALTERNATIVES_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.TYPE_ALTERNATIVES_CHEKING_FEATURE;
+
+        /// <summary>Feature identifier: whether to use full XPath 2.0 support for CTA processing</summary>
+        protected internal static readonly string CTA_FULL_XPATH_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.CTA_FULL_XPATH_CHECKING_FEATURE;
+
+        /// <summary>Feature identifier: whether to allow comment and PI nodes to be visible during <assert> processing</summary>
+        protected internal static readonly string ASSERT_COMMENT_PI_CHECKING = Constants.XERCES_FEATURE_PREFIX + Constants.ASSERT_COMMENT_PI_CHECKING_FEATURE;
+
         // property identifiers
         /// <summary>Property identifier: xml string.</summary>
         protected internal static readonly string XML_STRING = Constants.SAX_PROPERTY_PREFIX + Constants.XML_STRING_PROPERTY;
@@ -314,7 +323,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         protected internal XMLEntityManager fEntityManager;
 
         /// <summary>XML Schema Validator.</summary>
-        protected internal XMLSchemaValidator fSchemaValidator;
+        protected internal XMLSchemaValidatorImpl fSchemaValidator;
 
         /// <summary>Current scanner</summary>
         protected internal XMLDocumentScanner fCurrentScanner;
@@ -402,6 +411,9 @@ namespace LiquidTechnologies.Xerces.Parsers
                     TOLERATE_DUPLICATES, IGNORE_XSI_TYPE,
                     ID_IDREF_CHECKING, IDENTITY_CONSTRAINT_CHECKING,
                     UNPARSED_ENTITY_CHECKING, USE_GRAMMAR_POOL_ONLY,
+                    TYPE_ALTERNATIVES_CHECKING,
+                    CTA_FULL_XPATH_CHECKING,
+                    ASSERT_COMMENT_PI_CHECKING,
                     // NOTE: These shouldn't really be here but since the XML Schema
                     //       validator is constructed dynamically, its recognized
                     //       features might not have been set and it would cause a
@@ -434,6 +446,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             fFeatures[UNPARSED_ENTITY_CHECKING] = true;
             fFeatures[USE_GRAMMAR_POOL_ONLY] = false;
             fFeatures[PARSER_SETTINGS] = true;
+            fFeatures[TYPE_ALTERNATIVES_CHECKING] = true;
 
             // add default recognized properties
             string[] recognizedProperties =
@@ -1047,7 +1060,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             if (true.Equals(fFeatures[XMLSCHEMA_VALIDATION])) {
                 // If schema validator was not in the pipeline insert it.
                 if (fSchemaValidator == null) {
-                    fSchemaValidator = new XMLSchemaValidator();
+                    fSchemaValidator = new XMLSchemaValidatorImpl();
                     // add schema component
                     SetProperty(SCHEMA_VALIDATOR, fSchemaValidator);
                     AddCommonComponent(fSchemaValidator);
@@ -1142,7 +1155,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             if (true.Equals(fFeatures[XMLSCHEMA_VALIDATION])) {
                 // If schema validator was not in the pipeline insert it.
                 if (fSchemaValidator == null) {
-                    fSchemaValidator = new XMLSchemaValidator();
+                    fSchemaValidator = new XMLSchemaValidatorImpl();
                     // add schema component
                     SetProperty(SCHEMA_VALIDATOR, fSchemaValidator);
                     AddCommonComponent(fSchemaValidator);

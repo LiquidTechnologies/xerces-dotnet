@@ -206,8 +206,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     annotations = XSObjectListImpl.EMPTY_LIST;
                 }
                 group.fAnnotations = annotations;
+
                 // Add group declaration to grammar
-                if (grammar.GetGlobalGroupDecl(group.fName) == null) {
+                if (grammar.GetGlobalGroupDecl(group.fName) == null ||
+                    DOMUtil.GetLocalName(DOMUtil.GetParent(elmNode)).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
                     grammar.AddGlobalGroupDecl(group);
                 }
 

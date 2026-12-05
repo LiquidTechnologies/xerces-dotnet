@@ -178,6 +178,37 @@ namespace LiquidTechnologies.Xerces.Util
         }
 
         // declarePrefix(String,String):boolean
+        public virtual bool DeletePrefix(string prefix)
+        {
+            // ignore "xml" and "xmlns" prefixes
+            if (prefix == XMLSymbols.PREFIX_XML || prefix == XMLSymbols.PREFIX_XMLNS) {
+                return false;
+            }
+
+            bool prefixFound = false;
+            string[] nsCopy = new string[fNamespaceSize];
+            int nsCopyIdx = 0;
+            // search for prefix in current context
+            for (int i = 0; i < fNamespaceSize; i += 2) {
+                if (fNamespace[i] == prefix) {
+                    prefixFound = true;
+                }
+                else {
+                    nsCopy[nsCopyIdx++] = fNamespace[i];
+                    nsCopy[nsCopyIdx++] = fNamespace[i + 1];
+                }
+            }
+
+            if (prefixFound) {
+                fNamespaceSize -= 2;
+                fNamespace = nsCopy;
+                return true;
+            }
+
+            return false;
+        }
+
+        // deletePrefix(String):boolean
         /// <seealso cref="LiquidTechnologies.Xerces.Xni.NamespaceContext.URI"/>
         public virtual string GetURI(string prefix)
         {
@@ -279,6 +310,14 @@ namespace LiquidTechnologies.Xerces.Util
 
             // prefix not found
             return false;
+        }
+
+        public virtual string[] NamespaceBindingInfo
+        {
+            get
+            {
+                return fNamespace;
+            }
         }
 
         // PORT: non-static inner class in Java: the outer instance is passed to the constructors.

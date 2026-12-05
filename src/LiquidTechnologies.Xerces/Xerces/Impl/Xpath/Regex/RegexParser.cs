@@ -1034,7 +1034,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
                   case 'p':
                     int pstart = this.offset;
                     tok = ProcessBacksolidus_pP(this.chardata);
-                    if (tok == null)  throw this.Ex("parser.atom.5", pstart);
+                    if (tok == null) {
+                        if (this.IsSet(RegularExpression.ALLOW_UNRECOGNIZED_BLOCK_NAME)) {
+                            tok = Token.token_all;
+                        }
+                        else {
+                            throw this.Ex("parser.atom.5", pstart);
+                        }
+                    }
                     break;
 
                   default:
@@ -1148,7 +1155,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
                       case 'P':
                         int pstart = this.offset;
                         RangeToken tok2 = this.ProcessBacksolidus_pP(c);
-                        if (tok2 == null)  throw this.Ex("parser.atom.5", pstart);
+                        if (tok2 == null) {
+                            if (this.IsSet(RegularExpression.ALLOW_UNRECOGNIZED_BLOCK_NAME)) {
+                                tok2 = Token.token_all;
+                            }
+                            else {
+                                throw this.Ex("parser.atom.5", pstart);
+                            }
+                        }
                         tok.MergeRanges(tok2);
                         end = true;
                         break;

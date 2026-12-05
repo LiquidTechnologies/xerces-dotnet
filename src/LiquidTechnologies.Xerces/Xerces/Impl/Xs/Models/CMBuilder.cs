@@ -18,6 +18,7 @@
 // (org/apache/xerces/impl/xs/models/CMBuilder.java, commit d1046958).
 
 using System;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dtd.Models;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Xs;
@@ -42,6 +43,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         //Factory to create Bin, Uni, Leaf nodes
         private readonly CMNodeFactory fNodeFactory;
 
+        // XML Schema 1.1 flag
+        private short fSchemaVersion = Constants.SCHEMA_VERSION_1_0;
+
         public CMBuilder(CMNodeFactory nodeFactory)
         {
             fDeclPool = null;
@@ -53,7 +57,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             fDeclPool = declPool;
         }
 
-        /// <summary>Get content model for the a given type</summary>
+        /// <summary>Set XML Schema 11 flag</summary>
+        public virtual void SetSchemaVersion(short version)
+        {
+            fSchemaVersion = version;
+        }
+
+        /// <summary>Get content model for a given type</summary>
         /// <param name="typeDecl">get content model for which complex type</param>
         /// <returns>a content model validator</returns>
         public virtual XSCMValidator GetContentModel(XSComplexTypeDecl typeDecl, bool forUPA)
@@ -67,22 +77,39 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                 return null;
             }
 
-            XSParticleDecl particle = (XSParticleDecl)typeDecl.Particle;
+            return GetContentModel((XSParticleDecl)typeDecl.Particle, (XSOpenContentDecl)typeDecl.OpenContent, forUPA);
+        }
 
-            // if the content is element only or mixed, but no particle
-            // is defined, return the empty content model
-            if (particle == null)
+        /// <summary>Get content model for a given particle</summary>
+        /// <param name="particle">get content model for which particle</param>
+        /// <returns>a content model validator</returns>
+        public virtual XSCMValidator GetContentModel(XSParticleDecl particle)
+        {
+            return GetContentModel(particle, null, false);
+        }
+
+        private XSCMValidator GetContentModel(XSParticleDecl particle, XSOpenContentDecl openContent, bool forUPA)
+        {
+
+            // if there is no particle, return the empty content model
+            if (particle == null) {
                 return fEmptyCM;
+            }
 
             // if the content model contains "all" model group,
             // we create an "all" content model, otherwise a DFA content model
             XSCMValidator cmValidator = null;
             if (particle.fType == XSParticleDecl.PARTICLE_MODELGROUP &&
                 ((XSModelGroupImpl)particle.fValue).fCompositor == XSModelGroupImpl.MODELGROUP_ALL) {
-                cmValidator = CreateAllCM(particle);
+                if (fSchemaVersion < Constants.SCHEMA_VERSION_1_1) {
+                    cmValidator = CreateAllCM(particle);
+                }
+                else {
+                    cmValidator = CreateAll11CM(particle, openContent);
+                }
             }
             else {
-                cmValidator = CreateDFACM(particle, forUPA);
+                cmValidator = CreateDFACM(particle, forUPA, openContent);
             }
 
             //now we are throught building content model and have passed sucessfully of the nodecount check
@@ -91,8 +118,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
             // if the validator returned is null, it means there is nothing in
             // the content model, so we return the empty content model.
-            if (cmValidator == null)
-                cmValidator = fEmptyCM;
+            if (cmValidator == null) {
+                if (openContent == null) {
+                    cmValidator = fEmptyCM;
+                }
+                else {
+                    cmValidator = new XSEmptyCM(openContent);
+                }
+            }
 
             return cmValidator;
         }
@@ -106,7 +139,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             XSModelGroupImpl group = (XSModelGroupImpl)particle.fValue;
             // create an all content model. the parameter indicates whether
             // the <all> itself is optional
-            XSAllCM allContent = new XSAllCM(particle.fMinOccurs == 0, group.fParticleCount);
+            XSAllCM allContent = new XSAllCM(particle.fMinOccurs == 0, group.fParticleCount, fSchemaVersion);
             for (int i = 0; i < group.fParticleCount; i++) {
                 // add the element decl to the all content model
                 allContent.AddElement((XSElementDecl)group.fParticles[i].fValue,
@@ -115,7 +148,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             return allContent;
         }
 
-        internal virtual XSCMValidator CreateDFACM(XSParticleDecl particle, bool forUPA)
+        internal virtual XSCMValidator CreateAll11CM(XSParticleDecl particle, XSOpenContentDecl openContent)
+        {
+            if (particle.fMaxOccurs == 0)
+                return null;
+
+            // get the model group, and add all children of it to the content model
+            XSModelGroupImpl group = (XSModelGroupImpl)particle.fValue;
+            // create an all content model. the parameter indicates whether
+            // the <all> itself is optional
+            XS11AllCM allContent = new XS11AllCM(particle.fMinOccurs == 0,
+                    group.fParticleCount, group.fParticles, openContent);
+            return allContent;
+        }
+
+        internal virtual XSCMValidator CreateDFACM(XSParticleDecl particle, bool forUPA, XSOpenContentDecl openContent)
         {
             fLeafCount = 0;
             fParticleCount = 0;
@@ -124,7 +171,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             if (node == null)
                 return null;
             // build DFA content model from the CM tree
-            return new XSDFACM(node, fLeafCount);
+            return new XSDFACM(node, fLeafCount, fSchemaVersion, openContent);
         }
 
         // 1. convert particle tree to CM tree:
@@ -470,6 +517,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                 }
             }
             return true;
+        }
+
+        // Called by XS11CMRestriction to make sure we don't use too much memory
+        // when we have to represent an "all" model group as a DFA. The parameter
+        // "occurs" is the number of distinct states in that DFA.
+        internal virtual void TestOccurrences(int occurs)
+        {
+            fNodeFactory.TestOccurrences(occurs);
         }
     }
 }

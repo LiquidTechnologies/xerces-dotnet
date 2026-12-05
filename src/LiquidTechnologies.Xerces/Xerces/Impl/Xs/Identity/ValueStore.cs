@@ -60,5 +60,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         /// <param name="key">the key of the localized error message</param>
         /// <param name="args">the list of arguments for substitution.</param>
         void ReportError(string key, object[] args);
+
+        /// <returns>the name of the element which holds the identity constraint that is stored in this value store</returns>
+        string ElementName { get; set; }
     }
 }

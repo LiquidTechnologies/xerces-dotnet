@@ -183,7 +183,7 @@ namespace LiquidTechnologies.Xerces.Xs
         /// <summary>4.3.4 pattern.</summary>
         public const short FACET_PATTERN = 8;
 
-        /// <summary>4.3.5 whitespace.</summary>
+        /// <summary>4.3.6 whitespace.</summary>
         public const short FACET_WHITESPACE = 16;
 
         /// <summary>4.3.7 maxInclusive.</summary>
@@ -206,6 +206,18 @@ namespace LiquidTechnologies.Xerces.Xs
 
         /// <summary>4.3.5 enumeration.</summary>
         public const short FACET_ENUMERATION = 2048;
+
+        /// <summary>4.3.13 maxScale (XML Schema 1.1)</summary>
+        public const short FACET_MAXSCALE = 4096;
+
+        /// <summary>4.3.14 minScale (XML Schema 1.1)</summary>
+        public const short FACET_MINSCALE = 8192;
+
+        /// <summary>4.3.15 assert (XML Schema 1.1)</summary>
+        public const short FACET_ASSERT = 16384;
+
+        /// <summary>4.3.16 explicitTimeZone (XML Schema 1.1)</summary>
+        public const short FACET_EXPLICITTIMEZONE = -32768;
 
         /// <summary>A constant defined for the 'ordered' fundamental facet: not ordered.</summary>
         public const short ORDERED_FALSE = 0;

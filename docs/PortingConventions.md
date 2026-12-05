@@ -4,8 +4,9 @@ Every Java file is translated by these rules so the port stays a predictable 1:1
 upstream Xerces-J and later upstream fixes can be applied file by file. Where a rule says "Compat",
 the helper lives in `LiquidTechnologies.Xerces.Compat`.
 
-The Java reference tree (commit `d1046958`) is at `D:\XercesWork\ClaudeWork\xerces-j`, and the
-acceptance target is [JavaBaseline.md](JavaBaseline.md).
+The Java reference tree is at `D:\XercesWork\ClaudeWork\xerces-j`. It is `main` (`d1046958`) merged
+with the XML Schema 1.1 branch ([Xsd11Merge.md](Xsd11Merge.md)). The acceptance targets are
+[JavaBaseline.md](JavaBaseline.md) and [Xsd11JavaBaseline.md](Xsd11JavaBaseline.md).
 
 ---
 

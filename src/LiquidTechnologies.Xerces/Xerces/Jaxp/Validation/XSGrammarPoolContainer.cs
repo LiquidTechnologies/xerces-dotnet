@@ -47,5 +47,15 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// should use the default value.
         /// </summary>
         bool? GetFeature(string featureId);
+
+        /// <summary>
+        /// Returns the version of the schema components contained in this
+        /// object.
+        /// </summary>
+        /// <returns>
+        /// the version of the schema components contained in this
+        /// object
+        /// </returns>
+        string XMLSchemaVersion { get; }
     }
 }

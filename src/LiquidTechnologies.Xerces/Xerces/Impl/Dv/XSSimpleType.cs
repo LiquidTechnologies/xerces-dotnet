@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
         /// </param>
         /// <param name="context">the validation context</param>
         /// <exception cref="InvalidDatatypeFacetException">exception for invalid facet values</exception>
-        void ApplyFacets(XSFacets facets, short presentFacet, short fixedFacet, ValidationContext context);
+        void ApplyFacets(XSFacets facets, int presentFacet, int fixedFacet, ValidationContext context);
 
         /// <summary>Check whether two actual values are equal.</summary>
         /// <param name="value1">the first value</param>
@@ -140,6 +140,20 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
         /// <summary>collapse the white spaces</summary>
         public const short WS_COLLAPSE = 2;
 
+        // optional the explicit timezone
+        /// <summary>
+        /// constants defined for the value of 'explicitTimezone' facet.
+        /// see <a href='http://www.w3.org/TR/xmlschema11-2/#rf-explicitTimezone'> XML Schema
+        /// Part 2: Datatypes </a>
+        /// </summary>
+        public const short ET_OPTIONAL = 0;
+
+        // required the explicit timezone
+        public const short ET_REQUIRED = 1;
+
+        // prohibited the explicit timezone
+        public const short ET_PROHIBITED = 2;
+
         /*
         * Constant defined for the primitive built-in simple tpyes.
         * see <a href='http://www.w3.org/TR/xmlschema-2/#built-in-primitive-datatypes'>
@@ -163,7 +177,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv
         /// <summary>"duration" type</summary>
         public const short PRIMITIVE_DURATION = 6;
 
-        /// <summary>"dataTime" type</summary>
+        /// <summary>"dateTime" type</summary>
         public const short PRIMITIVE_DATETIME = 7;
 
         /// <summary>"time" type</summary>

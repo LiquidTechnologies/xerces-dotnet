@@ -21,6 +21,7 @@ using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Util;
 
 namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
@@ -2182,6 +2183,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
         /// <summary>",".</summary>
         internal const int SPECIAL_COMMA = 1<<10;
 
+        /// <summary>"b". Allow unrecognized block names; treat as '.'.</summary>
+        internal const int ALLOW_UNRECOGNIZED_BLOCK_NAME = 1<<11;
+
+        /// <summary>"h". New rule about '-' in schema 1.1.</summary>
+        internal const int HYPHEN_IN_SCHEMA_11 = 1<<12;
+
         private static bool IsSet(int options, int flag)
         {
             return (options & flag) == flag;
@@ -2214,6 +2221,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
             this.SetPattern(regex, options, locale);
         }
 
+        public RegularExpression(string regex, string options, CultureInfo locale, short datatypeXMLVersion)
+        {
+            this.SetPattern(regex, options, locale, datatypeXMLVersion);
+        }
+
         internal RegularExpression(string regex, Token tok, int parens, bool hasBackReferences, int options)
         {
             this.regex = regex;
@@ -2230,21 +2242,22 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
         /// <seealso cref="CultureInfo"/>
         public virtual void SetPattern(string newPattern, CultureInfo locale)
         {
-            this.SetPattern(newPattern, this.options, locale);
+            this.SetPattern(newPattern, this.options, locale, Constants.XML_VERSION_1_0);
         }
 
         /// <summary>Set a new regular expression pattern with the provided options and Locale.</summary>
         /// <param name="newPattern">a new regular expression pattern</param>
         /// <param name="options">an int value representation of regular expression options</param>
         /// <param name="locale">value of the desired locale or null</param>
+        /// <param name="datatypeXMLVersion">the XML version whose rules the datatypes use</param>
         /// <exception cref="ParseException">if regex is not conforming to the syntax</exception>
         /// <seealso cref="CultureInfo"/>
-        private void SetPattern(string newPattern, int options, CultureInfo locale)
+        private void SetPattern(string newPattern, int options, CultureInfo locale, short datatypeXMLVersion)
         {
             this.regex = newPattern;
             this.options = options;
             RegexParser rp = RegularExpression.IsSet(this.options, RegularExpression.XMLSCHEMA_MODE)
-                             ? new ParserForXMLSchema(locale) : new RegexParser(locale);
+                             ? new ParserForXMLSchema(locale, datatypeXMLVersion) : new RegexParser(locale);
             this.tokentree = rp.Parse(this.regex, this.options);
             this.nofparen = rp.parennumber;
             this.hasBackReferences = rp.hasBackReferences;
@@ -2271,7 +2284,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
         /// <seealso cref="CultureInfo"/>
         public virtual void SetPattern(string newPattern, string options, CultureInfo locale)
         {
-            this.SetPattern(newPattern, REUtil.ParseOptions(options), locale);
+            this.SetPattern(newPattern, REUtil.ParseOptions(options), locale, Constants.XML_VERSION_1_0);
+        }
+
+        public virtual void SetPattern(string newPattern, string options, CultureInfo locale, short datatypeXMLVersion)
+        {
+            this.SetPattern(newPattern, REUtil.ParseOptions(options), locale, datatypeXMLVersion);
         }
 
         /// <summary>Returns the regular expression pattern.</summary>

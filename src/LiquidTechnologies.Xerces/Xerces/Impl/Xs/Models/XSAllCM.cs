@@ -19,6 +19,7 @@
 
 using System;
 using System.Collections;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Xni;
 using static LiquidTechnologies.Xerces.Impl.Xs.Models.XSCMValidatorConstants;
@@ -50,14 +51,17 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         private int fNumElements = 0;
 
+        private readonly short fSchemaVersion;
+
         //
         // Constructors
         //
-        public XSAllCM(bool hasOptionalContent, int size)
+        public XSAllCM(bool hasOptionalContent, int size, short schemaVersion)
         {
             fHasOptionalContent = hasOptionalContent;
             fAllElements = new XSElementDecl[size];
             fIsOptionalElement = new bool[size];
+            fSchemaVersion = schemaVersion;
         }
 
         public virtual void AddElement(XSElementDecl element, bool isOptional)
@@ -93,7 +97,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         {
             object matchingDecl = null;
             for (int i = 0; i < fNumElements; i++) {
-                matchingDecl = subGroupHandler.GetMatchingElemDecl(elementName, fAllElements[i]);
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(elementName, fAllElements[i], fSchemaVersion/*Constants.SCHEMA_VERSION_1_0*/);
                 if (matchingDecl != null)
                     break;
             }
@@ -104,7 +108,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
         /// <param name="elementName"></param>
         /// <param name="currentState">Current state</param>
         /// <returns>an element decl object</returns>
-        public virtual object OneTransition(QName elementName, int[] currentState, SubstitutionGroupHandler subGroupHandler)
+        public virtual object OneTransition(QName elementName, int[] currentState, SubstitutionGroupHandler subGroupHandler, XSElementDeclHelper eDeclHelper)
         {
 
             // error state
@@ -123,7 +127,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
                 // this element yet.
                 if (currentState[i+1] != STATE_START)
                     continue;
-                matchingDecl = subGroupHandler.GetMatchingElemDecl(elementName, fAllElements[i]);
+                matchingDecl = subGroupHandler.GetMatchingElemDecl(elementName, fAllElements[i], fSchemaVersion/*Constants.SCHEMA_VERSION_1_0*/);
                 if (matchingDecl != null) {
                     // found the decl, mark this element as "seen".
                     currentState[i+1] = STATE_VALID;
@@ -165,13 +169,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
 
         /// <summary>check whether this content violates UPA constraint.</summary>
         /// <param name="subGroupHandler">the substitution group handler</param>
+        /// <param name="xsConstraints">the XML Schema Constraint checker</param>
         /// <returns>true if this content model contains other or list wildcard</returns>
-        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler)
+        public virtual bool CheckUniqueParticleAttribution(SubstitutionGroupHandler subGroupHandler, XSConstraints xsConstraints)
         {
             // check whether there is conflict between any two leaves
             for (int i = 0; i < fNumElements; i++) {
                 for (int j = i+1; j < fNumElements; j++) {
-                    if (XSConstraints.OverlapUPA(fAllElements[i], fAllElements[j], subGroupHandler)) {
+                    if (xsConstraints.OverlapUPA(fAllElements[i], fAllElements[j], subGroupHandler)) {
                         // REVISIT: do we want to report all errors? or just one?
                         throw new XMLSchemaException("cos-nonambig", new object[]{fAllElements[i].ToString(),
                                                                                   fAllElements[j].ToString()});
@@ -220,6 +225,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Models
             {
                 return false;
             }
+        }
+
+        public virtual XSElementDecl FindMatchingElemDecl(QName elementName, SubstitutionGroupHandler subGroupHandler)
+        {
+            for (int i = 1; i < fNumElements; i++) {
+                XSElementDecl matchingDecl = subGroupHandler.GetMatchingElemDecl(elementName, fAllElements[i], Constants.SCHEMA_VERSION_1_0);
+                if (matchingDecl != null) {
+                    return matchingDecl;
+                }
+            }
+
+            return null;
         }
     }
 }

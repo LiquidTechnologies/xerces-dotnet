@@ -88,6 +88,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         /// <summary>Feature identifier: tolerate duplicates</summary>
         protected internal static readonly string TOLERATE_DUPLICATES = Constants.XERCES_FEATURE_PREFIX + Constants.TOLERATE_DUPLICATES_FEATURE;
 
+        /// <summary>Feature identifier: Full XPath 2.0 for CTA evaluations</summary>
+        protected internal static readonly string CTA_FULL_XPATH = Constants.XERCES_FEATURE_PREFIX + Constants.CTA_FULL_XPATH_CHECKING_FEATURE;
+
+        /// <summary>Feature identifier: comment and PI nodes for <assert></summary>
+        protected internal static readonly string ASSERT_COMMENT_PI = Constants.XERCES_FEATURE_PREFIX + Constants.ASSERT_COMMENT_PI_CHECKING_FEATURE;
+
         /// <summary>Feature identifier: namespace prefixes.</summary>
         private static readonly string NAMESPACE_PREFIXES = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACE_PREFIXES_FEATURE;
 
@@ -120,6 +126,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         /// <summary>Property identifier: locale.</summary>
         protected internal static readonly string LOCALE = Constants.XERCES_PROPERTY_PREFIX + Constants.LOCALE_PROPERTY;
+
+        /// <summary>Property identifier: datatype xml version.</summary>
+        protected internal static readonly string DATATYPE_XML_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
 
         protected internal static readonly bool DEBUG_NODE_POOL = false;
 
@@ -238,6 +247,30 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // Records which nodes are hidden when the input is a DOMInputSource.
         internal Dictionary<Node, object> fHiddenNodes = null;
 
+        // Conditional inclusion
+        private const string XSD_VERSION_1_0 = "1.0";
+
+        private const string XSD_VERSION_1_1 = "1.1";
+
+        private static readonly TypeValidator DECIMAL_DV = new DecimalDV();
+
+        private static readonly XSDecimal SUPPORTED_VERSION_1_0 = GetSupportedVersion(XSD_VERSION_1_0);
+
+        private static readonly XSDecimal SUPPORTED_VERSION_1_1 = GetSupportedVersion(XSD_VERSION_1_1);
+
+        private XSDecimal fSupportedVersion = SUPPORTED_VERSION_1_0;
+
+        private static XSDecimal GetSupportedVersion(string version)
+        {
+            XSDecimal result = null;
+            try {
+                result = (XSDecimal) DECIMAL_DV.GetActualValue(version, null);
+            }
+            catch (InvalidDatatypeValueException) {
+            }
+            return result;
+        }
+
         // convenience methods
         private string Null2EmptyString(string ns)
         {
@@ -253,11 +286,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         private string Doc2SystemId(Element ele)
         {
             string documentURI = null;
-            /*
-             * REVISIT: Casting until DOM Level 3 interfaces are available. -- mrglavas
-             */
-            if(ele.OwnerDocument is LiquidTechnologies.Xerces.Impl.Xs.Opti.SchemaDOM){
-                documentURI = ((LiquidTechnologies.Xerces.Impl.Xs.Opti.SchemaDOM) ele.OwnerDocument).DocumentURI;
+            Document ownerDoc = ele.OwnerDocument;
+
+            if (ownerDoc is LiquidTechnologies.Xerces.Impl.Xs.Opti.SchemaDOM) {
+                documentURI = ((LiquidTechnologies.Xerces.Impl.Xs.Opti.SchemaDOM) ownerDoc).DocumentURI;
+            }
+            else if (ownerDoc.Implementation.HasFeature("Core", "3.0")) {
+                documentURI = ownerDoc.DocumentURI;
             }
             return documentURI != null ? documentURI : (string) fDoc2SystemId[ele];
         }
@@ -273,6 +308,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // this is useful to resolve a uri relative to the referring document
         private Hashtable fDoc2SystemId = new Hashtable();
 
+        //
+        private Hashtable fDoc2DatatypeXMLVersion = null;
+
         // the primary XSDocumentInfo we were called to parse
         private XSDocumentInfo fRoot = null;
 
@@ -283,6 +321,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // map between <redefine> elements and the XSDocumentInfo
         // objects that correspond to the documents being redefined.
         private Hashtable fRedefine2XSDMap = new Hashtable();
+
+        // map between a schema document and the schema documents it is overriding.
+        // schema documents are represented by XSDocumentInfo objects.
+        private Hashtable fOverrideDependencyMap = new Hashtable();
+
+        // map between a schema document, and DOM nodes corresponding to xs:override
+        // that are present in the schema.
+        private Hashtable fOverrideDependencyMapNsNormalization = new Hashtable();
 
         // map between <redefine> elements and the namespace support
         private Hashtable fRedefine2NSSupport = new Hashtable();
@@ -312,6 +358,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // handle tolerate duplicates feature
         internal bool fTolerateDuplicates = false;
 
+        // handle full XPath 2.0 feature
+        internal bool fFullXPathForCTA = false;
+
+        // handle comments and PIs with <assert>
+        internal bool fCommentsAndPIsForAssert = false;
+
         // the XMLErrorReporter
         private XMLErrorReporter fErrorReporter;
 
@@ -331,6 +383,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         // the Grammar Pool
         private XMLGrammarPool fGrammarPool;
+
+        //override Manager
+        private OverrideTransformationManager fOverrideHandler;
 
         //************ Traversers **********
         internal XSDAttributeGroupTraverser fAttributeGroupTraverser;
@@ -353,6 +408,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         internal XSDWildcardTraverser fWildCardTraverser;
 
+        internal XSDTypeAlternativeTraverser fTypeAlternativeTraverser;
+
         internal SchemaDVFactory fDVFactory;
 
         internal SchemaDOMParser fSchemaParser;
@@ -364,6 +421,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         internal XML11Configuration fAnnotationValidator;
 
         internal XSAnnotationGrammarPool fGrammarBucketAdapter;
+
+        // flag to indicate schema 1.1 support
+        internal short fSchemaVersion;
+
+        // XML Schema constraint checker
+        internal XSConstraints fXSConstraints;
+
+        // TypeValidatorHelper
+        internal TypeValidatorHelper fTypeValidatorHelper;
+
+        // Datatype XML version
+        internal string fDatatypeXMLVersion;
 
         // these data members are needed for the deferred traversal
         // of local elements.
@@ -426,18 +495,41 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         internal SymbolHash fGlobalTypeDecls = new SymbolHash(25);
 
+        // these data members are needed for the deferred traversal
+        // of referral identity constraints.
+        
+        // the initial size of the array to store deferred referral identity constraints
+        private const int INIT_IC_REFERRAL_STACK = 2;
+
+        // the incremental size of the array to store deferred referral identity constraints
+        private const int INC_IC_REFERRAL_STACK_AMOUNT = 2;
+
+        // current position of the array (# of deferred referral identity constraints)
+        private int fICReferralStackPos = 0;
+
+        private Element[] fICReferrals = new Element[INIT_IC_REFERRAL_STACK];
+
+        private XSDocumentInfo[] fICReferralsMapXSDocumentInfo = new XSDocumentInfo[INIT_IC_REFERRAL_STACK];
+
+        private XSElementDecl[] fICReferralElems = new XSElementDecl [INIT_IC_REFERRAL_STACK];
+
+        private string[][] fICReferralNamespaceContext = JavaArrays.NewArray<string>(INIT_IC_REFERRAL_STACK, 1);
+
         // Constructors
-        public XSDHandler()
+        public XSDHandler(short schemaVersion, XSConstraints xsConstraints)
         {
             fAllContext = new int[INIT_STACK_SIZE];
+            fSchemaVersion = schemaVersion;
+            fXSConstraints = xsConstraints;
             fHiddenNodes = new();
             fSchemaParser = new SchemaDOMParser(new SchemaParsingConfig());
+            fSchemaParser.SetSupportedVersion(fSupportedVersion); //REVISIT: pass to constructor?
         }
 
         // it should be possible to use the same XSDHandler to parse
         // multiple schema documents; this will allow one to be
         // constructed.
-        public XSDHandler(XSGrammarBucket gBucket) : this()
+        public XSDHandler(XSGrammarBucket gBucket, short schemaVersion, XSConstraints xsConstraints) : this(schemaVersion, xsConstraints)
         {
 
             fGrammarBucket = gBucket;
@@ -467,7 +559,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             SchemaGrammar grammar = null;
             string schemaNamespace  = null;
             short referType = desc.ContextType;
-
             // if loading using JAXP schemaSource property, or using grammar caching loadGrammar
             // the desc.targetNamespace is always null.
             // Therefore we should not attempt to find out if
@@ -594,6 +685,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // all traversers and clear all registries
             PrepareForTraverse();
 
+            // Tell override handler about the original schema root
+            // Need to know if that schema would be later overriden - possible collision
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                fOverrideHandler.AddSchemaRoot((string)fDoc2SystemId[schemaRoot], schemaRoot);
+            }
+
             fRoot = ConstructTrees(schemaRoot, @is.SystemId, desc, grammar != null);
             if (fRoot == null) {
                 return null;
@@ -601,6 +698,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             // second phase:  fill global registries.
             BuildGlobalNameRegistries();
+
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                BuildDefaultAttributes();
+            }
 
             // third phase:  call traversers
             ArrayList annotationInfo = fValidateAnnotations ? new ArrayList() : null;
@@ -612,11 +713,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // fifth phase:  handle Keyrefs
             ResolveKeyRefs();
 
-            // sixth phase:  validate attribute of non-schema namespaces
+            // sixth phase:  handle identity constraint referral declarations
+            ResolveIdentityConstraintReferrals();
+
+            // seventh phase:  validate attribute of non-schema namespaces
             // REVISIT: skip this for now. we really don't want to do it.
             //fAttributeChecker.checkNonSchemaAttributes(fGrammarBucket);
 
-            // seventh phase:  store imported grammars
+            // eighth phase:  store imported grammars
             // for all grammars with <import>s
             for (int i = fAllTNSs.Count - 1; i >= 0; i--) {
                 // get its target namespace
@@ -677,7 +781,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         private void CreateAnnotationValidator()
         {
             fAnnotationValidator = new XML11Configuration();
-            fGrammarBucketAdapter = new XSAnnotationGrammarPool();
+            fGrammarBucketAdapter = new XSAnnotationGrammarPool(fSchemaVersion);
             fAnnotationValidator.SetFeature(VALIDATION, true);
             fAnnotationValidator.SetFeature(XMLSCHEMA_VALIDATION, true);
             fAnnotationValidator.SetProperty(XMLGRAMMAR_POOL, fGrammarBucketAdapter);
@@ -734,7 +838,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             new string[] {"TargetNamespace.1", "TargetNamespace.2"},
             new string[] {"TargetNamespace.1", "TargetNamespace.2"},
             new string[] {"TargetNamespace.1", "TargetNamespace.2"},
-            new string[] {"TargetNamespace.1", "TargetNamespace.2"}
+            new string[] {"TargetNamespace.1", "TargetNamespace.2"},
+            new string[] {"src-override.2.1", "src-override.2.1"},
     };
 
         private static readonly string[] ELE_ERROR_CODES = {
@@ -744,7 +849,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         // This method does several things:
         // It constructs an instance of an XSDocumentInfo object using the
-        // schemaRoot node.  Then, for each <include>,
+        // schemaRoot node.  Then, for each <include>, <override>,
         // <redefine>, and <import> children, it attempts to resolve the
         // requested schema document, initiates a DOM parse, and calls
         // itself recursively on that document's root.  It also records in
@@ -761,7 +866,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             XSDocumentInfo currSchemaInfo = null;
             try {
                 // note that attributes are freed at end of traverseSchemas()
-                currSchemaInfo = new XSDocumentInfo(schemaRoot, fAttributeChecker, fSymbolTable);
+                short datatypeXMLVersion = Constants.XML_VERSION_1_0;
+                if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    object xmlVer = (fDatatypeXMLVersion == null)
+                        ? fDoc2DatatypeXMLVersion[schemaRoot] : fDatatypeXMLVersion;
+                    datatypeXMLVersion = "1.1".Equals(xmlVer)
+                        ? Constants.XML_VERSION_1_1 : Constants.XML_VERSION_1_0;
+                }
+                currSchemaInfo = new XSDocumentInfo(schemaRoot, fAttributeChecker,
+                        fSymbolTable, fTypeValidatorHelper, datatypeXMLVersion);
             } catch (XMLSchemaException) {
                 ReportSchemaError(ELE_ERROR_CODES[referType],
                         new object[]{locationHint},
@@ -783,7 +896,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 int secondIdx = 0;
                 // for include and redefine
                 if (referType == XSDDescription.CONTEXT_INCLUDE ||
-                        referType == XSDDescription.CONTEXT_REDEFINE) {
+                        referType == XSDDescription.CONTEXT_REDEFINE ||
+                        referType == XSDDescription.CONTEXT_OVERRIDE ) {
                     // if the referred document has no targetNamespace,
                     // it's a chameleon schema
                     if (currSchemaInfo.fTargetNamespace == null) {
@@ -850,18 +964,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 UpdateImportListFor(sg);
             }
             else if (referType == XSDDescription.CONTEXT_INCLUDE ||
-                    referType == XSDDescription.CONTEXT_REDEFINE) {
+                            referType == XSDDescription.CONTEXT_REDEFINE ||
+                            referType == XSDDescription.CONTEXT_OVERRIDE) {
                 sg = fGrammarBucket.GetGrammar(currSchemaInfo.fTargetNamespace);
             }
             else if(fHonourAllSchemaLocations && referType == XSDDescription.CONTEXT_IMPORT) {
                 sg = FindGrammar(desc, false);
                 if(sg == null) {
-                    sg = new SchemaGrammar(currSchemaInfo.fTargetNamespace, desc.MakeClone(), fSymbolTable);
+                    sg = new SchemaGrammar(currSchemaInfo.fTargetNamespace, desc.MakeClone(), fSymbolTable, fSchemaVersion);
                     fGrammarBucket.PutGrammar(sg);
                 }
             }
             else {
-                sg = new SchemaGrammar(currSchemaInfo.fTargetNamespace, desc.MakeClone(), fSymbolTable);
+                sg = new SchemaGrammar(currSchemaInfo.fTargetNamespace, desc.MakeClone(), fSymbolTable, fSchemaVersion);
                 fGrammarBucket.PutGrammar(sg);
             }
 
@@ -871,12 +986,14 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             fDoc2XSDocumentMap[schemaRoot] = currSchemaInfo;
             List<XSDocumentInfo> dependencies = new();
+            ArrayList overrideDependencies = new ArrayList();
+            ArrayList overrideDependenciesNsNormalization = new ArrayList();
             Element rootNode = schemaRoot;
 
             Element newSchemaRoot = null;
             for (Element child = DOMUtil.GetFirstChildElement(rootNode);
-            child != null;
-            child = DOMUtil.GetNextSiblingElement(child)) {
+                         child != null;
+                         child = DOMUtil.GetNextSiblingElement(child)) {
                 string schemaNamespace=null;
                 string schemaHint=null;
                 string localName = DOMUtil.GetLocalName(child);
@@ -990,7 +1107,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     newSchemaRoot = ResolveSchema(fSchemaGrammarDescription, false, child, isg == null);
                 }
                 else if ((localName.Equals(SchemaSymbols.ELT_INCLUDE, StringComparison.Ordinal)) ||
-                        (localName.Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal))) {
+                        (localName.Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) ||
+                        (localName.Equals(SchemaSymbols.ELT_OVERRIDE, StringComparison.Ordinal) && fSchemaVersion == Constants.SCHEMA_VERSION_1_1)) {
                     // validation for redefine/include will be the same here; just
                     // make sure TNS is right (don't care about redef contents
                     // yet).
@@ -1055,9 +1173,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // pass the systemId of the current document as the base systemId
                     bool mustResolve = false;
                     refType = XSDDescription.CONTEXT_INCLUDE;
-                    if(localName.Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
+                    if (localName.Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
                         mustResolve = NonAnnotationContent(child);
                         refType = XSDDescription.CONTEXT_REDEFINE;
+                    }
+                    else if (localName.Equals(SchemaSymbols.ELT_OVERRIDE, StringComparison.Ordinal)){
+                        mustResolve = NonAnnotationContent(child);
+                        refType = XSDDescription.CONTEXT_OVERRIDE;
                     }
                     fSchemaGrammarDescription.Reset();
                     fSchemaGrammarDescription.ContextType = refType;
@@ -1065,21 +1187,54 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fSchemaGrammarDescription.LocationHints = new string[]{schemaHint};
                     fSchemaGrammarDescription.TargetNamespace = callerTNS;
 
-                    bool alreadyTraversed = false;
                     XMLInputSource schemaSource = ResolveSchemaSource(fSchemaGrammarDescription, mustResolve, child, true);
-                    if (fNamespaceGrowth && refType == XSDDescription.CONTEXT_INCLUDE) {
-                        try {
-                            string schemaId = XMLEntityManager.ExpandSystemId(schemaSource.SystemId, schemaSource.BaseSystemId, false);
-                            alreadyTraversed = sg.DocumentLocations.Contains(schemaId);
-                        }
-                        catch (MalformedURIException) {
-
-                        }
+                    string schemaId = null;
+                    try {
+                        schemaId = XMLEntityManager.ExpandSystemId(schemaSource.SystemId, schemaSource.BaseSystemId, false);
+                    }
+                    catch (MalformedURIException) {
                     }
 
+                    // If namespace growth is enabled, and we have already
+                    // processed the same schema (ie. same system id), we
+                    // treat the schema as duplicate, since we cannot replace
+                    // the existing global components
+                    bool alreadyTraversed = (fNamespaceGrowth) ? sg.DocumentLocations.Contains(schemaId) : false;
                     if (!alreadyTraversed) {
                         newSchemaRoot = ResolveSchema(schemaSource, fSchemaGrammarDescription, mustResolve, child);
                         schemaNamespace = currSchemaInfo.fTargetNamespace;
+                        if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                            if (refType == XSDDescription.CONTEXT_OVERRIDE) {
+                                if (newSchemaRoot != null && IsValidTargetUriForIncludeOrOverride(schemaId, locationHint)) {
+                                    Element transformedSchemaRoot = (Element) fOverrideHandler.Transform(schemaId, child, newSchemaRoot);
+
+                                    // Either we had a collision where the transformed
+                                    // schema has global components or we hit a
+                                    // transformation cycle
+                                    if (transformedSchemaRoot == null) {
+                                        fLastSchemaWasDuplicate = true;
+                                    }
+                                    // In case of a collision where the transformed
+                                    // schema has no global components, the override
+                                    // transformer will return the new transformed
+                                    // schema. We need to process that new schema,
+                                    // so we set the duplicate schema flag to false
+
+                                    else if (fLastSchemaWasDuplicate && transformedSchemaRoot != newSchemaRoot) {
+                                        fLastSchemaWasDuplicate = false;
+                                    }
+
+                                    newSchemaRoot = transformedSchemaRoot;
+                                }
+                                else {
+                                    // check for override collision
+                                    fOverrideHandler.CheckSchemaRoot(schemaId, child, newSchemaRoot);
+                                }
+                            }
+                            else if (refType == XSDDescription.CONTEXT_INCLUDE && !IsValidTargetUriForIncludeOrOverride(schemaId, locationHint)) {
+                                fLastSchemaWasDuplicate = true;
+                            }
+                        }
                     }
                     else {
                         fLastSchemaWasDuplicate = true;
@@ -1107,6 +1262,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     // rename the right things later!
                     fRedefine2XSDMap[child] = newSchemaInfo;
                 }
+                if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1 && localName.Equals(SchemaSymbols.ELT_OVERRIDE, StringComparison.Ordinal) && newSchemaInfo != null) {
+                    // record this override dependency
+                    overrideDependencies.Add(newSchemaInfo);
+                    overrideDependenciesNsNormalization.Add(child);
+                }
                 if (newSchemaRoot != null) {
                     if (newSchemaInfo != null)
                         dependencies.Add(newSchemaInfo);
@@ -1114,11 +1274,36 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
             }
 
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+               fOverrideDependencyMap[currSchemaInfo] = overrideDependencies;
+               fOverrideDependencyMapNsNormalization[currSchemaInfo] = overrideDependenciesNsNormalization;
+            }
+
             fDependencyMap.Put(currSchemaInfo, dependencies);
+
             return currSchemaInfo;
         }
 
         // end constructTrees
+        
+        /*
+        * Check if the target URI for <include> or <override> is correct. It must not be absent, and it should not point
+        * to the parent schema document.
+        */
+        private bool IsValidTargetUriForIncludeOrOverride(string schemaId, string locationHint)
+        {
+            bool isUriValid = true;
+            try {
+               string expandedLoctionHint = XMLEntityManager.ExpandSystemId(locationHint, fSchemaGrammarDescription.BaseSystemId, false);
+               isUriValid = !("".Equals(schemaId, StringComparison.Ordinal) || ((expandedLoctionHint != null) ? expandedLoctionHint.Equals(schemaId, StringComparison.Ordinal) : true));
+            }
+            catch (MalformedURIException) {
+               isUriValid = false;
+            }
+            return isUriValid;
+        }
+
+        // isValidTargetUriForIncludeOrOverride
         private bool IsExistingGrammar(XSDDescription desc, bool ignoreConflict)
         {
             SchemaGrammar sg = fGrammarBucket.GetGrammar(desc.TargetNamespace);
@@ -1236,7 +1421,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         continue;
                     }
                     else if (DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_INCLUDE, StringComparison.Ordinal) ||
-                            DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_IMPORT, StringComparison.Ordinal)) {
+                            DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_IMPORT, StringComparison.Ordinal) ||
+                            (DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_OVERRIDE, StringComparison.Ordinal) && fSchemaVersion == Constants.SCHEMA_VERSION_1_1)) {
                         if (!dependenciesCanOccur) {
                             ReportSchemaError("s4s-elt-invalid-content.3", new object [] {DOMUtil.GetLocalName(globalComp)}, globalComp);
                         }
@@ -1255,7 +1441,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             string qName = currSchemaDoc.fTargetNamespace == null ?
                                     ","+lName:
                                         currSchemaDoc.fTargetNamespace +","+lName;
-                            qName = XMLChar.Trim(qName);
+                            //qName = XMLChar.trim(qName);
                             string componentType = DOMUtil.GetLocalName(redefineComp);
                             if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
                                 CheckForDuplicateNames(qName, ATTRIBUTEGROUP_TYPE, fUnparsedAttributeGroupRegistry, fUnparsedAttributeGroupRegistrySub, redefineComp, currSchemaDoc);
@@ -1293,16 +1479,28 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         //DOMUtil.setHidden(globalComp);
                     }
                     else {
-                        dependenciesCanOccur = false;
                         string lName = DOMUtil.GetAttrValue(globalComp, SchemaSymbols.ATT_NAME);
+                        string componentType = DOMUtil.GetLocalName(globalComp);
+
+                        // In XML Schema 1.1, a defaultOpenContent element may occur
+                        if (fSchemaVersion >= Constants.SCHEMA_VERSION_1_1 && componentType.Equals(SchemaSymbols.ELT_DEFAULTOPENCONTENT, StringComparison.Ordinal)) {
+                            if (!dependenciesCanOccur) {
+                                ReportSchemaError("s4s-elt-invalid-content.3", new object [] {componentType}, globalComp);
+                            }
+                            SchemaGrammar currSG = fGrammarBucket.GetGrammar(currSchemaDoc.fTargetNamespace);
+                            currSchemaDoc.fDefaultOpenContent = fComplexTypeTraverser.TraverseOpenContent(globalComp, currSchemaDoc, currSG, true);
+                            DOMUtil.SetHidden(globalComp, fHiddenNodes);
+                            dependenciesCanOccur = false;
+                            continue;
+                        }
+
+                        dependenciesCanOccur = false;
                         if (lName.Length == 0) // an error we'll catch later
                             continue;
                         string qName = currSchemaDoc.fTargetNamespace == null?
                                 ","+lName:
                                     currSchemaDoc.fTargetNamespace +","+lName;
-                        qName = XMLChar.Trim(qName);
-                        string componentType = DOMUtil.GetLocalName(globalComp);
-
+                        //qName = XMLChar.trim(qName);
                         if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTE, StringComparison.Ordinal)) {
                             CheckForDuplicateNames(qName, ATTRIBUTE_TYPE, fUnparsedAttributeRegistry, fUnparsedAttributeRegistrySub, globalComp, currSchemaDoc);
                         }
@@ -1336,6 +1534,39 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // end buildGlobalNameRegistries
+        protected internal virtual void BuildDefaultAttributes()
+        {
+            JavaStack schemasToProcess = new JavaStack();
+
+            SetSchemasVisible(fRoot);
+            schemasToProcess.Push(fRoot);
+            while (!schemasToProcess.Empty()) {
+                XSDocumentInfo currSchemaDoc =
+                    (XSDocumentInfo)schemasToProcess.Pop();
+                Element currDoc = currSchemaDoc.fSchemaElement;
+
+                if(DOMUtil.IsHidden(currDoc, fHiddenNodes)) {
+                    // must have processed this already!
+                    continue;
+                }
+
+                // Check that we have a 'defaultAttributes' and that we have not already processed it
+                if (currSchemaDoc.fDefaultAttributes != null && currSchemaDoc.fDefaultAGroup == null) {
+                    currSchemaDoc.fDefaultAGroup = (XSAttributeGroupDecl) GetGlobalDecl(
+                            currSchemaDoc, XSDHandler.ATTRIBUTEGROUP_TYPE, currSchemaDoc.fDefaultAttributes, currDoc);
+                }
+                // now we're done with this one!
+                // now we're done with this one!
+                DOMUtil.SetHidden(currDoc, fHiddenNodes);
+                // now add the schemas this guy depends on
+                List<XSDocumentInfo> currSchemaDepends = fDependencyMap.Get(currSchemaDoc);
+                for (int i = 0; i < currSchemaDepends.Count; i++) {
+                    schemasToProcess.Push(currSchemaDepends[i]);
+                }
+            } // while
+        }
+
+        // end buildDefaultAttributes
         
         // Beginning at the first schema processing was requested for
         // (fRoot), this method
@@ -1370,74 +1601,13 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
                 Element currRoot = currDoc;
                 bool sawAnnotation = false;
+
                 // traverse this schema's global decls
-                for (Element globalComp =
-                    DOMUtil.GetFirstVisibleChildElement(currRoot, fHiddenNodes);
-                globalComp != null;
-                globalComp = DOMUtil.GetNextVisibleSiblingElement(globalComp, fHiddenNodes)) {
-                    DOMUtil.SetHidden(globalComp, fHiddenNodes);
-                    string componentType = DOMUtil.GetLocalName(globalComp);
-                    // includes and imports will not show up here!
-                    if (DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
-                        // use the namespace decls for the redefine, instead of for the parent <schema>
-                        currSchemaDoc.BackupNSSupport((SchemaNamespaceSupport)fRedefine2NSSupport[globalComp]);
-                        for (Element redefinedComp = DOMUtil.GetFirstVisibleChildElement(globalComp, fHiddenNodes);
-                        redefinedComp != null;
-                        redefinedComp = DOMUtil.GetNextVisibleSiblingElement(redefinedComp, fHiddenNodes)) {
-                            string redefinedComponentType = DOMUtil.GetLocalName(redefinedComp);
-                            DOMUtil.SetHidden(redefinedComp, fHiddenNodes);
-                            if (redefinedComponentType.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
-                                fAttributeGroupTraverser.TraverseGlobal(redefinedComp, currSchemaDoc, currSG);
-                            }
-                            else if (redefinedComponentType.Equals(SchemaSymbols.ELT_COMPLEXTYPE, StringComparison.Ordinal)) {
-                                fComplexTypeTraverser.TraverseGlobal(redefinedComp, currSchemaDoc, currSG);
-                            }
-                            else if (redefinedComponentType.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
-                                fGroupTraverser.TraverseGlobal(redefinedComp, currSchemaDoc, currSG);
-                            }
-                            else if (redefinedComponentType.Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
-                                fSimpleTypeTraverser.TraverseGlobal(redefinedComp, currSchemaDoc, currSG);
-                            }
-                            // annotations will have been processed already; this is now
-                            // unnecessary
-                            //else if (redefinedComponentType.equals(SchemaSymbols.ELT_ANNOTATION)) {
-                            //    fElementTraverser.traverseAnnotationDecl(redefinedComp, null, true, currSchemaDoc);
-                            //}
-                            else {
-                                ReportSchemaError("s4s-elt-must-match.1", new object [] {DOMUtil.GetLocalName(globalComp), "(annotation | (simpleType | complexType | group | attributeGroup))*", redefinedComponentType}, redefinedComp);
-                            }
-                        } // end march through <redefine> children
-                        currSchemaDoc.RestoreNSSupport();
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTE, StringComparison.Ordinal)) {
-                        fAttributeTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
-                        fAttributeGroupTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_COMPLEXTYPE, StringComparison.Ordinal)) {
-                        fComplexTypeTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_ELEMENT, StringComparison.Ordinal)) {
-                        fElementTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
-                        fGroupTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_NOTATION, StringComparison.Ordinal)) {
-                        fNotationTraverser.Traverse(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
-                        fSimpleTypeTraverser.TraverseGlobal(globalComp, currSchemaDoc, currSG);
-                    }
-                    else if (componentType.Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
-                        currSG.AddAnnotation(fElementTraverser.TraverseAnnotationDecl(globalComp, currSchemaDoc.SchemaAttrs, true, currSchemaDoc));
-                        sawAnnotation = true;
-                    }
-                    else {
-                        ReportSchemaError("s4s-elt-invalid-content.1", new object [] {SchemaSymbols.ELT_SCHEMA, DOMUtil.GetLocalName(globalComp)}, globalComp);
-                    }
-                } // end for
+                for (Element globalComp = DOMUtil.GetFirstVisibleChildElement(currRoot, fHiddenNodes);
+                             globalComp != null;
+                             globalComp = DOMUtil.GetNextVisibleSiblingElement(globalComp, fHiddenNodes)) {
+                    sawAnnotation = TraverseXSDSchemaGlobalDecls(currSchemaDoc, currSG, sawAnnotation, globalComp);
+                }
 
                 if (!sawAnnotation) {
                     string text = DOMUtil.GetSyntheticAnnotation(currRoot);
@@ -1468,6 +1638,81 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // end traverseSchemas
+        
+        /*
+        * Given a set of XSD schema documents to process, this method traverses global declarations of one of schema documents from this set.
+        */
+        private bool TraverseXSDSchemaGlobalDecls(XSDocumentInfo schemaDoc, SchemaGrammar schGrammar, bool sawAnnotation, Element globalComp)
+        {
+
+            DOMUtil.SetHidden(globalComp, fHiddenNodes);
+            string componentType = DOMUtil.GetLocalName(globalComp);
+
+            // includes and imports will not show up here!
+            if (DOMUtil.GetLocalName(globalComp).Equals(SchemaSymbols.ELT_REDEFINE, StringComparison.Ordinal)) {
+                // use the namespace decls for the redefine, instead of for the parent <schema>
+                schemaDoc.BackupNSSupport((SchemaNamespaceSupport)fRedefine2NSSupport[globalComp]);
+                for (Element redefinedComp = DOMUtil.GetFirstVisibleChildElement(globalComp, fHiddenNodes);
+                        redefinedComp != null;
+                        redefinedComp = DOMUtil.GetNextVisibleSiblingElement(redefinedComp, fHiddenNodes)) {
+                    string redefinedComponentType = DOMUtil.GetLocalName(redefinedComp);
+                    DOMUtil.SetHidden(redefinedComp, fHiddenNodes);
+                    if (redefinedComponentType.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
+                        fAttributeGroupTraverser.TraverseGlobal(redefinedComp, schemaDoc, schGrammar);
+                    }
+                    else if (redefinedComponentType.Equals(SchemaSymbols.ELT_COMPLEXTYPE, StringComparison.Ordinal)) {
+                        fComplexTypeTraverser.TraverseGlobal(redefinedComp, schemaDoc, schGrammar);
+                    }
+                    else if (redefinedComponentType.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
+                        fGroupTraverser.TraverseGlobal(redefinedComp, schemaDoc, schGrammar);
+                    }
+                    else if (redefinedComponentType.Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
+                        fSimpleTypeTraverser.TraverseGlobal(redefinedComp, schemaDoc, schGrammar);
+                    }
+                    // annotations will have been processed already; this is now
+                    // unnecessary
+                    //else if (redefinedComponentType.equals(SchemaSymbols.ELT_ANNOTATION)) {
+                    //    fElementTraverser.traverseAnnotationDecl(redefinedComp, null, true, currSchemaDoc);
+                    //}
+                    else {
+                        ReportSchemaError("s4s-elt-must-match.1", new object [] {DOMUtil.GetLocalName(globalComp), "(annotation | (simpleType | complexType | group | attributeGroup))*", redefinedComponentType}, redefinedComp);
+                    }
+                } // end march through <redefine> children
+                schemaDoc.RestoreNSSupport();
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTE, StringComparison.Ordinal)) {
+                fAttributeTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
+                fAttributeGroupTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_COMPLEXTYPE, StringComparison.Ordinal)) {
+                fComplexTypeTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_ELEMENT, StringComparison.Ordinal)) {
+                fElementTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_GROUP, StringComparison.Ordinal)) {
+                fGroupTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_NOTATION, StringComparison.Ordinal)) {
+                fNotationTraverser.Traverse(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_SIMPLETYPE, StringComparison.Ordinal)) {
+                fSimpleTypeTraverser.TraverseGlobal(globalComp, schemaDoc, schGrammar);
+            }
+            else if (componentType.Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                schGrammar.AddAnnotation(fElementTraverser.TraverseAnnotationDecl(globalComp, schemaDoc.SchemaAttrs, true, schemaDoc));
+                sawAnnotation = true;
+            }
+            else {
+                ReportSchemaError("s4s-elt-invalid-content.1", new object [] {SchemaSymbols.ELT_SCHEMA, DOMUtil.GetLocalName(globalComp)}, globalComp);
+            }
+
+            return sawAnnotation;
+        }
+
+        // traverseXSDSchemaGlobalDecls
         
         // store whether we have reported an error about that no grammar
         // is found for the given namespace uri
@@ -1649,7 +1894,6 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             if (DEBUG_NODE_POOL) {
                 Console.Out.WriteLine("TRAVERSE_GL: "+declToTraverse.ToString());
             }
-
             // from the schema spec, all built-in types are present in all schemas,
             // so if the requested component is a type, and could be found in the
             // default schema grammar, we should return that type.
@@ -1658,9 +1902,28 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             if (declToTraverse.uri != null &&
                     declToTraverse.uri == SchemaSymbols.URI_SCHEMAFORSCHEMA) {
                 if (declType == TYPEDECL_TYPE) {
-                    object retObj1 = SchemaGrammar.SG_SchemaNS.GetGlobalTypeDecl(declToTraverse.localpart);
-                    if (retObj1 != null)
-                        return retObj1;
+                    if (fSchemaVersion == Constants.SCHEMA_VERSION_1_0_EXTENDED) {
+                        if (declToTraverse.localpart.Equals("duration", StringComparison.Ordinal) ||
+                                declToTraverse.localpart.Equals("yearMonthDuration", StringComparison.Ordinal) ||
+                                declToTraverse.localpart.Equals("dayTimeDuration", StringComparison.Ordinal)) {
+                            return null;
+                        }
+                    }
+                    SchemaGrammar s4s = SchemaGrammar.GetS4SGrammar(fSchemaVersion);
+                    object retObj3 = s4s.GetGlobalTypeDecl(declToTraverse.localpart);
+                    if (retObj3 != null)
+                        return retObj3;
+                }
+            }
+
+            // XML Schema 1.1 allows reference to xsi attributes
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1 &&
+                    declType == ATTRIBUTE_TYPE &&
+                    declToTraverse.uri == SchemaSymbols.URI_XSI) {
+                SchemaGrammar xsiGrammar = SchemaGrammar.GetXSIGrammar(fSchemaVersion);
+                object retObj1 = xsiGrammar.GetGlobalAttributeDecl(declToTraverse.localpart);
+                if (retObj1 != null) {
+                    return retObj1;
                 }
             }
 
@@ -2005,6 +2268,27 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         // end resolveKeyRefs
         
+        //  In xsd 1.1, identity constraint declarations can refer to other identity constraints.
+        // Because we do not wish to traverse all our DOM trees looking for ID constraints while
+        // we're building our global name registries, we need to resolve identity constraint
+        // referrals after all named identity constraints parsing have been complete.
+        protected internal virtual void ResolveIdentityConstraintReferrals()
+        {
+            for (int i=0; i<fICReferralStackPos; i++) {
+                XSDocumentInfo icReferralSchemaDoc = fICReferralsMapXSDocumentInfo[i];
+                icReferralSchemaDoc.fNamespaceSupport.MakeGlobal();
+                icReferralSchemaDoc.fNamespaceSupport.SetEffectiveContext( fICReferralNamespaceContext[i] );
+                SchemaGrammar icReferralGrammar = fGrammarBucket.GetGrammar(icReferralSchemaDoc.fTargetNamespace);
+                // need to set the identity constraint to hidden before traversing it,
+                // because it has global scope
+                DOMUtil.SetHidden(fICReferrals[i], fHiddenNodes);
+                // using the uniqueOrKey traverser to access the method located in abstractIDConstraintTraverser
+                fUniqueOrKeyTraverser.TraverseIdentityConstraintReferral(fICReferrals[i], fICReferralElems[i], icReferralSchemaDoc, icReferralGrammar);
+            }
+        }
+
+        // end resolveIdentityConstraintReferrals
+        
         // an accessor method.  Just makes sure callers
         // who want the Identity constraint registry vaguely know what they're about.
         protected internal virtual Hashtable IDRegistry
@@ -2061,6 +2345,34 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // storeKeyref (Element, XSDocumentInfo, XSElementDecl): void
+        
+        //  This method squirrels away referral identity cosntraint declarations (for xsd 1.1) along with the element
+        // decls and namespace bindings they might find handy.
+        protected internal virtual void StoreIdentityConstraintReferral(Element icToStore, XSDocumentInfo schemaDoc, XSElementDecl currElemDecl)
+        {
+            // set up all the registries we'll need...
+            if (fICReferralStackPos == fICReferrals.Length) {
+                Element [] elemArray = new Element [fICReferralStackPos + INC_IC_REFERRAL_STACK_AMOUNT];
+                Array.Copy(fICReferrals, 0, elemArray, 0, fICReferralStackPos);
+                fICReferrals = elemArray;
+                XSElementDecl [] declArray = new XSElementDecl [fICReferralStackPos + INC_IC_REFERRAL_STACK_AMOUNT];
+                Array.Copy(fICReferralElems, 0, declArray, 0, fICReferralStackPos);
+                fICReferralElems = declArray;
+                string[][] stringArray = new string [fICReferralStackPos + INC_IC_REFERRAL_STACK_AMOUNT][];
+                Array.Copy(fICReferralNamespaceContext, 0, stringArray, 0, fICReferralStackPos);
+                fICReferralNamespaceContext = stringArray;
+
+                XSDocumentInfo [] xsDocumentInfo = new XSDocumentInfo [fICReferralStackPos + INC_IC_REFERRAL_STACK_AMOUNT];
+                Array.Copy(fICReferralsMapXSDocumentInfo, 0, xsDocumentInfo, 0, fICReferralStackPos);
+                fICReferralsMapXSDocumentInfo = xsDocumentInfo;
+            }
+            fICReferrals[fICReferralStackPos] = icToStore;
+            fICReferralElems[fICReferralStackPos] = currElemDecl;
+            fICReferralNamespaceContext[fICReferralStackPos] = schemaDoc.fNamespaceSupport.EffectiveLocalContext;
+            fICReferralsMapXSDocumentInfo[fICReferralStackPos++] = schemaDoc;
+        }
+
+        // storeIdentityConstraintReferral (Element, XSDocumentInfo, XSElementDecl): void
         /// <summary>
         /// resolveSchema method is responsible for resolving location of the schema (using XMLEntityResolver),
         /// and if it was succefully resolved getting the schema Document.
@@ -2190,7 +2502,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     fSchemaParser.Parse(schemaSource);
                     Document schemaDocument = fSchemaParser.Document;
                     schemaElement = schemaDocument != null ? DOMUtil.GetRoot(schemaDocument) : null;
-                    return GetSchemaDocument0(key, schemaId, schemaElement);
+                    return GetSchemaDocument0(key, schemaId, schemaElement,
+                            fSchemaVersion == Constants.SCHEMA_VERSION_1_1
+                                ? fSchemaParser.GetProperty(DATATYPE_XML_VERSION) : null);
                 }
                 else {
                     hasInput = false;
@@ -2296,7 +2610,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
                     Document schemaDocument = fXSContentHandler.Document;
                     schemaElement = schemaDocument != null ? DOMUtil.GetRoot(schemaDocument) : null;
-                    return GetSchemaDocument0(key, schemaId, schemaElement);
+                    return GetSchemaDocument0(key, schemaId, schemaElement,
+                            fSchemaVersion == Constants.SCHEMA_VERSION_1_1
+                                ? fSchemaParser.GetProperty(DATATYPE_XML_VERSION) : null);
                 }
                 else {
                     hasInput = false;
@@ -2366,7 +2682,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
 
                     schemaElement = schemaRootElement;
-                    return GetSchemaDocument0(key, schemaId, schemaElement);
+                    return GetSchemaDocument0(key, schemaId, schemaElement, null);
                 }
                 else {
                     hasInput = false;
@@ -2442,7 +2758,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
                 Document schemaDocument = fStAXSchemaParser.Document;
                 schemaElement = schemaDocument != null ? DOMUtil.GetRoot(schemaDocument) : null;
-                return GetSchemaDocument0(key, schemaId, schemaElement);
+                return GetSchemaDocument0(key, schemaId, schemaElement,
+                        fSchemaVersion == Constants.SCHEMA_VERSION_1_1
+                            ? fSchemaParser.GetProperty(DATATYPE_XML_VERSION) : null);
             }
             catch (XMLStreamException e) {
                 Exception t = e.NestedException;
@@ -2466,17 +2784,25 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         /// Code shared between the various getSchemaDocument() methods which
         /// stores mapping information for the document.
         /// </summary>
-        private Element GetSchemaDocument0(XSDKey key, string schemaId, Element schemaElement)
+        private Element GetSchemaDocument0(XSDKey key, string schemaId, Element schemaElement, object datatypeXMLVersion)
         {
             // now we need to store the mapping information from system id
             // to the document. also from the document to the system id.
-            if (key != null) {
-                fTraversed[key] = schemaElement;
+            if (schemaElement != null) {
+                if (key != null) {
+                    fTraversed[key] = schemaElement;
+                }
+                if (schemaId != null) {
+                    fDoc2SystemId[schemaElement] = schemaId;
+                }
+                if (datatypeXMLVersion != null) {
+                    fDoc2DatatypeXMLVersion[schemaElement] = datatypeXMLVersion;
+                }
+                fLastSchemaWasDuplicate = false;
             }
-            if (schemaId != null) {
-                fDoc2SystemId[schemaElement] = schemaId;
+            else {
+                fLastSchemaWasDuplicate = true;
             }
-            fLastSchemaWasDuplicate = false;
             return schemaElement;
         }
 
@@ -3087,9 +3413,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 addRelatedType(enclosingType, componentList, namespace, dependencies);
             }*/
 
-            XSElementDeclaration subElemDecl = decl.SubstitutionGroupAffiliation;
+            XSElementDeclaration[] subElemDecl = ((XSElementDecl)decl).fSubGroup;
             if (subElemDecl != null) {
-                AddRelatedElement(subElemDecl, componentList, @namespace, dependencies);
+                for (int i=0; i<subElemDecl.Length; i++) {
+                    AddRelatedElement(subElemDecl[i], componentList, @namespace, dependencies);
+                }
             }
         }
 
@@ -3469,6 +3797,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // createTraversers()
+        private void CreateXSD11Traversers()
+        {
+            fTypeAlternativeTraverser = new XSDTypeAlternativeTraverser(this, fAttributeChecker);
+        }
+
+        // createXSD11Traversers()
         
         // before parsing a schema, need to clear registries associated with
         // parsing schemas
@@ -3476,6 +3810,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         {
             fTraversed.Clear();
             fDoc2SystemId.Clear();
+            if (fDoc2DatatypeXMLVersion != null) {
+                fDoc2DatatypeXMLVersion.Clear();
+            }
             fHiddenNodes.Clear();
             fLastSchemaWasDuplicate = false;
         }
@@ -3531,9 +3868,22 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
             fKeyrefStackPos = 0;
 
+            // and do same for idc referrals
+            for (int i = 0; i < fICReferralStackPos;  i++) {
+                fICReferrals[i] = null;
+                fICReferralsMapXSDocumentInfo[i] = null;
+                fICReferralElems[i] = null;
+                fICReferralNamespaceContext[i] = null;
+            }
+            fICReferralStackPos = 0;
+
             // create traversers if necessary
             if (fAttributeChecker == null) {
                 CreateTraversers();
+            }
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1 &&
+                fTypeAlternativeTraverser == null) {
+                CreateXSD11Traversers();
             }
 
             // reset traversers
@@ -3549,6 +3899,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fSimpleTypeTraverser.Reset(fSymbolTable, fValidateAnnotations, locale);
             fUniqueOrKeyTraverser.Reset(fSymbolTable, fValidateAnnotations, locale);
             fWildCardTraverser.Reset(fSymbolTable, fValidateAnnotations, locale);
+            if (fTypeAlternativeTraverser != null) {
+                fTypeAlternativeTraverser.Reset(fSymbolTable, fValidateAnnotations, locale);
+            }
 
             fRedefinedRestrictedAttributeGroupRegistry.Clear();
             fRedefinedRestrictedGroupRegistry.Clear();
@@ -3560,6 +3913,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fGlobalNotationDecls.Clear();
             fGlobalIDConstraintDecls.Clear();
             fGlobalTypeDecls.Clear();
+
+            if (fOverrideHandler != null) {
+                fOverrideHandler.Reset();
+            }
         }
 
         public virtual void SetDeclPool(XSDeclarationPool declPool)
@@ -3633,6 +3990,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
 
             try {
+                fFullXPathForCTA = componentManager.GetFeature(CTA_FULL_XPATH);
+            } catch (XMLConfigurationException) {
+                fFullXPathForCTA = false;
+            }
+
+            try {
+                fCommentsAndPIsForAssert = componentManager.GetFeature(ASSERT_COMMENT_PI);
+            } catch (XMLConfigurationException) {
+                fCommentsAndPIsForAssert = false;
+            }
+
+            try {
                 fSchemaParser.SetFeature(
                         CONTINUE_AFTER_FATAL_ERROR,
                         fErrorReporter.GetFeature(CONTINUE_AFTER_FATAL_ERROR));
@@ -3671,6 +4040,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 }
             } catch (XMLConfigurationException) {
             }
+
+            if (fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                try {
+                    object xmlVer = componentManager.GetProperty(DATATYPE_XML_VERSION);
+                    if (xmlVer is string) {
+                        fDatatypeXMLVersion = (string) xmlVer;
+                    }
+                    else {
+                        fDatatypeXMLVersion = null;
+                    }
+                }
+                catch (XMLConfigurationException) {
+                    fDatatypeXMLVersion = null;
+                }
+            }
+
+            fTypeValidatorHelper = TypeValidatorHelper.GetInstance(fSchemaVersion);
         }
 
         // reset(XMLComponentManager)
@@ -3688,6 +4074,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 //XSDocumentInfo currSchema = (XSDocumentInfo)fDoc2XSDocumentMap.get(DOMUtil.getRoot(DOMUtil.getDocument(currElem)));
                 XSDocumentInfo currSchema = fLocalElementDecl_schema[i];
                 SchemaGrammar currGrammar = fGrammarBucket.GetGrammar(currSchema.fTargetNamespace);
+                XSDocumentInfo overridingSchema = GetOverridingSchemaDocument(currSchema);
+                if (overridingSchema != null) {
+                    // if this schema was overriden, augment the namespace bindings of the current schema with
+                    // namespace bindings from the overriding schema. REVISIT: doesn't prohibit namespace bindings of
+                    // current schema being used.
+                    SchemaNamespaceSupport namespaceSupport = overridingSchema.fNamespaceSupport;
+                    Enumeration prefixes = namespaceSupport.AllPrefixes;
+                    while (prefixes.HasMoreElements()) {
+                        string prefix = (string)prefixes.NextElement();
+                        if (!(currSchema.fNamespaceSupport.ContainsPrefix(prefix))) {
+                            currSchema.fNamespaceSupport.DeclarePrefix(prefix, namespaceSupport.GetURI(prefix));
+                        }
+                    }
+                }
                 fElementTraverser.TraverseLocal(fParticle[i], currElem, currSchema, currGrammar, fAllContext[i], fParent[i], fLocalElemNamespaceContext[i]);
                 // If it's an empty particle, remove it from the containing component.
                 if (fParticle[i].fType == XSParticleDecl.PARTICLE_EMPTY) {
@@ -3706,6 +4106,53 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
         }
 
+        /*
+        * Find if the current schema document is overridden by another schema document. If yes, then
+        * return the overriding schema document.
+        */
+        internal virtual XSDocumentInfo GetOverridingSchemaDocument(XSDocumentInfo currSchema)
+        {
+
+            XSDocumentInfo schemaDoc = null;
+
+            Enumeration overridingSchemas = fOverrideDependencyMap.Keys.ToEnumeration();
+            while (overridingSchemas.HasMoreElements()) {
+                XSDocumentInfo overridingSchema = (XSDocumentInfo)overridingSchemas.NextElement();
+                ArrayList overridenSchemas = (ArrayList)fOverrideDependencyMap[overridingSchema];
+                if (overridenSchemas.Contains(currSchema)) {
+                    schemaDoc = overridingSchema;
+                    break;
+                }
+            }
+
+            return schemaDoc;
+        }
+
+        // getOverridingSchemaDocument
+        
+        /*
+        * For a given schema document object (the 'currSchema' argument), this method finds
+        * the DOM reference element for xs:override, that has overriden the given schema.
+        */
+        internal virtual Element GetOverridingXSElement(XSDocumentInfo currSchema)
+        {
+
+            Enumeration overridingSchemas = fOverrideDependencyMap.Keys.ToEnumeration();
+            while (overridingSchemas.HasMoreElements()) {
+                XSDocumentInfo overridingSchema = (XSDocumentInfo)overridingSchemas.NextElement();
+                ArrayList overridenSchemas = (ArrayList)fOverrideDependencyMap[overridingSchema];
+                ArrayList overridingElems = (ArrayList)fOverrideDependencyMapNsNormalization[overridingSchema];
+                for (int idx = 0; idx < overridenSchemas.Count; idx++) {
+                    if (currSchema.Equals(overridenSchemas[idx])) {
+                        return (Element)overridingElems[idx];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // getOverridingXSElement
         private bool RemoveParticle(XSModelGroupImpl group, XSParticleDecl particle)
         {
             XSParticleDecl member;
@@ -4203,7 +4650,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             return false;
         }
 
-        internal virtual void ReportSchemaError(string key, object[] args, Element ele)
+        public virtual void ReportSchemaError(string key, object[] args, Element ele)
         {
             ReportSchemaError(key, args, ele, null);
         }
@@ -4220,7 +4667,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
         }
 
-        internal virtual void ReportSchemaWarning(string key, object[] args, Element ele)
+        public virtual void ReportSchemaWarning(string key, object[] args, Element ele)
         {
             ReportSchemaWarning(key, args, ele, null);
         }
@@ -4250,12 +4697,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             private Grammar[] fInitialGrammarSet;
 
+            private short fSchemaVersion;
+
+            internal XSAnnotationGrammarPool(short schemaVersion)
+            {
+                fSchemaVersion = schemaVersion;
+            }
+
             public virtual Grammar[] RetrieveInitialGrammarSet(string grammarType)
             {
                 if (grammarType == XMLGrammarDescriptionConstants.XML_SCHEMA) {
                     if (fInitialGrammarSet == null) {
                         if (fGrammarBucket == null) {
-                            fInitialGrammarSet = new Grammar [] {SchemaGrammar.Schema4Annotations.INSTANCE};
+                            fInitialGrammarSet = new Grammar [] {SchemaGrammar.Schema4Annotations.GetSchema4Annotations(fSchemaVersion)};
                         }
                         else {
                             SchemaGrammar [] schemaGrammars = fGrammarBucket.Grammars;
@@ -4272,7 +4726,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             }
                             Grammar [] grammars = new Grammar[schemaGrammars.Length + 1];
                             Array.Copy(schemaGrammars, 0, grammars, 0, schemaGrammars.Length);
-                            grammars[grammars.Length - 1] = SchemaGrammar.Schema4Annotations.INSTANCE;
+                            grammars[grammars.Length - 1] = SchemaGrammar.Schema4Annotations.GetSchema4Annotations(fSchemaVersion);
                             fInitialGrammarSet = grammars;
                         }
                     }
@@ -4296,7 +4750,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         }
                     }
                     if (SchemaSymbols.URI_SCHEMAFORSCHEMA.Equals(tns, StringComparison.Ordinal)) {
-                        return SchemaGrammar.Schema4Annotations.INSTANCE;
+                        return SchemaGrammar.Schema4Annotations.GetSchema4Annotations(fSchemaVersion);
                     }
                 }
                 return null;
@@ -4426,6 +4880,48 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         public virtual void SetGenerateSyntheticAnnotations(bool state)
         {
             fSchemaParser.SetFeature(GENERATE_SYNTHETIC_ANNOTATIONS, state);
+        }
+
+        /// <summary>Set schema 1.1 support</summary>
+        /// <param name="state"></param>
+        public virtual void SetSchemaVersionInfo(short version, XSConstraints xsConstraints)
+        {
+            fSchemaVersion = version;
+            fXSConstraints = xsConstraints;
+            if (version < Constants.SCHEMA_VERSION_1_1) {
+                fSupportedVersion = SUPPORTED_VERSION_1_0;
+            }
+            else {
+                fSupportedVersion = SUPPORTED_VERSION_1_1;
+                if (fOverrideHandler == null) {
+                    fOverrideHandler = new OverrideTransformationManager(this, new DOMOverrideImpl(this));
+                }
+                if (fDoc2DatatypeXMLVersion == null) {
+                    fDoc2DatatypeXMLVersion = new Hashtable();
+                }
+            }
+            fSchemaParser.SetSupportedVersion(fSupportedVersion);
+        }
+
+        public virtual string DocumentURI
+        {
+            get
+            {
+                return fSchemaParser.Document.DocumentURI;
+            }
+        }
+
+        public virtual string GetDocumentURI(Element ele)
+        {
+            return Doc2SystemId(ele);
+        }
+
+        public virtual short SchemaVersion
+        {
+            get
+            {
+                return fSchemaVersion;
+            }
         }
     }
 }

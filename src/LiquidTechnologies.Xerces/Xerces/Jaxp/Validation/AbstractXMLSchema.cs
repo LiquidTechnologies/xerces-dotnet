@@ -33,9 +33,12 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// </summary>
         private readonly Hashtable fFeatures;
 
-        public AbstractXMLSchema()
+        private readonly string fXSDVersion;
+
+        public AbstractXMLSchema(string xsdVersion)
         {
             fFeatures = new Hashtable();
+            fXSDVersion = xsdVersion;
         }
 
         /*
@@ -69,6 +72,15 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         public bool? GetFeature(string featureId)
         {
             return (bool?) fFeatures[featureId];
+        }
+
+        /// <summary>Returns the XML Schema Version</summary>
+        public string XMLSchemaVersion
+        {
+            get
+            {
+                return fXSDVersion;
+            }
         }
 
         /*

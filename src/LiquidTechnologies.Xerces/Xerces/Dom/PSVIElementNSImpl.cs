@@ -23,6 +23,7 @@ using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xs;
+using LiquidTechnologies.Xerces.Xs.Datatypes;
 using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
 using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
 using static LiquidTechnologies.Xerces.Xs.ItemPSVIConstants;
@@ -80,6 +81,15 @@ namespace LiquidTechnologies.Xerces.Dom
 
         /// <summary>the schema information property</summary>
         protected internal XSModel fSchemaInformation = null;
+
+        /// <summary>inherited attributes</summary>
+        protected internal ObjectList fInheritedAttributes = null;
+
+        /// <summary>failed assertions</summary>
+        protected internal ObjectList fFailedAssertions = null;
+
+        /// <summary>type alternative *</summary>
+        protected internal XSTypeAlternative fTypeAlternative = null;
 
         //
         // ElementPSVI methods
@@ -277,6 +287,50 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
+        /// <summary>Inherited attributes.</summary>
+        /// <returns>
+        /// inherited attributes list, or an empty list
+        /// if there are no inherited attributes.
+        /// </returns>
+        public virtual ObjectList InheritedAttributes
+        {
+            get
+            {
+                if (fInheritedAttributes != null) {
+                    return fInheritedAttributes;
+                }
+                return ObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        /// <summary>Failed assertions.</summary>
+        /// <returns>
+        /// failed assertions list, or an empty list
+        /// if none of assertions failed.
+        /// </returns>
+        public virtual ObjectList FailedAssertions
+        {
+            get
+            {
+                if (fFailedAssertions != null) {
+                    return fFailedAssertions;
+                }
+                return ObjectListImpl.EMPTY_LIST;
+            }
+        }
+
+        /*
+        * (non-Javadoc)
+        * @see org.apache.xerces.xs.ElementPSVI#getTypeAlternative()
+        */
+        public virtual XSTypeAlternative TypeAlternative
+        {
+            get
+            {
+                return fTypeAlternative;
+            }
+        }
+
         /// <summary>Copy PSVI properties from another psvi item.</summary>
         /// <param name="elem">the source of element PSVI items</param>
         public virtual void SetPSVI(ElementPSVI elem)
@@ -300,6 +354,9 @@ namespace LiquidTechnologies.Xerces.Dom
             }
             this.fSpecified = elem.IsSchemaSpecified;
             this.fNil = elem.Nil;
+            this.fTypeAlternative = elem.TypeAlternative;
+            this.fInheritedAttributes = elem.InheritedAttributes;
+            this.fFailedAssertions = elem.FailedAssertions;
         }
 
         /* (non-Javadoc)

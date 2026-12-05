@@ -114,9 +114,16 @@ edit(P, [
 # --- XSSimpleTypeDecl: two static ValidationContexts and two ObjectList views -------------------
 P = R + r'Impl\Dv\Xs\XSSimpleTypeDecl.cs'
 LOCALE = re.compile(r'public CultureInfo GetLocale\(\) \{\s*return ([^;]+);\s*\}')
+# the XML Schema 1.1 ValidationContext getters
+TVHELPER = re.compile(r'public TypeValidatorHelper GetTypeValidatorHelper\(\) \{\s*return ([^;]+);\s*\}')
+XMLVERSION = re.compile(r'public short GetDatatypeXMLVersion\(\) \{\s*return ([^;]+);\s*\}')
 for field, cls in (('fEmptyContext', 'EmptyValidationContext'), ('fDummyContext', 'DummyValidationContext')):
     old, body = anon_block(P, 'internal static readonly ValidationContext %s = new ValidationContext() {' % field)
     body, n = LOCALE.subn(r'public CultureInfo Locale\n{\n    get { return \1; }\n}', body)
+    assert n == 1
+    body, n = TVHELPER.subn(r'public TypeValidatorHelper TypeValidatorHelper\n{\n    get { return \1; }\n}', body)
+    assert n == 1
+    body, n = XMLVERSION.subn(r'public short DatatypeXMLVersion\n{\n    get { return \1; }\n}', body)
     assert n == 1
     edit(P, [(old, '''internal static readonly ValidationContext %s = new %s();
 
@@ -230,8 +237,9 @@ edit(P, [(old, 'XPath.Scanner scanner = new SchemaScanner(fSymbolTable);'),
         private LocationPath[] ParseExpression(NamespaceContext context)
 ''' % reindent(body, '            '))])
 
-# --- XSConstraints: Comparator ordering element particles by namespace, then name ---------------
-P = R + r'Impl\Xs\XSConstraints.cs'
+# --- XS10Constraints: Comparator ordering element particles by namespace, then name -------------
+# (XSConstraints before the XML Schema 1.1 merge moved the particle restriction code there)
+P = R + r'Impl\Xs\XS10Constraints.cs'
 old, body = anon_block(P, 'private static readonly Comparator ELEMENT_PARTICLE_COMPARATOR = new Comparator() {')
 edit(P, [(old, '''private static readonly Comparator ELEMENT_PARTICLE_COMPARATOR = new ElementParticleComparator();
 

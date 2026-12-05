@@ -96,6 +96,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
               case ',':
                 ret = RegularExpression.SPECIAL_COMMA;
                 break;
+              case 'b':
+                ret = RegularExpression.ALLOW_UNRECOGNIZED_BLOCK_NAME;
+                break;
+              case 'h':
+                ret = RegularExpression.HYPHEN_IN_SCHEMA_11;
+                  goto default; // PORT: Java falls through
               default:
                   break; // PORT: Java falls out of the switch
             }
@@ -369,6 +375,20 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath.Regex
                 Console.Out.Write(" ");
             }
             Console.Out.WriteLine();
+        }
+
+        internal static void SetupRange(Token range, string src)
+        {
+            int len = src.Length;
+            for (int i = 0;  i < len;  i += 2)
+                range.AddRange(src[i], src[i+1]);
+        }
+
+        internal static void SetupRange(Token range, int[] src)
+        {
+            int len = src.Length;
+            for (int i = 0;  i < len;  i += 2)
+                range.AddRange(src[i], src[i+1]);
         }
     }
 }

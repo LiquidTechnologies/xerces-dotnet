@@ -369,7 +369,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Datatype
             bool timeRequired = false;
 
             if (lexicalRepresentation == null) {
-                throw new NullReferenceException();
+               throw new NullReferenceException();
             }
 
             idx[0] = 0;

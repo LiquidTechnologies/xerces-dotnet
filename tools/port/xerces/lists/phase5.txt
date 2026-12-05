@@ -211,7 +211,6 @@ org/apache/xerces/impl/xs/util/SimpleLocator.java
 org/apache/xerces/impl/xs/util/StringListImpl.java
 org/apache/xerces/impl/xs/util/XInt.java
 org/apache/xerces/impl/xs/util/XIntPool.java
-org/apache/xerces/impl/xs/util/XS10TypeHelper.java
 org/apache/xerces/impl/xs/util/XSGrammarPool.java
 org/apache/xerces/impl/xs/util/XSInputSource.java
 org/apache/xerces/impl/xs/util/XSNamedMap4Types.java

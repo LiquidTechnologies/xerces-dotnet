@@ -44,6 +44,9 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         /// <summary>Property identifier: Current element node.</summary>
         private static readonly string CURRENT_ELEMENT_NODE = Constants.XERCES_PROPERTY_PREFIX + Constants.CURRENT_ELEMENT_NODE_PROPERTY;
 
+        /// <summary>Property identifier: xml schema version.</summary>
+        private static readonly string XML_SCHEMA_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.XML_SCHEMA_VERSION_PROPERTY;
+
         //
         // Data
         //
@@ -256,7 +259,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                 throw new NullReferenceException(JAXPValidationMessageFormatter.FormatMessage(fComponentManager.Locale,
                         "ProperyNameNull", null));
             }
-            if (CURRENT_ELEMENT_NODE.Equals(name, StringComparison.Ordinal)) {
+            if (CURRENT_ELEMENT_NODE.Equals(name, StringComparison.Ordinal) || XML_SCHEMA_VERSION.Equals(name, StringComparison.Ordinal)) {
                 throw new SAXNotSupportedException(
                         SAXMessageFormatter.FormatMessage(fComponentManager.Locale,
                         "property-read-only", new object [] {name}));

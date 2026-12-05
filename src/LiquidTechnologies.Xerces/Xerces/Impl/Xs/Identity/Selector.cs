@@ -42,14 +42,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         // used for selectors!
         protected internal IdentityConstraint fIDConstraint;
 
+        /// <summary>XPath default namespace.</summary>
+        protected internal string fXpathDefaultNamespace;
+
         //
         // Constructors
         //
         /// <summary>Constructs a selector.</summary>
-        public Selector(Selector.XPath xpath, IdentityConstraint identityConstraint)
+        public Selector(Selector.XPath xpath, IdentityConstraint identityConstraint, string xpathDefaultNamespace)
         {
             fXPath = xpath;
             fIdentityConstraint = identityConstraint;
+            fXpathDefaultNamespace = xpathDefaultNamespace;
         }
 
         // <init>(Selector.XPath,IdentityConstraint)
@@ -99,7 +103,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         }
 
         // toString():String
-        
+        /// <summary>Return value of xpathDefaultNamespace.</summary>
+        public virtual string XPathDefaultNamespace
+        {
+            get
+            {
+                return fXpathDefaultNamespace;
+            }
+        }
+
         //
         // Classes
         //

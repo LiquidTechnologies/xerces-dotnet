@@ -24,21 +24,12 @@ using System.Text;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
 {
     /// <summary>Represent the schema type "decimal"</summary>
     public class DecimalDV : TypeValidator
     {
-        public sealed override short AllowedFacets
-        {
-            get
-            {
-                return ( XSSimpleTypeDefinitionConstants.FACET_PATTERN | XSSimpleTypeDefinitionConstants.FACET_WHITESPACE | XSSimpleTypeDefinitionConstants.FACET_ENUMERATION |XSSimpleTypeDefinitionConstants.FACET_MAXINCLUSIVE |XSSimpleTypeDefinitionConstants.FACET_MININCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_MAXEXCLUSIVE  | XSSimpleTypeDefinitionConstants.FACET_MINEXCLUSIVE | XSSimpleTypeDefinitionConstants.FACET_TOTALDIGITS | XSSimpleTypeDefinitionConstants.FACET_FRACTIONDIGITS);
-            }
-        }
-
         public override object GetActualValue(string content, ValidationContext context)
         {
             try {

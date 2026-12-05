@@ -48,12 +48,16 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             string DOUBLE            = "double";
             string DURATION          = "duration";
             string ENTITY            = "ENTITY";
+            #pragma warning disable CS0219 // PORT: assigned but never used in the Java source too
             string ENTITIES          = "ENTITIES";
+            #pragma warning restore CS0219
             string FLOAT             = "float";
             string HEXBINARY         = "hexBinary";
             string ID                = "ID";
             string IDREF             = "IDREF";
+            #pragma warning disable CS0219 // PORT: assigned but never used in the Java source too
             string IDREFS            = "IDREFS";
+            #pragma warning restore CS0219
             string INT               = "int";
             string INTEGER           = "integer";
             string LONG              = "long";
@@ -63,7 +67,9 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             string MONTHDAY          = "gMonthDay";
             string NCNAME            = "NCName";
             string NMTOKEN           = "NMTOKEN";
+            #pragma warning disable CS0219 // PORT: assigned but never used in the Java source too
             string NMTOKENS          = "NMTOKENS";
+            #pragma warning restore CS0219
             string LANGUAGE          = "language";
             string NONNEGATIVEINTEGER= "nonNegativeInteger";
             string NONPOSITIVEINTEGER= "nonPositiveInteger";
@@ -211,31 +217,31 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
             XSSimpleTypeDecl idrefDV = new XSSimpleTypeDecl(ncnameDV,  IDREF , XSSimpleTypeDecl.DV_IDREF, XSSimpleTypeDefinitionConstants.ORDERED_FALSE, false, false, false, true, XSConstants.IDREF_DT);
             builtInTypes.Put(IDREF, idrefDV);
 
-            facets.minLength = 1;
+            /*facets.minLength = 1;
             XSSimpleTypeDecl tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, idrefDV, true, null);
             XSSimpleTypeDecl idrefsDV = new XSSimpleTypeDecl(tempDV, IDREFS, URI_SCHEMAFORSCHEMA, (short)0, false, null);
-            idrefsDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
-            builtInTypes.Put(IDREFS, idrefsDV);
+            idrefsDV.applyFacets1(facets, XSSimpleType.FACET_MINLENGTH, (short)0);
+            builtInTypes.put(IDREFS, idrefsDV);*/
 
             XSSimpleTypeDecl entityDV = new XSSimpleTypeDecl(ncnameDV, ENTITY , XSSimpleTypeDecl.DV_ENTITY, XSSimpleTypeDefinitionConstants.ORDERED_FALSE, false, false, false, true, XSConstants.ENTITY_DT);
             builtInTypes.Put(ENTITY, entityDV);
 
-            facets.minLength = 1;
+            /*facets.minLength = 1;
             tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, entityDV, true, null);
             XSSimpleTypeDecl entitiesDV = new XSSimpleTypeDecl(tempDV, ENTITIES, URI_SCHEMAFORSCHEMA, (short)0, false, null);
-            entitiesDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
-            builtInTypes.Put(ENTITIES, entitiesDV);
+            entitiesDV.applyFacets1(facets, XSSimpleType.FACET_MINLENGTH, (short)0);
+            builtInTypes.put(ENTITIES, entitiesDV);*/
 
             facets.whiteSpace  = XSSimpleTypeConstants.WS_COLLAPSE;
             XSSimpleTypeDecl nmtokenDV = new XSSimpleTypeDecl(tokenDV, NMTOKEN, URI_SCHEMAFORSCHEMA, (short)0, false, null, XSConstants.NMTOKEN_DT);
             nmtokenDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_WHITESPACE, (short)0, XSSimpleTypeDecl.SPECIAL_PATTERN_NMTOKEN);
             builtInTypes.Put(NMTOKEN, nmtokenDV);
 
-            facets.minLength = 1;
+            /*facets.minLength = 1;
             tempDV = new XSSimpleTypeDecl(null, URI_SCHEMAFORSCHEMA, (short)0, nmtokenDV, true, null);
             XSSimpleTypeDecl nmtokensDV = new XSSimpleTypeDecl(tempDV, NMTOKENS, URI_SCHEMAFORSCHEMA, (short)0, false, null);
-            nmtokensDV.ApplyFacets1(facets, XSSimpleTypeDefinitionConstants.FACET_MINLENGTH, (short)0);
-            builtInTypes.Put(NMTOKENS, nmtokensDV);
+            nmtokensDV.applyFacets1(facets, XSSimpleType.FACET_MINLENGTH, (short)0);
+            builtInTypes.put(NMTOKENS, nmtokensDV);*/
         }
 
         //createBuiltInTypes()

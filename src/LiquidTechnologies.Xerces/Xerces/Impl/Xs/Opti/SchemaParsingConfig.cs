@@ -107,6 +107,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <summary>Property identifier: locale.</summary>
         protected internal static readonly string LOCALE = Constants.XERCES_PROPERTY_PREFIX + Constants.LOCALE_PROPERTY;
 
+        protected internal static readonly string DATATYPE_XML_VERSION = Constants.XERCES_PROPERTY_PREFIX + Constants.DATATYPE_XML_VERSION_PROPERTY;
+
         // debugging
         /// <summary>Set to true and recompile to print exception stack trace.</summary>
         private static readonly bool PRINT_EXCEPTION_STACK_TRACE = false;
@@ -265,7 +267,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
                 DATATYPE_VALIDATOR_FACTORY,
                 VALIDATION_MANAGER,
                 GENERATE_SYNTHETIC_ANNOTATIONS,
-                LOCALE
+                LOCALE,
+                DATATYPE_XML_VERSION
             };
             AddRecognizedProperties(recognizedProperties);
 
@@ -644,6 +647,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         protected internal virtual void ConfigurePipeline()
         {
 
+            // set datatype XML version to 1.0
+            SetProperty(DATATYPE_XML_VERSION, "1.0");
+
             if (fCurrentDVFactory != fDatatypeValidatorFactory) {
                 fCurrentDVFactory = fDatatypeValidatorFactory;
                 // use XML 1.0 datatype library
@@ -680,6 +686,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
         /// <summary>Configures the XML 1.1 pipeline.</summary>
         protected internal virtual void ConfigureXML11Pipeline()
         {
+
+            // set datatype XML version to 1.1
+            SetProperty(DATATYPE_XML_VERSION, "1.1");
 
             if (fCurrentDVFactory != fXML11DatatypeFactory) {
                 fCurrentDVFactory = fXML11DatatypeFactory;

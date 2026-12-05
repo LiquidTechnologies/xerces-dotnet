@@ -39,14 +39,18 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         /// <summary>Identity constraint.</summary>
         protected internal readonly IdentityConstraint fIdentityConstraint;
 
+        /// <summary>XPath default namespace.</summary>
+        protected internal string fXpathDefaultNamespace;
+
         //
         // Constructors
         //
         /// <summary>Constructs a field.</summary>
-        public Field(Field.XPath xpath, IdentityConstraint identityConstraint)
+        public Field(Field.XPath xpath, IdentityConstraint identityConstraint, string xpathDefaultNamespace)
         {
             fXPath = xpath;
             fIdentityConstraint = identityConstraint;
+            fXpathDefaultNamespace = xpathDefaultNamespace;
         }
 
         // <init>(Field.XPath,IdentityConstraint)
@@ -91,7 +95,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
         }
 
         // toString():String
-        
+        /// <summary>Return value of xpathDefaultNamespace.</summary>
+        public virtual string XPathDefaultNamespace
+        {
+            get
+            {
+                return fXpathDefaultNamespace;
+            }
+        }
+
         //
         // Classes
         //
@@ -233,7 +245,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
                 if(isNil && (outer.fIdentityConstraint.Category == LiquidTechnologies.Xerces.Xs.XSIDCDefinitionConstants.IC_KEY)) {
                     string code = "KeyMatchesNillable";
                     fStore.ReportError(code,
-                        new object[]{outer.fIdentityConstraint.ElementName, outer.fIdentityConstraint.IdentityConstraintName});
+                        new object[]{fStore.ElementName, outer.fIdentityConstraint.IdentityConstraintName});
                 }
                 fStore.AddValue(outer, fMayMatch, actualValue, ConvertToPrimitiveKind(valueType), ConvertToPrimitiveKind(itemValueType));
                 // once we've stored the value for this field, we set the mayMatch
@@ -296,7 +308,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Identity
                         // the content must be simpleType content
                         fStore.ReportError( "cvc-id.3", new object[] {
                                 outer.fIdentityConstraint.Name,
-                                outer.fIdentityConstraint.ElementName});
+                                fStore.ElementName});
 
                 }
                 fMatchedString = actualValue;

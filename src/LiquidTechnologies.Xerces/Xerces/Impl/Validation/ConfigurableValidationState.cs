@@ -26,10 +26,10 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
     /// An extension of ValidationState which can be configured to turn
     /// off checking for ID/IDREF errors and unparsed entity errors.
     /// </summary>
-    public sealed class ConfigurableValidationState : ValidationState
+    public class ConfigurableValidationState : ValidationState
     {
         /// <summary>Whether to check for ID/IDREF errors</summary>
-        private bool fIdIdrefChecking;
+        protected internal bool fIdIdrefChecking;
 
         /// <summary>Whether to check for unparsed entity errors</summary>
         private bool fUnparsedEntityChecking;
@@ -71,7 +71,7 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         /// null, if ID/IDREF checking is turned off
         ///         otherwise, returns the value of the super implementation
         /// </returns>
-        public override Iterator CheckIDRefID()
+        public sealed override Iterator CheckIDRefID()
         {
             return (fIdIdrefChecking) ? base.CheckIDRefID() : null;
         }
@@ -91,7 +91,7 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         /// true, if unparsed entity checking is turned off
         ///         otherwise, returns the value of the super implementation
         /// </returns>
-        public override bool IsEntityDeclared(string name)
+        public sealed override bool IsEntityDeclared(string name)
         {
             return (fUnparsedEntityChecking) ? base.IsEntityDeclared(name) : true;
         }
@@ -101,7 +101,7 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
         /// true, if unparsed entity checking is turned off
         ///         otherwise, returns the value of the super implementation
         /// </returns>
-        public override bool IsEntityUnparsed(string name)
+        public sealed override bool IsEntityUnparsed(string name)
         {
             return (fUnparsedEntityChecking) ? base.IsEntityUnparsed(name) : true;
         }
@@ -117,7 +117,7 @@ namespace LiquidTechnologies.Xerces.Impl.Validation
 
         /// <summary>Adds the IDREF, if ID/IDREF checking is enabled.</summary>
         /// <param name="name">the IDREF to add</param>
-        public override void AddIdRef(string name)
+        public sealed override void AddIdRef(string name)
         {
             if (fIdIdrefChecking) {
                 base.AddIdRef(name);

@@ -32,12 +32,13 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         private readonly bool fFullyComposed;
 
         /// <summary>Constructors</summary>
-        public XMLSchema(XMLGrammarPool grammarPool) : this(grammarPool, true)
+        public XMLSchema(XMLGrammarPool grammarPool, string xsdVersion) : this(grammarPool, true, xsdVersion)
         {
         }
 
-        public XMLSchema(XMLGrammarPool grammarPool, bool fullyComposed)
+        public XMLSchema(XMLGrammarPool grammarPool, bool fullyComposed, string xsdVersion) : base(xsdVersion)
         {
+
             fGrammarPool = grammarPool;
             fFullyComposed = fullyComposed;
         }

@@ -23,11 +23,12 @@ using System.Globalization;
 using System.Text;
 using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
+using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Util;
-using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Validation;
 using LiquidTechnologies.Xerces.Impl.Xs;
+using LiquidTechnologies.Xerces.Impl.Xs.Assertion;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -70,6 +71,9 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
         protected internal bool fValidateAnnotations = false;
 
+        // a vector to store all the assertions up in the type hierarchy
+        private ArrayList baseAsserts = new ArrayList();
+
         // used to validate default/fixed attribute values
         internal ValidationState fValidationState = new ValidationState();
 
@@ -86,6 +90,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             fValidationState.SetExtraChecking(false);
             fValidationState.SetSymbolTable(symbolTable);
             fValidationState.Locale = locale;
+            fValidationState.TypeValidatorHelper = fSchemaHandler.fTypeValidatorHelper;
         }
 
         // traverse the annotation declaration
@@ -133,7 +138,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // optimize for case where there are no local attributes
             if(annotationLocalAttrs != null && !annotationLocalAttrs.JavaIsEmpty()) {
                 StringBuilder localStrBuffer = new StringBuilder(64);
-                localStrBuffer.Append(" ");
+                localStrBuffer.Append(' ');
                 // Vector should contain rawname value pairs
                 int i = 0;
                 while (i < annotationLocalAttrs.Count) {
@@ -195,7 +200,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // optimize for case where there are no local attributes
             if (annotationLocalAttrs != null && !annotationLocalAttrs.JavaIsEmpty()) {
                 StringBuilder localStrBuffer = new StringBuilder(64);
-                localStrBuffer.Append(" ");
+                localStrBuffer.Append(' ');
                 // Vector should contain rawname value pairs
                 int i = 0;
                 while (i < annotationLocalAttrs.Count) {
@@ -242,7 +247,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         // the QName simple type used to resolve qnames
-        private static readonly XSSimpleType fQNameDV = (XSSimpleType)SchemaGrammar.SG_SchemaNS.GetGlobalTypeDecl(SchemaSymbols.ATTVAL_QNAME);
+        // REVISIT: using 1.0 xs:QName
+        private static readonly XSSimpleType fQNameDV = (XSSimpleType)SchemaGrammar.GetS4SGrammar(Constants.SCHEMA_VERSION_1_0).GetGlobalTypeDecl(SchemaSymbols.ATTVAL_QNAME);
 
         // Temp data structures to be re-used in traversing facets
         private StringBuilder fPattern = new StringBuilder();
@@ -268,6 +274,54 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
         }
 
+        /*
+        * Finding all assertions up in the type hierarchy
+        */
+        private void GetAssertsFromBaseTypes(XSSimpleType baseValidator)
+        {
+            XSObjectList multiValFacetsOfBaseType = baseValidator.MultiValueFacets;
+
+            for (int i = 0; i < multiValFacetsOfBaseType.Length; i++) {
+                XSMultiValueFacet mvFacet = (XSMultiValueFacet) multiValFacetsOfBaseType.Item(i);
+                if (mvFacet.FacetKind == XSSimpleTypeDefinitionConstants.FACET_ASSERT) {
+                    // add asserts to the global Vector object
+                    ArrayList assertsToAdd = mvFacet.Asserts;
+                    for (int j = 0; j < assertsToAdd.Count; j++) {
+                       // add assertion to the list, only if it's already not present
+                       if (!AssertExists((XSAssertImpl)assertsToAdd[j])) {
+                           baseAsserts.Add(assertsToAdd[j]);
+                       }
+                    }
+                    break;
+                }
+            }
+
+            // invoke the method recursively. go up the type hierarchy.
+            if (baseValidator.BaseType != null) {
+                GetAssertsFromBaseTypes((XSSimpleType)baseValidator.BaseType);
+            }
+        }
+
+        // getAssertsFromBaseTypes
+        
+        /*
+        * Check if an assertion already exists in the buffer
+        */
+        private bool AssertExists(XSAssertImpl assertVal)
+        {
+            bool assertExists = false;
+
+            for (int i = 0; i < baseAsserts.Count; i++) {
+                if (((XSAssertImpl)baseAsserts[i]).Equals(assertVal)) {
+                    assertExists = true;
+                    break;
+                }
+            }
+
+            return assertExists;
+        }
+
+        // assertExists
         internal virtual FacetInfo TraverseFacets(Element content, XSTypeDefinition typeDef, XSSimpleType baseValidator, XSDocumentInfo schemaDoc)
         {
 
@@ -276,6 +330,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             string facet;
             bool hasQName = ContainsQName(baseValidator);
             ArrayList enumData = null;
+            ArrayList assertData = null;
             XSObjectListImpl enumAnnotations = null;
             XSObjectListImpl patternAnnotations = null;
             ArrayList enumNSDecls = hasQName ? new ArrayList() : null;
@@ -373,7 +428,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         // ---------------------------------------------
                         //datatypes: 5.2.4 pattern: src-multiple-pattern
                         // ---------------------------------------------
-                        fPattern.Append("|");
+                        fPattern.Append('|');
                         fPattern.Append(patternVal);
                     }
                     Element child = DOMUtil.GetFirstChildElement( content );
@@ -399,7 +454,79 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         ReportSchemaError("s4s-elt-must-match.1", new object[]{"pattern", "(annotation?)", DOMUtil.GetLocalName(child)}, child);
                     }
                 }
-                else {
+                // process 'assertion' facet. introduced in XML Schema 1.1
+                else if (facet.Equals(SchemaSymbols.ELT_ASSERTION, StringComparison.Ordinal) && fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                    attrs = fAttrChecker.CheckAttributes(content, false, schemaDoc);
+                    string testStr = (string) attrs[XSAttributeChecker.ATTIDX_XPATH];
+                    string xpathDefaultNamespace = (string) attrs[XSAttributeChecker.ATTIDX_XPATHDEFAULTNS];
+                    if (xpathDefaultNamespace == null) {
+                        if (schemaDoc.fXpathDefaultNamespaceIs2PoundDefault) {
+                            xpathDefaultNamespace = schemaDoc.fValidationContext.GetURI(XMLSymbols.EMPTY_STRING);
+                            if (xpathDefaultNamespace != null) {
+                                xpathDefaultNamespace = fSymbolTable.AddSymbol(xpathDefaultNamespace);
+
+                            }
+                        }
+                        else {
+                            xpathDefaultNamespace = schemaDoc.fXpathDefaultNamespace;
+                        }
+                    }
+
+                    if (testStr != null) {
+                        // get 'annotation'
+                        Element childNode = DOMUtil.GetFirstChildElement(content);
+                        XSAnnotationImpl annotation = null;
+
+                        // first child could be an annotation
+                        if (childNode != null) {
+                            if (DOMUtil.GetLocalName(childNode).Equals(SchemaSymbols.ELT_ANNOTATION, StringComparison.Ordinal)) {
+                                annotation = TraverseAnnotationDecl(childNode, attrs, false, schemaDoc);
+                                // now move on to the next child element
+                                childNode = DOMUtil.GetNextSiblingElement(childNode);
+                                if (childNode != null) {
+                                    // it's an error to have something after the annotation, in an assertion
+                                    ReportSchemaError("s4s-elt-invalid-content.1", new object[]{DOMUtil.GetLocalName(content), DOMUtil.GetLocalName(childNode)}, childNode);
+                                }
+                            } else {
+                                string text = DOMUtil.GetSyntheticAnnotation(childNode);
+                                if (text != null) {
+                                    annotation = TraverseSyntheticAnnotation(childNode, text, attrs, false, schemaDoc);
+                                }
+                            }
+                        }
+
+                        XSObjectList annotations = null;
+                        if (annotation != null) {
+                            annotations = new XSObjectListImpl();
+                            ((XSObjectListImpl)annotations).AddXSObject(annotation);
+                        }
+                        else {
+                            //if no annotations are present add an empty list to the assertion
+                            annotations = XSObjectListImpl.EMPTY_LIST;
+                        }
+
+                        // create an assertion object
+                        XSAssertImpl assertImpl = new XSAssertImpl(typeDef, annotations, fSchemaHandler);
+                        Test testExpr = new Test(testStr, schemaDoc.fNamespaceSupport, assertImpl);
+                        assertImpl.AssertKind = XSConstants.ASSERTION_FACET;
+                        assertImpl.SetTest(testExpr, content);
+                        assertImpl.XPathDefaultNamespace = xpathDefaultNamespace;
+                        assertImpl.XPath2NamespaceContext = new SchemaNamespaceSupport(schemaDoc.fNamespaceSupport);
+                        string assertMessage = XMLChar.Trim(content.GetAttributeNS(SchemaSymbols.URI_XERCES_EXTENSIONS, SchemaSymbols.ATT_ASSERT_MESSAGE));
+                        if (!"".Equals(assertMessage, StringComparison.Ordinal)) {
+                           assertImpl.Message = assertMessage;
+                        }
+
+                        if (assertData == null) {
+                           assertData = new ArrayList();
+                        }
+                        // add assertion object, to the list of assertions to be processed
+                        assertData.Add(assertImpl);
+                    } else {
+                        // 'test' attribute is mandatory on an <assertion> element
+                        ReportSchemaError("src-assert.3.13.1", new object[] { DOMUtil.GetLocalName(content), XS11TypeHelper.GetSchemaTypeName(typeDef) }, content);
+                    }
+                } else {
                     if (facet.Equals(SchemaSymbols.ELT_MINLENGTH, StringComparison.Ordinal)) {
                         currentFacet = XSSimpleTypeDefinitionConstants.FACET_MINLENGTH;
                     }
@@ -429,6 +556,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
                     else if (facet.Equals(SchemaSymbols.ELT_LENGTH, StringComparison.Ordinal)) {
                         currentFacet = XSSimpleTypeDefinitionConstants.FACET_LENGTH;
+                    }
+                    else if (facet.Equals(SchemaSymbols.ELT_MAXSCALE, StringComparison.Ordinal)) {  //XML Schema 1.1
+                        currentFacet = XSSimpleTypeDefinitionConstants.FACET_MAXSCALE;
+                    }
+                    else if (facet.Equals(SchemaSymbols.ELT_MINSCALE, StringComparison.Ordinal)) {  //XML Schema 1.1
+                        currentFacet = XSSimpleTypeDefinitionConstants.FACET_MINSCALE;
+                    }
+                    else if (facet.Equals(SchemaSymbols.ELT_EXPLICITTIMEZONE, StringComparison.Ordinal) && fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1){  //XML Schema 1.1
+                        currentFacet = XSSimpleTypeDefinitionConstants.FACET_EXPLICITTIMEZONE;
                     }
                     else {
                         break;   // a non-facet
@@ -503,6 +639,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         xsFacets.length = ((XInt)attrs[XSAttributeChecker.ATTIDX_VALUE]).IntValue();
                         hasLengthFacet = true;
                         break;
+                    case XSSimpleTypeDefinitionConstants.FACET_MAXSCALE:
+                        xsFacets.maxScale = ((XInt)attrs[XSAttributeChecker.ATTIDX_VALUE]).IntValue(); //XML Schema 1.1
+                        break;
+                    case XSSimpleTypeDefinitionConstants.FACET_MINSCALE:
+                        xsFacets.minScale = ((XInt)attrs[XSAttributeChecker.ATTIDX_VALUE]).IntValue(); //XML Schema 1.1
+                        break;
+                    case XSSimpleTypeDefinitionConstants.FACET_EXPLICITTIMEZONE:
+                        xsFacets.explicitTimezone = ((XInt)attrs[XSAttributeChecker.ATTIDX_VALUE]).ShortValue();
+                        break;
                     }
 
                     Element child = DOMUtil.GetFirstChildElement( content );
@@ -550,6 +695,15 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     case XSSimpleTypeDefinitionConstants.FACET_LENGTH:
                         xsFacets.lengthAnnotation = annotation;
                     break;
+                    case XSSimpleTypeDefinitionConstants.FACET_MAXSCALE:       //XML Schema 1.1
+                        xsFacets.maxScaleAnnotation = annotation;
+                    break;
+                    case XSSimpleTypeDefinitionConstants.FACET_MINSCALE:       //XML Schema 1.1
+                        xsFacets.minScaleAnnotation = annotation;
+                    break;
+                    case XSSimpleTypeDefinitionConstants.FACET_EXPLICITTIMEZONE:    //XML Schema 1.1
+                        xsFacets.explicitTimezoneAnnotation = annotation;
+                    break;
                     }
                     if (child != null) {
                         ReportSchemaError("s4s-elt-must-match.1", new object[]{facet, "(annotation?)", DOMUtil.GetLocalName(child)}, child);
@@ -558,6 +712,23 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 fAttrChecker.ReturnAttrArray(attrs, schemaDoc);
                 content = DOMUtil.GetNextSiblingElement(content);
             }
+
+            // retrieve all assert definitions, from all base types all the way up in the
+            // type hierarchy. sets a global variable, 'baseAsserts' with all the base
+            // asserts.
+            if (fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1) {
+                GetAssertsFromBaseTypes(baseValidator);
+
+                // add all base assertions to the list of assertions to be processed
+                if (baseAsserts.Count > 0) {
+                    if (assertData == null) {
+                        assertData = new ArrayList();
+                    }
+                    assertData.AddRange(baseAsserts);
+                    baseAsserts.Clear();  // clear vector baseAsserts
+                }
+            }
+
             if (enumData !=null) {
                 facetsPresent |= XSSimpleTypeDefinitionConstants.FACET_ENUMERATION;
                 xsFacets.enumeration = enumData;
@@ -569,6 +740,10 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 xsFacets.pattern = fPattern.ToString();
                 xsFacets.patternAnnotations = patternAnnotations;
             }
+            if (assertData != null) {
+               facetsPresent |= XSSimpleTypeDefinitionConstants.FACET_ASSERT;
+               xsFacets.assertFacets = assertData;
+            }
 
             fPattern.Length = 0;
 
@@ -576,39 +751,19 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // currently considers the case when the baseValidator is a built-in type.
             if (enumData != null) {
                if (hasLengthFacet) {
-                  CheckEnumerationAndLengthInconsistency(baseValidator, enumData, contextNode, GetSchemaTypeName(typeDef));
+                  CheckEnumerationAndLengthInconsistency(baseValidator, enumData, contextNode, XS11TypeHelper.GetSchemaTypeName(typeDef));
                }
                if (hasMinLengthFacet) {
-                  CheckEnumerationAndMinLengthInconsistency(baseValidator, enumData, contextNode, GetSchemaTypeName(typeDef));
+                  CheckEnumerationAndMinLengthInconsistency(baseValidator, enumData, contextNode, XS11TypeHelper.GetSchemaTypeName(typeDef));
                }
                if (hasMaxLengthFacet) {
-                  CheckEnumerationAndMaxLengthInconsistency(baseValidator, enumData, contextNode, GetSchemaTypeName(typeDef));
+                  CheckEnumerationAndMaxLengthInconsistency(baseValidator, enumData, contextNode, XS11TypeHelper.GetSchemaTypeName(typeDef));
                }
             }
 
             return new FacetInfo(xsFacets, content, facetsPresent, facetsFixed);
         }
 
-        /*
-        * Get name of an XSD type definition as a string value (which will typically be the value of "name" attribute of a
-        * type definition, or an internal name determined by the validator for anonymous types).
-        */
-        public static string GetSchemaTypeName(XSTypeDefinition typeDefn)
-        {
-
-            string typeNameStr = "";
-            if (typeDefn is XSSimpleTypeDefinition) {
-                typeNameStr = ((XSSimpleTypeDecl) typeDefn).TypeName;
-            }
-            else {
-                typeNameStr = ((XSComplexTypeDecl) typeDefn).TypeName;
-            }
-
-            return typeNameStr;
-        }
-
-        // getSchemaTypeName
-        
         /*
         * Check whether values of xs:maxLength and xs:enumeration are consistent. Report a warning message if they are not.
         */
@@ -744,7 +899,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // Needed by complexType and attributeGroup traversal
         // This method will return the first non-attribute/attrgrp found
         //
-        internal virtual Element TraverseAttrsAndAttrGrps(Element firstAttr, XSAttributeGroupDecl attrGrp, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSComplexTypeDecl enclosingCT)
+        internal virtual Element TraverseAttrsAndAttrGrps(Element firstAttr, XSAttributeGroupDecl attrGrp, XSDocumentInfo schemaDoc, SchemaGrammar grammar, XSObject enclosingParent)
         {
 
             Element child=null;
@@ -752,6 +907,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             XSAttributeUseImpl tempAttrUse = null;
             XSAttributeUse otherUse = null;
             string childName;
+            IDictionary attrGroupCounts = new Hashtable();
 
             for (child=firstAttr; child!=null; child=DOMUtil.GetNextSiblingElement(child)) {
                 childName = DOMUtil.GetLocalName(child);
@@ -759,9 +915,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     tempAttrUse = fSchemaHandler.fAttributeTraverser.TraverseLocal(child,
                             schemaDoc,
                             grammar,
-                            enclosingCT);
+                            enclosingParent);
                     if (tempAttrUse == null) continue;
                     if (tempAttrUse.fUse == SchemaSymbols.USE_PROHIBITED) {
+                        // Revisit: not passing schema version information, since we do not check for
+                        //          attributes of type id when the attribute use is prohibited.
                         attrGrp.AddAttributeUse(tempAttrUse);
                         continue;
                     }
@@ -769,30 +927,33 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                             tempAttrUse.fAttrDecl.Namespace,
                             tempAttrUse.fAttrDecl.Name);
                     if (otherUse==null) {
-                        string idName = attrGrp.AddAttributeUse(tempAttrUse);
+                        string idName = attrGrp.AddAttributeUse(tempAttrUse, fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1);
+                        // For XML Schema 1.1, we return null
                         if (idName != null) {
-                            string code = (enclosingCT == null) ? "ag-props-correct.3" : "ct-props-correct.5";
-                            string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                            string code = (enclosingParent is XSAttributeGroupDecl) ? "ag-props-correct.3" : "ct-props-correct.5";
+                            string name = enclosingParent.Name;
                             ReportSchemaError(code, new object[]{name, tempAttrUse.fAttrDecl.Name, idName}, child);
                         }
                     }
                     else if (otherUse != tempAttrUse) {
-                        string code = (enclosingCT == null) ? "ag-props-correct.2" : "ct-props-correct.4";
-                        string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                        string code = (enclosingParent is XSAttributeGroupDecl) ? "ag-props-correct.2" : "ct-props-correct.4";
+                        string name = enclosingParent.Name;
                         ReportSchemaError(code, new object[]{name, tempAttrUse.fAttrDecl.Name}, child);
                     }
                 }
                 else if (childName.Equals(SchemaSymbols.ELT_ATTRIBUTEGROUP, StringComparison.Ordinal)) {
                     //REVISIT: do we need to save some state at this point??
-                    tempAttrGrp = fSchemaHandler.fAttributeGroupTraverser.TraverseLocal(
-                            child, schemaDoc, grammar);
-                    if(tempAttrGrp == null ) continue;
+                    tempAttrGrp = fSchemaHandler.fAttributeGroupTraverser.TraverseLocal(child, schemaDoc, grammar);
+                    if(tempAttrGrp == null) continue;
+                    SetAttributeGroupCount(attrGroupCounts, tempAttrGrp.Name, tempAttrGrp.Namespace);
                     XSObjectList attrUseS = tempAttrGrp.AttributeUses;
                     XSAttributeUseImpl oneAttrUse;
                     int attrCount = attrUseS.Length;
                     for (int i=0; i<attrCount; i++) {
                         oneAttrUse = (XSAttributeUseImpl)attrUseS.Item(i);
                         if (oneAttrUse.fUse == SchemaSymbols.USE_PROHIBITED) {
+                            // Revisit: not passing schema version information, since we do not check for
+                            //          attributes of type id when the attribute use is prohibited.
                             attrGrp.AddAttributeUse(oneAttrUse);
                             continue;
                         }
@@ -800,16 +961,17 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                                 oneAttrUse.fAttrDecl.Namespace,
                                 oneAttrUse.fAttrDecl.Name);
                         if (otherUse==null) {
-                            string idName = attrGrp.AddAttributeUse(oneAttrUse);
+                            string idName = attrGrp.AddAttributeUse(oneAttrUse, fSchemaHandler.fSchemaVersion == Constants.SCHEMA_VERSION_1_1);
+                            // For XML Schema 1.1, we return null
                             if (idName != null) {
-                                string code = (enclosingCT == null) ? "ag-props-correct.3" : "ct-props-correct.5";
-                                string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                                string code = (enclosingParent is XSAttributeGroupDecl) ? "ag-props-correct.3" : "ct-props-correct.5";
+                                string name = enclosingParent.Name;
                                 ReportSchemaError(code, new object[]{name, oneAttrUse.fAttrDecl.Name, idName}, child);
                             }
                         }
                         else if (oneAttrUse != otherUse) {
-                            string code = (enclosingCT == null) ? "ag-props-correct.2" : "ct-props-correct.4";
-                            string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                            string code = (enclosingParent is XSAttributeGroupDecl) ? "ag-props-correct.2" : "ct-props-correct.4";
+                            string name = enclosingParent.Name;
                             ReportSchemaError(code, new object[]{name, oneAttrUse.fAttrDecl.Name}, child);
                         }
                     }
@@ -820,11 +982,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                         }
                         // perform intersection of attribute wildcard
                         else {
-                            attrGrp.fAttributeWC = attrGrp.fAttributeWC.
-                            PerformIntersectionWith(tempAttrGrp.fAttributeWC, attrGrp.fAttributeWC.fProcessContents);
+                            attrGrp.fAttributeWC = fSchemaHandler.fXSConstraints.
+                            PerformIntersectionWith(attrGrp.fAttributeWC, tempAttrGrp.fAttributeWC, attrGrp.fAttributeWC.fProcessContents);
                             if (attrGrp.fAttributeWC == null) {
-                                string code = (enclosingCT == null) ? "src-attribute_group.2" : "src-ct.4";
-                                string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                                string code = (enclosingParent is XSAttributeGroupDecl) ? "src-attribute_group.2" : "src-ct.4";
+                                string name = enclosingParent.Name;
                                 ReportSchemaError(code, new object[]{name}, child);
                             }
                         }
@@ -833,6 +995,16 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                 else
                     break;
             } // for
+
+            // check if any <attributeGroup> QName occurs more than once. display a warning for each such occurrence.
+            ICollection keySet = attrGroupCounts.Keys;
+            for (Iterator iter = keySet.ToIterator(); iter.HasNext();) {
+                QName qname = (QName)iter.Next();
+                int? count = (int?)attrGroupCounts[qname];
+                if (count.Value > 1) {
+                    ReportSchemaWarning("src-ct.7", new object[]{qname.localpart, enclosingParent.Name}, (Element)firstAttr.ParentNode);
+                }
+            }
 
             if (child != null) {
                 childName = DOMUtil.GetLocalName(child);
@@ -844,11 +1016,11 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
                     }
                     // perform intersection of attribute wildcard
                     else {
-                        attrGrp.fAttributeWC = tempAttrWC.
-                        PerformIntersectionWith(attrGrp.fAttributeWC, tempAttrWC.fProcessContents);
+                        attrGrp.fAttributeWC = fSchemaHandler.fXSConstraints.
+                        PerformIntersectionWith(tempAttrWC, attrGrp.fAttributeWC, tempAttrWC.fProcessContents);
                         if (attrGrp.fAttributeWC == null) {
-                            string code = (enclosingCT == null) ? "src-attribute_group.2" : "src-ct.4";
-                            string name = (enclosingCT == null) ? attrGrp.fName : enclosingCT.Name;
+                            string code = (enclosingParent is XSAttributeGroupDecl) ? "src-attribute_group.2" : "src-ct.4";
+                            string name = enclosingParent.Name;
                             ReportSchemaError(code, new object[]{name}, child);
                         }
                     }
@@ -858,6 +1030,21 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 
             // Success
             return child;
+        }
+
+        /*
+        * Store the count of <attributeGroup> keyed by its QName, encountered within a complex type definition.
+        */
+        private void SetAttributeGroupCount(IDictionary attrGroupCounts, string name, string @namespace)
+        {
+            QName qName = new QName(null, name, name, @namespace);
+            if (attrGroupCounts.Contains(qName)) {
+                int? count =  (int?)attrGroupCounts[qName];
+                attrGroupCounts[qName] = new int?(count.Value + 1);
+            }
+            else {
+                attrGroupCounts[qName] = new int?(1);
+            }
         }
 
         internal virtual void ReportSchemaError(string key, object[] args, Element ele)
@@ -915,7 +1102,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             }
 
             // If minOccurs=maxOccurs=0, no component is specified
-            if (min == 0 && max== 0) {
+            if (min == 0 && max == 0) {
                 particle.fType = XSParticleDecl.PARTICLE_EMPTY;
                 return null;
             }
@@ -926,7 +1113,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
             // reference a <group> whose model group is an all model group,
             // minOccurs and maxOccurs must be one.
             if (processingAllEl) {
-                if (max != 1) {
+                // XML Schema 1.1 - maxOccurs can have a value > 1
+                if (max != 1 && fSchemaHandler.fSchemaVersion != Constants.SCHEMA_VERSION_1_1) {
                     ReportSchemaError("cos-all-limited.2", new object[]{
                             (max == SchemaSymbols.OCCURRENCE_UNBOUNDED) ? SchemaSymbols.ATTVAL_UNBOUNDED : JavaInteger.ToString(max),
                             ((XSElementDecl)particle.fValue).Name}, parent);
