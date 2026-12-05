@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Port of the xercesj/xpath20 xpath2client sample (Java package org.eclipse.wst.xml.xpath2.client ->
+       namespace LiquidTechnologies.XPath2.Client), EPL like the engine. The .cs files are converted from
+       the Java by tools/port/xpath2/sample.sh; the data is upstream's, unchanged.
+       Run: LiquidTechnologies.XPath2.Samples (evaluates the sample's five XPath 2.0 expressions). -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LiquidTechnologies.XPath2.Client</RootNamespace>
+    <StartupObject>LiquidTechnologies.XPath2.Client.XPathClient</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the sample reads xpath2client/data/... below its base folder (XPathClient.DOC_BASE_PATH) -->
+    <None Include="xpath2client\data\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

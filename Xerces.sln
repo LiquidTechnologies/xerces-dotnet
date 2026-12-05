@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiquidTechnologies.Xerces.P
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiquidTechnologies.XPath2.Tests", "tests\LiquidTechnologies.XPath2.Tests\LiquidTechnologies.XPath2.Tests.csproj", "{5D029A2D-0055-4171-B2E7-A0954429FEA7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LiquidTechnologies.XPath2.Samples", "samples\LiquidTechnologies.XPath2.Samples\LiquidTechnologies.XPath2.Samples.csproj", "{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -131,6 +133,18 @@ Global
 		{5D029A2D-0055-4171-B2E7-A0954429FEA7}.Release|x64.Build.0 = Release|Any CPU
 		{5D029A2D-0055-4171-B2E7-A0954429FEA7}.Release|x86.ActiveCfg = Release|Any CPU
 		{5D029A2D-0055-4171-B2E7-A0954429FEA7}.Release|x86.Build.0 = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|x64.Build.0 = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Debug|x86.Build.0 = Debug|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|x64.ActiveCfg = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|x64.Build.0 = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|x86.ActiveCfg = Release|Any CPU
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -144,5 +158,6 @@ Global
 		{65FEA34D-3D9B-4CBA-9A66-4D41BA39CD32} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{43E495BD-B340-4614-80A3-FC8A9EA65E60} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5D029A2D-0055-4171-B2E7-A0954429FEA7} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{02B69EFC-B0E2-4598-8F98-53AB8F56D47C} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 	EndGlobalSection
 EndGlobal

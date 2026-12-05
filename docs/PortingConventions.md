@@ -43,6 +43,9 @@ acceptance target is [JavaBaseline.md](JavaBaseline.md).
 | .NET integration, not ported (Phase 10) | `src/LiquidTechnologies.Xerces.SystemXml` (namespace `LiquidTechnologies.Xerces.SystemXml`, hand-written) | by topic (`Stax/…`) |
 | the NuGet package | `src/LiquidTechnologies.Xerces.Package` (no code; packs the four library assemblies) | — |
 | `samples/**` (Java packages `sax`, `dom`, …) | `samples/LiquidTechnologies.Samples`, one console executable for all samples (`LiquidTechnologies.Samples [-Dkey=value …] sax.Counter file.xml`; a hand-written `Program` picks the sample by its Java class name) | namespace minus `LiquidTechnologies.Samples.` → `Sax/Counter.cs` |
+| xercesj/xpath20 engine (`org.eclipse.wst.xml.xpath2.*`) and CUP runtime (`java_cup.runtime`) | compiled into `src/LiquidTechnologies.Xerces` | `XPath2/Processor/…` (namespace minus `LiquidTechnologies.XPath2.`), `JavaCup/Runtime/…` |
+| xercesj/xpath20 tests (`org.eclipse.wst.xml.xpath2.processor.test`, `.testsuite.*`) | `tests/LiquidTechnologies.XPath2.Tests` (with the hand-written JUnit, XMLUnit and OSGi stand-ins) | `Processor/…` (namespace minus `LiquidTechnologies.XPath2.Tests.`) |
+| xercesj/xpath20 `xpath2client` sample (`org.eclipse.wst.xml.xpath2.client`) | `samples/LiquidTechnologies.XPath2.Samples`, an executable whose entry point is the converted `XPathClient.Main`; its data in `xpath2client/data`, copied to the output | the project root (namespace `LiquidTechnologies.XPath2.Client`) |
 
 - One top-level type per file, with the same file name as the Java file.
 - Test data lives in `tests/LiquidTechnologies.Xerces.Tests/TestFiles/{tests,data}/…`. It is
@@ -674,6 +677,12 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   samples (`ClaudeTemp/samples-index.json`: the library index plus the sample sources), because
   samples extend other samples (`xni.UpperCaseFilter : PassThroughFilter`). `tools/port/deps.py` computes a phase's
   file list as the dependency closure of its seed classes.
+- **XPath 2.0 sample.** `tools/port/xpath2/sample.sh` converts the `xpath2client` sample
+  (`sample-scope.txt`, `lists/sample.txt`) into `samples/LiquidTechnologies.XPath2.Samples` with the
+  hand fixes `sample/xS_*.py` (`DOC_BASE_PATH`, upstream's Eclipse workspace, becomes the program's
+  folder). `tools/oracle/xpath2/xpath2client-oracle.sh` runs the Java sample (its data path pointed the
+  same way) into `Oracle/Java-xpath2client.txt`, and `XPath2ClientSampleTest` compares the converted
+  sample's output with it.
 - **Sample oracle.** `tools/oracle/sample-oracle.sh` runs a Xerces-J sample (`sax.DocumentTracer`,
   or the one named in `sample.txt`) on the files in `Oracle/<folder>/files.txt` with the
   configuration in `configuration.txt` and the sample options in `args.txt`, and stores standard

@@ -578,6 +578,28 @@ two explicit conformance tests.
 0 → 1 → 2 → 3 → (4, 5 in parallel) → 6 → 7 → 8 → 9 / 10 / 11.
 Phases 4 and 5 can overlap, as can 6a and 5.
 
+## 6a. XPath 2.0 engine (2026-12-04 to 2026-12-05)
+
+XML Schema 1.1 in Xerces-J needs an XPath 2.0 engine (assertions, conditional type alternatives):
+the Eclipse PsychoPath processor as maintained at github.com/xercesj/xpath20 (commit `be006f92`).
+It is ported with the same converter, hand-fix and Java-oracle method as Xerces, into this
+repository, and compiles into `LiquidTechnologies.Xerces` (EPL 1.0; see the README's licence
+section). Its regex package (Oracle JDK code) is not ported: `XPath2/Processor/Regex` is hand-written
+over .NET `Regex` with the same classes.
+
+| Phase | Contents | Commit |
+|---|---|---|
+| A | converter and tools moved into `tools/port` (per-library config); `XPath2/` folder, empty test project | `e513efc3` |
+| B | Java oracle of the engine's 8,356 tests (`tools/oracle/xpath2`, [XPath2JavaBaseline.md](XPath2JavaBaseline.md)); XQTS data in the test project | `7dd7869c6` |
+| C | CUP runtime (`JavaCup/`), Compat additions, the hand-written regex (matches the Java package on 81,829 cases) | `14c3c44fa` |
+| D | engine core: API, AST, generated parser, static checker, evaluator, types | `723680d88` |
+| E | function library; function oracle (1,010 expressions) | `821a7454c` |
+| F | the engine's tests converted (`tools/port/xpath2/tests.sh`) and compared with the Java oracle test by test | `402e149f2` |
+| G | the differences fixed: 8,344 of 8,345 tests match Java ([XPath2DotNetBaseline.md](XPath2DotNetBaseline.md)) | `62731fad4` |
+| H | the `xpath2client` sample, packaging (EPL and CUP licence files, `Apache-2.0 AND EPL-1.0`), docs | |
+
+Next: XML Schema 1.1 Xerces (the xml-schema-1.1-dev branch), in a separate plan.
+
 ## 7. Main risks
 
 1. **Schema phase size and coupling.** `XSDHandler` alone is about 4k lines and touches DOM,

@@ -55,6 +55,7 @@ bash tools/port/xerces/pipeline.sh          # the library (all phases; or name s
 bash tools/port/xerces/samples.sh           # the samples, after the library
 bash tools/port/xpath2/pipeline.sh          # the CUP runtime and the XPath 2.0 engine, after the library
 bash tools/port/xpath2/tests.sh             # the engine's converted tests, after the engine
+bash tools/port/xpath2/sample.sh            # the engine's xpath2client sample, after the engine
 git status                                  # nothing under src/ or samples/ should change
 ```
 
@@ -65,6 +66,8 @@ fixes `cup/x_cup_*.py` and `phase<P>/x<P>_*.py`, and `UnicodeBlocksGen.java` (wr
 block table of the hand-written regex from the JDK). `tests.sh` converts the engine's tests
 (`tests-scope.txt`, `lists/tests.txt`) into `tests/LiquidTechnologies.XPath2.Tests/Processor` with the
 hand fixes `tests/xT_*.py`; the index used for them includes the tests, and `check_index.py` checks
-that this changes no engine or Xerces naming decision.
+that this changes no engine or Xerces naming decision. `sample.sh` does the same for the
+`xpath2client` sample (`sample-scope.txt`, `lists/sample.txt`, hand fixes `sample/xS_*.py`) into
+`samples/LiquidTechnologies.XPath2.Samples`.
 
 Files containing `PORT-HANDWRITTEN` are never deleted or overwritten by the pipeline.

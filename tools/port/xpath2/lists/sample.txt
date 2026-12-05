@@ -1,0 +1,2 @@
+org/eclipse/wst/xml/xpath2/client/XPath2EvaluationUtil.java
+org/eclipse/wst/xml/xpath2/client/XPathClient.java

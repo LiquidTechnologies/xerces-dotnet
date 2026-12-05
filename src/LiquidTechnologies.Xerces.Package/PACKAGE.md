@@ -11,6 +11,7 @@ The port maps the Java classes 1:1:
 |---|---|
 | `org.apache.xerces.*` | `LiquidTechnologies.Xerces.*` |
 | `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `LiquidTechnologies.Apis.*` |
+| `org.eclipse.wst.xml.xpath2.*` (the PsychoPath XPath 2.0 engine) | `LiquidTechnologies.XPath2.*` |
 
 Java getters and setters are C# properties, and Java methods are PascalCase.
 
@@ -18,7 +19,7 @@ Java getters and setters are C# properties, and Java methods are PascalCase.
 
 | Assembly | Contents |
 |---|---|
-| `LiquidTechnologies.Xerces` | The Xerces parser, DOM, validators and serializers |
+| `LiquidTechnologies.Xerces` | The Xerces parser, DOM, validators and serializers, and the XPath 2.0 engine |
 | `LiquidTechnologies.Apis` | DOM, SAX and JAXP interfaces |
 | `LiquidTechnologies.Xerces.Compat` | Java runtime shims the port uses |
 | `LiquidTechnologies.Xerces.SystemXml` | Bridges to `System.Xml` |
@@ -66,7 +67,32 @@ The `LiquidTechnologies.Xerces.SystemXml.Stax` namespace has:
 - **The default StAX factories:** `XMLInputFactory.NewInstance()` and `XMLOutputFactory.NewInstance()` return StAX readers and writers built on `XmlReader` and `XmlWriter`.
 - **`XmlReaderSource`:** passes an `XmlReader` to a JAXP `Validator`.
 
+## Evaluating XPath 2.0
+
+The XPath 2.0 engine is the one Xerces-J's XML Schema 1.1 support uses (XML Schema 1.1 is not in this
+package yet). It evaluates over a Xerces DOM:
+
+```csharp
+using System.IO;
+using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.XPath2.Processor.Functions;
+using LiquidTechnologies.XPath2.Processor.Internal.Types;
+
+var document = new XercesLoader().Load(File.OpenRead("persons.xml"));
+var dc = new DefaultDynamicContext(null, document);
+dc.Add_namespace("fn", "http://www.w3.org/2005/xpath-functions");
+dc.Add_function_library(new FnFunctionLibrary());
+dc.Add_function_library(new XSCtrLibrary());
+var xpath = new JFlexCupParser().Parse("count(/persons/person[number(@id) ge 3])");
+new StaticNameResolver(dc).Check(xpath);
+ResultSequence rs = new DefaultEvaluator(dc, document).Evaluate(xpath);
+Console.WriteLine(((XSInteger)rs.First()).Value);
+```
+
 ## License
 
 Apache License 2.0. See `LICENSE` and `NOTICE`. The DOM interfaces are under the W3C licenses in
-`LICENSE.DOM-software.html` and `LICENSE.DOM-documentation.html`.
+`LICENSE.DOM-software.html` and `LICENSE.DOM-documentation.html`. The XPath 2.0 engine
+(`LiquidTechnologies.XPath2.*`) is under the Eclipse Public License 1.0 (`LICENSE.EPL.txt`,
+`XPath2.about.html`), and the CUP parser runtime it uses (`LiquidTechnologies.JavaCup.Runtime`) under
+the CUP licence (`LICENSE.CUP.txt`).

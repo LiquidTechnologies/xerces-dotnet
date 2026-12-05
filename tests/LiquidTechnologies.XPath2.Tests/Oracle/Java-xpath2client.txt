@@ -1,0 +1,6 @@
+Node count : 3
+Node count : 2
+Result : true
+James : Josephine : Art : Lenna : Donette
+Donette
+5

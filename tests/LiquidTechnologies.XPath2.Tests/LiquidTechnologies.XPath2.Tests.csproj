@@ -17,13 +17,15 @@
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+    <!-- the xpath2client sample, run by XPath2ClientSampleTest (with its data, copied to this output) -->
+    <ProjectReference Include="..\..\samples\LiquidTechnologies.XPath2.Samples\LiquidTechnologies.XPath2.Samples.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Test data: TestFiles/XQTS (the W3C XQTS bundle) and TestFiles/ProcessorTests (the test plug-in's
          own files), copied to the output keeping their layout. -->
     <None Remove="TestFiles\**" />
     <None Include="TestFiles\**\*" Link="%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <!-- Java results written by tools/oracle/xpath2/xpath2-oracle.sh (docs/XPath2JavaBaseline.md). -->
+    <!-- Java results written by tools/oracle/xpath2/*-oracle.sh (docs/XPath2JavaBaseline.md). -->
     <None Update="Oracle\*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

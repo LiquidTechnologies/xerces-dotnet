@@ -1,6 +1,6 @@
 # XPath2 — the PsychoPath XPath 2.0 engine
 
-This folder will hold the .NET port of the XPath 2.0 engine that Xerces-J's XML Schema 1.1
+This folder holds the .NET port of the XPath 2.0 engine that Xerces-J's XML Schema 1.1
 support uses for assertions and conditional type alternatives: the Eclipse WTP PsychoPath
 processor, as maintained at https://github.com/xercesj/xpath20
 (`webtools.sourceediting.xpath/bundles/org.eclipse.wst.xml.xpath2.processor`).
@@ -15,7 +15,9 @@ processor, as maintained at https://github.com/xercesj/xpath20
   hand-written over System.Text.RegularExpressions (`Processor/Regex`, marked `PORT-HANDWRITTEN`),
   checked against the Java package by `RegexOracleTest`.
 - The CUP parser runtime is in `../JavaCup` (its own licence).
-- Tests: `tests/LiquidTechnologies.XPath2.Tests`.
+- Tests: `tests/LiquidTechnologies.XPath2.Tests`, converted from the Java tests and compared with
+  the Java results test by test ([docs/XPath2DotNetBaseline.md](../../../docs/XPath2DotNetBaseline.md)).
+- Sample: `samples/LiquidTechnologies.XPath2.Samples`, the upstream `xpath2client`.
 
 ## Licence
 
