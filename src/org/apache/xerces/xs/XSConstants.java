@@ -342,5 +342,13 @@ public interface XSConstants {
      * The built-in type category is not available.
      */
     public static final short UNAVAILABLE_DT            = 45;
+
+    public static final short YEARMONTHDURATION_DT      = 46;
+
+    public static final short DAYTIMEDURATION_DT        = 47;
+
+    public static final short PRECISIONDECIMAL_DT       = 48;
+
+    public static final short ANYATOMICTYPE_DT          = 49;
     
 }
