@@ -42,7 +42,11 @@ XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
 | `samples/LiquidTechnologies.Samples` | the Xerces-J samples (`sax.Counter`, `dom.Writer`, `xs.XSSerializer`, ...), one executable; `-xsd11` selects XML Schema 1.1 in the `jaxp` samples |
 | `samples/LiquidTechnologies.XPath2.Samples` | the xercesj/xpath20 `xpath2client` sample (EPL): XPath 2.0 evaluation over a DOM |
 | `docs/PortingConventions.md` | Java → C# translation rules |
+| `docs/plans` | the XPath 2.0 and XML Schema 1.1 port plans, as worked through phase by phase |
+| `CLAUDE.md` | the rules and workflow for maintaining the port (for Claude Code and people alike) |
 | `tools/port` | The Java → C# converter and the hand-fix scripts that regenerate the converted code |
+| `tools/setup-work.sh` | recreates `../ClaudeWork`, the Java sources and builds the converter and oracles read |
+| `tools/boolscan` | a Roslyn scan for text the port formats differently from Java (`scan.sh`) |
 | `tools/oracle` | Java programs that record Xerces-J results for the oracle tests (`xpath2/`: the XPath 2.0 engine tests; see [docs/XPath2JavaBaseline.md](docs/XPath2JavaBaseline.md)) |
 
 ## Building

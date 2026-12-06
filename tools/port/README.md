@@ -37,7 +37,9 @@ Per library (`xerces/`):
 | WORK | `../ClaudeWork` next to the repo | `XERCES_PORT_WORK` |
 | TEMP | `../ClaudeTemp` next to the repo | `XERCES_PORT_TEMP` |
 
-WORK holds the Java reference sources, which are not in this repository:
+WORK holds the Java reference sources, which are not in this repository. `bash tools/setup-work.sh`
+makes it from pinned commits and checksums (`--download` also fetches the CUP sources jar and the W3C
+suites):
 
 - `xerces-j/` — the Xerces-J tree the port is made from (`src/`, `samples/`, `tests/`). It is
   `main` 2.12.3 merged with the XML Schema 1.1 branch (`SOURCE_COMMIT.txt`; `docs/Xsd11Merge.md`).

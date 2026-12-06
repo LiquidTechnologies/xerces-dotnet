@@ -2,7 +2,7 @@
 
 The .NET XSD 1.1 port is generated from one Java tree: Xerces-J `main` plus the
 `xml-schema-1.1-dev` branch. This page records how that tree was made, so it can be checked and
-redone when either side changes upstream. The plan is `ClaudeWork\Xsd11PortPlan.md`.
+redone when either side changes upstream. The plan is [plans/Xsd11PortPlan.md](plans/Xsd11PortPlan.md).
 
 ## Where it is
 

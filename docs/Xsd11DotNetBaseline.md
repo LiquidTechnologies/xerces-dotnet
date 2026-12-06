@@ -54,8 +54,8 @@ empty string, in the current culture.
 
 The scan compiled `src/LiquidTechnologies.Xerces` and `src/LiquidTechnologies.Apis` with Roslyn.
 It listed every such operation on a `bool`, `double`, `float` or `object` value: about 60 sites, none of
-them a direct `ToString()` or an interpolation. The tool is not part of the repository; it is
-kept in `ClaudeWork\tools\boolscan`. Rerun it after converting new Java code.
+them a direct `ToString()` or an interpolation. The tool is `tools/boolscan`
+(`bash tools/boolscan/scan.sh`). Rerun it after converting new Java code.
 
 Each site was checked:
 - **Fixed:** the 5 sites in the table above, which reach a message.
