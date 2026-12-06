@@ -565,7 +565,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 - Each ported class keeps the Java class name and its test method names (PascalCased), so results
   can be checked one-for-one against [JavaBaseline.md](JavaBaseline.md).
 - Tests are drafted once and then maintained by hand (they are not regenerated):
-  `j2cs.py convert --root <xerces-j>/tests` → `tests_draft.py <converted> <drafts>` (kept outside the repository in `ClaudeWork/tools`; the tests are not regenerated)
+  `j2cs.py convert --root <xerces-j>/tests` → `tools/port/tests_draft.py <converted> <drafts>` (the tests are not regenerated)
   (namespaces under `LiquidTechnologies.Xerces.Tests`, `[TestFixture]`/`[Test]`/`[SetUp]`/`[TearDown]`,
   JUnit asserts → `ClassicAssert` with the message moved last) → copy into the test project and
   finish by hand. A package with its own `TestCase` base (`schema.annotations`) keeps it as the
