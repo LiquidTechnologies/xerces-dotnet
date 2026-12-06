@@ -248,8 +248,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                 str.Append(" base type name='").Append(fBaseType.Name).Append("', ");
             }
             str.Append(" content type='").Append(contentType[fContentType]).Append("', ");
-            str.Append(" isAbstract='").Append(Abstract).Append("', ");
-            str.Append(" hasTypeId='").Append(ContainsTypeID()).Append("', ");
+            str.Append(" isAbstract='").Append(JavaString.ValueOf(Abstract)).Append("', ");
+            str.Append(" hasTypeId='").Append(JavaString.ValueOf(ContainsTypeID())).Append("', ");
             str.Append(" final='").Append(fFinal).Append("', ");
             str.Append(" block='").Append(fBlock).Append("', ");
             if (fParticle != null) {

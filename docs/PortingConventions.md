@@ -309,7 +309,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `s.trim()` | `s.JavaTrim()` (Compat) | Java trims chars `<= ' '`; .NET trims Unicode whitespace |
 | `s.intern()` | `string.Intern(s)` | |
 | `x.hashCode()` | `x.JavaHashCode()` (Compat; Java's values for `String`, boxed `Boolean`/`Long`/`Double`/`Float`, else `GetHashCode()`) | .NET randomizes string hashes per process, and `SymbolTable` must hash `String` and `char[]` the same way. The converter emits it everywhere |
-| `String.valueOf(x)` / `"" + x` / `sb.append(Object)` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf(x)` where `x` may be null, a `bool` or a `double` | Java prints `null` as `"null"`, `true` not `True`, `1.0` not `1`. C# `+` and `StringBuilder.Append` print null as empty. Check every concatenation of an `object` |
+| `String.valueOf(x)` / `"" + x` / `sb.append(Object)` | `x.ToString(CultureInfo.InvariantCulture)` for numbers; `JavaString.ValueOf(x)` where `x` may be null, a `bool` or a `double` | Java prints `null` as `"null"`, `true` not `True`, `1.0` not `1`. C# `+` and `StringBuilder.Append` print null as empty. Check every concatenation of an `object`. A semantic (Roslyn) scan of `src` in XSD 1.1 Phase 5 listed every remaining `bool`/`double`/`float`/`object` concatenation and `Append`; those that reach messages are fixed (`phase5/p5_fix7.py`), the rest are debug output or exception text |
 | `s.getBytes(enc)` / `new String(bytes, enc)` | `Encoding.GetBytes` / `GetString` via `EncodingMap` | |
 | `new String(byte[])` (platform charset) | `JavaString.NewString(bytes)` (Compat, UTF-8) | `byte` is `sbyte` in ported signatures |
 | `s.split(regex)` | `s.JavaSplit(regex)` (Compat) | Java drops trailing empty strings |

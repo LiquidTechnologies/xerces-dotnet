@@ -1438,7 +1438,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     if (i > 0) {
                         fTempBuffer.Append(',');
                     }
-                    fTempBuffer.Append(values[i]);
+                    fTempBuffer.Append(JavaString.ValueOf(values[i]));
                 }
                 return fTempBuffer.ToString();
             }
@@ -1464,7 +1464,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     if (i > 0) {
                         str.Append(',');
                     }
-                    str.Append(values[start + i]);
+                    str.Append(JavaString.ValueOf(values[start + i]));
                 }
                 return str.ToString();
             }

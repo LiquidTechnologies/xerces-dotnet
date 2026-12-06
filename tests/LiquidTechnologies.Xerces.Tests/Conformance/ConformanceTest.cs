@@ -38,30 +38,37 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
     [NonParallelizable]
     public class ConformanceTest
     {
-        private const string CRASH = "crash";
-        private const string TS = "http://www.w3.org/XML/2004/xml-schema-test-suite/";
-        private const string XLINK = "http://www.w3.org/1999/xlink";
+        internal const string CRASH = "crash";
+        internal const string TS = "http://www.w3.org/XML/2004/xml-schema-test-suite/";
+        internal const string XLINK = "http://www.w3.org/1999/xlink";
 
         private static string fRoot;
 
         private static string SuitesDirectory()
         {
-            string dir = Environment.GetEnvironmentVariable("XERCES_CONFORMANCE_DIR");
+            return SuitesDirectory("XERCES_CONFORMANCE_DIR", "the folder holding xmlts/ and xsts/");
+        }
+
+        /// <summary>The folder named by <paramref name="variable"/>, which also becomes the root
+        /// that <see cref="Normalize"/> takes out of paths.</summary>
+        internal static string SuitesDirectory(string variable, string what)
+        {
+            string dir = Environment.GetEnvironmentVariable(variable);
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
             {
-                Assert.Ignore("Set XERCES_CONFORMANCE_DIR to the folder holding xmlts/ and xsts/.");
+                Assert.Ignore("Set " + variable + " to " + what + ".");
             }
             string root = Path.GetFullPath(dir).Replace('\\', '/');
             fRoot = root.EndsWith("/", StringComparison.Ordinal) ? root : root + "/";
             return root;
         }
 
-        private static string Uri(string path)
+        internal static string Uri(string path)
         {
             return "file:///" + Path.GetFullPath(path).Replace('\\', '/');
         }
 
-        private static string Normalize(string s)
+        internal static string Normalize(string s)
         {
             if (s == null)
             {
@@ -87,7 +94,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
             return h;
         }
 
-        private class Collector : DefaultHandler
+        internal class Collector : DefaultHandler
         {
             internal int ErrorCount;
             internal int FatalCount;
@@ -195,7 +202,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
         /// <summary>The stack traces of .NET exceptions, written next to the diff report.</summary>
         private static readonly StringBuilder fTraces = new StringBuilder();
 
-        private static string Failure(Collector c, Exception e)
+        internal static string Failure(Collector c, Exception e)
         {
             lock (fTraces)
             {
@@ -206,7 +213,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
 
         // ---- running and comparing ----
 
-        private static Dictionary<string, string> LoadOracle(string name, int keyFields, out List<string> lines)
+        internal static Dictionary<string, string> LoadOracle(string name, int keyFields, out List<string> lines)
         {
             lines = new List<string>(File.ReadAllLines(Path.Combine("Oracle", "Conformance", name), Encoding.UTF8));
             var results = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -229,7 +236,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
 
         /// <summary>Runs <paramref name="body"/> on a thread with a large stack (the suites have
         /// deeply nested content models), rethrowing its failure.</summary>
-        private static void OnLargeStack(Action body)
+        internal static void OnLargeStack(Action body)
         {
             Exception failure = null;
             var thread = new System.Threading.Thread(() =>
@@ -251,7 +258,9 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
             }
         }
 
-        private static void Compare(string name, List<string> expected, List<string> actual)
+        /// <summary>Compares the results line by line; <paramref name="equivalent"/>, if given, says
+        /// whether two differing lines are still the same result.</summary>
+        internal static void Compare(string name, List<string> expected, List<string> actual, Func<string, string, bool> equivalent = null)
         {
             var differences = new StringBuilder();
             int count = 0;
@@ -260,7 +269,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
             {
                 string e = i < expected.Count ? expected[i] : "<missing>";
                 string a = i < actual.Count ? actual[i] : "<missing>";
-                if (e != a)
+                if (e != a && (equivalent == null || !equivalent(e, a)))
                 {
                     count++;
                     differences.Append("java: ").Append(e).Append('\n').Append(".net: ").Append(a).Append("\n\n");
@@ -333,7 +342,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
 
         // ---- XML Schema test suite ----
 
-        private static List<Element> Children(Element parent, string localName)
+        internal static List<Element> Children(Element parent, string localName)
         {
             var list = new List<Element>();
             for (Node n = parent.FirstChild; n != null; n = n.NextSibling)
@@ -352,7 +361,7 @@ namespace LiquidTechnologies.Xerces.Tests.Conformance
             return e.Count == 0 ? "-" : e[0].GetAttribute("validity");
         }
 
-        private static Document Load(string path)
+        internal static Document Load(string path)
         {
             var parser = new DOMParser();
             parser.SetFeature("http://xml.org/sax/features/namespaces", true);

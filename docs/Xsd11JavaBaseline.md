@@ -244,11 +244,31 @@ The skipped test is the same one as before (`SurrogatePairLengthTest`, run alone
 Phase 3 figure (1,786) plus 371, 10 override tests and 6 scd tests. Nothing goes to Phase 6 from
 here.
 
+## The W3C XML Schema 1.1 suite in .NET (Phase 5)
+
+`Conformance/Xsd11SuiteTest` (`[Explicit]`, category Conformance) runs the suite as
+`ConformanceOracle.java`'s `xsd11` mode does. It compares each line with
+`Oracle/Conformance/xsd11.txt`, which is `xsd11-merged.txt` above. It reads the suite from the
+folder named by `XERCES_XSD11_SUITE_DIR` (the `w3c_xmlschema11-testsuite` folder of the
+xerces-dotnet-tests checkout) and shares `ConformanceTest`'s runner code. It takes about 30 seconds
+per framework. The 4 `crash` tests are not run, as for XSTS.
+
+The first run had 138 differences:
+
+| Lines | Cause | Fix |
+|---|---|---|
+| 126 | Some suite hrefs differ in case from the files (`UnitsLength.testSet`, `Assert.testSet`). Java's `getCanonicalPath` writes the case on disk; `Path.GetFullPath` keeps the href's. | Runner: paths take their case on disk. |
+| 3 | `True`/`False` where Java prints `true`/`false`: identity-constraint values (`s2_2_4ii02`, `s2_2_4ii03`) and a complex type's `isAbstract`/`hasTypeId` in `cos-element-consistent.4` (`s3_12ii04`). C# `Append(bool)` and `Append(object)` differ from Java's. | Port defect. `phase5/p5_fix7.py` uses `JavaString.ValueOf` there and for enumeration values in `XSSimpleTypeDecl`. A Roslyn scan of `src` found no other such use that reaches a message. |
+| 5 | wg `sg-abstract-edc` names 5 instance files that are not in the suite. The `FileNotFoundException` text differs. | Runner: the message is written in Java's words. |
+| 4 | saxon `cta9010err`, `wild078`, `wild079`, `wild081`: Xerces-J throws a `NullPointerException` in `XS11Constraints.isTypeTablesEquivalent` (a null type table). The port throws a `NullReferenceException` at the same line. Java's message names a local variable. | Runner: counted as the same result. Left as Xerces-J behaves. |
+
+After these fixes, all 18,350 results match Java on net8.0 and net48.
+
 ## Where things are
 
 | What | Where |
 |---|---|
 | Merged tree (CRLF) + Ant build | `ClaudeWork\xerces-j` (`SOURCE_COMMIT.txt` = `12a1d2950`); the .NET pipelines convert from here from Phase 2 on |
 | 2.12.3 tree + build | `ClaudeWork\xerces-j-2.12.3`; the XPath2 `xerces-2.12.3`, function, regex and xpath2client oracle scripts point here |
-| JUnit 1.1 and W3C 1.1 oracles, regenerated Xerces oracles | `ClaudeWork\xsd11-oracle` (to be committed with the .NET tests in Phases 3–5) |
+| JUnit 1.1 and W3C 1.1 oracles, regenerated Xerces oracles | `ClaudeWork\xsd11-oracle`; committed as `Oracle/Xsd11/Java-xsd11-tests.txt` (Phase 4) and `Oracle/Conformance/xsd11.txt` (Phase 5) |
 | main's suite reports | `ClaudeWork\java-baseline-xsd11` |

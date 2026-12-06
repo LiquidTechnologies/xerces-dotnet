@@ -62,6 +62,15 @@ dotnet test tests/LiquidTechnologies.Xerces.Tests --filter "FullyQualifiedName~C
 
 The expected results (`Oracle/Conformance`) come from `tools/oracle/ConformanceOracle.java`.
 
+`Xsd11SuiteTest` does the same for the W3C XML Schema 1.1 test suite, as kept in the
+`w3c_xmlschema11-testsuite` folder of Xerces-J's `xml-schema-1.1-tests` branch (18,350 schema and
+instance tests, each run as XSD 1.0 or 1.1 according to the suite's metadata):
+
+```
+set XERCES_XSD11_SUITE_DIR=<the w3c_xmlschema11-testsuite folder>
+dotnet test tests/LiquidTechnologies.Xerces.Tests --filter "FullyQualifiedName~Xsd11SuiteTest" -- NUnit.Explicit=true
+```
+
 ## License
 
 Apache License 2.0, as for Apache Xerces-J. See `LICENSE` and `NOTICE`. The W3C DOM interface

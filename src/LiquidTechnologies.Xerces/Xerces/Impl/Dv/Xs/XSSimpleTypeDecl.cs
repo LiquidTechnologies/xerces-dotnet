@@ -4317,7 +4317,7 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 if (i != 0) {
                     sb.Append(", ");
                 }
-                sb.Append(fEnumeration[i].actualValue);
+                sb.Append(JavaString.ValueOf(fEnumeration[i].actualValue));
             }
             sb.Append(']');
         }
