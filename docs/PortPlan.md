@@ -604,7 +604,7 @@ Next: XML Schema 1.1 Xerces (the xml-schema-1.1-dev branch), in a separate plan.
 ## 6b. XML Schema 1.1 (2026-12-05 to 2026-12-06)
 
 Xerces-J's XML Schema 1.1 support lives on its `xml-schema-1.1-dev` branch, which predates 2.12.3.
-The branch was merged into Xerces-J main in Java first (local branch `xsd11-merge`; resolutions in
+The branch was merged into Xerces-J main in Java first (branch `xsd11-merge`, pushed here as `xerces-j/xsd11-merge`; resolutions in
 [Xsd11Merge.md](Xsd11Merge.md)), built with 1.1 switched on as the upstream schema11 jar is, and
 the port regenerated from the merged tree. One assembly has both languages; XSD 1.0 stays the
 default. Java results: [Xsd11JavaBaseline.md](Xsd11JavaBaseline.md); .NET results:

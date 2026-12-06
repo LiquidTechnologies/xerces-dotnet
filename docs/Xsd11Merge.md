@@ -6,7 +6,14 @@ redone when either side changes upstream. The plan is `ClaudeWork\Xsd11PortPlan.
 
 ## Where it is
 
-Branch `xsd11-merge` of the apache/xerces-j clone `D:\XercesWork\xerces-j` (local; not pushed):
+Branch `xsd11-merge` of the apache/xerces-j clone `D:\XercesWork\xerces-j`, pushed to this
+repository as the branch `xerces-j/xsd11-merge`. This repository started as a copy of
+apache/xerces-j, so the branch shares its history back to `d1046958c`. In the clone, `origin` is
+apache/xerces-j and `fork` is this repository. To get the branch on another machine, clone
+apache/xerces-j, add this repository as `fork`, then `git fetch fork xerces-j/xsd11-merge` and
+`git switch -c xsd11-merge fork/xerces-j/xsd11-merge`.
+
+| Commit | What |
 
 | Commit | What |
 |---|---|
@@ -27,6 +34,8 @@ commits.
 2. `bash tools/oracle/xsd11/build-java.sh`, then the oracles (see `docs/Xsd11JavaBaseline.md`);
    differences from the previous oracles are either upstream changes or merge mistakes.
 3. Copy the tree to `ClaudeWork\xerces-j` and regenerate the .NET port.
+4. Push the updated branch: `git push fork xsd11-merge:xerces-j/xsd11-merge`. This only adds
+   commits, so it never needs `--force`.
 
 Merge with rename detection in mind: git paired unrelated files as renames (`tests/idc/AllTests.java`
 with `ClassLoaderUtil.java` and `OverrideTestSuite.java`, `tests/util/FailureMesgFragments.java`
