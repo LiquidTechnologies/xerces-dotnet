@@ -264,6 +264,9 @@ The first run had 138 differences:
 
 After these fixes, all 18,350 results match Java on net8.0 and net48.
 
+[Xsd11DotNetBaseline.md](Xsd11DotNetBaseline.md) (Phase 6) summarises the .NET results for every
+suite.
+
 ## Where things are
 
 | What | Where |

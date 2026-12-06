@@ -65,7 +65,7 @@ namespace LiquidTechnologies.Xerces.Util
             }
 
             if (loadFactor <= 0 || float.IsNaN(loadFactor)) {
-                throw new ArgumentException("Illegal Load: " + loadFactor);
+                throw new ArgumentException("Illegal Load: " + JavaFloat.ToString(loadFactor));
             }
 
             if (initialCapacity == 0) {

@@ -191,15 +191,16 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
                 }
 
                 // nothing matches
+                // PORT: JavaString.ValueOf writes the flags as Java does ("true", not "True").
                 throw new InvalidOperationException(
                         "javax.xml.datatype.Duration#getXMLSchemaType():"
                         + " this Duration does not match one of the XML Schema date/time datatypes:"
-                        + " year set = " + yearSet
-                        + " month set = " + monthSet
-                        + " day set = " + daySet
-                        + " hour set = " + hourSet
-                        + " minute set = " + minuteSet
-                        + " second set = " + secondSet
+                        + " year set = " + JavaString.ValueOf(yearSet)
+                        + " month set = " + JavaString.ValueOf(monthSet)
+                        + " day set = " + JavaString.ValueOf(daySet)
+                        + " hour set = " + JavaString.ValueOf(hourSet)
+                        + " minute set = " + JavaString.ValueOf(minuteSet)
+                        + " second set = " + JavaString.ValueOf(secondSet)
                 );
             }
         }
