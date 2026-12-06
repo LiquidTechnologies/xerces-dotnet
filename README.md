@@ -26,6 +26,25 @@ XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
 `XercesXmlReaderSettings.SchemaVersion = XercesSchemaVersion.Xsd11`; see the package
 [README](src/LiquidTechnologies.Xerces.Package/PACKAGE.md).
 
+## Quick start
+
+The library is on nuget.org as [xerces-dotnet](https://www.nuget.org/packages/xerces-dotnet). It
+works with .NET Framework 4.8 and .NET 8 or later.
+
+```
+dotnet add package xerces-dotnet
+```
+
+Then look at
+[samples/LiquidTechnologies.Xerces.Examples](samples/LiquidTechnologies.Xerces.Examples/README.md).
+It has a short, documented example of each of the main tasks, such as parsing, DOM, SAX, XML
+Schema 1.0 and 1.1 validation and XPath 2.0, all written with the .NET wrapper classes. To run them
+from a clone of this repository:
+
+```
+dotnet run --project samples/LiquidTechnologies.Xerces.Examples -f net8.0
+```
+
 ## Using it from .NET
 
 The port maps Xerces-J 1:1, class for class, so the Xerces-J documentation, its samples and Java
@@ -74,7 +93,7 @@ side: the classes, features and handlers each one involves.
 | `src/LiquidTechnologies.Xerces/XPath2` | the XPath 2.0 engine XML Schema 1.1 uses, port of xercesj/xpath20 (EPL), compiled into `LiquidTechnologies.Xerces` |
 | `src/LiquidTechnologies.Xerces/JavaCup` | the CUP 0.10k parser runtime the XPath 2.0 parser uses (CUP licence) |
 | `src/LiquidTechnologies.Xerces.SystemXml` | the .NET wrapper classes and System.Xml bridges (hand-written; [README](src/LiquidTechnologies.Xerces.SystemXml/README.md)): `XercesSchemaSet`, `XercesDom`, `XercesSax`, `XercesXPath2Expression`, `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
-| `src/LiquidTechnologies.Xerces.Package` | The NuGet package `LiquidTechnologies.Xerces` (all four assemblies; `dotnet pack`) |
+| `src/LiquidTechnologies.Xerces.Package` | The NuGet package `xerces-dotnet` (all four assemblies; `dotnet pack`; published by `.github/workflows/publish.yml`, see "Publishing to nuget.org") |
 | `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data; `Xsd11/` holds the 1.1 branch's tests |
 | `tests/LiquidTechnologies.XPath2.Tests` | ported XPath 2.0 engine tests (EPL) and the W3C XQTS data they read |
 | `samples/LiquidTechnologies.Samples` | the Xerces-J samples (`sax.Counter`, `dom.Writer`, `xs.XSSerializer`, ...), one executable; `-xsd11` selects XML Schema 1.1 in the `jaxp` samples |
@@ -101,6 +120,33 @@ dotnet test Xerces.sln
 
 The libraries target `netstandard2.0`; the tests run on `net48` and `net8.0`.
 
+### Publishing to nuget.org
+
+The package is published on nuget.org as `xerces-dotnet` by `.github/workflows/publish.yml`. The
+workflow runs when a version tag is pushed: it builds, runs the tests, packs, and pushes the
+package. The tag sets the version (`v0.2.0` gives 0.2.0, `v0.2.0-preview.1` gives a preview). CI
+(`dotnet.yml`) also packs the package on every push, so you can download it from the run and check
+it before tagging. Each version can be published only once, and nuget.org lets you unlist a
+version but never delete it.
+
+To release:
+
+```
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The workflow uses nuget.org trusted publishing, so no API key is stored in GitHub. It needs this
+setup, done once:
+
+1. On nuget.org, open **Trusted Publishing** from the account menu and add a policy with
+   repository owner `LiquidTechnologies`, repository `xerces-dotnet`, workflow file `publish.yml`
+   and environment `release`.
+2. On GitHub, open the repository's **Settings > Environments** and create an environment named
+   `release`. Give it a secret `NUGET_USER` that holds the nuget.org account name: the profile
+   name, not the email address. You can also add required reviewers, so that each publish waits
+   for approval.
+
 ### W3C conformance suites
 
 `ConformanceTest` compares the port with Xerces-J on the W3C XML Conformance suite
@@ -123,6 +169,22 @@ instance tests, each run as XSD 1.0 or 1.1 according to the suite's metadata):
 set XERCES_XSD11_SUITE_DIR=<the w3c_xmlschema11-testsuite folder>
 dotnet test tests/LiquidTechnologies.Xerces.Tests --filter "FullyQualifiedName~Xsd11SuiteTest" -- NUnit.Explicit=true
 ```
+
+## Known quirks
+
+**An `EndOfStreamException` is thrown at the end of every document.** When the scanner reaches the
+end of the document, `XMLEntityScanner.Load` throws an `EndOfStreamException`. The scanners catch
+it and treat it as the normal end of parsing. It is not an error: Xerces-J ends a parse the same way,
+with an `EOFException`.
+
+- **Cost:** one throw for each document parsed, plus one for each external DTD loaded. That is a few
+  tens of microseconds each, which matters only when parsing very large numbers of tiny documents.
+- **Debugger:** if Visual Studio is set to break when CLR exceptions are thrown, it stops at the end
+  of every parse. Untick `System.IO.EndOfStreamException` in Exception Settings, or continue past it.
+- **Why it stays:** to avoid the throw, each of the 88 calls to `Load` in the entity scanners, and the
+  hundreds of scanner calls above them, would need to check for and pass back an "end of document"
+  result. The code would then drift a long way from Xerces-J and would be hard to update from new
+  Xerces-J releases, so it has been left as Java has it.
 
 ## License
 

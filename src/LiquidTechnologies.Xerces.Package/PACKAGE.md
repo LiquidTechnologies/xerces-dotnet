@@ -1,4 +1,8 @@
-# LiquidTechnologies.Xerces
+# xerces-dotnet
+
+```
+dotnet add package xerces-dotnet
+```
 
 A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12 for .NET Framework 4.8
 and .NET 8+ (one netstandard2.0 build): XML parsing, DOM Levels 1–3, SAX 2, DTD, XML Schema 1.0 and

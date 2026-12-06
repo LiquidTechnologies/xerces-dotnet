@@ -1,0 +1,80 @@
+# Builds, tests, packs and publishes the xerces-dotnet NuGet package to nuget.org when a version
+# tag is pushed:
+#
+#   git tag v0.1.0
+#   git push origin v0.1.0
+#
+# The tag gives the package version (v0.1.0 -> 0.1.0, v0.2.0-preview.1 -> 0.2.0-preview.1); the
+# <Version> in Directory.Build.props is only used for local builds. A version can be published to
+# nuget.org only once, so check the package with "dotnet pack" before tagging.
+#
+# Publishing uses nuget.org trusted publishing (no API key is stored): nuget.org gives this workflow a
+# short-lived key when a trusted publishing policy for this repository and "publish.yml" exists. One-off
+# setup, described in README.md ("Publishing to nuget.org"):
+#   - nuget.org > Trusted Publishing: a policy for LiquidTechnologies / xerces-dotnet / publish.yml,
+#     environment "release";
+#   - GitHub > Settings > Environments: an environment "release" with a secret NUGET_USER holding the
+#     nuget.org account name (the profile name, not the email address).
+name: Publish to NuGet
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    name: Build, test, pack and publish
+    # windows: the tests also run on net48
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      id-token: write   # needed by NuGet/login to get the trusted publishing key
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+        dotnet-version: 8.0.x
+
+    - name: Version from the tag
+      id: version
+      run: |
+        VERSION="${GITHUB_REF_NAME#v}"
+        if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::Tag $GITHUB_REF_NAME is not a version tag such as v1.2.3 or v1.2.3-preview.1"
+          exit 1
+        fi
+        echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+
+    - name: Restore
+      run: dotnet restore Xerces.sln
+
+    - name: Build
+      run: dotnet build Xerces.sln -c Release --no-restore -p:Version=${{ steps.version.outputs.VERSION }} -p:ContinuousIntegrationBuild=true
+
+    - name: Test
+      run: dotnet test Xerces.sln -c Release --no-build
+
+    - name: Pack
+      run: dotnet pack src/LiquidTechnologies.Xerces.Package -c Release -o artifacts -p:Version=${{ steps.version.outputs.VERSION }} -p:ContinuousIntegrationBuild=true
+
+    - name: Keep the package
+      uses: actions/upload-artifact@v4
+      with:
+        name: nuget-package
+        path: artifacts/*.nupkg
+
+    - name: NuGet login (trusted publishing)
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
+    - name: Push to nuget.org
+      run: dotnet nuget push "artifacts/*.nupkg" --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
