@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE note [
+  <!ELEMENT note (to, from, body)>
+  <!ELEMENT to (#PCDATA)>
+  <!ELEMENT from (#PCDATA)>
+  <!ELEMENT body (#PCDATA)>
+  <!ATTLIST note priority (low|high) "low">
+]>
+<!-- 'from' is missing and 'priority' has a value the DTD does not allow -->
+<note priority="urgent">
+  <to>Grace</to>
+  <body>The build is green.</body>
+</note>

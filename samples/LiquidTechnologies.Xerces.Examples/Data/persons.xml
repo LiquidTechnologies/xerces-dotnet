@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persons xmlns="urn:example:persons">
+  <person id="1" born="1815-12-10"><name>Ada</name><city>London</city></person>
+  <person id="2" born="1791-12-26"><name>Charles</name><city>London</city></person>
+  <person id="3" born="1906-12-09"><name>Grace</name><city>New York</city></person>
+  <person id="4" born="1912-06-23"><name>Alan</name><city>London</city></person>
+</persons>

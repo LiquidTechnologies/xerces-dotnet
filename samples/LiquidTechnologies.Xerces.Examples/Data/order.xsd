@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An order: XML Schema 1.0. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:example:order" xmlns="urn:example:order"
+           elementFormDefault="qualified">
+
+  <xs:element name="order">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="customer" type="xs:string"/>
+        <!-- an empty <priority/> gets the default content 3 -->
+        <xs:element name="priority" type="xs:int" default="3" minOccurs="0"/>
+        <xs:element name="item" type="Item" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:ID" use="required"/>
+      <xs:attribute name="date" type="xs:date"/>
+      <!-- filled in when the attribute is missing -->
+      <xs:attribute name="currency" type="xs:string" default="GBP"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Item">
+    <xs:attribute name="sku" type="Sku" use="required"/>
+    <xs:attribute name="qty" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="price" type="xs:decimal" use="required"/>
+    <!-- always "each": filled in when missing, and any other value is an error -->
+    <xs:attribute name="unit" type="xs:string" fixed="each"/>
+  </xs:complexType>
+
+  <xs:simpleType name="Sku">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}-[0-9]{4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

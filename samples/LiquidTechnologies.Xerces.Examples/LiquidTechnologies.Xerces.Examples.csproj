@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PORT-HANDWRITTEN: short examples of the main Xerces use cases, written with the .NET helpers in
+       LiquidTechnologies.Xerces.SystemXml (see docs/UseCases.md). Not converted from Java.
+       Run all:  LiquidTechnologies.Xerces.Examples
+       Run one:  LiquidTechnologies.Xerces.Examples 4        (or a name: LiquidTechnologies.Xerces.Examples Xsd10) -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LiquidTechnologies.Xerces.Examples</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.SystemXml\LiquidTechnologies.Xerces.SystemXml.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the examples read Data\... below the executable's folder -->
+    <None Include="Data\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -23,7 +23,109 @@ Java getters and setters are C# properties, and Java methods are PascalCase.
 | `LiquidTechnologies.Xerces` | The Xerces parser, DOM, validators and serializers, and the XPath 2.0 engine |
 | `LiquidTechnologies.Apis` | DOM, SAX and JAXP interfaces |
 | `LiquidTechnologies.Xerces.Compat` | Java runtime shims the port uses |
-| `LiquidTechnologies.Xerces.SystemXml` | Bridges to `System.Xml` |
+| `LiquidTechnologies.Xerces.SystemXml` | .NET helpers (`XercesSchemaSet`, `XercesDom`, `XercesSax`, `XercesXPath2Expression`) and bridges to `System.Xml` |
+
+## Quick start: the .NET helpers
+
+`LiquidTechnologies.Xerces.SystemXml` wraps the Java-shaped API in classes that take .NET inputs
+(`Stream`, `TextReader`, `XmlReader`, `XmlDocument`, `Uri`, `FileInfo`, a path), use an
+`XmlResolver` for external resources, and report errors as .NET exceptions and events. The rest of
+this page shows the Java-shaped API underneath, which is always available.
+
+### Validate with XML Schema
+
+```csharp
+using LiquidTechnologies.Xerces.SystemXml;
+
+var schemas = new XercesSchemaSet();                 // XercesSchemaVersion.Xsd11 for XML Schema 1.1
+schemas.Add(new FileInfo("order.xsd"));              // also Stream, TextReader, XmlReader, Uri, path
+
+XercesValidationResult result = schemas.Validate(new FileInfo("order.xml"));
+if (!result.IsValid)
+    foreach (XercesValidationError error in result.Errors)
+        Console.WriteLine($"{error.LineNumber}:{error.LinePosition} [{error.Key}] {error.Message}");
+```
+
+- `Validate` takes a `Stream`, `TextReader`, `XmlReader` (so also `XDocument.CreateReader()`),
+  `XmlDocument`, `Uri`, `FileInfo` or path. It collects every error; `ThrowIfInvalid()` throws
+  `XmlSchemaValidationException` for the first instead. A document that is not well-formed throws
+  `XmlException`.
+- `Key` is the XML Schema error code (`cvc-complex-type.2.4.a`, `cvc-assertion`, ...).
+- A bad schema throws `XercesSchemaException` listing every error (`Compile()`, or the first use).
+- A compiled set is a grammar cache: build it once and validate from any number of threads.
+- `XmlResolver` resolves `xs:include`/`xs:import` locations (and the documents' DTDs);
+  `SecureProcessing` applies Xerces' limits; `Model` is the schema component model (`XSModel`), with
+  `ElementDeclarations()`, `TypeDefinitions()`, `AsEnumerable<T>()` and friends from
+  `XSModelExtensions`.
+
+### Load, change and save a DOM
+
+```csharp
+var settings = new XercesXmlReaderSettings { SchemaSet = schemas, XIncludeAware = true };
+settings.ValidationEventHandler += (s, e) => Console.WriteLine(e.Key + ": " + e.Message);
+
+Document order = XercesDom.Load(new FileInfo("order.xml"), settings);  // or a Stream, TextReader, Uri; LoadXml(string)
+order.DocumentElement.SetAttribute("status", "checked");
+
+XercesDom.Save(order, "out.xml", new XercesWriterSettings { Indent = true });   // or a Stream, TextWriter, FileInfo
+string xml = order.ToXmlString();                    // no XML declaration
+XmlDocument copy = order.ToXmlDocument();            // and XmlDocument.ToXercesDocument()
+```
+
+`XercesXmlReaderSettings` is shared by `XercesDom`, `XercesSax` and `XercesXmlReader`:
+`DtdValidation`, `SchemaValidation`, `Schema`/`SchemaSet`, `SchemaVersion`, `XIncludeAware`,
+`XmlResolver`, `DtdProcessing`, `SecureProcessing`, `EntityExpansionLimit`, `MaxOccurNodeLimit`,
+plus `Features` and `Properties` for any other Xerces setting. Without a `ValidationEventHandler`
+the first validity error throws `XmlSchemaValidationException`; well-formedness errors throw
+`XmlException`. Nothing is printed to the console.
+
+### Stream with SAX
+
+```csharp
+class Counter : DefaultHandler
+{
+    public int Elements;
+    public override void StartElement(string uri, string localName, string qName, Attributes atts) => Elements++;
+}
+
+var counter = new Counter();
+XercesSax.Parse(new FileInfo("big.xml"), counter);   // a handler that is also a LexicalHandler gets comments etc.
+```
+
+### Untrusted input
+
+```csharp
+var settings = new XercesXmlReaderSettings
+{
+    SecureProcessing = true,                         // Xerces' security manager (entity expansion, content models)
+    EntityExpansionLimit = 1000,
+    DtdProcessing = DtdProcessing.Prohibit,          // or keep DTDs and give an XmlResolver that refuses fetches
+};
+```
+
+### XPath 2.0
+
+```csharp
+var expr = XercesXPath2Expression.Compile(
+    "//p:person[xs:date(@born) lt xs:date($before)]/p:name/string()",
+    new Dictionary<string, string> { ["p"] = "urn:example:persons" },
+    variables: new[] { "before" });
+IReadOnlyList<object> names = expr.Evaluate(document, new Dictionary<string, object> { ["before"] = "1900-01-01" });
+long count = XercesXPath2Expression.Compile("count(//*)").EvaluateScalar<long>(document);
+```
+
+Results are .NET values (`string`, `bool`, `long`, `decimal`, `double`, DOM `Node`); errors are
+`XercesXPath2Exception` with the XPath error code. `Evaluate` also takes an `XmlDocument` or a
+context node.
+
+### Using the Java-shaped API from .NET code
+
+`SAXParseException.ToXmlException()` turns the exception the JAXP API throws into an `XmlException`;
+`XercesSchemaSet.Schema` is a JAXP `Schema` for `Validator`, `ValidatorHandler` and
+`DocumentBuilderFactory.Schema`.
+
+The repository's `samples/LiquidTechnologies.Xerces.Examples` has a short example of each use case,
+and `docs/UseCases.md` describes the use cases and the classes behind them.
 
 ## Validating with XML Schema (JAXP)
 

@@ -26,6 +26,44 @@ XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
 `XercesXmlReaderSettings.SchemaVersion = XercesSchemaVersion.Xsd11`; see the package
 [README](src/LiquidTechnologies.Xerces.Package/PACKAGE.md).
 
+## Using it from .NET
+
+The port maps Xerces-J 1:1, class for class, so the Xerces-J documentation, its samples and Java
+code written against it carry over with little change. Java packages become namespaces (table
+above), and methods become PascalCase. Getters and setters become properties.
+[samples/LiquidTechnologies.Samples](samples/LiquidTechnologies.Samples) is the Xerces-J samples,
+converted.
+
+That API still works the Java way, with `InputSource`, `StreamSource`, `SAXParseException` and URI
+strings. For .NET code there is also a set of hand-written wrapper classes in
+[LiquidTechnologies.Xerces.SystemXml](src/LiquidTechnologies.Xerces.SystemXml/README.md). They let
+you use Xerces the way you use `System.Xml`:
+
+- they take and return .NET types (`Stream`, `TextReader`, `XmlReader`, `XmlDocument`, `Uri`,
+  `FileInfo`);
+- they fetch external resources with an `XmlResolver`;
+- they report errors as `XmlException`, `XmlSchemaException` and validation events.
+
+The main wrappers are:
+
+- `XercesSchemaSet`: compile schemas once, then validate many documents;
+- `XercesDom`: load and save;
+- `XercesSax` and `XercesXmlReader`;
+- `XercesXPath2Expression`;
+- LINQ-friendly `XSModel` extensions.
+
+```csharp
+var schemas = new XercesSchemaSet();               // or new XercesSchemaSet(XercesSchemaVersion.Xsd11)
+schemas.Add(new FileInfo("order.xsd"));
+foreach (XercesValidationError error in schemas.Validate(new FileInfo("order.xml")).Errors)
+    Console.WriteLine(error);   // file:///.../order.xml(4,43): error cvc-pattern-valid: ...
+```
+
+[samples/LiquidTechnologies.Xerces.Examples](samples/LiquidTechnologies.Xerces.Examples/README.md)
+has a short, runnable example of each of the main use cases, written with the wrappers, and an
+overview of them. [docs/UseCases.md](docs/UseCases.md) covers the same use cases from the Java
+side: the classes, features and handlers each one involves.
+
 ## Layout
 
 | Path | Contents |
@@ -35,12 +73,14 @@ XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
 | `src/LiquidTechnologies.Xerces` | The Xerces parser |
 | `src/LiquidTechnologies.Xerces/XPath2` | the XPath 2.0 engine XML Schema 1.1 uses, port of xercesj/xpath20 (EPL), compiled into `LiquidTechnologies.Xerces` |
 | `src/LiquidTechnologies.Xerces/JavaCup` | the CUP 0.10k parser runtime the XPath 2.0 parser uses (CUP licence) |
-| `src/LiquidTechnologies.Xerces.SystemXml` | System.Xml bridges: `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
+| `src/LiquidTechnologies.Xerces.SystemXml` | the .NET wrapper classes and System.Xml bridges (hand-written; [README](src/LiquidTechnologies.Xerces.SystemXml/README.md)): `XercesSchemaSet`, `XercesDom`, `XercesSax`, `XercesXPath2Expression`, `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
 | `src/LiquidTechnologies.Xerces.Package` | The NuGet package `LiquidTechnologies.Xerces` (all four assemblies; `dotnet pack`) |
 | `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data; `Xsd11/` holds the 1.1 branch's tests |
 | `tests/LiquidTechnologies.XPath2.Tests` | ported XPath 2.0 engine tests (EPL) and the W3C XQTS data they read |
 | `samples/LiquidTechnologies.Samples` | the Xerces-J samples (`sax.Counter`, `dom.Writer`, `xs.XSSerializer`, ...), one executable; `-xsd11` selects XML Schema 1.1 in the `jaxp` samples |
 | `samples/LiquidTechnologies.XPath2.Samples` | the xercesj/xpath20 `xpath2client` sample (EPL): XPath 2.0 evaluation over a DOM |
+| `samples/LiquidTechnologies.Xerces.Examples` | short examples of each use case in `docs/UseCases.md`, written with the .NET wrappers (hand-written; run all, or one by number or name; [README](samples/LiquidTechnologies.Xerces.Examples/README.md)) |
+| `docs/UseCases.md` | the main Xerces use cases, how each is done, and its classes, features and handlers |
 | `docs/PortingConventions.md` | Java → C# translation rules |
 | `docs/plans` | the XPath 2.0 and XML Schema 1.1 port plans, as worked through phase by phase |
 | `CLAUDE.md` | the rules and workflow for maintaining the port (for Claude Code and people alike) |

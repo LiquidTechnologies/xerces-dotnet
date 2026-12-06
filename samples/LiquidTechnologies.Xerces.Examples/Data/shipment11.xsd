@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A shipment: XML Schema 1.1 (assertions and conditional type assignment). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:element name="shipment">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="parcel" type="Parcel" maxOccurs="unbounded">
+          <!-- conditional type assignment: the 'kind' attribute picks the parcel's type -->
+          <xs:alternative test="@kind = 'freight'" type="FreightParcel"/>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="maxWeight" type="xs:decimal" use="required"/>
+      <!-- an assertion across elements: the parcels must not weigh more than the shipment allows -->
+      <xs:assert test="sum(parcel/@weight) le @maxWeight"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Parcel">
+    <xs:attribute name="kind" type="xs:string"/>
+    <xs:attribute name="weight" type="xs:decimal" use="required"/>
+  </xs:complexType>
+
+  <!-- freight parcels must say how they are to be lifted, and be heavier than 30 -->
+  <xs:complexType name="FreightParcel">
+    <xs:complexContent>
+      <xs:extension base="Parcel">
+        <xs:attribute name="handling" type="xs:string" use="required"/>
+        <xs:assert test="@weight gt 30"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+</xs:schema>

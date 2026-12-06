@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book xmlns:xi="http://www.w3.org/2001/XInclude">
+  <title>XML with Xerces</title>
+  <xi:include href="chapter1.xml"/>
+  <xi:include href="missing.xml">
+    <xi:fallback><chapter title="To be written"/></xi:fallback>
+  </xi:include>
+</book>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<order xmlns="urn:example:order" id="o1001" date="2026-12-06">
+  <customer>Ada Lovelace</customer>
+  <priority/>
+  <item sku="AB-1234" qty="2" price="9.95" unit="each"/>
+  <item sku="CD-5678" qty="1" price="120.00"/>
+</order>
