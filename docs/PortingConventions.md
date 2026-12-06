@@ -349,6 +349,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 - `Math.*` → `Math.*`, except `Math.round` (Java rounds half up toward +∞: use `JavaMath.Round`)
   and `floorDiv`/`floorMod` (`JavaMath`).
 - `Integer.MAX_VALUE` → `int.MaxValue`, etc.
+- Octal integer literals: C# has none (`077` is decimal 77 there). The converter writes them in
+  decimal where the value differs (`curChar & 077` → `curChar & 63` in the JavaCC lexer
+  `XPath20ParserTokenManager`); `01` stays `01`.
 - Boxed types → nullable value types: `Boolean` → `bool?`, `Integer` → `int?`, `Long` → `long?`,
   etc. `x.booleanValue()`/`intValue()` → `x.Value`; `instanceof Boolean` → `is bool`;
   `Integer.valueOf` → `JavaInteger.ValueOf` (returns `int?`). Generic arguments stay non-nullable
@@ -570,10 +573,28 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `ERROR <class>: <message>`) with the Java oracle line, so a test that fails in Java must fail the
   same way in .NET. OSGi `Platform.getBundle`/`Bundle.getEntry` are stand-ins over the copied
   `XQTS`/`ProcessorTests` folders; the harness's Java I/O is in `tools/port/xpath2/tests/xT_harness.py`.
+- **The XML Schema 1.1 JUnit tests are converted and regenerated the same way**
+  (`tools/port/xerces/xsd11tests.sh`; 18 files, 371 tests, from the `xerces-dotnet-tests` checkout,
+  branch `xml-schema-1.1-tests`). They are in `tests/LiquidTechnologies.Xerces.Tests/Xsd11`
+  (namespace `...Tests.Xsd11`), extend the same JUnit `TestCase` stand-in (linked from the XPath2
+  test project), and are run by `Xsd11/Xsd11OracleTest` against the Java oracle
+  `Oracle/Xsd11/Java-xsd11-tests.txt`, with the data folder (`TestFiles/xsd11-data`) in the system
+  property `org.apache.xerces.tests.dataDir`, as Ant passes it. JUnit's `AssertionFailedError` is a
+  Java `Error`, which the tests' `catch (Exception ex)` does not catch; each such catch gets
+  `when (!(ex is AssertionFailedError))` (`xsd11tests/xt11_catch.py`), so a failed assertion fails
+  the test as in Java instead of running the catch block.
+- The XML Schema 1.1 branch's own tests (`tests/scd`, `tests/schema/override`) are drafted and
+  maintained by hand like the other Xerces tests. The scd classes are not run by Ant (no class
+  name ends in `Test`): the two programs (`HasDefaultNamespace`, `HasTargetNamespace`: `main` →
+  `RunMain`) are run by `Scd/ScdProgramsTest`, which compares their output with the Java output
+  (`Oracle/Scd`, `tools/oracle/xsd11/scd-oracle.sh`), and `NoTargetNamespace.testResolveString`,
+  which fails in Java, checks that it fails at the same assertion.
 - Classpath resources (`getClass().getResource(...)`) are the files under the test output's
   `tests/…` folder (the Java test classpath root is `tests`): build the path from
   `TestContext.CurrentContext.TestDirectory` and pass `new Uri(path).AbsoluteUri` where Java passes
-  `url.toExternalForm()` (`schema/annotations/TestCase.GetResourceURL`).
+  `url.toExternalForm()` (`schema/annotations/TestCase.GetResourceURL`, which takes the package
+  folder from the test class's namespace, as Java does from its package: `tests/schema/override`
+  for the override tests).
 
 ---
 

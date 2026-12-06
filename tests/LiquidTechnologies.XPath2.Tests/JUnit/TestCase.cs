@@ -1,6 +1,7 @@
 // PORT-HANDWRITTEN
 // Stand-in for JUnit 3's junit.framework.TestCase (as in JUnit 4.10, the version the Java oracle
-// runs with), for the converted xercesj/xpath20 tests. Only what the tests use: setUp/tearDown and
+// runs with), for the converted xercesj/xpath20 tests and, linked into LiquidTechnologies.Xerces.Tests,
+// the converted XML Schema 1.1 tests (Xsd11/). Only what the tests use: the name, setUp/tearDown and
 // the junit.framework.Assert methods. Failures throw AssertionFailedError/ComparisonFailure with the
 // same messages as JUnit, because the oracle comparison (XPath2OracleTest) records them.
 
@@ -12,6 +13,19 @@ namespace LiquidTechnologies.XPath2.Tests.JUnit
     /// <summary>JUnit 3 <c>TestCase</c>: a test class whose public <c>Test*</c> methods are tests.</summary>
     public abstract class TestCase
     {
+        protected TestCase()
+        {
+        }
+
+        /// <summary>JUnit's <c>TestCase(String name)</c>: the name of the test method to run.</summary>
+        protected TestCase(string name)
+        {
+            Name = name;
+        }
+
+        /// <summary>JUnit's <c>getName()</c>.</summary>
+        public string Name { get; set; }
+
         protected internal virtual void SetUp()
         {
         }

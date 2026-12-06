@@ -299,6 +299,8 @@ def source_origin(pkg):
         return 'the Eclipse PsychoPath XPath 2.0 processor', 'xercesj/xpath20 commit be006f92'
     if pkg == 'java_cup.runtime':
         return 'the CUP parser generator runtime', 'version 0.10k'
+    if pkg == XSD11_TEST_PACKAGE or pkg.startswith(XSD11_TEST_PACKAGE + '.'):
+        return 'the Apache Xerces-J XML Schema 1.1 tests', 'xml-schema-1.1-tests commit c4710e26'
     return 'Apache Xerces-J', 'commit d1046958'
 
 
@@ -326,12 +328,18 @@ TEST_SHIM_PACKAGES = {
     'org.osgi.framework': 'LiquidTechnologies.XPath2.Tests.Osgi',
     'org.eclipse.core.runtime': 'LiquidTechnologies.XPath2.Tests.Osgi',
 }
+# Xerces-J's XML Schema 1.1 JUnit tests (xerces-j-tests branch xml-schema-1.1-tests, package
+# org.apache.xerces.tests) -> LiquidTechnologies.Xerces.Tests.Xsd11, converted by
+# tools/port/xerces/xsd11tests.sh into tests/LiquidTechnologies.Xerces.Tests/Xsd11.
+XSD11_TEST_PACKAGE = 'org.apache.xerces.tests'
 
 
 def map_package(pkg, tests=False):
     segs = pkg.split('.')
     if pkg in TEST_SHIM_PACKAGES:
         return TEST_SHIM_PACKAGES[pkg]
+    if pkg == XSD11_TEST_PACKAGE or pkg.startswith(XSD11_TEST_PACKAGE + '.'):
+        return '.'.join(['LiquidTechnologies.Xerces.Tests.Xsd11'] + [pascal(s) for s in segs[4:]])
     if any(pkg == p or pkg.startswith(p + '.') for p in XPATH2_TEST_PACKAGES):
         rest = segs[len(XPATH2_PREFIX.split('.')) + 1:]
         if rest[0] == 'test':
@@ -1023,6 +1031,13 @@ def translate_code(code, ctx, setter_param=None):
 
     # foreach
     text = re.sub(r'\bfor\s*\(\s*(?:final\s+)?([\w.<>\[\], ]+?)\s+(\w+)\s*:\s*', r'foreach (\1 \2 in ', text)
+
+    # Java octal integer literals: C# has none, so 077 would be read as decimal 77 (the JavaCC lexer
+    # XPath20ParserTokenManager: curChar & 077). Rewritten in decimal only where the value differs
+    # (01 stays 01). Not after \u0001 (literal placeholders are \u0001<n>\u0001) or a '.'.
+    text = re.sub(r'(?<![\w.\u0001])0([0-7]+)([lL]?)\b(?!\.)',
+                  lambda m: m.group(0) if int(m.group(1), 8) == int(m.group(1), 10)
+                  else str(int(m.group(1), 8)) + m.group(2), text)
 
     # statics
     for pat, rep in STATIC_MAP:

@@ -57,7 +57,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         // private data
         private OverrideTransformer fOverrideTransformationHandler;
 
-        private readonly Hashtable fSystemId2ContextMap = new Hashtable();
+        private readonly Hashtable fSystemId2ContextMap = new JavaNullKeyHashtable();
 
         private int fCurrentState = STATE_INCLUDE;
 
@@ -353,7 +353,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         {
             private readonly ArrayList fRootElementList = new ArrayList();
 
-            private readonly Hashtable fSchema2StateMap = new Hashtable();
+            private readonly Hashtable fSchema2StateMap = new JavaNullKeyHashtable();
 
             //indicate Transformation handler that this schema root is original
             internal static readonly bool? IS_ORIGINAL = true;

@@ -1,0 +1,26 @@
+Parsing tests/scd/dd.xsd...
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.apache.org/ode/schemas/dd/2007/03, mex-interceptors}
+]
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.apache.org/ode/schemas/dd/2007/03, process}
+]
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.apache.org/ode/schemas/dd/2007/03, active}
+]
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.apache.org/ode/schemas/dd/2007/03, active}
+]
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.apache.org/ode/schemas/dd/2007/03, active}
+]

@@ -58,6 +58,17 @@ CTA, conditional inclusion, the new datatypes, override, and so on. They are run
 The 2 dev11 errors are `testAssert161` and `testAssert162`. Both come from the bundled engine jar's
 use of a JDK 8 internal, so they say nothing about the merge.
 
+### The 1.1 branch's scd programs
+
+Ant does not run `tests/scd` (no class name ends in `Test`). `tools/oracle/xsd11/scd-oracle.sh` runs
+them from the merged tree (added in Phase 4):
+- `HasDefaultNamespace` and `HasTargetNamespace` are programs: each resolves a few designators
+  and prints the components found, exit code 0. Their output is the oracle
+  `tests/LiquidTechnologies.Xerces.Tests/Oracle/Scd/<name>.txt`.
+- `NoTargetNamespace` (JUnit 3): 3 of 4 pass. `testResolveString` fails at
+  `NoTargetNamespace.java:62` (`expected:<false> but was:<true>`):
+  `xscd(/type::PurchaseOrderType/schemaAttribute::orderDate)` finds no component.
+
 ### The W3C XML Schema 1.1 suite
 
 The suite is `w3c_xmlschema11-testsuite` in the xerces-dotnet-tests checkout. It is run by
@@ -201,6 +212,37 @@ Every test gives the same result as Java, so nothing goes to Phase 6 from here. 
 - the insertion-ordered IDREF errors;
 - `testBugFnSumOnDurationTypes`, which needs XSD 1.1 and now passes in both Java and .NET
   (`KnownDifferences` is empty).
+
+## The XML Schema 1.1 tests in .NET (Phase 4)
+
+Two kinds of test were added to `tests/LiquidTechnologies.Xerces.Tests` (PortingConventions §6):
+- **The 371 JUnit 1.1 tests** are converted by `tools/port/xerces/xsd11tests.sh` into `Xsd11/` and
+  regenerated, not edited. Their data is copied to `TestFiles/xsd11-data`.
+  `Xsd11/Xsd11OracleTest` runs each one as JUnit does and compares its outcome with
+  `Oracle/Xsd11/Java-xsd11-tests.txt` (`Java-xsd11-tests-merged.txt` above).
+- **The 1.1 branch's own tests** are hand-ported like the other Xerces tests:
+  - `Schema/Override`: `OverrideHandlerTest` (7) and `OverrideTransformTest` (3);
+  - `Scd`: `NoTargetNamespace` (4) and `ScdProgramsTest` (the 2 programs against `Oracle/Scd`).
+
+The first run had 3 differences from Java. All were port defects, fixed in the converter and the
+hand fixes:
+
+| Tests | Cause | Fix |
+|---|---|---|
+| `PSVITests.testPsvi11`, `testPsvi13` | The CTA XPath subset parser rejected every name (`@a = 1`). The JavaCC lexer masks characters with the octal literal `077`; C# read it as decimal 77. | `j2cs.py` writes octal literals in decimal where the value differs (PortingConventions §4.2). Only `XPath20ParserTokenManager` changes. |
+| `JiraBugsTests.testJira_1578_4` | `OverrideTransformationManager` puts a `null` schema root in a `HashMap`, which allows the `null` key. The converted `Hashtable` threw `ArgumentNullException`. | `xsd11/x11_fix3.py`: both of its maps become Compat `JavaNullKeyHashtable`. |
+
+Run on 2026-12-06, after those fixes:
+
+| Tests | net8.0 | net48 |
+|---|---|---|
+| `LiquidTechnologies.Xerces.Tests` | 2,173 pass, 1 skipped | the same |
+| of which `Xsd11OracleTest` | 371 of 371 match Java | the same |
+| of which override and scd | 16 pass | the same |
+
+The skipped test is the same one as before (`SurrogatePairLengthTest`, run alone). 2,173 is the
+Phase 3 figure (1,786) plus 371, 10 override tests and 6 scd tests. Nothing goes to Phase 6 from
+here.
 
 ## Where things are
 

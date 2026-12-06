@@ -61,8 +61,16 @@ bash tools/port/xerces/samples.sh           # the samples, after the library
 bash tools/port/xpath2/pipeline.sh          # the CUP runtime and the XPath 2.0 engine, after the library
 bash tools/port/xpath2/tests.sh             # the engine's converted tests, after the engine
 bash tools/port/xpath2/sample.sh            # the engine's xpath2client sample, after the engine
-git status                                  # nothing under src/ or samples/ should change
+bash tools/port/xerces/xsd11tests.sh        # the XML Schema 1.1 JUnit tests, after the library
+git status                                  # nothing under src/, samples/ or tests/ should change
 ```
+
+`xerces/xsd11tests.sh` converts Xerces-J's XML Schema 1.1 JUnit tests (the `xerces-dotnet-tests`
+checkout next to the repository, branch `xml-schema-1.1-tests`, or `XERCES_XSD11_TESTS`;
+`xsd11tests-scope.txt`, `lists/xsd11tests.txt`) into `tests/LiquidTechnologies.Xerces.Tests/Xsd11`
+(namespace `LiquidTechnologies.Xerces.Tests.Xsd11`) with the hand fixes `xsd11tests/xt11_*.py`, and
+copies their `data/` to `TestFiles/xsd11-data`. The index used for them includes the tests;
+`check_index.py` checks that this changes no Xerces or engine naming decision.
 
 `xpath2/` holds `xpath2-scope.txt` and `cup-scope.txt` (indexed with the Xerces scope, so engine
 code can refer to Xerces types; `check_index.py` fails the run if that would change a Xerces naming

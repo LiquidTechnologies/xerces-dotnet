@@ -1,0 +1,6 @@
+Parsing tests/scd/po2.xsd...
+
+{1} resulting components###
+[
+  ELEMENT_DECLARATION {http://www.example.com/schema/po, purchaseOrder}
+]

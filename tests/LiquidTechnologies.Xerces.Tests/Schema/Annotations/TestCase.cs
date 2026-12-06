@@ -30,13 +30,16 @@ namespace LiquidTechnologies.Xerces.Tests.Schema.Annotations
     public abstract class TestCase
     {
         /// <summary>
-        /// PORT: Java finds the file on the class path (the tests folder, by the test's package
-        /// schema.annotations); here it is under tests/schema/annotations in the test output.
+        /// PORT: Java finds the file on the class path (the tests folder) in the folder of the test
+        /// class's package (schema.annotations, schema.override); here it is under tests/schema/annotations
+        /// or tests/schema/override in the test output, by the namespace of the test class.
         /// </summary>
         protected internal virtual string GetResourceURL(string path)
         {
             // build the location URL of the document
-            string documentPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "tests", "schema", "annotations", path);
+            string packageDir = GetType().Namespace.Substring("LiquidTechnologies.Xerces.Tests.".Length).ToLowerInvariant()
+                .Replace('.', Path.DirectorySeparatorChar);
+            string documentPath = Path.Combine(TestContext.CurrentContext.TestDirectory, "tests", packageDir, path);
             if (!File.Exists(documentPath)) {
                 string message = "Couldn't find xml file for test: " + documentPath;
                 Assert.Fail(message);

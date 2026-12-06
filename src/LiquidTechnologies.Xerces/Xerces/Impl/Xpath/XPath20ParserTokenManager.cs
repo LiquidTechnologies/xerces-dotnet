@@ -380,7 +380,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath
                         }
                     } while (i != startsAt);
                 } else if (curChar < 128) {
-                    long l = 1L << (curChar & 077);
+                    long l = 1L << (curChar & 63);
                     do {
                         switch (jjstateSet[--i]) {
                         case 23:
@@ -424,7 +424,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath
                     } while (i != startsAt);
                 } else {
                     int i2 = (curChar & 0xff) >> 6;
-                    long l2 = 1L << (curChar & 077);
+                    long l2 = 1L << (curChar & 63);
                     do {
                         switch (jjstateSet[--i]) {
                         case 23:
@@ -602,7 +602,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xpath
                     if (jjmatchedKind != 0x7fffffff) {
                         if (jjmatchedPos + 1 < curPos)
                             input_stream.Backup(curPos - jjmatchedPos - 1);
-                        if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 077))) != 0L) {
+                        if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 63))) != 0L) {
                             matchedToken = JjFillToken();
                             return matchedToken;
                         } else {
