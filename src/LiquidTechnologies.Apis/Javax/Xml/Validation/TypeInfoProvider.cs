@@ -16,7 +16,7 @@
  */
 // $Id: TypeInfoProvider.java 884939 2009-11-27 18:20:46Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/validation/TypeInfoProvider.java, commit d1046958).
+// (javax/xml/validation/TypeInfoProvider.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

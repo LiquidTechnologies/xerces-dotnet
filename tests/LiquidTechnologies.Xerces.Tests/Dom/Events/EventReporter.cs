@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (dom/events/EventReporter.java, commit d1046958).
+// (dom/events/EventReporter.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

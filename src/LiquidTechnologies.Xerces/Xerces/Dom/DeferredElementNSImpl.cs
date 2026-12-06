@@ -24,7 +24,7 @@
  * @version $Id$
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/dom/DeferredElementNSImpl.java, commit d1046958).
+// (org/apache/xerces/dom/DeferredElementNSImpl.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

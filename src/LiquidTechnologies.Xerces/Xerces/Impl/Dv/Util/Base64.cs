@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/impl/dv/util/Base64.java, commit d1046958).
+// (org/apache/xerces/impl/dv/util/Base64.java, commit 12a1d295).
 
 using System;
 

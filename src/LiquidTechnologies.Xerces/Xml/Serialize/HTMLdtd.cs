@@ -19,7 +19,7 @@
 //   Fixed bug in isElement and made HTMLdtd public.
 //   Contributed by Eric SCHAEFFER" <eschaeffer@posterconseil.com>
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xml/serialize/HTMLdtd.java, commit d1046958).
+// (org/apache/xml/serialize/HTMLdtd.java, commit 12a1d295).
 
 using System;
 using System.Collections;

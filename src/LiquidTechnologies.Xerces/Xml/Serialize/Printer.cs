@@ -21,7 +21,7 @@
 //  the end of document processing.
 //  Reported by Patrick Higgins <phiggins@transzap.com>
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xml/serialize/Printer.java, commit d1046958).
+// (org/apache/xml/serialize/Printer.java, commit 12a1d295).
 
 using System;
 using System.IO;

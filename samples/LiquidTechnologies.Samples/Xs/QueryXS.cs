@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (xs/QueryXS.java, commit d1046958).
+// (xs/QueryXS.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

@@ -17,7 +17,7 @@
 
 // $Id: Location.java 669794 2008-06-20 05:13:36Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/Location.java, commit d1046958).
+// (javax/xml/stream/Location.java, commit 12a1d295).
 
 using System;
 using System.IO;

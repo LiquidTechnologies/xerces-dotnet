@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (simpletype/SimpleTypeUsage.java, commit d1046958).
+// (simpletype/SimpleTypeUsage.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

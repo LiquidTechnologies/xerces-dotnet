@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (xinclude/MalformedXPointerTest.java, commit d1046958).
+// (xinclude/MalformedXPointerTest.java, commit 12a1d295).
 
 using System;
 using System.IO;

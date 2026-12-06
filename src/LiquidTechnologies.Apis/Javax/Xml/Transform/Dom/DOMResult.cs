@@ -17,7 +17,7 @@
 
 // $Id: DOMResult.java 569995 2007-08-27 04:31:06Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/dom/DOMResult.java, commit d1046958).
+// (javax/xml/transform/dom/DOMResult.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Javax.Xml.Transform;

@@ -21,7 +21,7 @@
  * DeferredAttrImpl.java at the same time.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/dom/DeferredAttrNSImpl.java, commit d1046958).
+// (org/apache/xerces/dom/DeferredAttrNSImpl.java, commit 12a1d295).
 
 using System;
 using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;

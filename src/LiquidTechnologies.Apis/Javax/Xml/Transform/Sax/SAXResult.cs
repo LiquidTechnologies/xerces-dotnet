@@ -17,7 +17,7 @@
 
 // $Id: SAXResult.java 446598 2006-09-15 12:55:40Z jeremias $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/sax/SAXResult.java, commit d1046958).
+// (javax/xml/transform/sax/SAXResult.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Javax.Xml.Transform;

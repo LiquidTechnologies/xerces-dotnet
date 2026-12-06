@@ -17,7 +17,7 @@
 
 // $Id: StAXResult.java 670395 2008-06-22 18:50:54Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/stax/StAXResult.java, commit d1046958).
+// (javax/xml/transform/stax/StAXResult.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Javax.Xml.Stream;

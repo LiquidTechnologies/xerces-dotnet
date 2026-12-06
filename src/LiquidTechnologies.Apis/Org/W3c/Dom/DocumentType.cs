@@ -10,7 +10,7 @@
  * [1] http://www.w3.org/Consortium/Legal/2002/copyright-software-20021231
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/w3c/dom/DocumentType.java, commit d1046958).
+// (org/w3c/dom/DocumentType.java, commit 12a1d295).
 
 using System;
 using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;

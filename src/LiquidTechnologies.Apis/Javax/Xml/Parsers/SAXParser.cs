@@ -17,7 +17,7 @@
 
 // $Id: SAXParser.java 584483 2007-10-14 02:54:48Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/parsers/SAXParser.java, commit d1046958).
+// (javax/xml/parsers/SAXParser.java, commit 12a1d295).
 
 using System;
 using System.IO;

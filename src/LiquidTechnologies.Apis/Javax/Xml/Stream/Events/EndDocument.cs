@@ -17,7 +17,7 @@
 
 // $Id: EndDocument.java 669791 2008-06-20 04:54:13Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/events/EndDocument.java, commit d1046958).
+// (javax/xml/stream/events/EndDocument.java, commit 12a1d295).
 
 using System;
 using System.IO;

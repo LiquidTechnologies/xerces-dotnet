@@ -3,7 +3,7 @@
 // Public Domain: no warranty.
 // $Id: Locator2Impl.java 226184 2005-04-08 10:53:24Z neeraj $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/xml/sax/ext/Locator2Impl.java, commit d1046958).
+// (org/xml/sax/ext/Locator2Impl.java, commit 12a1d295).
 
 using System;
 using System.Text;

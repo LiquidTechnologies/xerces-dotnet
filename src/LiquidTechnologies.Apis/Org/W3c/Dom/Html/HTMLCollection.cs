@@ -5,7 +5,7 @@
  * All Rights Reserved. http://www.w3.org/Consortium/Legal/
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/w3c/dom/html/HTMLCollection.java, commit d1046958).
+// (org/w3c/dom/html/HTMLCollection.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

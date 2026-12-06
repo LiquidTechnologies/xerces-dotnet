@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (jaxp/JAXPConstants.java, commit d1046958).
+// (jaxp/JAXPConstants.java, commit 12a1d295).
 
 using System;
 

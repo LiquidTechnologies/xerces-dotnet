@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/util/ShadowedSymbolTable.java, commit d1046958).
+// (org/apache/xerces/util/ShadowedSymbolTable.java, commit 12a1d295).
 
 using System;
 

@@ -4,7 +4,7 @@
 // NO WARRANTY!  This class is in the public domain.
 // $Id: Attributes.java 226184 2005-04-08 10:53:24Z neeraj $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/xml/sax/Attributes.java, commit d1046958).
+// (org/xml/sax/Attributes.java, commit 12a1d295).
 
 using System;
 

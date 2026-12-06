@@ -17,7 +17,7 @@
 
 // $Id: XMLInputFactory.java 670283 2008-06-22 01:04:09Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/XMLInputFactory.java, commit d1046958).
+// (javax/xml/stream/XMLInputFactory.java, commit 12a1d295).
 
 using System;
 using System.IO;

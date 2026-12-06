@@ -17,7 +17,7 @@
 
 // $Id: FactoryConfigurationError.java 569980 2007-08-27 03:58:15Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/parsers/FactoryConfigurationError.java, commit d1046958).
+// (javax/xml/parsers/FactoryConfigurationError.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

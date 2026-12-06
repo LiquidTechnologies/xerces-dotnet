@@ -17,7 +17,7 @@
 
 //$Id: DatatypeFactory.java 884950 2009-11-27 18:46:18Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/datatype/DatatypeFactory.java, commit d1046958).
+// (javax/xml/datatype/DatatypeFactory.java, commit 12a1d295).
 
 using System;
 using System.Numerics;

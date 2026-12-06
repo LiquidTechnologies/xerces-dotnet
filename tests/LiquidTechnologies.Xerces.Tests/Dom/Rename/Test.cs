@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (dom/rename/Test.java, commit d1046958).
+// (dom/rename/Test.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Samples.Dom;

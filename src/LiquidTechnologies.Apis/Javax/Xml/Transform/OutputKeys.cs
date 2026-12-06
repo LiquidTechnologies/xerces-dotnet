@@ -17,7 +17,7 @@
 
 // $Id: OutputKeys.java 569994 2007-08-27 04:28:57Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/OutputKeys.java, commit d1046958).
+// (javax/xml/transform/OutputKeys.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

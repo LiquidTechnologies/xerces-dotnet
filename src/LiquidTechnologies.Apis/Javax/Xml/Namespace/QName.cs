@@ -17,7 +17,7 @@
 
 // $Id: QName.java 754581 2009-03-15 01:32:39Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/namespace/QName.java, commit d1046958).
+// (javax/xml/namespace/QName.java, commit 12a1d295).
 
 using System;
 using System.Text;

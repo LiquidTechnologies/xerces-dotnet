@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (schema/annotations/XSWildcardAnnotationsTest.java, commit d1046958).
+// (schema/annotations/XSWildcardAnnotationsTest.java, commit 12a1d295).
 
 using System;
 using NUnit.Framework;

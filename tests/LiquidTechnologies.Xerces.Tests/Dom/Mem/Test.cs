@@ -30,7 +30,7 @@
 //     This is NOT a complete test of DOM functionality.
 //
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (dom/mem/Test.java, commit d1046958).
+// (dom/mem/Test.java, commit 12a1d295).
 
 using System;
 using System.Reflection;

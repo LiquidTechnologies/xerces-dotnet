@@ -39,7 +39,7 @@
 //   entering element state.
 //   Reported by Lowell Vaughn <lvaughn@agillion.com>
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xml/serialize/BaseMarkupSerializer.java, commit d1046958).
+// (org/apache/xml/serialize/BaseMarkupSerializer.java, commit 12a1d295).
 
 using System;
 using System.Collections;

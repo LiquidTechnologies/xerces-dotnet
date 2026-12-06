@@ -16,7 +16,7 @@
  */
 // $Id: SchemaFactoryLoader.java 448801 2006-09-22 04:19:20Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/validation/SchemaFactoryLoader.java, commit d1046958).
+// (javax/xml/validation/SchemaFactoryLoader.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

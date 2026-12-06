@@ -17,7 +17,7 @@
 
 // $Id: StreamResult.java 829970 2009-10-26 21:15:29Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/stream/StreamResult.java, commit d1046958).
+// (javax/xml/transform/stream/StreamResult.java, commit 12a1d295).
 
 using System;
 using System.IO;

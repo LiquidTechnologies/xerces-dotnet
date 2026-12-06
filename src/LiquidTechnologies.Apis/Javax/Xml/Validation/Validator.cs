@@ -16,7 +16,7 @@
  */
 // $Id: Validator.java 888884 2009-12-09 17:36:46Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/validation/Validator.java, commit d1046958).
+// (javax/xml/validation/Validator.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Javax.Xml.Transform;

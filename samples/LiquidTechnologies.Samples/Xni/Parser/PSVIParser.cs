@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (xni/parser/PSVIParser.java, commit d1046958).
+// (xni/parser/PSVIParser.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Parsers;

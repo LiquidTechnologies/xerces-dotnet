@@ -28,7 +28,7 @@
 // Aug 21, 2000:
 //  Added ability to omit DOCTYPE declaration.
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xml/serialize/XML11Serializer.java, commit d1046958).
+// (org/apache/xml/serialize/XML11Serializer.java, commit 12a1d295).
 
 using System;
 using System.IO;

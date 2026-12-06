@@ -17,7 +17,7 @@
 
 // $Id: XMLConstants.java 584477 2007-10-14 02:44:03Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/XMLConstants.java, commit d1046958).
+// (javax/xml/XMLConstants.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

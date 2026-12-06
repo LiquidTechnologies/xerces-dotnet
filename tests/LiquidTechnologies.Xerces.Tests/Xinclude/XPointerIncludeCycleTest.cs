@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (xinclude/XPointerIncludeCycleTest.java, commit d1046958).
+// (xinclude/XPointerIncludeCycleTest.java, commit 12a1d295).
 
 using System;
 using System.IO;

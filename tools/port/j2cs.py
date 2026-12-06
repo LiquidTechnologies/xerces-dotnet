@@ -301,7 +301,7 @@ def source_origin(pkg):
         return 'the CUP parser generator runtime', 'version 0.10k'
     if pkg == XSD11_TEST_PACKAGE or pkg.startswith(XSD11_TEST_PACKAGE + '.'):
         return 'the Apache Xerces-J XML Schema 1.1 tests', 'xml-schema-1.1-tests commit c4710e26'
-    return 'Apache Xerces-J', 'commit d1046958'
+    return 'Apache Xerces-J', 'commit 12a1d295'
 
 
 # XPath 2.0 engine (xercesj/xpath20): org.eclipse.wst.xml.xpath2.processor.internal.types ->

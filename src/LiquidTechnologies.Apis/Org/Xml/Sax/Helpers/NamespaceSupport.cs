@@ -4,7 +4,7 @@
 // This class is in the Public Domain.  NO WARRANTY!
 // $Id: NamespaceSupport.java 226184 2005-04-08 10:53:24Z neeraj $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/xml/sax/helpers/NamespaceSupport.java, commit d1046958).
+// (org/xml/sax/helpers/NamespaceSupport.java, commit 12a1d295).
 
 using System;
 using System.Collections;

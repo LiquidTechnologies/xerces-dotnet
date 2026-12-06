@@ -3,7 +3,7 @@
 // No warranty; no copyright -- use this as you will.
 // $Id: SAXException.java 226184 2005-04-08 10:53:24Z neeraj $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/xml/sax/SAXException.java, commit d1046958).
+// (org/xml/sax/SAXException.java, commit 12a1d295).
 
 using System;
 

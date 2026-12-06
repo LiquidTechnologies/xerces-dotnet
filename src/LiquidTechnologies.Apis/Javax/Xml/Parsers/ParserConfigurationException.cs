@@ -17,7 +17,7 @@
 
 // $Id: ParserConfigurationException.java 569981 2007-08-27 03:59:07Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/parsers/ParserConfigurationException.java, commit d1046958).
+// (javax/xml/parsers/ParserConfigurationException.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

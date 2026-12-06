@@ -17,7 +17,7 @@
 
 //$Id: Duration.java 759828 2009-03-30 01:26:29Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/datatype/Duration.java, commit d1046958).
+// (javax/xml/datatype/Duration.java, commit 12a1d295).
 
 using System;
 using System.Globalization;

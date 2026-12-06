@@ -10,7 +10,7 @@
  * See W3C License http://www.w3.org/Consortium/Legal/ for more details.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/w3c/dom/traversal/NodeFilter.java, commit d1046958).
+// (org/w3c/dom/traversal/NodeFilter.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Org.W3c.Dom;

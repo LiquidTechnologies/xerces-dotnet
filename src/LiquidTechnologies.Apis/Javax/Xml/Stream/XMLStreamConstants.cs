@@ -17,7 +17,7 @@
 
 // $Id: XMLStreamConstants.java 670269 2008-06-21 23:27:48Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/XMLStreamConstants.java, commit d1046958).
+// (javax/xml/stream/XMLStreamConstants.java, commit 12a1d295).
 
 using System;
 using System.IO;

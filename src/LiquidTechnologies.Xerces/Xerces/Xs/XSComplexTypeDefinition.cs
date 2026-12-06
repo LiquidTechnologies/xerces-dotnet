@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/xs/XSComplexTypeDefinition.java, commit d1046958).
+// (org/apache/xerces/xs/XSComplexTypeDefinition.java, commit 12a1d295).
 
 using System;
 using static LiquidTechnologies.Xerces.Xs.XSTypeDefinitionConstants;

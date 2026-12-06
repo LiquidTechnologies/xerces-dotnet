@@ -17,7 +17,7 @@
 
 // $Id: StAXSource.java 670394 2008-06-22 18:50:36Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/transform/stax/StAXSource.java, commit d1046958).
+// (javax/xml/transform/stax/StAXSource.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Apis.Javax.Xml.Stream;

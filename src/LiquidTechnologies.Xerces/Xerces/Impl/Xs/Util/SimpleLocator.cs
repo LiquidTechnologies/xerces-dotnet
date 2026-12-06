@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/impl/xs/util/SimpleLocator.java, commit d1046958).
+// (org/apache/xerces/impl/xs/util/SimpleLocator.java, commit 12a1d295).
 
 using System;
 using System.Text;

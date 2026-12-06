@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/validation/SchemaFactoryFinder.java, commit d1046958).
+// (javax/xml/validation/SchemaFactoryFinder.java, commit 12a1d295).
 // PORT: reduced to the system property and built-in default lookups; no class loaders,
 // jaxp.properties or META-INF/services.
 

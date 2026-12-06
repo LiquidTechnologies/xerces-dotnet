@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (jaxp/SourceValidator.java, commit d1046958).
+// (jaxp/SourceValidator.java, commit 12a1d295).
 
 using System;
 using System.Collections;

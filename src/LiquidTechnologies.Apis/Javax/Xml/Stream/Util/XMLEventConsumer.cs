@@ -17,7 +17,7 @@
 
 // $Id: XMLEventConsumer.java 669791 2008-06-20 04:54:13Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/util/XMLEventConsumer.java, commit d1046958).
+// (javax/xml/stream/util/XMLEventConsumer.java, commit 12a1d295).
 
 using System;
 using System.IO;

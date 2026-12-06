@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (schema/config/IgnoreXSIType_C_CA_Test.java, commit d1046958).
+// (schema/config/IgnoreXSIType_C_CA_Test.java, commit 12a1d295).
 
 using System;
 using NUnit.Framework;

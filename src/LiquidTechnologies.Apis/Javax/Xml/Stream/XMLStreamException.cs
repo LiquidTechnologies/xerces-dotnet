@@ -17,7 +17,7 @@
 
 // $Id: XMLStreamException.java 670245 2008-06-21 18:03:15Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/XMLStreamException.java, commit d1046958).
+// (javax/xml/stream/XMLStreamException.java, commit 12a1d295).
 
 using System;
 using System.IO;

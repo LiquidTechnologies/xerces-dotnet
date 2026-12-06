@@ -17,7 +17,7 @@
 
 // $Id: SchemaFactory.java 884952 2009-11-27 18:55:08Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/validation/SchemaFactory.java, commit d1046958).
+// (javax/xml/validation/SchemaFactory.java, commit 12a1d295).
 
 using System;
 using System.IO;

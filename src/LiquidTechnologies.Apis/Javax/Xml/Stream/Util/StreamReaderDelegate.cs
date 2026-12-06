@@ -17,7 +17,7 @@
 
 // $Id: StreamReaderDelegate.java 670273 2008-06-21 23:31:31Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/util/StreamReaderDelegate.java, commit d1046958).
+// (javax/xml/stream/util/StreamReaderDelegate.java, commit 12a1d295).
 
 using System;
 using System.IO;

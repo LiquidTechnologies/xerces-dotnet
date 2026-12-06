@@ -17,7 +17,7 @@
 
 // $Id: NamespaceContext.java 446598 2006-09-15 12:55:40Z jeremias $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/namespace/NamespaceContext.java, commit d1046958).
+// (javax/xml/namespace/NamespaceContext.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

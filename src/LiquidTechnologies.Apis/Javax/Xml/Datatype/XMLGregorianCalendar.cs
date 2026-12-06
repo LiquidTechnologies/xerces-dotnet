@@ -17,7 +17,7 @@
 
 // $Id: XMLGregorianCalendar.java 759822 2009-03-30 01:15:11Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/datatype/XMLGregorianCalendar.java, commit d1046958).
+// (javax/xml/datatype/XMLGregorianCalendar.java, commit 12a1d295).
 
 using System;
 using System.Globalization;

@@ -3,7 +3,7 @@
 //No warranty; no copyright -- use this as you will.
 //$Id: ParserFactory.java 670295 2008-06-22 01:46:43Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/xml/sax/helpers/ParserFactory.java, commit d1046958).
+// (org/xml/sax/helpers/ParserFactory.java, commit 12a1d295).
 
 using System;
 using LiquidTechnologies.Xerces.Compat;

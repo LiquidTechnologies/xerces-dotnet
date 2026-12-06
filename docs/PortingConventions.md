@@ -65,8 +65,13 @@ requires:
  * ... (unchanged upstream header) ...
  */
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (org/apache/xerces/dom/NodeImpl.java, commit d1046958).
+// (org/apache/xerces/dom/NodeImpl.java, commit 12a1d295).
 ```
+
+The commit is the Java tree the file comes from: `12a1d295`, the merged XSD 1.1 tree
+([Xsd11Merge.md](Xsd11Merge.md)), for Xerces, its samples and tests and the API interfaces. Files
+converted before the merge said `d1046958` (main); their headers were updated once the port was
+regenerated from the merged tree. The API source zip is the same in both.
 
 The XPath 2.0 engine and its tests keep their EPL header (`/*******…` banner) the same way.
 

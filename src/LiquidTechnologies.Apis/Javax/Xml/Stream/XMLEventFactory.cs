@@ -17,7 +17,7 @@
 
 // $Id: XMLEventFactory.java 730320 2008-12-31 06:20:06Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/stream/XMLEventFactory.java, commit d1046958).
+// (javax/xml/stream/XMLEventFactory.java, commit 12a1d295).
 
 using System;
 using System.IO;

@@ -17,7 +17,7 @@
 
 // $Id: DatatypeConfigurationException.java 569987 2007-08-27 04:08:46Z mrglavas $
 // Ported to C# by Liquid Technologies from Apache Xerces-J
-// (javax/xml/datatype/DatatypeConfigurationException.java, commit d1046958).
+// (javax/xml/datatype/DatatypeConfigurationException.java, commit 12a1d295).
 
 using System;
 using System.IO;
