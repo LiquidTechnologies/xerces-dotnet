@@ -102,6 +102,21 @@ namespace LiquidTechnologies.Xerces.Tests.SystemXml
         }
 
         [Test]
+        public void PreloadedResolverTextEntries()
+        {
+            // XmlPreloadedResolver gives string entries as UTF-16 streams without a byte order mark; the
+            // adapter asks it for text instead
+            var resolver = new System.Xml.Resolvers.XmlPreloadedResolver();
+            resolver.Add(new System.Uri("http://example.test/e.dtd"), "<!ELEMENT r (#PCDATA)><!ENTITY e 'café'>");
+            resolver.Add(new System.Uri("http://example.test/b.ent"), System.Text.Encoding.UTF8.GetBytes("bytes é"));
+            var parser = new DOMParser();
+            parser.SetProperty(ENTITY_RESOLVER, new XmlResolverEntityResolver(resolver));
+            parser.Parse(new InputSource(new StringReader(
+                "<!DOCTYPE r SYSTEM 'http://example.test/e.dtd' [<!ENTITY b SYSTEM 'http://example.test/b.ent'>]><r>&e; &b;</r>")));
+            Assert.That(parser.Document.DocumentElement.TextContent, Is.EqualTo("café bytes é"));
+        }
+
+        [Test]
         public void RelativeSystemIdResolvesAgainstBase()
         {
             var resolver = new MapResolver().Add("http://example.test/dir/e.xml", "<x>rel</x>");

@@ -24,7 +24,8 @@ namespace LiquidTechnologies.Xerces.SystemXml
     /// schema loader; as an <see cref="LSResourceResolver"/> it is set on a <c>SchemaFactory</c>,
     /// <c>Validator</c> or <c>ValidatorHandler</c> (<c>ResourceResolver</c>), or with the DOM
     /// <c>resource-resolver</c> parameter. The system id is resolved against its base with
-    /// <see cref="XmlResolver.ResolveUri"/>, then opened with <see cref="XmlResolver.GetEntity"/>.
+    /// <see cref="XmlResolver.ResolveUri"/>, then opened with <see cref="XmlResolver.GetEntity"/> (as a
+    /// <see cref="TextReader"/> when the resolver supports that for the URI, otherwise as a <see cref="Stream"/>).
     /// A resource with no system id is left to Xerces (null is returned).
     /// </remarks>
     public class XmlResolverEntityResolver : XMLEntityResolver, LSResourceResolver
@@ -55,7 +56,11 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         private object Open(Uri uri)
         {
-            return Resolver.GetEntity(uri, null, typeof(Stream));
+            // PORT: take text when the resolver offers it. XmlPreloadedResolver keeps string entries as
+            // text, and gives them as a Stream of UTF-16 bytes without a byte order mark, which Xerces
+            // would read as UTF-8.
+            Type type = Resolver.SupportsType(uri, typeof(TextReader)) ? typeof(TextReader) : typeof(Stream);
+            return Resolver.GetEntity(uri, null, type);
         }
 
         public virtual XMLInputSource ResolveEntity(XMLResourceIdentifier resourceIdentifier)

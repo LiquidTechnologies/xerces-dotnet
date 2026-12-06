@@ -12,11 +12,13 @@ using LiquidTechnologies.Xerces.Xni.Parser;
 
 namespace LiquidTechnologies.Xerces.SystemXml
 {
-    /// <summary>The options of a <see cref="XercesXmlReader"/>.</summary>
+    /// <summary>The options of a <see cref="XercesXmlReader"/>, and of <see cref="XercesDom"/> and
+    /// <see cref="XercesSax"/>, which parse with the same pipeline.</summary>
     public class XercesXmlReaderSettings
     {
         /// <summary>Validate against XML Schema: the document's <c>xsi:schemaLocation</c> hints,
-        /// <see cref="ExternalSchemaLocation"/>/<see cref="ExternalNoNamespaceSchemaLocation"/> or <see cref="Schema"/>.</summary>
+        /// <see cref="ExternalSchemaLocation"/>/<see cref="ExternalNoNamespaceSchemaLocation"/>, <see cref="Schema"/>
+        /// or <see cref="SchemaSet"/>.</summary>
         public bool SchemaValidation { get; set; }
 
         /// <summary>Validate against the document's DTD.</summary>
@@ -29,6 +31,31 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <see cref="SchemaValidation"/>. A schema made from sources is used alone; hints in the document
         /// are not loaded.</summary>
         public Schema Schema { get; set; }
+
+        /// <summary>A <see cref="XercesSchemaSet"/> to validate against (compiled when first used); turns
+        /// on <see cref="SchemaValidation"/> and takes precedence over <see cref="Schema"/>.</summary>
+        public XercesSchemaSet SchemaSet { get; set; }
+
+        /// <summary>The schema to validate against: <see cref="SchemaSet"/>'s, else <see cref="Schema"/>.</summary>
+        internal Schema EffectiveSchema => SchemaSet?.Schema ?? Schema;
+
+        /// <summary>
+        /// Limit what a document can make the parser do, for untrusted input: Xerces' security manager
+        /// with its default limits (100,000 entity expansions; 3,000 content-model nodes).
+        /// <see cref="EntityExpansionLimit"/> and <see cref="MaxOccurNodeLimit"/> change the limits (and
+        /// turn the security manager on by themselves). To refuse DTDs altogether, set
+        /// <see cref="DtdProcessing"/> to <see cref="System.Xml.DtdProcessing.Prohibit"/>.
+        /// </summary>
+        public bool SecureProcessing { get; set; }
+
+        /// <summary>The most entity references a document may expand (Xerces' security manager); null is no
+        /// limit unless <see cref="SecureProcessing"/> is on.</summary>
+        public int? EntityExpansionLimit { get; set; }
+
+        /// <summary>The most nodes Xerces may use for a content model (Xerces' security manager): a group
+        /// repeated by a large <c>maxOccurs</c> is expanded into a node per occurrence. Null is no limit unless
+        /// <see cref="SecureProcessing"/> is on.</summary>
+        public int? MaxOccurNodeLimit { get; set; }
 
         /// <summary>The XML Schema language to validate with: XSD 1.0 (the default) or XSD 1.1
         /// (assertions, type alternatives, open content and the other 1.1 features). A
@@ -69,7 +96,9 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>Skip processing instructions.</summary>
         public bool IgnoreProcessingInstructions { get; set; }
 
-        /// <summary>Close the input stream or reader when the reader is closed.</summary>
+        /// <summary>Close the input stream or reader when the <see cref="XercesXmlReader"/> is closed
+        /// (<see cref="XercesDom"/> and <see cref="XercesSax"/> read the document to the end, and Xerces closes
+        /// the input then).</summary>
         public bool CloseInput { get; set; }
 
         /// <summary>The name table; null makes a new one.</summary>

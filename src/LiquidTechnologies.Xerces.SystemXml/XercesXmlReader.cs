@@ -53,18 +53,6 @@ namespace LiquidTechnologies.Xerces.SystemXml
     /// </remarks>
     public class XercesXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceResolver
     {
-        private const string NAMESPACES = "http://xml.org/sax/features/namespaces";
-        private const string VALIDATION = "http://xml.org/sax/features/validation";
-        private const string SCHEMA_VALIDATION = "http://apache.org/xml/features/validation/schema";
-        private const string DYNAMIC_VALIDATION = "http://apache.org/xml/features/validation/dynamic";
-        private const string XINCLUDE = "http://apache.org/xml/features/xinclude";
-        private const string DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
-        private const string LOAD_EXTERNAL_DTD = "http://apache.org/xml/features/nonvalidating/load-external-dtd";
-        private const string USE_GRAMMAR_POOL_ONLY = "http://apache.org/xml/features/internal/validation/schema/use-grammar-pool-only";
-        private const string GRAMMAR_POOL = "http://apache.org/xml/properties/internal/grammar-pool";
-        private const string EXTERNAL_SCHEMA_LOCATION = "http://apache.org/xml/properties/schema/external-schemaLocation";
-        private const string EXTERNAL_NONS_SCHEMA_LOCATION = "http://apache.org/xml/properties/schema/external-noNamespaceSchemaLocation";
-        private const string XML_SCHEMA_VERSION = "http://apache.org/xml/properties/validation/schema/version";
         private const string XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
         private const string XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
 
@@ -73,6 +61,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private readonly XmlNameTable fNameTable;
         private readonly XmlNamespaceManager fNamespaces;
         private readonly EventHandler fHandler;
+        private readonly XercesErrorReporter fErrors;
         private readonly IDisposable fInput;
         private readonly string fBaseUri;
 
@@ -126,9 +115,11 @@ namespace LiquidTechnologies.Xerces.SystemXml
             fNameTable = fSettings.NameTable ?? new NameTable();
             fNamespaces = new XmlNamespaceManager(fNameTable);
             fHandler = new EventHandler(this);
+            fErrors = new XercesErrorReporter(fSettings, this);
 
-            var configuration = new Configuration();
-            Configure(configuration);
+            // PORT: the settings are applied by XercesParserConfiguration, shared with XercesDom,
+            // XercesSax and XercesSchemaSet.
+            var configuration = new XercesParserConfiguration(fSettings);
             configuration.DocumentHandler = fHandler;
             configuration.ErrorHandler = fHandler;
             fConfiguration = configuration;
@@ -138,111 +129,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
             catch (Exception e)
             {
-                throw Translate(e);
-            }
-        }
-
-        /// <summary>
-        /// The parser configuration, which hands the XML Schema version to the schema validator. The
-        /// configuration makes its validator when the pipeline is built for a document, and does not
-        /// recognize the validator's <c>validation/schema/version</c> property before that, so the
-        /// version is set on the validator each time the pipeline is built (before it is reset, which
-        /// keeps the version).
-        /// </summary>
-        private sealed class Configuration : XIncludeAwareParserConfiguration
-        {
-            internal string SchemaVersion;
-
-            protected override void ConfigurePipeline()
-            {
-                base.ConfigurePipeline();
-                SetSchemaVersion();
-            }
-
-            protected override void ConfigureXML11Pipeline()
-            {
-                base.ConfigureXML11Pipeline();
-                SetSchemaVersion();
-            }
-
-            private void SetSchemaVersion()
-            {
-                if (SchemaVersion != null && fSchemaValidator != null)
-                {
-                    fSchemaValidator.SetProperty(XML_SCHEMA_VERSION, SchemaVersion);
-                }
-            }
-        }
-
-        private void Configure(Configuration configuration)
-        {
-            XercesXmlReaderSettings s = fSettings;
-            configuration.SetFeature(NAMESPACES, true);
-            configuration.SetFeature(XINCLUDE, s.XIncludeAware);
-            bool schema = s.SchemaValidation || s.Schema != null;
-            if (schema || s.DtdValidation)
-            {
-                configuration.SetFeature(VALIDATION, true);
-                configuration.SetFeature(SCHEMA_VALIDATION, schema);
-            }
-            if (s.DynamicValidation)
-            {
-                configuration.SetFeature(DYNAMIC_VALIDATION, true);
-            }
-            string version = s.SchemaVersion == XercesSchemaVersion.Xsd11 ? Constants.W3C_XML_SCHEMA11_NS_URI : null;
-            if (s.Properties.TryGetValue(XML_SCHEMA_VERSION, out object versionProperty))
-            {
-                version = (string)versionProperty;
-            }
-            if (s.Schema is XSGrammarPoolContainer container)
-            {
-                configuration.SetProperty(GRAMMAR_POOL, container.GrammarPool);
-                configuration.SetFeature(USE_GRAMMAR_POOL_ONLY, container.IsFullyComposed);
-                version = container.XMLSchemaVersion;
-            }
-            else if (s.Schema != null)
-            {
-                throw new ArgumentException("The Schema was not made by a Xerces SchemaFactory.");
-            }
-            if (s.ExternalSchemaLocation != null)
-            {
-                configuration.SetProperty(EXTERNAL_SCHEMA_LOCATION, s.ExternalSchemaLocation);
-            }
-            if (s.ExternalNoNamespaceSchemaLocation != null)
-            {
-                configuration.SetProperty(EXTERNAL_NONS_SCHEMA_LOCATION, s.ExternalNoNamespaceSchemaLocation);
-            }
-            switch (s.DtdProcessing)
-            {
-                case DtdProcessing.Prohibit:
-                    configuration.SetFeature(DISALLOW_DOCTYPE, true);
-                    break;
-                case DtdProcessing.Ignore:
-                    configuration.SetFeature(LOAD_EXTERNAL_DTD, false);
-                    break;
-            }
-            if (s.EntityResolver != null)
-            {
-                configuration.EntityResolver = s.EntityResolver;
-            }
-            else if (s.XmlResolver != null)
-            {
-                configuration.EntityResolver = new XmlResolverEntityResolver(s.XmlResolver);
-            }
-            foreach (KeyValuePair<string, bool> feature in s.Features)
-            {
-                configuration.SetFeature(feature.Key, feature.Value);
-            }
-            foreach (KeyValuePair<string, object> property in s.Properties)
-            {
-                if (property.Key != XML_SCHEMA_VERSION)
-                {
-                    configuration.SetProperty(property.Key, property.Value);
-                }
-            }
-            if (schema)
-            {
-                configuration.SchemaVersion = version;
+                throw XercesParserConfiguration.Translate(e);
             }
         }
 
@@ -589,58 +476,23 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
             // ---- errors ----
 
-            private XmlSchemaValidationException Exception(XMLParseException exception)
-            {
-                return new XmlSchemaValidationException(exception.Message, exception, exception.LineNumber, exception.ColumnNumber);
-            }
-
             public void Warning(string domain, string key, XMLParseException exception)
             {
-                if (fReader.fSettings.HasValidationEventHandler)
-                {
-                    fReader.fSettings.OnValidationEvent(fReader, new XercesValidationEventArgs(XmlSeverityType.Warning, Exception(exception), domain, key));
-                }
+                fReader.fErrors.Warning(domain, key, exception);
             }
 
             public void Error(string domain, string key, XMLParseException exception)
             {
-                XmlSchemaValidationException error = Exception(exception);
-                if (!fReader.fSettings.HasValidationEventHandler)
-                {
-                    throw error;
-                }
-                fReader.fSettings.OnValidationEvent(fReader, new XercesValidationEventArgs(XmlSeverityType.Error, error, domain, key));
+                fReader.fErrors.Error(domain, key, exception);
             }
 
             public void FatalError(string domain, string key, XMLParseException exception)
             {
-                throw exception;
+                fReader.fErrors.FatalError(domain, key, exception);
             }
         }
 
         // ---- reading ----
-
-        private static Exception Translate(Exception e)
-        {
-            for (Exception cause = e; cause != null; cause = cause.InnerException)
-            {
-                switch (cause)
-                {
-                    case XmlSchemaException _:
-                    case XmlException _:
-                        return cause;
-                    case XMLParseException parse:
-                        return new XmlException(parse.Message, parse, parse.LineNumber, parse.ColumnNumber);
-                    case IOException _:
-                        return cause;
-                }
-                if (!(cause is XNIException))
-                {
-                    break;
-                }
-            }
-            return e is XNIException ? new XmlException(e.Message, e) : e;
-        }
 
         private bool Fill()
         {
@@ -654,7 +506,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 {
                     fParseDone = true;
                     fState = ReadState.Error;
-                    throw Translate(e);
+                    throw XercesParserConfiguration.Translate(e);
                 }
             }
             return fQueue.Count > 0;
