@@ -1,1 +1,2 @@
 xs/QueryXS.java
+xs/XSSerializer.java

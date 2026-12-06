@@ -1,0 +1,4 @@
+xsd11-data/test1.xsd
+xsd11-data/type-alternatives/test15.xsd
+xsd11-data/open-content/test21.xsd
+data/personal.xsd

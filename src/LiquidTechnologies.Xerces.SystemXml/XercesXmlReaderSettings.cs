@@ -30,6 +30,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// are not loaded.</summary>
         public Schema Schema { get; set; }
 
+        /// <summary>The XML Schema language to validate with: XSD 1.0 (the default) or XSD 1.1
+        /// (assertions, type alternatives, open content and the other 1.1 features). A
+        /// <see cref="Schema"/> brings its own version (<c>XMLSchemaFactory</c> 1.0,
+        /// <c>XMLSchema11Factory</c> 1.1) and this setting is then not used. Setting Xerces'
+        /// <c>http://apache.org/xml/properties/validation/schema/version</c> property in
+        /// <see cref="Properties"/> to <c>http://www.w3.org/XML/XMLSchema/v1.1</c> does the same.</summary>
+        public XercesSchemaVersion SchemaVersion { get; set; } = XercesSchemaVersion.Xsd10;
+
         /// <summary>Xerces' <c>schema/external-schemaLocation</c> property: namespace and location pairs.</summary>
         public string ExternalSchemaLocation { get; set; }
 
@@ -97,6 +105,16 @@ namespace LiquidTechnologies.Xerces.SystemXml
             clone.Properties = new Dictionary<string, object>(Properties, StringComparer.Ordinal);
             return clone;
         }
+    }
+
+    /// <summary>The XML Schema language a <see cref="XercesXmlReader"/> validates with.</summary>
+    public enum XercesSchemaVersion
+    {
+        /// <summary>W3C XML Schema 1.0 (<c>http://www.w3.org/2001/XMLSchema</c>).</summary>
+        Xsd10,
+
+        /// <summary>W3C XML Schema 1.1 (<c>http://www.w3.org/XML/XMLSchema/v1.1</c>).</summary>
+        Xsd11,
     }
 
     /// <summary>A validation error or warning reported by a <see cref="XercesXmlReader"/>.</summary>

@@ -14,6 +14,7 @@ Branch `xsd11-merge` of the apache/xerces-j clone `D:\XercesWork\xerces-j` (loca
 | `063e19957` | The schema11 build in the source (below) |
 | `a0c737348` | Fixes to users of APIs the 1.1 branch changed, found by main's test suite (below) |
 | `12a1d2950` | The 1.1 branch's `cos-st-restricts.1.1` simple content check limited to XSD 1.1 (below) |
+| `97936a066` | main's `sax.Writer` sample kept (below) |
 
 Common ancestor of the two branches: `b17916e74` (2024-04-29). Since then the 1.1 branch added 55
 source files, deleted 1 (`XS10TypeHelper`) and modified 139; `main` changed 442 source files in 96
@@ -104,3 +105,11 @@ build rejected them.
 
 The check now runs only when `fSchemaHandler.fSchemaVersion == SCHEMA_VERSION_1_1`. This is a
 change to the 1.1 branch's own code, so keep it when re-merging.
+
+### main's `sax.Writer` sample kept (`97936a066`)
+
+Found while porting the samples (Xsd11PortPlan Phase 7). The same svn sync (`1034a167a`) put back an
+older `samples/sax/Writer.java`. It undid main's `725081faa`: Locator2 called directly instead of by
+reflection, and the document's own encoding in the XML declaration, not always `UTF-8`. main had not
+changed the file since the common ancestor, so the merge took the 1.1 branch's copy without a
+conflict. `97936a066` restores main's file, which is the same as in 2.12.3.

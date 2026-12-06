@@ -22,7 +22,8 @@ Size of the parsing front end (scanners, entity manager, encoding readers):
 about 20k lines across about 30 files.
 
 XML Schema 1.1 is **not** in this source tree. Only the `SCHEMA_1_1_SUPPORT = false` switch is
-present, so XSD 1.1 is out of scope unless we bring that branch in.
+present, so XSD 1.1 is out of scope unless we bring that branch in. (It was brought in later: see
+§6b.)
 
 ## 2. The key finding: the "touch points" are APIs, not a parser
 
@@ -599,6 +600,25 @@ over .NET `Regex` with the same classes.
 | H | the `xpath2client` sample, packaging (EPL and CUP licence files, `Apache-2.0 AND EPL-1.0`), docs | |
 
 Next: XML Schema 1.1 Xerces (the xml-schema-1.1-dev branch), in a separate plan.
+
+## 6b. XML Schema 1.1 (2026-12-05 to 2026-12-06)
+
+Xerces-J's XML Schema 1.1 support lives on its `xml-schema-1.1-dev` branch, which predates 2.12.3.
+The branch was merged into Xerces-J main in Java first (local branch `xsd11-merge`; resolutions in
+[Xsd11Merge.md](Xsd11Merge.md)), built with 1.1 switched on as the upstream schema11 jar is, and
+the port regenerated from the merged tree. One assembly has both languages; XSD 1.0 stays the
+default. Java results: [Xsd11JavaBaseline.md](Xsd11JavaBaseline.md); .NET results:
+[Xsd11DotNetBaseline.md](Xsd11DotNetBaseline.md).
+
+| Phase | Contents | Commit |
+|---|---|---|
+| 1 | the Java merge (`12a1d2950`; `97936a066` in Phase 7), Java builds and oracles | (xerces-j) |
+| 2 | the port regenerated from the merged tree: 55 new files, the 1.1 hand fixes (`tools/port/xerces/xsd11`) | `f21d0272f` |
+| 3 | every existing test matches Java again on the merged build | `38a79c8e9` |
+| 4 | the 371 JUnit 1.1 tests converted (`tools/port/xerces/xsd11tests.sh`, `tests/.../Xsd11`) | `2e39defba` |
+| 5 | the W3C XML Schema 1.1 suite (18,350 tests) matches Xerces-J (`Conformance/Xsd11SuiteTest`) | `d239f3a1e` |
+| 6 | Java/.NET text differences fixed; [Xsd11DotNetBaseline.md](Xsd11DotNetBaseline.md) | `065c99e72` |
+| 7 | the `xs.XSSerializer` sample and 1.1 sample oracles, `SchemaFactory` lookup of `…/v1.1`, `XercesXmlReaderSettings.SchemaVersion`, package and docs | |
 
 ## 7. Main risks
 

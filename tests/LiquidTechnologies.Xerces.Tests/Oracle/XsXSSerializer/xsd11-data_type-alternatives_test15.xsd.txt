@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:element name="shapes">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element maxOccurs="unbounded" name="polygon" type="Triangular"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:complexType name="Triangular">
+        <xs:sequence>
+            <xs:element name="a" type="xs:positiveInteger"/>
+            <xs:element name="b" type="xs:positiveInteger"/>
+            <xs:element name="c" type="xs:positiveInteger"/>
+        </xs:sequence>
+        <xs:attribute name="kind" type="xs:string" use="required"/>
+    </xs:complexType>
+    <xs:complexType name="Quadrilateral">
+        <xs:complexContent>
+            <xs:extension base="Triangular">
+                <xs:sequence>
+                    <xs:element name="d" type="xs:positiveInteger"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+</xs:schema>
+#stderr
+[Error] test15.xsd:8:86: c-cta-xpath: The XPath expression '@kind = ('square', 'rectangle')' couldn't compile successfully in 'cta-subset' mode, during CTA evaluation.

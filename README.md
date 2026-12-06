@@ -1,7 +1,8 @@
 # LiquidTechnologies.Xerces
 
-A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12.3: the XML parser, DOM,
-SAX, DTD and XML Schema 1.0 validation, JAXP and XInclude, with the upstream test suite.
+A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12.3 with its XML Schema 1.1
+branch merged in: the XML parser, DOM, SAX, DTD, XML Schema 1.0 and 1.1 validation, JAXP and
+XInclude, with the upstream test suites.
 
 The port is a 1:1 mapping of the Java classes. Java packages map to C# namespaces as follows:
 
@@ -12,10 +13,18 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | `org.eclipse.wst.xml.xpath2.*` (xercesj/xpath20, the PsychoPath XPath 2.0 engine) | `LiquidTechnologies.XPath2.*` (e.g. `LiquidTechnologies.XPath2.Processor`) |
 | `java_cup.runtime` | `LiquidTechnologies.JavaCup.Runtime` |
 
-**Status:** in progress. The work is phased; see [docs/PortPlan.md](docs/PortPlan.md) and
-[docs/JavaBaseline.md](docs/JavaBaseline.md) for the acceptance target. The XPath 2.0 engine
-(needed for XML Schema 1.1) is ported and matches its Java test suite; see
-[docs/XPath2DotNetBaseline.md](docs/XPath2DotNetBaseline.md). XML Schema 1.1 itself is not ported yet.
+**Status:** the port matches Xerces-J on the Xerces-J test suites, the 1.1 branch's JUnit tests, the
+samples and the W3C XML, XML Schema 1.0 and XML Schema 1.1 conformance suites. See
+[docs/PortPlan.md](docs/PortPlan.md) (phases), [docs/JavaBaseline.md](docs/JavaBaseline.md) and
+[docs/Xsd11JavaBaseline.md](docs/Xsd11JavaBaseline.md) (the Java results), and
+[docs/Xsd11DotNetBaseline.md](docs/Xsd11DotNetBaseline.md) (the .NET results). The XPath 2.0 engine
+that XML Schema 1.1 uses matches its own Java test suite
+([docs/XPath2DotNetBaseline.md](docs/XPath2DotNetBaseline.md)).
+
+XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
+`SchemaFactory.NewInstance("http://www.w3.org/XML/XMLSchema/v1.1")`), or
+`XercesXmlReaderSettings.SchemaVersion = XercesSchemaVersion.Xsd11`; see the package
+[README](src/LiquidTechnologies.Xerces.Package/PACKAGE.md).
 
 ## Layout
 
@@ -24,13 +33,13 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | `src/LiquidTechnologies.Apis` | DOM, SAX and JAXP API interfaces (port of xml-commons-external) |
 | `src/LiquidTechnologies.Xerces.Compat` | Java runtime shims used by the port |
 | `src/LiquidTechnologies.Xerces` | The Xerces parser |
-| `src/LiquidTechnologies.Xerces/XPath2` | the XPath 2.0 engine for XML Schema 1.1, port of xercesj/xpath20 (EPL), compiled into `LiquidTechnologies.Xerces` |
+| `src/LiquidTechnologies.Xerces/XPath2` | the XPath 2.0 engine XML Schema 1.1 uses, port of xercesj/xpath20 (EPL), compiled into `LiquidTechnologies.Xerces` |
 | `src/LiquidTechnologies.Xerces/JavaCup` | the CUP 0.10k parser runtime the XPath 2.0 parser uses (CUP licence) |
 | `src/LiquidTechnologies.Xerces.SystemXml` | System.Xml bridges: `XercesXmlReader`, StAX over `XmlReader`/`XmlWriter`, `XmlResolver` adapters, `XmlDocument` conversion |
 | `src/LiquidTechnologies.Xerces.Package` | The NuGet package `LiquidTechnologies.Xerces` (all four assemblies; `dotnet pack`) |
-| `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data |
+| `tests/LiquidTechnologies.Xerces.Tests` | Ported Xerces-J tests (NUnit) and upstream test data; `Xsd11/` holds the 1.1 branch's tests |
 | `tests/LiquidTechnologies.XPath2.Tests` | ported XPath 2.0 engine tests (EPL) and the W3C XQTS data they read |
-| `samples/LiquidTechnologies.Samples` | the Xerces-J samples (`sax.Counter`, `dom.Writer`, ...), one executable |
+| `samples/LiquidTechnologies.Samples` | the Xerces-J samples (`sax.Counter`, `dom.Writer`, `xs.XSSerializer`, ...), one executable; `-xsd11` selects XML Schema 1.1 in the `jaxp` samples |
 | `samples/LiquidTechnologies.XPath2.Samples` | the xercesj/xpath20 `xpath2client` sample (EPL): XPath 2.0 evaluation over a DOM |
 | `docs/PortingConventions.md` | Java → C# translation rules |
 | `tools/port` | The Java → C# converter and the hand-fix scripts that regenerate the converted code |

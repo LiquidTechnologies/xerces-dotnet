@@ -1,9 +1,10 @@
 # LiquidTechnologies.Xerces
 
 A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12 for .NET Framework 4.8
-and .NET 8+ (one netstandard2.0 build): XML parsing, DOM Levels 1–3, SAX 2, DTD and XML Schema 1.0
-validation with PSVI, XInclude, JAXP and the Xerces XNI and XS APIs. It passes the Xerces-J test
-suite.
+and .NET 8+ (one netstandard2.0 build): XML parsing, DOM Levels 1–3, SAX 2, DTD, XML Schema 1.0 and
+XML Schema 1.1 validation with PSVI, XInclude, JAXP and the Xerces XNI and XS APIs. It is built from
+Xerces-J with its XML Schema 1.1 branch merged in, and gives the same results as Xerces-J on the
+Xerces-J test suites and the W3C conformance suites (XML, XML Schema 1.0 and 1.1).
 
 The port maps the Java classes 1:1:
 
@@ -34,6 +35,45 @@ var schema = new XMLSchemaFactory().NewSchema(new StreamSource("order.xsd"));
 schema.NewValidator().Validate(new StreamSource("order.xml")); // throws SAXParseException
 ```
 
+`SchemaFactory.NewInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI)` returns the same factory.
+
+## Validating with XML Schema 1.1
+
+XML Schema 1.1 adds assertions (`xs:assert`, `xs:assertion`, written in XPath 2.0), conditional type
+assignment (`xs:alternative`), open content, `xs:override`, the `xs:error` type and other features.
+Use `XMLSchema11Factory`, or ask JAXP for the 1.1 language:
+
+```csharp
+using System.IO;
+using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Apis.Org.Xml.Sax;
+
+const string xsd =
+    "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>" +
+    "  <xs:element name='range'><xs:complexType>" +
+    "    <xs:attribute name='min' type='xs:int'/><xs:attribute name='max' type='xs:int'/>" +
+    "    <xs:assert test='@min le @max'/>" +
+    "  </xs:complexType></xs:element>" +
+    "</xs:schema>";
+
+SchemaFactory factory = SchemaFactory.NewInstance("http://www.w3.org/XML/XMLSchema/v1.1");
+Validator validator = factory.NewSchema(new StreamSource(new StringReader(xsd))).NewValidator();
+try
+{
+    validator.Validate(new StreamSource(new StringReader("<range min='5' max='1'/>")));
+}
+catch (SAXParseException e)
+{
+    // cvc-assertion: Assertion evaluation ('@min le @max') for element 'range' on schema type
+    // '#AnonType_range' did not succeed.
+    Console.WriteLine(e.Message);
+}
+```
+
+XML Schema 1.0 stays the default: `XMLSchemaFactory` and the parsers validate with 1.0 unless 1.1 is
+asked for.
+
 ## Reading with System.Xml.XmlReader
 
 `XercesXmlReader` is an `XmlReader` over the Xerces parser. Xerces does the parsing and validation,
@@ -54,6 +94,10 @@ using (var reader = XercesXmlReader.Create("order.xml", settings))
 }
 ```
 
+A `Schema` from `XMLSchema11Factory` validates as XML Schema 1.1. To validate with 1.1 against the
+document's `xsi:schemaLocation` hints, set `SchemaValidation = true` and
+`SchemaVersion = XercesSchemaVersion.Xsd11`.
+
 ## Other System.Xml bridges
 
 The `LiquidTechnologies.Xerces.SystemXml` namespace also has:
@@ -69,8 +113,8 @@ The `LiquidTechnologies.Xerces.SystemXml.Stax` namespace has:
 
 ## Evaluating XPath 2.0
 
-The XPath 2.0 engine is the one Xerces-J's XML Schema 1.1 support uses (XML Schema 1.1 is not in this
-package yet). It evaluates over a Xerces DOM:
+The XPath 2.0 engine is the one XML Schema 1.1 uses for assertions and type alternatives. It can also
+be used on its own, over a Xerces DOM:
 
 ```csharp
 using System.IO;

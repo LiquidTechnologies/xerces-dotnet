@@ -30,7 +30,8 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
                                                      "SaxTracerSchema", "DomWriterSchema", "JaxpTypeInfoWriter",
                                                      "SaxTracerXInclude", "DomDOM3", "DomAddLines", "DomElementPrinter",
                                                      "DomGetElementsByTagName", "XniTracer", "XniPSVIWriter", "XniCSV",
-                                                     "XsQueryXS", "SimpleTypeUsage" };
+                                                     "XsQueryXS", "SimpleTypeUsage",
+                                                     "JaxpTypeInfoWriter11", "XsXSSerializer" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)
@@ -45,6 +46,7 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
             { "xni.DocumentTracer", LiquidTechnologies.Samples.Xni.DocumentTracer.Main },
             { "xni.Writer", LiquidTechnologies.Samples.Xni.Writer.Main },
             { "xs.QueryXS", LiquidTechnologies.Samples.Xs.QueryXS.Main },
+            { "xs.XSSerializer", LiquidTechnologies.Samples.Xs.XSSerializer.Main },
             { "simpletype.SimpleTypeUsage", LiquidTechnologies.Samples.Simpletype.SimpleTypeUsage.Main },
         };
 

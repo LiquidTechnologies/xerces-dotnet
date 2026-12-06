@@ -64,6 +64,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private const string GRAMMAR_POOL = "http://apache.org/xml/properties/internal/grammar-pool";
         private const string EXTERNAL_SCHEMA_LOCATION = "http://apache.org/xml/properties/schema/external-schemaLocation";
         private const string EXTERNAL_NONS_SCHEMA_LOCATION = "http://apache.org/xml/properties/schema/external-noNamespaceSchemaLocation";
+        private const string XML_SCHEMA_VERSION = "http://apache.org/xml/properties/validation/schema/version";
         private const string XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
         private const string XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace";
 
@@ -126,7 +127,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             fNamespaces = new XmlNamespaceManager(fNameTable);
             fHandler = new EventHandler(this);
 
-            var configuration = new XIncludeAwareParserConfiguration();
+            var configuration = new Configuration();
             Configure(configuration);
             configuration.DocumentHandler = fHandler;
             configuration.ErrorHandler = fHandler;
@@ -141,7 +142,39 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        private void Configure(XIncludeAwareParserConfiguration configuration)
+        /// <summary>
+        /// The parser configuration, which hands the XML Schema version to the schema validator. The
+        /// configuration makes its validator when the pipeline is built for a document, and does not
+        /// recognize the validator's <c>validation/schema/version</c> property before that, so the
+        /// version is set on the validator each time the pipeline is built (before it is reset, which
+        /// keeps the version).
+        /// </summary>
+        private sealed class Configuration : XIncludeAwareParserConfiguration
+        {
+            internal string SchemaVersion;
+
+            protected override void ConfigurePipeline()
+            {
+                base.ConfigurePipeline();
+                SetSchemaVersion();
+            }
+
+            protected override void ConfigureXML11Pipeline()
+            {
+                base.ConfigureXML11Pipeline();
+                SetSchemaVersion();
+            }
+
+            private void SetSchemaVersion()
+            {
+                if (SchemaVersion != null && fSchemaValidator != null)
+                {
+                    fSchemaValidator.SetProperty(XML_SCHEMA_VERSION, SchemaVersion);
+                }
+            }
+        }
+
+        private void Configure(Configuration configuration)
         {
             XercesXmlReaderSettings s = fSettings;
             configuration.SetFeature(NAMESPACES, true);
@@ -156,10 +189,16 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 configuration.SetFeature(DYNAMIC_VALIDATION, true);
             }
+            string version = s.SchemaVersion == XercesSchemaVersion.Xsd11 ? Constants.W3C_XML_SCHEMA11_NS_URI : null;
+            if (s.Properties.TryGetValue(XML_SCHEMA_VERSION, out object versionProperty))
+            {
+                version = (string)versionProperty;
+            }
             if (s.Schema is XSGrammarPoolContainer container)
             {
                 configuration.SetProperty(GRAMMAR_POOL, container.GrammarPool);
                 configuration.SetFeature(USE_GRAMMAR_POOL_ONLY, container.IsFullyComposed);
+                version = container.XMLSchemaVersion;
             }
             else if (s.Schema != null)
             {
@@ -196,7 +235,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
             foreach (KeyValuePair<string, object> property in s.Properties)
             {
-                configuration.SetProperty(property.Key, property.Value);
+                if (property.Key != XML_SCHEMA_VERSION)
+                {
+                    configuration.SetProperty(property.Key, property.Value);
+                }
+            }
+            if (schema)
+            {
+                configuration.SchemaVersion = version;
             }
         }
 

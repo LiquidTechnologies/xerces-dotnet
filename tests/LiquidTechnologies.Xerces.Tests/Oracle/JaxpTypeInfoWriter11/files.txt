@@ -1,0 +1,2 @@
+xsd11-data/test1.xml
+port/xsd11-assert-err.xml

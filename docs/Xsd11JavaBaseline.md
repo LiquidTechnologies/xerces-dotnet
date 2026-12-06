@@ -1,7 +1,7 @@
 # XML Schema 1.1: Java baseline
 
 These are the Java results that the .NET XSD 1.1 port must reproduce. They come from the merged tree
-(`xsd11-merge` `12a1d2950`, see `docs/Xsd11Merge.md`), with the unmerged 1.1 branch run alongside for
+(`xsd11-merge` `12a1d2950`, plus the sample fix `97936a066`; see `docs/Xsd11Merge.md`), with the unmerged 1.1 branch run alongside for
 comparison. Built and run with Temurin JDK 25 (`--release 8`) on Windows 11, 2026-12-05. Locale
 en-US, time zone UTC.
 
@@ -271,7 +271,7 @@ suite.
 
 | What | Where |
 |---|---|
-| Merged tree (CRLF) + Ant build | `ClaudeWork\xerces-j` (`SOURCE_COMMIT.txt` = `12a1d2950`); the .NET pipelines convert from here from Phase 2 on |
+| Merged tree (CRLF) + Ant build | `ClaudeWork\xerces-j` (`SOURCE_COMMIT.txt` = `97936a066`); the .NET pipelines convert from here from Phase 2 on |
 | 2.12.3 tree + build | `ClaudeWork\xerces-j-2.12.3`; the XPath2 `xerces-2.12.3`, function, regex and xpath2client oracle scripts point here |
 | JUnit 1.1 and W3C 1.1 oracles, regenerated Xerces oracles | `ClaudeWork\xsd11-oracle`; committed as `Oracle/Xsd11/Java-xsd11-tests.txt` (Phase 4) and `Oracle/Conformance/xsd11.txt` (Phase 5) |
 | main's suite reports | `ClaudeWork\java-baseline-xsd11` |

@@ -45,6 +45,7 @@ namespace LiquidTechnologies.Samples
             { "xni.Writer", Xni.Writer.Main },
             { "xni.XMLGrammarBuilder", Xni.XMLGrammarBuilder.Main },
             { "xs.QueryXS", Xs.QueryXS.Main },
+            { "xs.XSSerializer", Xs.XSSerializer.Main },
         };
 
         static Program()

@@ -315,6 +315,74 @@ namespace LiquidTechnologies.Xerces.Tests.SystemXml
             }
         }
 
+        // ---- XSD 1.1 ----
+
+        private const string ASSERT_SCHEMA =
+            "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema' targetNamespace='urn:a' xmlns='urn:a' elementFormDefault='qualified'>"
+            + "<xs:element name='range'><xs:complexType>"
+            + "<xs:attribute name='min' type='xs:int'/><xs:attribute name='max' type='xs:int'/>"
+            + "<xs:assert test='@min le @max'/>"
+            + "</xs:complexType></xs:element>"
+            + "</xs:schema>";
+
+        private const string ASSERT_HINT = " xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='urn:a http://example.test/a.xsd'";
+
+        /// <summary>Reads the document to the end and returns the keys of the validation errors.</summary>
+        private static List<string> ErrorKeys(string xml, XercesXmlReaderSettings settings)
+        {
+            var keys = new List<string>();
+            settings.ValidationEventHandler += (sender, e) => keys.Add(e.Key);
+            using (XercesXmlReader reader = Xerces(xml, settings))
+            {
+                while (reader.Read())
+                {
+                }
+            }
+            return keys;
+        }
+
+        private static XercesXmlReaderSettings HintSettings()
+        {
+            return new XercesXmlReaderSettings { SchemaValidation = true, XmlResolver = new MapResolver("http://example.test/a.xsd", ASSERT_SCHEMA) };
+        }
+
+        [Test]
+        public void Xsd11SchemaChecksAssertions()
+        {
+            var settings = new XercesXmlReaderSettings
+            {
+                Schema = new XMLSchema11Factory().NewSchema(new StreamSource(new StringReader(ASSERT_SCHEMA))),
+            };
+            Assert.That(ErrorKeys("<range xmlns='urn:a' min='1' max='5'/>", settings.Clone()), Is.Empty);
+            Assert.That(ErrorKeys("<range xmlns='urn:a' min='5' max='1'/>", settings.Clone()), Is.EqualTo(new[] { "cvc-assertion" }));
+        }
+
+        [Test]
+        public void SchemaVersionXsd11ChecksAssertions()
+        {
+            XercesXmlReaderSettings settings = HintSettings();
+            settings.SchemaVersion = XercesSchemaVersion.Xsd11;
+            Assert.That(ErrorKeys("<range xmlns='urn:a' min='1' max='5'" + ASSERT_HINT + "/>", settings.Clone()), Is.Empty);
+            Assert.That(ErrorKeys("<range xmlns='urn:a' min='5' max='1'" + ASSERT_HINT + "/>", settings.Clone()), Is.EqualTo(new[] { "cvc-assertion" }));
+        }
+
+        [Test]
+        public void SchemaVersionPropertySelectsXsd11()
+        {
+            XercesXmlReaderSettings settings = HintSettings();
+            settings.Properties["http://apache.org/xml/properties/validation/schema/version"] = "http://www.w3.org/XML/XMLSchema/v1.1";
+            Assert.That(ErrorKeys("<range xmlns='urn:a' min='5' max='1'" + ASSERT_HINT + "/>", settings), Is.EqualTo(new[] { "cvc-assertion" }));
+        }
+
+        [Test]
+        public void Xsd10IsTheDefault()
+        {
+            // XSD 1.0 has no xs:assert: the schema document is in error and no assertion is checked
+            List<string> keys = ErrorKeys("<range xmlns='urn:a' min='5' max='1'" + ASSERT_HINT + "/>", HintSettings());
+            Assert.That(keys, Has.Some.StartsWith("s4s-elt-invalid-content"));
+            Assert.That(keys, Has.None.EqualTo("cvc-assertion"));
+        }
+
         private sealed class MapResolver : XmlResolver
         {
             private readonly string fUri;

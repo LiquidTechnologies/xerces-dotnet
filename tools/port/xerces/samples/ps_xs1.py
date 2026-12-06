@@ -13,3 +13,9 @@ edit(S + r'Xs\QueryXS.cs', [
      'Console.Out.WriteLine("{" + JavaString.ValueOf(item.Namespace) + "}" + item.Name); // PORT: Java prints null as "null"',
      'all'),
 ])
+
+# xs.XSSerializer (XSD 1.1 branch): Java passes System.out as the LSOutput byte stream
+edit(S + r'Xs\XSSerializer.cs', [
+    ('output.ByteStream = Console.Out;',
+     'output.ByteStream = JavaSystem.Out; // PORT: Java passes System.out as the OutputStream'),
+])

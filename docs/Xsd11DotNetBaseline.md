@@ -1,6 +1,6 @@
-# XML Schema 1.1: .NET test baseline (Xsd11PortPlan Phases 3–6)
+# XML Schema 1.1: .NET test baseline (Xsd11PortPlan Phases 3–7)
 
-The port is regenerated from the merged XSD 1.1 Xerces-J tree (`12a1d2950`, see
+The port is regenerated from the merged XSD 1.1 Xerces-J tree (`97936a066`, see
 [Xsd11Merge.md](Xsd11Merge.md)). Each suite is compared with that tree's Java results
 ([Xsd11JavaBaseline.md](Xsd11JavaBaseline.md)). A test passes when .NET gives the same result as
 Java, including where Java fails or does not conform.
@@ -15,12 +15,14 @@ Run 2026-12-06, branch `xerces-xsd11-port`, on net8.0 and net48.
 | XSD 1.1 JUnit tests, `Xsd11/Xsd11OracleTest` (Phase 4) | `Oracle/Xsd11/Java-xsd11-tests.txt` | 371 | all |
 | The 1.1 branch's override and scd tests (Phase 4) | `Oracle/Scd/*.txt`, assertions | 16 | all |
 | Java text parity, `Util/JavaTextParityTest` (Phase 6) | checked against Xerces-J by hand | 3 | all |
+| 1.1 sample oracles `JaxpTypeInfoWriter11`, `XsXSSerializer` (Phase 7) | `Oracle/<sample>/` | 6 | all |
+| `Jaxp/SchemaFactoryLookupTest`, the 1.1 cases of `SystemXml/XercesXmlReaderTest` (Phase 7) | — (.NET integration) | 8 | — |
 | XPath2 engine tests, `XPath2OracleTest` and the rest (Phase 3) | `Oracle/Java-xerces-xsd11.txt` | 9,371 | all |
 | W3C XML Conformance suite, `ConformanceTest` (`[Explicit]`) | `Oracle/Conformance/xmlconf.txt` | 2 modes per test | all |
 | W3C XSTS 2006, `ConformanceTest` (`[Explicit]`) | `Oracle/Conformance/xsts.txt` | all but 4 `crash` | all |
 | W3C XML Schema 1.1 suite, `Xsd11SuiteTest` (`[Explicit]`, Phase 5) | `Oracle/Conformance/xsd11.txt` | 18,350 (4 `crash` not run) | all |
 
-In all, `LiquidTechnologies.Xerces.Tests` has 2,176 passing tests and 1 skipped
+In all, `LiquidTechnologies.Xerces.Tests` has 2,190 passing tests and 1 skipped
 (`SurrogatePairLengthTest`, which runs on its own), plus the three explicit conformance tests.
 
 No suite keeps a `KnownDifferences` entry. The comparisons accept only these artefacts:

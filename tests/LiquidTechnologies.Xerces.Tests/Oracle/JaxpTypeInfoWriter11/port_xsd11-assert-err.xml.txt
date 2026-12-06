@@ -1,0 +1,10 @@
+setDocumentLocator(systemId="file:///ROOT/port/xsd11-assert-err.xml", publicId=null)
+startDocument()
+ startElement(name="X",type="XType",attributes={{name="min",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"},{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  startElement(name="message",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+  endElement(name="message")
+ endElement(name="X")
+endDocument()
+#stderr
+[Error] xsd11-assert-err.xml:3:5: cvc-assertion: Assertion evaluation ('@min le @max') for element 'X' on schema type 'XType' did not succeed. 
+[Error] xsd11-assert-err.xml:3:5: cvc-assertion: Assertion evaluation ('string-length(message) le 30') for element 'X' on schema type 'XType' did not succeed. 

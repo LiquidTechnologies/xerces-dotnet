@@ -471,7 +471,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
 | `Boolean.valueOf(s)` | `JavaBoolean.ValueOf(s)` (Compat; `bool?`, true for "true" in any case) |
 | `Class.forName(name)` / `c.newInstance()` / `ObjectFactory` | `JavaClass.ForName(name)` / `JavaClass.NewInstance(c)` (Compat; the converter and `fix_compile.py` emit both; `NewInstance` rethrows the constructor's exception, as Java does).
  `X.class.getName()` is the full name: `typeof(X).FullName`, not `Name`. Java class names are mapped by the namespace rules (`org.apache.xerces.parsers.SAXParser` → `LiquidTechnologies.Xerces.Parsers.SAXParser`, `$` → `+`); `JavaClass.Register(name, factory)` adds explicit entries. Keeps the property/feature values that name classes working. `ObjectFactory` is ported in reduced form on top of it |
-| `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default. The StAX `XMLInputFactory`/`XMLOutputFactory`, whose Java default is Woodstox, default to the `System.Xml`-backed factories of `LiquidTechnologies.Xerces.SystemXml.Stax` (Phase 10). `ClassLoader` parameters become `object` and are ignored. `SecureProcessingConfiguration` keeps its `${java.home}/lib/jaxp.properties` lookup, which finds nothing unless the `java.home` system property is set |
+| `META-INF/services`, `jaxp.properties`, `ClassLoader` | dropped: factories use the system property, then the built-in Xerces default (for
+`SchemaFactory`: `XMLSchemaFactory` for the 1.0 languages, `XMLSchema11Factory` for
+`http://www.w3.org/XML/XMLSchema/v1.1`, as the services file of Xerces-J's schema11 jar gives). The StAX `XMLInputFactory`/`XMLOutputFactory`, whose Java default is Woodstox, default to the `System.Xml`-backed factories of `LiquidTechnologies.Xerces.SystemXml.Stax` (Phase 10). `ClassLoader` parameters become `object` and are ignored. `SecureProcessingConfiguration` keeps its `${java.home}/lib/jaxp.properties` lookup, which finds nothing unless the `java.home` system property is set |
 | `ResourceBundle` + `.properties` | `.properties` files copied unchanged to `src/<project>/Resources/`, named by bundle (`org.apache.xerces.impl.msg.XMLMessages.properties`, `…regex.message_fr.properties`) and embedded with `LogicalName="%(Filename)%(Extension)"`. `ResourceBundle.GetBundle(baseName, culture)` (Compat) searches loaded assemblies, follows Java's candidate chain (`_fr_FR` → `_fr` → default locale → root, but no default-locale step when the root locale is asked for) and parses with Java's rules (UTF-8 with ISO-8859-1 fallback, escapes, continuations, `\uXXXX`) |
 | `MessageFormat.format` | `MessageFormat.Format` (Compat). Java quoting (`''`, `'{…}'`), a missing argument stays `{n}`, `null` prints `null`, numbers as `#,##0.###`. Typed placeholders (`{0,number}`) are not supported and throw `ArgumentException` (none in Xerces' bundles) |
 | `Locale` | `CultureInfo`; `Locale.getDefault()` → `CultureInfo.CurrentUICulture` for message lookup only |
@@ -722,7 +724,9 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   `SaxTracer` files), `XniPSVIWriter` (`xni.Writer -p xni.parser.PSVIConfiguration`), `XniCSV`
   (`xni.DocumentTracer -p xni.parser.CSVConfiguration` over `TestFiles/port/sample.csv`, an input
   Xerces-J has no file for), `XsQueryXS` and `SimpleTypeUsage` (a built-in type name in place of the
-  file). Normalised: line
+  file), and from XSD 1.1 Phase 7 `JaxpTypeInfoWriter11` (`jaxp.TypeInfoWriter -xsd11` over
+  `xsd11-data/test1.xsd`, with `TestFiles/port/xsd11-assert-err.xml` failing both assertions) and
+  `XsXSSerializer` (`xs.XSSerializer -version 1.1` over 1.0 and 1.1 schemas). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

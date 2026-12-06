@@ -1,0 +1,7 @@
+setDocumentLocator(systemId="file:///ROOT/xsd11-data/test1.xml", publicId=null)
+startDocument()
+ startElement(name="X",type="XType",attributes={{name="min",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"},{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  startElement(name="message",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+  endElement(name="message")
+ endElement(name="X")
+endDocument()

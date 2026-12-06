@@ -6,8 +6,8 @@
     <IsPackable>true</IsPackable>
     <PackageId>LiquidTechnologies.Xerces</PackageId>
     <Title>LiquidTechnologies.Xerces</Title>
-    <Description>A C# port of Apache Xerces-J 2.12: XML parsing, DOM (Levels 1-3), SAX 2, DTD and XML Schema 1.0 validation with PSVI, XInclude, JAXP (parsers, validation, StAX sources) and the Xerces XNI/XS APIs, for .NET Framework 4.8 and .NET 8+. Includes System.Xml bridges: an XmlReader over the Xerces parser, StAX over XmlReader/XmlWriter, XmlResolver adapters and XmlDocument conversion, and a port of the PsychoPath XPath 2.0 engine (EPL).</Description>
-    <PackageTags>xml;xerces;xml-schema;xsd;validation;dom;sax;dtd;xinclude;jaxp;stax;psvi;xpath2</PackageTags>
+    <Description>A C# port of Apache Xerces-J 2.12: XML parsing, DOM (Levels 1-3), SAX 2, DTD, XML Schema 1.0 and XML Schema 1.1 validation (assertions, type alternatives, open content) with PSVI, XInclude, JAXP (parsers, validation, StAX sources) and the Xerces XNI/XS APIs, for .NET Framework 4.8 and .NET 8+. Includes System.Xml bridges: an XmlReader over the Xerces parser, StAX over XmlReader/XmlWriter, XmlResolver adapters and XmlDocument conversion, and a port of the PsychoPath XPath 2.0 engine (EPL) that XML Schema 1.1 uses.</Description>
+    <PackageTags>xml;xerces;xml-schema;xsd;xsd11;xml-schema-1.1;assertions;validation;dom;sax;dtd;xinclude;jaxp;stax;psvi;xpath2</PackageTags>
     <!-- the XPath 2.0 engine compiled into LiquidTechnologies.Xerces is EPL 1.0 (its file headers and
          about.html); the CUP runtime's permissive licence has no SPDX identifier: its text is packed -->
     <PackageLicenseExpression>Apache-2.0 AND EPL-1.0</PackageLicenseExpression>
