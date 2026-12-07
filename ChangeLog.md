@@ -10,6 +10,18 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+### Changed
+
+- **Strong-named assemblies.** The four assemblies in the package are now strong-named (public key
+  token `1bd166524ab3dfc5`), so strong-named .NET Framework projects can reference them. Their
+  identity changes from earlier, unsigned versions: code compiled against 0.1.3 or earlier has to be
+  rebuilt, and any binding redirects updated with the new public key token. The key,
+  `xerces-dotnet.snk`, is in the repository on purpose; see README.md ("Building").
+- **Assembly version.** `AssemblyVersion` is now the major and minor of the package version
+  (`0.1.0.0` for every 0.1.x release), so on .NET Framework a newer 0.1.x release replaces an older
+  one without binding redirects. The file version is still the full version (`0.1.4.0`). Breaking
+  changes will come in a new minor version (0.2.0) until 1.0.
+
 ### Fixed
 
 - **Parser version.** `LiquidTechnologies.Xerces.Impl.Version.GetVersion()` (and `fVersion`) returned

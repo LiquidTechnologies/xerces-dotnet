@@ -11,9 +11,23 @@
     <Copyright>Licensed under the Apache License, Version 2.0. Ported from Apache Xerces-J.</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Version>0.1.0</Version>
+    <!-- AssemblyVersion is the major.minor of Version (0.1.4 and 0.1.5 -> 0.1.0.0; 0.2.0-preview.1 ->
+         0.2.0.0), so a newer release of the same minor loads in place of an older one on .NET
+         Framework without binding redirects. A breaking change needs a new minor version (a new
+         major after 1.0). FileVersion and the package version stay the full version. -->
+    <AssemblyVersion>$([System.Text.RegularExpressions.Regex]::Match($(Version), '^\d+\.\d+')).0.0</AssemblyVersion>
+    <FileVersion>$([System.Text.RegularExpressions.Regex]::Match($(Version), '^\d+\.\d+\.\d+')).0</FileVersion>
     <!-- The Xerces-J version the port is made from: parser.Version in the Java build.xml (branch
          xsd11-merge). With Version it makes Impl.Version.GetVersion() (LiquidTechnologies.Xerces.csproj). -->
     <XercesJVersion>2.12.3-xml-schema-1.1</XercesJVersion>
+    <!-- Strong naming, so strong-named .NET Framework code can reference the assemblies. The key is
+         this repository's own (public key token 1bd166524ab3dfc5) and is public on purpose: a strong
+         name gives an assembly a fixed identity, it does not prove who built it (Microsoft's guidance
+         for open-source libraries). The tests are signed too, for InternalsVisibleTo. -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)xerces-dotnet.snk</AssemblyOriginatorKeyFile>
+    <!-- Its public key ("sn -tp"), for InternalsVisibleTo. -->
+    <XercesPublicKey>0024000004800000940000000602000000240000525341310004000001000100256983c96f1c20c72c4c6fc329a52c9681bc8b2b282d521cf15f1db1eb83ad2aeb7e2b64c2ddafe41c7f458e42c8f67a10c180d225c97a0326e8b9754831aea9517cf13fbdd10ce9b4587f907f9d6edddb04dd904fb7f048fa57b43c800ffcc10d4f16bd03cf8dd9fc9417aadc503c264681cd83a89d22ec21d2f85fb6dffba4</XercesPublicKey>
     <!-- Ported Javadoc is kept as comments; missing XML doc warnings would be noise. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

@@ -9,6 +9,6 @@
     <PackageReference Include="System.Text.Encoding.CodePages" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
+    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" Key="$(XercesPublicKey)" />
   </ItemGroup>
 </Project>

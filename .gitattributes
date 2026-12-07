@@ -9,3 +9,4 @@ tests/LiquidTechnologies.XPath2.Tests/Oracle/*.txt -text
 *.sln text eol=crlf
 *.md text
 *.sh text eol=lf
+*.snk binary

@@ -130,6 +130,19 @@ dotnet test Xerces.sln
 
 The libraries target `netstandard2.0`; the tests run on `net48` and `net8.0`.
 
+Every project is strong-named with `xerces-dotnet.snk` (public key token `1bd166524ab3dfc5`), set in
+`Directory.Build.props`. The key is this repository's own and is public on purpose: a strong name
+gives an assembly a fixed identity so that strong-named .NET Framework code can reference it, and
+does not prove who built it. Anyone can build assemblies with the same identity; what shows a
+package came from Liquid Technologies is its nuget.org listing under the Liquid Technologies account. Never replace the key:
+that would change the identity of every assembly. The test assembly is signed too, because the
+libraries' `InternalsVisibleTo` entries name it by its public key.
+
+`AssemblyVersion` is the major and minor of the version (`0.1.4` and `0.1.5` give `0.1.0.0`), so on
+.NET Framework a newer release of the same minor loads in place of an older one without binding
+redirects. A release that breaks compatibility must therefore get a new minor version before 1.0
+(a new major after it). `FileVersion` and the package version are the full version.
+
 ### Publishing to nuget.org
 
 The package is published on nuget.org as `xerces-dotnet` by `.github/workflows/publish.yml`. The

@@ -19,7 +19,7 @@
     <EmbeddedResource Include="Resources\*.res" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
+    <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" Key="$(XercesPublicKey)" />
   </ItemGroup>
 
   <!-- The version string of Impl.Version. Xerces-J's build replaces @@VERSION@@ in Version.java with

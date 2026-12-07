@@ -37,6 +37,9 @@ Java getters and setters are C# properties, and Java methods are PascalCase.
 | `LiquidTechnologies.Xerces.Compat` | Java runtime shims the port uses |
 | `LiquidTechnologies.Xerces.SystemXml` | .NET helpers (`XercesSchemaSet`, `XercesDom`, `XercesSax`, `XercesXPath2Expression`) and bridges to `System.Xml` |
 
+The assemblies are strong-named (public key token `1bd166524ab3dfc5`), so strong-named .NET
+Framework projects can reference them.
+
 ## Quick start: the .NET helpers
 
 `LiquidTechnologies.Xerces.SystemXml` wraps the Java-shaped API in classes that take .NET inputs
