@@ -1,8 +1,18 @@
-# LiquidTechnologies.Xerces
+# xerces-dotnet
 
 A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12.3 with its XML Schema 1.1
 branch merged in: the XML parser, DOM, SAX, DTD, XML Schema 1.0 and 1.1 validation, JAXP and
 XInclude, with the upstream test suites.
+
+**How it was made:** the port was produced by [Claude](https://claude.com/claude-code), Anthropic's
+AI model, working under human supervision. The port is held to Xerces-J itself: the expected test results
+come from running the Java code (see [CLAUDE.md](CLAUDE.md) for the rules and workflow).
+
+> xerces-dotnet is an independent derivative work by Liquid Technologies. It is not affiliated
+> with, endorsed by, or supported by the Apache Software Foundation or the Eclipse Foundation.
+> "Apache", "Apache Xerces" and "Xerces" are trademarks of the Apache Software Foundation, and
+> "Eclipse" is a trademark of the Eclipse Foundation; they are used here only descriptively, to
+> identify the upstream projects this port derives from.
 
 The port is a 1:1 mapping of the Java classes. Java packages map to C# namespaces as follows:
 
@@ -201,3 +211,6 @@ Two parts are under other licences:
 
 Both are compiled into `LiquidTechnologies.Xerces.dll`. The NuGet package declares
 `Apache-2.0 AND EPL-1.0` and includes the EPL and CUP licence files.
+
+Liquid Technologies has no association with the Apache Software Foundation or the Eclipse
+Foundation, and neither organisation endorses or supports this port.

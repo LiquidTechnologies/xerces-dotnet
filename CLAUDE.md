@@ -40,6 +40,12 @@ started as a copy of apache/xerces-j). Never merge that branch into `main`.
   `docs/PortingConventions.md` §4.1 and `tools/boolscan`).
 - Keep XSD 1.0 behaviour where the XML Schema 1.1 branch changed it by mistake. Each such fix is a
   commit on `xsd11-merge`, recorded in `docs/Xsd11Merge.md`.
+- **Keep `ChangeLog.md` up to date.** Every change that a user of the libraries or a maintainer of
+  the port would notice (public API, behaviour, packaging, build or tooling, upstream Xerces-J
+  updates, port fixes) gets an entry under **Unreleased** in the same commit as the change, in the
+  Keep a Changelog groups (Added, Changed, Fixed, ...). Say what changed and why it matters, not
+  how it was done. Pure refactoring, test-only and doc-only changes need no entry. When a release
+  is tagged, rename **Unreleased** to the version and date and start a new empty one.
 - Commit only when asked; push only when asked; never force-push.
 - Write Python and other scripts with the editor tools, not shell heredocs: heredocs mangle
   backslashes in Windows paths.
@@ -61,6 +67,7 @@ started as a copy of apache/xerces-j). Never merge that branch into `main`.
 
 | Topic | File |
 |---|---|
+| What changed in each release (keep it current, see Rules) | `ChangeLog.md` |
 | Java → C# rules, hand-fix conventions, test conventions | `docs/PortingConventions.md` |
 | How the port was planned and built, phase by phase | `docs/PortPlan.md`, `docs/plans/XPath20PortPlan.md`, `docs/plans/Xsd11PortPlan.md` |
 | The Java merge of the XML Schema 1.1 branch and how to update it | `docs/Xsd11Merge.md` |

@@ -1,0 +1,38 @@
+# Change log
+
+Changes to xerces-dotnet that users of the libraries or maintainers of the port should know about.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are the
+NuGet package versions, which come from the release tag (`.github/workflows/publish.yml`).
+
+New entries go under **Unreleased**, grouped as Added, Changed, Deprecated, Removed, Fixed or
+Security. When a release is tagged, rename **Unreleased** to the version and date and start a new
+empty **Unreleased** section.
+
+## [Unreleased]
+
+### Changed
+
+- **Nullable reference types (Phase 1).** `LiquidTechnologies.Apis`,
+  `LiquidTechnologies.Xerces.Compat` and `LiquidTechnologies.Xerces.SystemXml` now enable nullable
+  reference types and build with no nullable warnings. Callers with nullable enabled will see
+  the annotations; the compiled behaviour is unchanged.
+  - The DOM, SAX, StAX and JAXP interfaces are annotated from their specifications: members that
+    may return or accept `null` are `T?` (for example `Node.ParentNode`, `Attributes.GetValue`,
+    `NamespaceContext.GetPrefix`, `SAXException.Message`, `XMLInputFactory.GetProperty`).
+  - The Java-style collections in Compat allow `null` elements, keys and values, as `java.util`
+    does: `Iterator.Next()` and `Enumeration.NextElement()` return `object?`, as do
+    `AbstractList.Get`, `AbstractMap.Get`/`Put`, `JavaStack.Pop`/`Peek`, the reference types'
+    `Get()` and `JavaWeakHashMap.Get`/`Put`/`Remove`. `JavaSystem.GetProperty(key)` returns
+    `string?`, and `JavaClass.ForName` returns a non-null `Type` (it throws when the class is missing).
+  - SystemXml settings and results that may be absent are nullable (`XercesXmlReaderSettings.Schema`,
+    `XmlResolver`, `EntityResolver`, `XercesSchemaSet.Model`, `XercesValidationError.Key`/`SourceUri`,
+    `XercesXPath2Expression.EvaluateScalar<T>`).
+  - `XercesValidationError.Message` is the empty string when the underlying SAX message is `null`,
+    so the .NET API never returns a null message.
+  - Where Java throws a `NullPointerException`, the port still does: the code uses `!` rather than
+    new null checks. The conventions are in `docs/PortingConventions.md` §8.
+  - `LiquidTechnologies.Xerces` (the converted library) is not annotated yet; that is Phase 2.
+
+## [0.1.0] to [0.1.2] - 2026-12-06 to 2026-12-07
+
+- First releases on nuget.org as `xerces-dotnet`. They predate this change log; see the git history.
