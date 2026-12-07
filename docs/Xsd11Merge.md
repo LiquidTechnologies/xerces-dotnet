@@ -33,7 +33,9 @@ commits.
    `origin/xml-schema-1.1-dev`), resolve as below.
 2. `bash tools/oracle/xsd11/build-java.sh`, then the oracles (see `docs/Xsd11JavaBaseline.md`);
    differences from the previous oracles are either upstream changes or merge mistakes.
-3. Copy the tree to `ClaudeWork\xerces-j` and regenerate the .NET port.
+3. Copy the tree to `ClaudeWork\xerces-j` and regenerate the .NET port. If `parser.Version` in the
+   Java `build.xml` changed, set `XercesJVersion` in `Directory.Build.props` to match: it is the
+   Xerces-J part of `Impl.Version.GetVersion()`.
 4. Push the updated branch: `git push fork xsd11-merge:xerces-j/xsd11-merge`. This only adds
    commits, so it never needs `--force`.
 

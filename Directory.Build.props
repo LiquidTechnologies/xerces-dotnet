@@ -11,6 +11,9 @@
     <Copyright>Licensed under the Apache License, Version 2.0. Ported from Apache Xerces-J.</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Version>0.1.0</Version>
+    <!-- The Xerces-J version the port is made from: parser.Version in the Java build.xml (branch
+         xsd11-merge). With Version it makes Impl.Version.GetVersion() (LiquidTechnologies.Xerces.csproj). -->
+    <XercesJVersion>2.12.3-xml-schema-1.1</XercesJVersion>
     <!-- Ported Javadoc is kept as comments; missing XML doc warnings would be noise. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

@@ -10,6 +10,14 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Parser version.** `LiquidTechnologies.Xerces.Impl.Version.GetVersion()` (and `fVersion`) returned
+  the unreplaced placeholder `@@VERSION@@`. It now gives the Xerces-J version the port is made from
+  and the package version, for example `Xerces-J 2.12.3-xml-schema-1.1 (xerces-dotnet 0.1.4)`. As in
+  Xerces-J, the value is set when the library is built: from `XercesJVersion` in
+  `Directory.Build.props` and the package version, which comes from the release tag.
+
 ## [0.1.3] - 2026-12-07
 
 ### Added

@@ -29,9 +29,9 @@ namespace LiquidTechnologies.Xerces.Impl
         //
         /// <summary>Version string.</summary>
         [Obsolete("getVersion() should be used instead.")]
-        public static string fVersion = "@@VERSION@@";
+        public static string fVersion = BuildVersion.Value;  // PORT: set by the build (LiquidTechnologies.Xerces.csproj)
 
-        private const string fImmutableVersion = "@@VERSION@@";
+        private const string fImmutableVersion = BuildVersion.Value;  // PORT: set by the build
 
         // public methods
         

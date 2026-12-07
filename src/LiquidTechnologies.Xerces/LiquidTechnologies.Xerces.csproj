@@ -21,4 +21,28 @@
   <ItemGroup>
     <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" />
   </ItemGroup>
+
+  <!-- The version string of Impl.Version. Xerces-J's build replaces @@VERSION@@ in Version.java with
+       "${parser.Name} ${parser.Version}"; here a hand fix (tools/port/xerces/phase2/p2_version.py)
+       points Version.cs at BuildVersion.Value, which this target writes from XercesJVersion and the
+       package Version (the release tag's version on CI): "Xerces-J 2.12.3-xml-schema-1.1 (xerces-dotnet 0.1.3)". -->
+  <Target Name="GenerateXercesBuildVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <XercesBuildVersionFile>$(IntermediateOutputPath)XercesBuildVersion.g.cs</XercesBuildVersionFile>
+      <XercesBuildVersion>Xerces-J $(XercesJVersion) (xerces-dotnet $(Version))</XercesBuildVersion>
+      <XercesBuildVersionSource>// &lt;auto-generated/&gt; by the GenerateXercesBuildVersion target of LiquidTechnologies.Xerces.csproj
+namespace LiquidTechnologies.Xerces.Impl
+{
+    internal static class BuildVersion
+    {
+        internal const string Value = &quot;$(XercesBuildVersion)&quot;%3B
+    }
+}</XercesBuildVersionSource>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(XercesBuildVersionFile)" Lines="$(XercesBuildVersionSource)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(XercesBuildVersionFile)" />
+      <FileWrites Include="$(XercesBuildVersionFile)" />
+    </ItemGroup>
+  </Target>
 </Project>
