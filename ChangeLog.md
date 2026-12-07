@@ -10,6 +10,8 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-07
+
 ### Changed
 
 - **Strong-named assemblies.** The four assemblies in the package are now strong-named (public key
