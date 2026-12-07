@@ -10,6 +10,8 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-07
+
 ### Added
 
 - **GitHub releases.** Publishing a version tag now also creates a GitHub release for it, with a
