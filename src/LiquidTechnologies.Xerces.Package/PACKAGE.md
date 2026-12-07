@@ -4,11 +4,19 @@
 dotnet add package xerces-dotnet
 ```
 
-A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12 for .NET Framework 4.8
-and .NET 8+ (one netstandard2.0 build): XML parsing, DOM Levels 1–3, SAX 2, DTD, XML Schema 1.0 and
-XML Schema 1.1 validation with PSVI, XInclude, JAXP and the Xerces XNI and XS APIs. It is built from
-Xerces-J with its XML Schema 1.1 branch merged in, and gives the same results as Xerces-J on the
-Xerces-J test suites and the W3C conformance suites (XML, XML Schema 1.0 and 1.1).
+A C# port of [Apache Xerces-J](https://xerces.apache.org/xerces2-j/) 2.12.3 with its XML Schema 1.1
+branch merged in: the XML parser, DOM, SAX, DTD, XML Schema 1.0 and 1.1 validation, JAXP and
+XInclude, with the upstream test suites.
+
+**How it was made:** the port was produced by [Claude](https://claude.com/claude-code), Anthropic's
+AI model, working under human supervision. The port is held to Xerces-J itself: the expected test results
+come from running the Java code (see [CLAUDE.md](CLAUDE.md) for the rules and workflow).
+
+> xerces-dotnet is an independent derivative work by Liquid Technologies. It is not affiliated
+> with, endorsed by, or supported by the Apache Software Foundation or the Eclipse Foundation.
+> "Apache", "Apache Xerces" and "Xerces" are trademarks of the Apache Software Foundation, and
+> "Eclipse" is a trademark of the Eclipse Foundation; they are used here only descriptively, to
+> identify the upstream projects this port derives from.
 
 The port maps the Java classes 1:1:
 
