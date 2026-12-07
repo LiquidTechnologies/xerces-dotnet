@@ -38,12 +38,12 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         void Flush();
 
-        NamespaceContext NamespaceContext { get; set; }
+        NamespaceContext? NamespaceContext { get; set; }
 
-        string GetPrefix(string uri);
+        string? GetPrefix(string uri);
 
-        void SetDefaultNamespace(string uri);
+        void SetDefaultNamespace(string? uri);
 
-        void SetPrefix(string prefix, string uri);
+        void SetPrefix(string prefix, string? uri);
     }
 }

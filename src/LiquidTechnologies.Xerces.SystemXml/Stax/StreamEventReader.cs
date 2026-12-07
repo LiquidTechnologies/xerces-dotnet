@@ -19,8 +19,8 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
     {
         private readonly XMLStreamReader fReader;
         private readonly XMLEventAllocator fAllocator;
-        private XMLEvent fPeeked;
-        private XMLEvent fLast;
+        private XMLEvent? fPeeked;
+        private XMLEvent? fLast;
         private bool fStarted;
         private bool fDone;
 
@@ -30,7 +30,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         }
 
         /// <summary>An event reader over <paramref name="reader"/>; a null allocator is the default one.</summary>
-        public StreamEventReader(XMLStreamReader reader, XMLEventAllocator allocator)
+        public StreamEventReader(XMLStreamReader reader, XMLEventAllocator? allocator)
         {
             fReader = reader ?? throw new ArgumentNullException(nameof(reader));
             fAllocator = allocator ?? new StreamEventAllocator();
@@ -76,11 +76,11 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             throw new NotSupportedException();
         }
 
-        public virtual XMLEvent Peek()
+        public virtual XMLEvent? Peek()
         {
             if (fPeeked == null && HasNext())
             {
-                XMLEvent last = fLast;
+                XMLEvent? last = fLast;
                 fPeeked = NextEvent();
                 fLast = last; // peeking does not change the current event
             }
@@ -146,7 +146,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
             return fReader.GetProperty(name);
         }

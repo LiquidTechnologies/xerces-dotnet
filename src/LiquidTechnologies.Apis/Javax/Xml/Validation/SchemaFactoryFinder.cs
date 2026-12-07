@@ -31,7 +31,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         private const string W3C_XML_SCHEMA11_NS_URI = "http://www.w3.org/XML/XMLSchema/v1.1";
 
         /// <summary>Creates a finder (the class loader is ignored).</summary>
-        public SchemaFactoryFinder(object loader)
+        public SchemaFactoryFinder(object? loader)
         {
         }
 
@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// <c>javax.xml.validation.SchemaFactory:</c><i>schemaLanguage</i>, else the Xerces default
         /// for W3C XML Schema 1.0/1.1. Returns <c>null</c> if none is available.
         /// </summary>
-        public SchemaFactory NewFactory(string schemaLanguage)
+        public SchemaFactory? NewFactory(string schemaLanguage)
         {
             if (schemaLanguage == null)
             {
@@ -49,10 +49,10 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
             string propertyName = "javax.xml.validation.SchemaFactory:" + schemaLanguage;
             try
             {
-                string r = JavaSystem.GetProperty(propertyName);
+                string? r = JavaSystem.GetProperty(propertyName);
                 if (r != null && r.Length > 0)
                 {
-                    SchemaFactory sf = CreateInstance(r);
+                    SchemaFactory? sf = CreateInstance(r);
                     if (sf != null)
                     {
                         return sf;
@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         }
 
         /// <summary>Creates an instance of the named factory class, or <c>null</c> on failure.</summary>
-        public SchemaFactory CreateInstance(string className)
+        public SchemaFactory? CreateInstance(string className)
         {
             try
             {

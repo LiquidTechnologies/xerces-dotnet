@@ -81,7 +81,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </exception>
         /// <seealso cref="UnparsedEntityDecl"/>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes"/>
-        void NotationDecl(string name, string publicId, string systemId);
+        void NotationDecl(string name, string? publicId, string? systemId);
 
         /// <summary>
         /// Receive notification of an unparsed entity declaration event.
@@ -109,6 +109,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <param name="notationName">The name of the associated notation.</param>
         /// <seealso cref="NotationDecl"/>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes"/>
-        void UnparsedEntityDecl(string name, string publicId, string systemId, string notationName);
+        void UnparsedEntityDecl(string name, string? publicId, string? systemId, string notationName);
     }
 }

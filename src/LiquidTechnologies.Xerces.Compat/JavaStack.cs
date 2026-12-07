@@ -16,7 +16,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public class JavaStack : ArrayList
     {
         /// <summary>Java <c>push</c>: adds the item at the top and returns it.</summary>
-        public object Push(object item)
+        public object? Push(object? item)
         {
             Add(item);
             return item;
@@ -24,16 +24,16 @@ namespace LiquidTechnologies.Xerces.Compat
 
         /// <summary>Java <c>pop</c>: removes and returns the top item.</summary>
         /// <exception cref="InvalidOperationException">if the stack is empty (Java <c>EmptyStackException</c>).</exception>
-        public object Pop()
+        public object? Pop()
         {
-            object item = Peek();
+            object? item = Peek();
             RemoveAt(Count - 1);
             return item;
         }
 
         /// <summary>Java <c>peek</c>: the top item.</summary>
         /// <exception cref="InvalidOperationException">if the stack is empty (Java <c>EmptyStackException</c>).</exception>
-        public object Peek()
+        public object? Peek()
         {
             if (Count == 0)
             {

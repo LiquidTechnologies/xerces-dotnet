@@ -41,7 +41,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// the specified detail message.
         /// </summary>
         /// <param name="message">The detail message.</param>
-        public DatatypeConfigurationException(string message) : base(message)
+        public DatatypeConfigurationException(string? message) : base(message)
         {
         }
 
@@ -51,7 +51,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// </summary>
         /// <param name="message">The detail message.</param>
         /// <param name="cause">The cause.  A <c>null</c> value is permitted, and indicates that the cause is nonexistent or unknown.</param>
-        public DatatypeConfigurationException(string message, Exception cause) : base(message, cause)
+        public DatatypeConfigurationException(string? message, Exception? cause) : base(message, cause)
         {
         }
 
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// the specified cause.
         /// </summary>
         /// <param name="cause">The cause.  A <c>null</c> value is permitted, and indicates that the cause is nonexistent or unknown.</param>
-        public DatatypeConfigurationException(Exception cause) : base(cause == null ? null : cause.ToString(), cause)
+        public DatatypeConfigurationException(Exception? cause) : base(cause == null ? null : cause.ToString(), cause)
         {
         }
     }

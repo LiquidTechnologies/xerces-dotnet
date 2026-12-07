@@ -268,7 +268,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// validate</a>" is set to <c>true</c>, the validation is done before invoking the
         /// filter.
         /// </summary>
-        LSParserFilter Filter { get; set; }
+        LSParserFilter? Filter { get; set; }
 
         /// <summary>
         /// <c>true</c> if the <c>LSParser</c> is asynchronous,
@@ -307,7 +307,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         ///   <c>DOMErrorHandler</c> using the parameter "<a href='http://www.w3.org/TR/DOM-Level-3-Core/core.html#parameter-error-handler'>
         ///   error-handler</a>" if they wish to get details on the error.
         /// </exception>
-        Document Parse(LSInput input);
+        Document? Parse(LSInput input);
 
         /// <summary>
         /// Parse an XML document from a location identified by a URI reference [<a href='http://www.ietf.org/rfc/rfc2396.txt'>IETF RFC 2396</a>]. If the URI
@@ -334,7 +334,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         ///   <c>DOMErrorHandler</c> using the parameter "<a href='http://www.w3.org/TR/DOM-Level-3-Core/core.html#parameter-error-handler'>
         ///   error-handler</a>" if they wish to get details on the error.
         /// </exception>
-        Document ParseURI(string uri);
+        Document? ParseURI(string uri);
 
         /// <summary>
         /// Parse an XML fragment from a resource identified by a
@@ -422,7 +422,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         ///   <c>DOMErrorHandler</c> using the parameter "<a href='http://www.w3.org/TR/DOM-Level-3-Core/core.html#parameter-error-handler'>
         ///   error-handler</a>" if they wish to get details on the error.
         /// </exception>
-        Node ParseWithContext(LSInput input, Node contextArg, short action);
+        Node? ParseWithContext(LSInput input, Node contextArg, short action);
 
         /// <summary>
         /// Abort the loading of the document that is currently being loaded by

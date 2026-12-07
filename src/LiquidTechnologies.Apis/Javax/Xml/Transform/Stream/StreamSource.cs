@@ -67,7 +67,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// can be resolved.
         /// </summary>
         /// <param name="inputStream">A valid InputStream reference to an XML stream.</param>
-        public StreamSource(System.IO.Stream inputStream)
+        public StreamSource(System.IO.Stream? inputStream)
         {
             InputStream = inputStream;
         }
@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// </summary>
         /// <param name="inputStream">A valid InputStream reference to an XML stream.</param>
         /// <param name="systemId">Must be a String that conforms to the URI syntax.</param>
-        public StreamSource(System.IO.Stream inputStream, string systemId)
+        public StreamSource(System.IO.Stream? inputStream, string? systemId)
         {
             InputStream = inputStream;
             SystemId = systemId;
@@ -99,7 +99,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// reading XML from a StringReader.
         /// </summary>
         /// <param name="reader">A valid Reader reference to an XML character stream.</param>
-        public StreamSource(TextReader reader)
+        public StreamSource(TextReader? reader)
         {
             Reader = reader;
         }
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// </summary>
         /// <param name="reader">A valid Reader reference to an XML character stream.</param>
         /// <param name="systemId">Must be a String that conforms to the URI syntax.</param>
-        public StreamSource(TextReader reader, string systemId)
+        public StreamSource(TextReader? reader, string? systemId)
         {
             Reader = reader;
             SystemId = systemId;
@@ -122,7 +122,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
 
         /// <summary>Construct a StreamSource from a URL.</summary>
         /// <param name="systemId">Must be a String that conforms to the URI syntax.</param>
-        public StreamSource(string systemId)
+        public StreamSource(string? systemId)
         {
             this.systemId = systemId;
         }
@@ -139,7 +139,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The byte stream that was set with setByteStream, or null
         /// if setByteStream or the ByteStream constructor was not called.
         /// </returns>
-        public virtual System.IO.Stream InputStream
+        public virtual System.IO.Stream? InputStream
         {
             get
             {
@@ -167,7 +167,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The character stream that was set with setReader, or null
         /// if setReader or the Reader constructor was not called.
         /// </returns>
-        public virtual TextReader Reader
+        public virtual TextReader? Reader
         {
             get
             {
@@ -193,7 +193,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The public identifier that was set with setPublicId, or null
         /// if setPublicId was not called.
         /// </returns>
-        public virtual string PublicId
+        public virtual string? PublicId
         {
             get
             {
@@ -218,7 +218,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The system identifier that was set with setSystemId, or null
         /// if setSystemId was not called.
         /// </returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -252,15 +252,15 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         // Internal state.
         //////////////////////////////////////////////////////////////////////
         /// <summary>The public identifier for this input source, or null.</summary>
-        private string publicId;
+        private string? publicId;
 
         /// <summary>The system identifier as a URL string, or null.</summary>
-        private string systemId;
+        private string? systemId;
 
         /// <summary>The byte stream for this Source, or null.</summary>
-        private System.IO.Stream inputStream;
+        private System.IO.Stream? inputStream;
 
         /// <summary>The character stream for this Source, or null.</summary>
-        private TextReader reader;
+        private TextReader? reader;
     }
 }

@@ -55,11 +55,11 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                         fWriter.WriteStartElement(name.Prefix, name.LocalPart, name.NamespaceURI);
                         for (Iterator i = start.Namespaces; i.HasNext();)
                         {
-                            Add((XMLEvent)i.Next());
+                            Add((XMLEvent)i.Next()!);
                         }
                         for (Iterator i = start.Attributes; i.HasNext();)
                         {
-                            Add((XMLEvent)i.Next());
+                            Add((XMLEvent)i.Next()!);
                         }
                         break;
                     }
@@ -150,23 +150,23 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             fWriter.Flush();
         }
 
-        public virtual NamespaceContext NamespaceContext
+        public virtual NamespaceContext? NamespaceContext
         {
             get => fWriter.NamespaceContext;
             set => fWriter.NamespaceContext = value;
         }
 
-        public virtual string GetPrefix(string uri)
+        public virtual string? GetPrefix(string uri)
         {
             return fWriter.GetPrefix(uri);
         }
 
-        public virtual void SetDefaultNamespace(string uri)
+        public virtual void SetDefaultNamespace(string? uri)
         {
             fWriter.SetDefaultNamespace(uri);
         }
 
-        public virtual void SetPrefix(string prefix, string uri)
+        public virtual void SetPrefix(string prefix, string? uri)
         {
             fWriter.SetPrefix(prefix, uri);
         }

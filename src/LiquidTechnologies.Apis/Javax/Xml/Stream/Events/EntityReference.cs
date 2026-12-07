@@ -28,7 +28,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 {
     public interface EntityReference : XMLEvent
     {
-        EntityDeclaration Declaration { get; }
+        EntityDeclaration? Declaration { get; }
 
         string Name { get; }
     }

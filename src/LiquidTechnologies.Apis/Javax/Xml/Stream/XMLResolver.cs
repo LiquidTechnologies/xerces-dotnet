@@ -27,6 +27,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 {
     public interface XMLResolver
     {
-        object ResolveEntity(string publicID, string systemID, string baseURI, string @namespace);
+        object? ResolveEntity(string? publicID, string? systemID, string? baseURI, string? @namespace);
     }
 }

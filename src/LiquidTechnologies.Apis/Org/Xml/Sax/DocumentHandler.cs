@@ -217,6 +217,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// Any SAX exception, possibly
         ///            wrapping another exception.
         /// </exception>
-        void ProcessingInstruction(string target, string data);
+        void ProcessingInstruction(string target, string? data);
     }
 }

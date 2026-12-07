@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      (for example, if the validator is recovering from
         ///      an earlier error.)
         /// </returns>
-        public abstract TypeInfo ElementTypeInfo { get; }
+        public abstract TypeInfo? ElementTypeInfo { get; }
 
         /// <summary>
         /// Returns the immutable <see cref="TypeInfo"/> object for the specified
@@ -106,7 +106,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      null if the validator is unable to
         ///      determine the type.
         /// </returns>
-        public abstract TypeInfo GetAttributeTypeInfo(int index);
+        public abstract TypeInfo? GetAttributeTypeInfo(int index);
 
         /// <summary>
         /// Returns <c>true</c> if the specified attribute is determined

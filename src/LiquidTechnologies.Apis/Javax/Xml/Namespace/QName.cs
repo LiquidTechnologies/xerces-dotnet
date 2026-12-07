@@ -63,7 +63,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         private string prefix;
 
         /// <summary><c>String</c> representation of this <c>QName</c>.</summary>
-        private string qNameAsString;
+        private string? qNameAsString;
 
         /// <summary>
         /// <c>QName</c> constructor specifying the Namespace URI
@@ -94,7 +94,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// <param name="namespaceURI">Namespace URI of the <c>QName</c></param>
         /// <param name="localPart">local part of the <c>QName</c></param>
         /// <seealso cref="QName"/>
-        public QName(string namespaceURI, string localPart) : this(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX)
+        public QName(string? namespaceURI, string localPart) : this(namespaceURI, localPart, XMLConstants.DEFAULT_NS_PREFIX)
         {
         }
 
@@ -129,7 +129,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// <param name="namespaceURI">Namespace URI of the <c>QName</c></param>
         /// <param name="localPart">local part of the <c>QName</c></param>
         /// <param name="prefix">prefix of the <c>QName</c></param>
-        public QName(string namespaceURI, string localPart, string prefix)
+        public QName(string? namespaceURI, string localPart, string prefix)
         {
 
             // map null Namespace URI to default to preserve compatibility with QName 1.0
@@ -245,7 +245,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// <c>true</c> if the given <c>Object</c> is
         /// equal to this <c>QName</c> else <c>false</c>
         /// </returns>
-        public sealed override bool Equals(object objectToTest)
+        public sealed override bool Equals(object? objectToTest)
         {
             // Is this the same object?
             if (objectToTest == this) {
@@ -297,7 +297,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// <returns><c>String</c> representation of this <c>QName</c></returns>
         public override string ToString()
         {
-            string _qNameAsString = qNameAsString;
+            string? _qNameAsString = qNameAsString;
             if (_qNameAsString == null) {
                 int nsLength = namespaceURI.Length;
                 if (nsLength == 0) {

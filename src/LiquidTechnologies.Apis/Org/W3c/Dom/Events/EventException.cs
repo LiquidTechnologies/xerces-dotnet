@@ -23,7 +23,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
     /// </summary>
     public class EventException : Exception
     {
-        public EventException(short code, string message) : base(message)
+        public EventException(short code, string? message) : base(message)
         {
             this.code = code;
         }

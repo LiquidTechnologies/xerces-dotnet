@@ -171,11 +171,11 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// <exception cref="NullReferenceException">If the <c>schemLanguage</c> parameter is null.</exception>
         public static SchemaFactory NewInstance(string schemaLanguage)
         {
-            object cl;
+            object? cl;
             cl = SecuritySupport.GetContextClassLoader();
 
 
-            SchemaFactory f = new SchemaFactoryFinder(cl).NewFactory(schemaLanguage);
+            SchemaFactory? f = new SchemaFactoryFinder(cl).NewFactory(schemaLanguage);
             if (f == null) {
                 throw new ArgumentException(schemaLanguage);
             }
@@ -185,7 +185,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// <returns>New instance of a <c>SchemaFactory</c></returns>
         /// <exception cref="ArgumentException">If no implementation of the schema language is available.</exception>
         /// <exception cref="NullReferenceException">If the <c>schemLanguage</c> parameter is null.</exception>
-        public static SchemaFactory NewInstance(string schemaLanguage, string factoryClassName, object classLoader)
+        public static SchemaFactory NewInstance(string schemaLanguage, string factoryClassName, object? classLoader)
         {
             if (schemaLanguage == null) {
                 throw new NullReferenceException();
@@ -196,7 +196,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
             if (classLoader == null) {
                 classLoader = SecuritySupport.GetContextClassLoader();
             }
-            SchemaFactory f = new SchemaFactoryFinder(classLoader).CreateInstance(factoryClassName);
+            SchemaFactory? f = new SchemaFactoryFinder(classLoader).CreateInstance(factoryClassName);
             if (f == null || !f.IsSchemaLanguageSupported(schemaLanguage)) {
                 throw new ArgumentException(schemaLanguage);
             }
@@ -320,7 +320,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///            cannot set the requested value.
         /// </exception>
         /// <exception cref="NullReferenceException">if the name parameter is null.</exception>
-        public virtual void SetProperty(string name, object @object)
+        public virtual void SetProperty(string name, object? @object)
         {
 
             if (name == null) {
@@ -355,7 +355,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// </exception>
         /// <exception cref="NullReferenceException">if the name parameter is null.</exception>
         /// <seealso cref="SetProperty"/>
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
 
             if (name == null) {
@@ -372,7 +372,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract ErrorHandler ErrorHandler { get; set; }
+        public abstract ErrorHandler? ErrorHandler { get; set; }
 
         /// <summary>Gets the current <see cref="LSResourceResolver"/> set to this <see cref="SchemaFactory"/>.</summary>
         /// <returns>
@@ -382,7 +382,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract LSResourceResolver ResourceResolver { get; set; }
+        public abstract LSResourceResolver? ResourceResolver { get; set; }
 
         /// <summary>
         /// Parses the specified source as a schema and returns it as a schema.

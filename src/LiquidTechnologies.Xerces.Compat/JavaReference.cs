@@ -16,25 +16,25 @@ namespace LiquidTechnologies.Xerces.Compat
     /// </summary>
     public class SoftReference
     {
-        private object referent;
-        private readonly ReferenceQueue queue;
+        private object? referent;
+        private readonly ReferenceQueue? queue;
         private bool enqueued;
 
         /// <summary>Creates a reference with no queue.</summary>
-        public SoftReference(object referent)
+        public SoftReference(object? referent)
             : this(referent, null)
         {
         }
 
         /// <summary>Creates a reference registered with a queue.</summary>
-        public SoftReference(object referent, ReferenceQueue q)
+        public SoftReference(object? referent, ReferenceQueue? q)
         {
             this.referent = referent;
             queue = q;
         }
 
         /// <summary>The referent, or <c>null</c> once cleared (Java <c>get()</c>).</summary>
-        public virtual object Get()
+        public virtual object? Get()
         {
             return referent;
         }
@@ -72,7 +72,7 @@ namespace LiquidTechnologies.Xerces.Compat
         private readonly object sync = new object();
 
         /// <summary>Removes and returns the next enqueued reference, or <c>null</c> (Java <c>poll()</c>).</summary>
-        public virtual SoftReference Poll()
+        public virtual SoftReference? Poll()
         {
             lock (sync)
             {
@@ -93,7 +93,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public abstract class Reference<T> where T : class
     {
         /// <summary>The referent, or <c>null</c> once cleared (Java <c>get()</c>).</summary>
-        public abstract T Get();
+        public abstract T? Get();
 
         /// <summary>Clears the referent (Java <c>clear()</c>).</summary>
         public abstract void Clear();
@@ -117,7 +117,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// Creates a reference registered with a queue: once the referent is collected,
         /// <see cref="ReferenceQueue{T}.Poll"/> returns this reference.
         /// </summary>
-        public JavaWeakReference(T referent, ReferenceQueue<T> q)
+        public JavaWeakReference(T referent, ReferenceQueue<T>? q)
         {
             target = new System.WeakReference<T>(referent);
             if (q != null)
@@ -127,7 +127,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <inheritdoc/>
-        public override T Get()
+        public override T? Get()
         {
             return target.TryGetTarget(out T t) ? t : null;
         }
@@ -135,7 +135,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <inheritdoc/>
         public override void Clear()
         {
-            target.SetTarget(null);
+            target.SetTarget(null!); // PORT: System.WeakReference<T> has no clear; a null target is what Java's clear() leaves
         }
     }
 
@@ -145,16 +145,16 @@ namespace LiquidTechnologies.Xerces.Compat
     /// </summary>
     public class SoftReference<T> : Reference<T> where T : class
     {
-        private T referent;
+        private T? referent;
 
         /// <summary>Creates a reference to <paramref name="referent"/>.</summary>
-        public SoftReference(T referent)
+        public SoftReference(T? referent)
         {
             this.referent = referent;
         }
 
         /// <inheritdoc/>
-        public override T Get()
+        public override T? Get()
         {
             return referent;
         }
@@ -177,7 +177,7 @@ namespace LiquidTechnologies.Xerces.Compat
         private readonly object sync = new object();
 
         /// <summary>Removes and returns a reference whose referent was collected, or <c>null</c> (Java <c>poll()</c>).</summary>
-        public virtual Reference<T> Poll()
+        public virtual Reference<T>? Poll()
         {
             lock (sync)
             {

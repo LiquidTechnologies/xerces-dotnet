@@ -52,7 +52,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// transformation instructions to control the encoding.
         /// </summary>
         /// <param name="outputStream">A valid OutputStream reference.</param>
-        public StreamResult(System.IO.Stream outputStream)
+        public StreamResult(System.IO.Stream? outputStream)
         {
             OutputStream = outputStream;
         }
@@ -66,14 +66,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// stream, such as when using a StringWriter.
         /// </summary>
         /// <param name="writer">A valid Writer reference.</param>
-        public StreamResult(TextWriter writer)
+        public StreamResult(TextWriter? writer)
         {
             Writer = writer;
         }
 
         /// <summary>Construct a StreamResult from a URL.</summary>
         /// <param name="systemId">Must be a String that conforms to the URI syntax.</param>
-        public StreamResult(string systemId)
+        public StreamResult(string? systemId)
         {
             this.systemId = systemId;
         }
@@ -90,7 +90,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The byte stream that was set with setOutputStream, or null
         /// if setOutputStream or the ByteStream constructor was not called.
         /// </returns>
-        public virtual System.IO.Stream OutputStream
+        public virtual System.IO.Stream? OutputStream
         {
             get
             {
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The character stream that was set with setWriter, or null
         /// if setWriter or the Writer constructor was not called.
         /// </returns>
-        public virtual TextWriter Writer
+        public virtual TextWriter? Writer
         {
             get
             {
@@ -155,7 +155,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// The system identifier that was set with setSystemId, or null
         /// if setSystemId was not called.
         /// </returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -181,12 +181,12 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stream
         /// with the byte or character stream, or, if neither is set, use
         /// this value as a writeable URI (probably a file name).
         /// </summary>
-        private string systemId;
+        private string? systemId;
 
         /// <summary>The byte stream that is to be written to.</summary>
-        private System.IO.Stream outputStream;
+        private System.IO.Stream? outputStream;
 
         /// <summary>The character stream that is to be written to.</summary>
-        private TextWriter writer;
+        private TextWriter? writer;
     }
 }

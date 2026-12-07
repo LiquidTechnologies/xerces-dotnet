@@ -35,9 +35,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
     /// </summary>
     public class Attributes2Impl : AttributesImpl, Attributes2
     {
-        private bool[] declared;
+        private bool[]? declared;
 
-        private bool[] specified;
+        private bool[]? specified;
 
         /// <summary>Construct a new, empty Attributes2Impl object.</summary>
         public Attributes2Impl()
@@ -74,12 +74,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0 || index >= Length)
                 throw new IndexOutOfRangeException (
                 "No attribute at index: " + index);
-            return declared [index];
+            return declared![index];
         }
 
         // javadoc mostly from interface
         /// <summary>Returns the current value of the attribute's "declared" flag.</summary>
-        public virtual bool IsDeclared(string uri, string localName)
+        public virtual bool IsDeclared(string? uri, string localName)
         {
             int index = GetIndex(uri, localName);
 
@@ -87,7 +87,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
                 throw new ArgumentException (
                 "No such attribute: local=" + localName
                 + ", namespace=" + uri);
-            return declared [index];
+            return declared![index];
         }
 
         // javadoc mostly from interface
@@ -99,7 +99,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0)
                 throw new ArgumentException (
                 "No such attribute: " + qName);
-            return declared [index];
+            return declared![index];
         }
 
         /// <summary>Returns the current value of an attribute's "specified" flag.</summary>
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0 || index >= Length)
                 throw new IndexOutOfRangeException (
                 "No attribute at index: " + index);
-            return specified [index];
+            return specified![index];
         }
 
         /// <summary>Returns the current value of an attribute's "specified" flag.</summary>
@@ -128,7 +128,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// When the
         ///            supplied names do not identify an attribute.
         /// </exception>
-        public virtual bool IsSpecified(string uri, string localName)
+        public virtual bool IsSpecified(string? uri, string localName)
         {
             int index = GetIndex(uri, localName);
 
@@ -136,7 +136,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
                 throw new ArgumentException (
                 "No such attribute: local=" + localName
                 + ", namespace=" + uri);
-            return specified [index];
+            return specified![index];
         }
 
         /// <summary>Returns the current value of an attribute's "specified" flag.</summary>
@@ -153,7 +153,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0)
                 throw new ArgumentException (
                 "No such attribute: " + qName);
-            return specified [index];
+            return specified![index];
         }
 
         ////////////////////////////////////////////////////////////////////
@@ -178,13 +178,13 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (atts is Attributes2) {
                 Attributes2 a2 = (Attributes2) atts;
                 for (int i = 0; i < length; i++) {
-                declared [i] = a2.IsDeclared(i);
-                specified [i] = a2.IsSpecified(i);
+                declared![i] = a2.IsDeclared(i);
+                specified![i] = a2.IsSpecified(i);
                 }
             } else {
                 for (int i = 0; i < length; i++) {
-                declared [i] = !"CDATA".Equals(atts.GetType(i), StringComparison.Ordinal);
-                specified [i] = true;
+                declared![i] = !"CDATA".Equals(atts.GetType(i), StringComparison.Ordinal);
+                specified![i] = true;
                 }
             }
         }
@@ -199,7 +199,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// to true for CDATA attributes, use <see cref="SetDeclared"/>.
         /// </summary>
         /// <seealso cref="AttributesImpl.AddAttribute"/>
-        public override void AddAttribute(string uri, string localName, string qName, string type, string value)
+        public override void AddAttribute(string? uri, string? localName, string? qName, string? type, string? value)
         {
             base.AddAttribute(uri, localName, qName, type, value);
 
@@ -215,16 +215,16 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
                 bool[] newFlags;
 
                 newFlags = new bool [length];
-                Array.Copy(declared, 0, newFlags, 0, declared.Length);
+                Array.Copy(declared!, 0, newFlags, 0, declared!.Length);
                 declared = newFlags;
 
                 newFlags = new bool [length];
-                Array.Copy(specified, 0, newFlags, 0, specified.Length);
+                Array.Copy(specified!, 0, newFlags, 0, specified.Length);
                 specified = newFlags;
             }
 
-            specified [length - 1] = true;
-            declared [length - 1] = !"CDATA".Equals(type, StringComparison.Ordinal);
+            specified![length - 1] = true;
+            declared![length - 1] = !"CDATA".Equals(type, StringComparison.Ordinal);
         }
 
         // javadoc entirely from superclass
@@ -234,9 +234,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
 
             base.RemoveAttribute(index);
             if (index != origMax) {
-                Array.Copy(declared, index + 1, declared, index,
+                Array.Copy(declared!, index + 1, declared, index,
                     origMax - index);
-                Array.Copy(specified, index + 1, specified, index,
+                Array.Copy(specified!, index + 1, specified, index,
                     origMax - index);
             }
         }
@@ -258,7 +258,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0 || index >= Length)
                 throw new IndexOutOfRangeException (
                 "No attribute at index: " + index);
-            declared [index] = value;
+            declared![index] = value;
         }
 
         /// <summary>
@@ -277,7 +277,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
             if (index < 0 || index >= Length)
                 throw new IndexOutOfRangeException (
                 "No attribute at index: " + index);
-            specified [index] = value;
+            specified![index] = value;
         }
     }
 }

@@ -35,7 +35,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         }
 
         /// <summary>The <see cref="XmlWriterSettings"/> the factory's writers are created with.</summary>
-        public virtual XmlWriterSettings CreateWriterSettings(Encoding encoding)
+        public virtual XmlWriterSettings CreateWriterSettings(Encoding? encoding)
         {
             return new XmlWriterSettings
             {
@@ -75,13 +75,13 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return CreateXMLStreamWriter(stream, null);
         }
 
-        public override XMLStreamWriter CreateXMLStreamWriter(System.IO.Stream stream, string encoding)
+        public override XMLStreamWriter CreateXMLStreamWriter(System.IO.Stream stream, string? encoding)
         {
             if (stream == null)
             {
                 throw new ArgumentNullException(nameof(stream));
             }
-            Encoding e = null;
+            Encoding? e = null;
             if (encoding != null)
             {
                 try
@@ -100,7 +100,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new XmlWriterStreamWriter(XmlWriter.Create(stream, CreateWriterSettings(e)), true, fRepairing);
         }
 
-        public override XMLStreamWriter CreateXMLStreamWriter(Result result)
+        public override XMLStreamWriter CreateXMLStreamWriter(Result? result)
         {
             switch (result)
             {
@@ -118,7 +118,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                     if (stream.SystemId != null)
                     {
                         string path = stream.SystemId;
-                        if (Uri.TryCreate(path, UriKind.Absolute, out Uri uri) && uri.IsFile)
+                        if (Uri.TryCreate(path, UriKind.Absolute, out Uri? uri) && uri.IsFile)
                         {
                             path = uri.LocalPath;
                         }
@@ -130,7 +130,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public override XMLEventWriter CreateXMLEventWriter(Result result)
+        public override XMLEventWriter CreateXMLEventWriter(Result? result)
         {
             if (result is StAXResult stax && stax.XMLEventWriter != null)
             {
@@ -144,7 +144,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new StreamEventWriter(CreateXMLStreamWriter(stream));
         }
 
-        public override XMLEventWriter CreateXMLEventWriter(System.IO.Stream stream, string encoding)
+        public override XMLEventWriter CreateXMLEventWriter(System.IO.Stream stream, string? encoding)
         {
             return new StreamEventWriter(CreateXMLStreamWriter(stream, encoding));
         }
@@ -154,7 +154,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new StreamEventWriter(CreateXMLStreamWriter(stream));
         }
 
-        public override void SetProperty(string name, object value)
+        public override void SetProperty(string? name, object? value)
         {
             if (name != IS_REPAIRING_NAMESPACES)
             {
@@ -167,7 +167,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             fRepairing = b;
         }
 
-        public override object GetProperty(string name)
+        public override object GetProperty(string? name)
         {
             if (name != IS_REPAIRING_NAMESPACES)
             {
@@ -176,7 +176,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return fRepairing;
         }
 
-        public override bool IsPropertySupported(string name)
+        public override bool IsPropertySupported(string? name)
         {
             return name == IS_REPAIRING_NAMESPACES;
         }

@@ -378,7 +378,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <br> TYPE_MISMATCH_ERR: Raised if the value type for this parameter
         ///   name is incompatible with the expected value type.
         /// </exception>
-        void SetParameter(string name, object value);
+        void SetParameter(string name, object? value);
 
         /// <summary>Return the value of a parameter if known.</summary>
         /// <param name="name">The name of the parameter.</param>
@@ -388,7 +388,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   parameter is not supported.
         /// </returns>
         /// <exception cref="DOMException">NOT_FOUND_ERR: Raised when the parameter name is not recognized.</exception>
-        object GetParameter(string name);
+        object? GetParameter(string name);
 
         /// <summary>Check if setting a parameter to a specific value is supported.</summary>
         /// <param name="name">The name of the parameter to check.</param>
@@ -402,7 +402,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   not recognized or the requested value is not supported. This does
         ///   not change the current value of the parameter itself.
         /// </returns>
-        bool CanSetParameter(string name, object value);
+        bool CanSetParameter(string name, object? value);
 
         /// <summary>
         /// The list of the parameters supported by this

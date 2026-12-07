@@ -47,7 +47,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public static XMLEventFactory NewInstance(string factoryId, object classLoader)
+        public static XMLEventFactory NewInstance(string factoryId, object? classLoader)
         {
             if (classLoader == null) {
                 classLoader = SecuritySupport.GetContextClassLoader();
@@ -60,31 +60,31 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public abstract void SetLocation(Location location);
+        public abstract void SetLocation(Location? location);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(QName name, string value);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(QName name, string? value);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(string localName, string value);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(string localName, string? value);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(string prefix, string namespaceURI, string localName, string value);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute CreateAttribute(string? prefix, string? namespaceURI, string localName, string? value);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace CreateNamespace(string namespaceUri);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace CreateNamespace(string? namespaceUri);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace CreateNamespace(string prefix, string namespaceUri);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace CreateNamespace(string? prefix, string? namespaceUri);
 
-        public abstract StartElement CreateStartElement(QName name, Iterator attributes, Iterator namespaces);
+        public abstract StartElement CreateStartElement(QName name, Iterator? attributes, Iterator? namespaces);
 
-        public abstract StartElement CreateStartElement(string prefix, string namespaceUri, string localName);
+        public abstract StartElement CreateStartElement(string? prefix, string? namespaceUri, string localName);
 
-        public abstract StartElement CreateStartElement(string prefix, string namespaceUri, string localName, Iterator attributes, Iterator namespaces);
+        public abstract StartElement CreateStartElement(string? prefix, string? namespaceUri, string localName, Iterator? attributes, Iterator? namespaces);
 
-        public abstract StartElement CreateStartElement(string prefix, string namespaceUri, string localName, Iterator attributes, Iterator namespaces, NamespaceContext context);
+        public abstract StartElement CreateStartElement(string? prefix, string? namespaceUri, string localName, Iterator? attributes, Iterator? namespaces, NamespaceContext? context);
 
-        public abstract EndElement CreateEndElement(QName name, Iterator namespaces);
+        public abstract EndElement CreateEndElement(QName name, Iterator? namespaces);
 
-        public abstract EndElement CreateEndElement(string prefix, string namespaceUri, string localName);
+        public abstract EndElement CreateEndElement(string? prefix, string? namespaceUri, string localName);
 
-        public abstract EndElement CreateEndElement(string prefix, string namespaceUri, string localName, Iterator namespaces);
+        public abstract EndElement CreateEndElement(string? prefix, string? namespaceUri, string localName, Iterator? namespaces);
 
         public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Characters CreateCharacters(string content);
 
@@ -96,19 +96,19 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument();
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string encoding);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string? encoding);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string encoding, string version);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string? encoding, string? version);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string encoding, string version, bool standalone);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument CreateStartDocument(string? encoding, string? version, bool standalone);
 
         public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EndDocument CreateEndDocument();
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EntityReference CreateEntityReference(string name, LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EntityDeclaration declaration);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EntityReference CreateEntityReference(string name, LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EntityDeclaration? declaration);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Comment CreateComment(string text);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Comment CreateComment(string? text);
 
-        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.ProcessingInstruction CreateProcessingInstruction(string target, string data);
+        public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.ProcessingInstruction CreateProcessingInstruction(string target, string? data);
 
         public abstract LiquidTechnologies.Apis.Javax.Xml.Stream.Events.DTD CreateDTD(string dtd);
     }

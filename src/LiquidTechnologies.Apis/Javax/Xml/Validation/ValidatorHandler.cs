@@ -129,7 +129,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetContentHandler"/>
-        public abstract ContentHandler ContentHandler { get; set; }
+        public abstract ContentHandler? ContentHandler { get; set; }
 
         /// <summary>Gets the current <see cref="ErrorHandler"/> set to this <see cref="ValidatorHandler"/>.</summary>
         /// <returns>
@@ -139,7 +139,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract ErrorHandler ErrorHandler { get; set; }
+        public abstract ErrorHandler? ErrorHandler { get; set; }
 
         /// <summary>Gets the current <see cref="LSResourceResolver"/> set to this <see cref="ValidatorHandler"/>.</summary>
         /// <returns>
@@ -149,7 +149,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract LSResourceResolver ResourceResolver { get; set; }
+        public abstract LSResourceResolver? ResourceResolver { get; set; }
 
         /// <summary>
         /// Obtains the <see cref="TypeInfoProvider"/> implementation of this
@@ -264,7 +264,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///            cannot set the requested value.
         /// </exception>
         /// <exception cref="NullReferenceException">When the name parameter is null.</exception>
-        public virtual void SetProperty(string name, object @object)
+        public virtual void SetProperty(string name, object? @object)
         {
             if(name==null)
                 throw new NullReferenceException();
@@ -299,7 +299,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// </exception>
         /// <exception cref="NullReferenceException">When the name parameter is null.</exception>
         /// <seealso cref="SetProperty"/>
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
             if(name==null)
                 throw new NullReferenceException();
@@ -336,7 +336,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         public abstract void IgnorableWhitespace(char[] ch, int start, int length);
 
         /// <inheritdoc/>
-        public abstract void ProcessingInstruction(string target, string data);
+        public abstract void ProcessingInstruction(string target, string? data);
 
         /// <inheritdoc/>
         public abstract void SkippedEntity(string name);

@@ -45,7 +45,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
 
         /// <summary>Create a new SAXException.</summary>
         /// <param name="message">The error or warning message.</param>
-        public SAXException(string message) : base(message)
+        public SAXException(string? message) : base(message)
         {
             this.message = message;
             this.exception = null;
@@ -59,7 +59,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// the SAXException.
         /// </summary>
         /// <param name="e">The exception to be wrapped in a SAXException.</param>
-        public SAXException(Exception e) : base(null, e)
+        public SAXException(Exception? e) : base(null, e)
         {
             this.message = null;
             this.exception = e;
@@ -73,7 +73,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </summary>
         /// <param name="message">The detail message.</param>
         /// <param name="e">The exception to be wrapped in a SAXException.</param>
-        public SAXException(string message, Exception e) : base(message, e)
+        public SAXException(string? message, Exception? e) : base(message, e)
         {
             this.message = message;
             this.exception = e;
@@ -87,7 +87,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// the detail message from the embedded exception.
         /// </summary>
         /// <returns>The error or warning message.</returns>
-        public override string Message
+        public override string? Message
         {
             get
             {
@@ -103,7 +103,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
 
         /// <summary>Return the embedded exception, if any.</summary>
         /// <returns>The embedded exception, or null if there is none.</returns>
-        public virtual Exception Exception
+        public virtual Exception? Exception
         {
             get
             {
@@ -125,9 +125,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         //////////////////////////////////////////////////////////////////////
         // Internal state.
         //////////////////////////////////////////////////////////////////////
-        private Exception exception;
+        private Exception? exception;
 
         // PORT: the constructor's message (may be null, unlike Exception.Message).
-        private readonly string message;
+        private readonly string? message;
     }
 }

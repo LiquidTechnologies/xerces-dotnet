@@ -113,7 +113,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any parse errors occur.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual Document Parse(System.IO.Stream @is, string systemId)
+        public virtual Document Parse(System.IO.Stream @is, string? systemId)
         {
             if (@is == null) {
                 throw new ArgumentException("InputStream cannot be null");
@@ -162,7 +162,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
                 throw new ArgumentException("File cannot be null");
             }
 
-            string escapedURI = FilePathToURI.Filepath2URI(f.FullName);
+            string? escapedURI = FilePathToURI.Filepath2URI(f.FullName);
 
             if (DEBUG) {
                 Console.Out.WriteLine("Escaped URI = " + escapedURI);
@@ -216,7 +216,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// The <c>EntityResolver</c> to be used to resolve entities
         ///           present in the XML document to be parsed.
         /// </param>
-        public abstract void SetEntityResolver(EntityResolver er);
+        public abstract void SetEntityResolver(EntityResolver? er);
 
         /// <summary>
         /// Specify the <see cref="ErrorHandler"/> to be used by the parser.
@@ -225,7 +225,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// behavior.
         /// </summary>
         /// <param name="eh">The <c>ErrorHandler</c> to be used by the parser.</param>
-        public abstract void SetErrorHandler(ErrorHandler eh);
+        public abstract void SetErrorHandler(ErrorHandler? eh);
 
         /// <summary>
         /// Obtain a new instance of a DOM <see cref="Document"/> object
@@ -253,7 +253,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///      earlier versions of JAXP is used, this exception will be
         ///      thrown.
         /// </exception>
-        public virtual Schema Schema
+        public virtual Schema? Schema
         {
             get
             {

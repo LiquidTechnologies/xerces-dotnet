@@ -532,13 +532,13 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>equals</c>: equal value <em>and</em> scale.</summary>
-        public bool Equals(BigDecimal other)
+        public bool Equals(BigDecimal? other)
         {
             return other != null && fScale == other.fScale && fUnscaled.Equals(other.fUnscaled);
         }
 
         /// <inheritdoc/>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             return Equals(obj as BigDecimal);
         }

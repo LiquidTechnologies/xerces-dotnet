@@ -301,7 +301,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// value to the default value.
         /// <br>
         /// </summary>
-        string NewLine { get; set; }
+        string? NewLine { get; set; }
 
         /// <summary>
         /// When the application provides a filter, the serializer will call out
@@ -313,7 +313,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// example, CDATA sections won't be passed to the filter if "<a href='http://www.w3.org/TR/DOM-Level-3-Core/core.html#parameter-cdata-sections'>
         /// cdata-sections</a>" is set to <c>false</c>.
         /// </summary>
-        LSSerializerFilter Filter { get; set; }
+        LSSerializerFilter? Filter { get; set; }
 
         /// <summary>
         /// Serialize the specified node as described above in the general
@@ -404,6 +404,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         ///   <c>DOMErrorHandler</c> using the parameter "<a href='http://www.w3.org/TR/DOM-Level-3-Core/core.html#parameter-error-handler'>
         ///   error-handler</a>" if they wish to get details on the error.
         /// </exception>
-        string WriteToString(Node nodeArg);
+        string? WriteToString(Node nodeArg);
     }
 }

@@ -54,7 +54,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
     public class FilteredEventReader : EventReaderDelegate
     {
         private readonly EventFilter fFilter;
-        private XMLEvent fNext;
+        private XMLEvent? fNext;
 
         public FilteredEventReader(XMLEventReader reader, EventFilter filter) : base(reader)
         {
@@ -85,7 +85,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             {
                 throw new InvalidOperationException("No more events.");
             }
-            XMLEvent e = fNext;
+            XMLEvent e = fNext!;
             fNext = null;
             return e;
         }
@@ -95,7 +95,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return NextEvent();
         }
 
-        public override XMLEvent Peek()
+        public override XMLEvent? Peek()
         {
             return Fill() ? fNext : null;
         }

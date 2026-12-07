@@ -30,8 +30,8 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
     {
         string Name { get; }
 
-        string PublicId { get; }
+        string? PublicId { get; }
 
-        string SystemId { get; }
+        string? SystemId { get; }
     }
 }

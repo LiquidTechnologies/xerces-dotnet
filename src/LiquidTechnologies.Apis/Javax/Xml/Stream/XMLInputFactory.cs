@@ -66,7 +66,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public static XMLInputFactory NewInstance(string factoryId, object classLoader)
+        public static XMLInputFactory NewInstance(string factoryId, object? classLoader)
         {
             if (classLoader == null) {
                 classLoader = SecuritySupport.GetContextClassLoader();
@@ -81,44 +81,44 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         public abstract XMLStreamReader CreateXMLStreamReader(TextReader reader);
 
-        public abstract XMLStreamReader CreateXMLStreamReader(LiquidTechnologies.Apis.Javax.Xml.Transform.Source source);
+        public abstract XMLStreamReader CreateXMLStreamReader(LiquidTechnologies.Apis.Javax.Xml.Transform.Source? source);
 
         public abstract XMLStreamReader CreateXMLStreamReader(System.IO.Stream stream);
 
-        public abstract XMLStreamReader CreateXMLStreamReader(System.IO.Stream stream, string encoding);
+        public abstract XMLStreamReader CreateXMLStreamReader(System.IO.Stream stream, string? encoding);
 
-        public abstract XMLStreamReader CreateXMLStreamReader(string systemId, System.IO.Stream stream);
+        public abstract XMLStreamReader CreateXMLStreamReader(string? systemId, System.IO.Stream stream);
 
-        public abstract XMLStreamReader CreateXMLStreamReader(string systemId, TextReader reader);
+        public abstract XMLStreamReader CreateXMLStreamReader(string? systemId, TextReader reader);
 
         public abstract XMLEventReader CreateXMLEventReader(TextReader reader);
 
-        public abstract XMLEventReader CreateXMLEventReader(string systemId, TextReader reader);
+        public abstract XMLEventReader CreateXMLEventReader(string? systemId, TextReader reader);
 
         public abstract XMLEventReader CreateXMLEventReader(XMLStreamReader reader);
 
-        public abstract XMLEventReader CreateXMLEventReader(LiquidTechnologies.Apis.Javax.Xml.Transform.Source source);
+        public abstract XMLEventReader CreateXMLEventReader(LiquidTechnologies.Apis.Javax.Xml.Transform.Source? source);
 
         public abstract XMLEventReader CreateXMLEventReader(System.IO.Stream stream);
 
-        public abstract XMLEventReader CreateXMLEventReader(System.IO.Stream stream, string encoding);
+        public abstract XMLEventReader CreateXMLEventReader(System.IO.Stream stream, string? encoding);
 
-        public abstract XMLEventReader CreateXMLEventReader(string systemId, System.IO.Stream stream);
+        public abstract XMLEventReader CreateXMLEventReader(string? systemId, System.IO.Stream stream);
 
         public abstract XMLStreamReader CreateFilteredReader(XMLStreamReader reader, StreamFilter filter);
 
         public abstract XMLEventReader CreateFilteredReader(XMLEventReader reader, EventFilter filter);
 
-        public abstract XMLResolver XMLResolver { get; set; }
+        public abstract XMLResolver? XMLResolver { get; set; }
 
-        public abstract XMLReporter XMLReporter { get; set; }
+        public abstract XMLReporter? XMLReporter { get; set; }
 
-        public abstract void SetProperty(string name, object value);
+        public abstract void SetProperty(string? name, object? value);
 
-        public abstract object GetProperty(string name);
+        public abstract object? GetProperty(string? name);
 
-        public abstract bool IsPropertySupported(string name);
+        public abstract bool IsPropertySupported(string? name);
 
-        public abstract XMLEventAllocator EventAllocator { get; set; }
+        public abstract XMLEventAllocator? EventAllocator { get; set; }
     }
 }

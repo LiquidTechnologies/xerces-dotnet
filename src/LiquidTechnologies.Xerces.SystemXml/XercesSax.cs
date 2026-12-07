@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Parses a stream. Give <paramref name="baseUri"/> when the document refers to other files
         /// by relative URI.</summary>
-        public static void Parse(Stream input, ContentHandler handler, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static void Parse(Stream input, ContentHandler handler, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -44,7 +44,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Parses a text reader.</summary>
-        public static void Parse(TextReader input, ContentHandler handler, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static void Parse(TextReader input, ContentHandler handler, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -54,7 +54,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Parses the document at a file path or URL.</summary>
-        public static void Parse(string uriOrPath, ContentHandler handler, XercesXmlReaderSettings settings = null)
+        public static void Parse(string uriOrPath, ContentHandler handler, XercesXmlReaderSettings? settings = null)
         {
             if (uriOrPath == null)
             {
@@ -64,7 +64,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Parses the document at a URI.</summary>
-        public static void Parse(Uri uri, ContentHandler handler, XercesXmlReaderSettings settings = null)
+        public static void Parse(Uri uri, ContentHandler handler, XercesXmlReaderSettings? settings = null)
         {
             if (uri == null)
             {
@@ -74,7 +74,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Parses a file.</summary>
-        public static void Parse(FileInfo file, ContentHandler handler, XercesXmlReaderSettings settings = null)
+        public static void Parse(FileInfo file, ContentHandler handler, XercesXmlReaderSettings? settings = null)
         {
             if (file == null)
             {
@@ -83,7 +83,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             Parse(XercesUris.FromFile(file), handler, settings);
         }
 
-        private static void Parse(XMLInputSource source, ContentHandler handler, XercesXmlReaderSettings settings)
+        private static void Parse(XMLInputSource source, ContentHandler handler, XercesXmlReaderSettings? settings)
         {
             if (handler == null)
             {

@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         ///   are bubbling upward through the tree will not trigger an
         ///   <c>EventListener</c> designated to use capture.
         /// </param>
-        void AddEventListener(string type, EventListener listener, bool useCapture);
+        void AddEventListener(string type, EventListener? listener, bool useCapture);
 
         /// <summary>
         /// This method allows the removal of event listeners from the event
@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         ///   does not affect a non-capturing version of the same listener, and
         ///   vice versa.
         /// </param>
-        void RemoveEventListener(string type, EventListener listener, bool useCapture);
+        void RemoveEventListener(string type, EventListener? listener, bool useCapture);
 
         /// <summary>
         /// This method allows the dispatch of events into the implementations

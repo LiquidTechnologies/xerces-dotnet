@@ -42,7 +42,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             {
                 case XMLStreamConstants.START_DOCUMENT:
                     {
-                        string encoding = reader.CharacterEncodingScheme;
+                        string? encoding = reader.CharacterEncodingScheme;
                         string version = reader.Version ?? "1.0";
                         // a null encoding (no encoding declaration) is reported as not set
                         return reader.StandaloneSet()
@@ -90,8 +90,8 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             var namespaces = new List<object>();
             for (int i = 0; i < reader.NamespaceCount; i++)
             {
-                string prefix = reader.GetNamespacePrefix(i);
-                namespaces.Add(string.IsNullOrEmpty(prefix)
+                string? prefix = reader.GetNamespacePrefix(i);
+                namespaces.Add(prefix == null || prefix.Length == 0
                     ? factory.CreateNamespace(reader.GetNamespaceURI(i))
                     : factory.CreateNamespace(prefix, reader.GetNamespaceURI(i)));
             }

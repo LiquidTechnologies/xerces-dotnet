@@ -44,12 +44,12 @@ namespace LiquidTechnologies.Xerces.Compat
             {
                 throw new NullReferenceException();
             }
-            StringBuilder sb = null;
+            StringBuilder? sb = null;
             for (int i = 0; i < s.Length;)
             {
                 int cp = CodePointAt(s, i);
                 int n = cp > 0xFFFF ? 2 : 1;
-                string mapped = null;
+                string? mapped = null;
                 if (lower && cp == CapitalSigma && IsFinalCased(s, i))
                 {
                     mapped = "ς";

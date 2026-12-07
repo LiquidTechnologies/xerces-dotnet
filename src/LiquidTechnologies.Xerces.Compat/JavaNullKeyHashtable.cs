@@ -30,9 +30,9 @@ namespace LiquidTechnologies.Xerces.Compat
         {
         }
 
-        private static object In(object key) => key ?? NullKey;
+        private static object In(object? key) => key ?? NullKey;
 
-        private static object Out(object key) => key is NullKeySentinel ? null : key;
+        private static object? Out(object key) => key is NullKeySentinel ? null : key;
 
         /// <inheritdoc/>
         public override object this[object key]
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
             public DictionaryEntry Entry => new DictionaryEntry(Out(fInner.Key), fInner.Value);
 
-            public object Key => Out(fInner.Key);
+            public object? Key => Out(fInner.Key);
 
             public object Value => fInner.Value;
 

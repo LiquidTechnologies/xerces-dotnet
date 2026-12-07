@@ -389,7 +389,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// any SAX exception, possibly
         ///            wrapping another exception
         /// </exception>
-        void ProcessingInstruction(string target, string data);
+        void ProcessingInstruction(string target, string? data);
 
         /// <summary>
         /// Receive notification of a skipped entity.

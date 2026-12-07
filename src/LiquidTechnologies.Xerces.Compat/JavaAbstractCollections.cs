@@ -17,7 +17,7 @@ namespace LiquidTechnologies.Xerces.Compat
         bool HasPrevious();
 
         /// <summary>Returns the element before the cursor and moves the cursor back.</summary>
-        object Previous();
+        object? Previous();
 
         /// <summary>The index of the element <see cref="Iterator.Next"/> would return.</summary>
         int NextIndex();
@@ -26,17 +26,17 @@ namespace LiquidTechnologies.Xerces.Compat
         int PreviousIndex();
 
         /// <summary>Replaces the last element returned (optional operation).</summary>
-        void Set(object o);
+        void Set(object? o);
 
         /// <summary>Inserts an element at the cursor (optional operation).</summary>
-        void Add(object o);
+        void Add(object? o);
     }
 
     /// <summary><c>java.util.Comparator</c> (raw).</summary>
     public interface Comparator
     {
         /// <summary>Negative, zero or positive as <paramref name="o1"/> is less than, equal to or greater than <paramref name="o2"/>.</summary>
-        int Compare(object o1, object o2);
+        int Compare(object? o1, object? o2);
     }
 
     /// <summary>
@@ -46,13 +46,13 @@ namespace LiquidTechnologies.Xerces.Compat
     public interface MapEntry
     {
         /// <summary>Java <c>getKey()</c>.</summary>
-        object Key { get; }
+        object? Key { get; }
 
         /// <summary>Java <c>getValue()</c>.</summary>
-        object Value { get; }
+        object? Value { get; }
 
         /// <summary>Java <c>setValue(Object)</c>: returns the old value (optional operation).</summary>
-        object SetValue(object value);
+        object? SetValue(object? value);
     }
 
     /// <summary>
@@ -63,19 +63,19 @@ namespace LiquidTechnologies.Xerces.Compat
     public abstract class AbstractList : IList
     {
         /// <summary>Java <c>get(int)</c>.</summary>
-        public abstract object Get(int index);
+        public abstract object? Get(int index);
 
         /// <summary>Java <c>size()</c>.</summary>
         public abstract int Size();
 
         /// <summary>Java <c>contains(Object)</c>.</summary>
-        public virtual bool Contains(object o)
+        public virtual bool Contains(object? o)
         {
             return IndexOf(o) >= 0;
         }
 
         /// <summary>Java <c>indexOf(Object)</c>.</summary>
-        public virtual int IndexOf(object o)
+        public virtual int IndexOf(object? o)
         {
             int n = Size();
             for (int i = 0; i < n; i++)
@@ -89,7 +89,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>lastIndexOf(Object)</c>.</summary>
-        public virtual int LastIndexOf(object o)
+        public virtual int LastIndexOf(object? o)
         {
             for (int i = Size() - 1; i >= 0; i--)
             {
@@ -108,9 +108,9 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>toArray()</c>.</summary>
-        public virtual object[] ToArray()
+        public virtual object?[] ToArray()
         {
-            object[] a = new object[Size()];
+            object?[] a = new object?[Size()];
             for (int i = 0; i < a.Length; i++)
             {
                 a[i] = Get(i);
@@ -122,12 +122,12 @@ namespace LiquidTechnologies.Xerces.Compat
         /// Java <c>toArray(Object[])</c>: fills <paramref name="a"/> if it is large enough (setting
         /// the element after the last to <c>null</c>), else a new array of the same element type.
         /// </summary>
-        public virtual object[] ToArray(object[] a)
+        public virtual object?[] ToArray(object?[] a)
         {
             int n = Size();
             if (a.Length < n)
             {
-                a = (object[]) Array.CreateInstance(a.GetType().GetElementType(), n);
+                a = (object?[]) Array.CreateInstance(a.GetType().GetElementType(), n);
             }
             for (int i = 0; i < n; i++)
             {
@@ -163,26 +163,26 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>set(int, Object)</c> (optional operation).</summary>
-        public virtual object Set(int index, object element)
+        public virtual object? Set(int index, object? element)
         {
             throw new NotSupportedException();
         }
 
         /// <summary>Java <c>add(int, Object)</c> (optional operation).</summary>
-        public virtual void Add(int index, object element)
+        public virtual void Add(int index, object? element)
         {
             throw new NotSupportedException();
         }
 
         /// <summary>Java <c>add(Object)</c> (optional operation): appends.</summary>
-        public virtual bool Add(object element)
+        public virtual bool Add(object? element)
         {
             Add(Size(), element);
             return true;
         }
 
         /// <summary>Java <c>remove(int)</c> (optional operation).</summary>
-        public virtual object JavaRemoveAt(int index)
+        public virtual object? JavaRemoveAt(int index)
         {
             throw new NotSupportedException();
         }
@@ -197,7 +197,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>AbstractList.equals</c>: another list with equal elements in the same order.</summary>
-        public override bool Equals(object o)
+        public override bool Equals(object? o)
         {
             if (ReferenceEquals(o, this))
             {
@@ -229,7 +229,7 @@ namespace LiquidTechnologies.Xerces.Compat
             int n = Size();
             for (int i = 0; i < n; i++)
             {
-                object e = Get(i);
+                object? e = Get(i);
                 h = unchecked(31 * h + (e == null ? 0 : e.GetHashCode()));
             }
             return h;
@@ -246,7 +246,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 {
                     sb.Append(", ");
                 }
-                object e = Get(i);
+                object? e = Get(i);
                 sb.Append(ReferenceEquals(e, this) ? "(this Collection)" : (e == null ? "null" : e.ToString()));
             }
             return sb.Append(']').ToString();
@@ -262,7 +262,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
         }
 
-        object IList.this[int index]
+        object? IList.this[int index]
         {
             get { return Get(index); }
             set { Set(index, value); }
@@ -344,7 +344,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return cursor < list.Size();
             }
 
-            public object Next()
+            public object? Next()
             {
                 if (cursor >= list.Size())
                 {
@@ -359,7 +359,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return cursor > 0;
             }
 
-            public object Previous()
+            public object? Previous()
             {
                 if (cursor <= 0)
                 {
@@ -393,7 +393,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 lastRet = -1;
             }
 
-            public void Set(object o)
+            public void Set(object? o)
             {
                 if (lastRet < 0)
                 {
@@ -402,7 +402,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 list.Set(lastRet, o);
             }
 
-            public void Add(object o)
+            public void Add(object? o)
             {
                 list.Add(cursor++, o);
                 lastRet = -1;
@@ -423,7 +423,7 @@ namespace LiquidTechnologies.Xerces.Compat
         public abstract int Size();
 
         /// <summary>Java <c>contains(Object)</c>.</summary>
-        public virtual bool Contains(object o)
+        public virtual bool Contains(object? o)
         {
             for (Iterator it = Iterator(); it.HasNext();)
             {
@@ -442,9 +442,9 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>toArray()</c>.</summary>
-        public virtual object[] ToArray()
+        public virtual object?[] ToArray()
         {
-            object[] a = new object[Size()];
+            object?[] a = new object?[Size()];
             int i = 0;
             for (Iterator it = Iterator(); it.HasNext();)
             {
@@ -476,7 +476,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
         void ICollection.CopyTo(Array array, int index)
         {
-            foreach (object o in this)
+            foreach (object? o in this)
             {
                 array.SetValue(o, index++);
             }
@@ -505,7 +505,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>get(Object)</c>: the value, or <c>null</c>.</summary>
-        public virtual object Get(object key)
+        public virtual object? Get(object? key)
         {
             foreach (MapEntry e in EntrySet())
             {
@@ -518,7 +518,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>containsKey(Object)</c>.</summary>
-        public virtual bool ContainsKey(object key)
+        public virtual bool ContainsKey(object? key)
         {
             foreach (MapEntry e in EntrySet())
             {
@@ -531,7 +531,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>containsValue(Object)</c>.</summary>
-        public virtual bool ContainsValue(object value)
+        public virtual bool ContainsValue(object? value)
         {
             foreach (MapEntry e in EntrySet())
             {
@@ -544,13 +544,13 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>put(Object, Object)</c> (optional operation).</summary>
-        public virtual object Put(object key, object value)
+        public virtual object? Put(object? key, object? value)
         {
             throw new NotSupportedException();
         }
 
         /// <summary>Java <c>remove(Object)</c> (optional operation).</summary>
-        public virtual object JavaRemove(object key)
+        public virtual object? JavaRemove(object? key)
         {
             throw new NotSupportedException();
         }
@@ -600,7 +600,7 @@ namespace LiquidTechnologies.Xerces.Compat
             return sb.Append('}').ToString();
         }
 
-        object IDictionary.this[object key]
+        object? IDictionary.this[object key]
         {
             get { return Get(key); }
             set { Put(key, value); }

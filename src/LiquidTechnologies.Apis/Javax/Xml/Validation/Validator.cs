@@ -194,7 +194,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// </exception>
         /// <exception cref="NullReferenceException">If the <c>source</c> parameter is null.</exception>
         /// <seealso cref="Validate"/>
-        public abstract void Validate(Source source, Result result);
+        public abstract void Validate(Source source, Result? result);
 
         /// <summary>Gets the current <see cref="ErrorHandler"/> set to this <see cref="Validator"/>.</summary>
         /// <returns>
@@ -204,7 +204,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract ErrorHandler ErrorHandler { get; set; }
+        public abstract ErrorHandler? ErrorHandler { get; set; }
 
         /// <summary>Gets the current <see cref="LSResourceResolver"/> set to this <see cref="Validator"/>.</summary>
         /// <returns>
@@ -214,7 +214,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///      has created.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        public abstract LSResourceResolver ResourceResolver { get; set; }
+        public abstract LSResourceResolver? ResourceResolver { get; set; }
 
         /// <summary>
         /// Look up the value of a feature flag.
@@ -306,7 +306,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         ///            cannot set the requested value.
         /// </exception>
         /// <exception cref="NullReferenceException">When the name parameter is null.</exception>
-        public virtual void SetProperty(string name, object @object)
+        public virtual void SetProperty(string name, object? @object)
         {
             if(name==null) throw new NullReferenceException("the name parameter is null");
             throw new SAXNotRecognizedException(name);
@@ -340,7 +340,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         /// </exception>
         /// <exception cref="NullReferenceException">When the name parameter is null.</exception>
         /// <seealso cref="SetProperty"/>
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
             if(name==null) throw new NullReferenceException("the name parameter is null");
             throw new SAXNotRecognizedException(name);

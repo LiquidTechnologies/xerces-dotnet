@@ -175,7 +175,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///            cannot determine its value at this time.
         /// </exception>
         /// <seealso cref="SetProperty"/>
-        object GetProperty(string name);
+        object? GetProperty(string name);
 
         /// <summary>
         /// Set the value of a property.
@@ -205,7 +205,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///            XMLReader recognizes the property name but
         ///            cannot set the requested value.
         /// </exception>
-        void SetProperty(string name, object value);
+        void SetProperty(string name, object? value);
 
         /// <summary>Return the current entity resolver.</summary>
         /// <returns>
@@ -213,7 +213,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         has been registered.
         /// </returns>
         /// <seealso cref="SetEntityResolver"/>
-        EntityResolver EntityResolver { get; set; }
+        EntityResolver? EntityResolver { get; set; }
 
         /// <summary>Return the current DTD handler.</summary>
         /// <returns>
@@ -221,7 +221,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         has been registered.
         /// </returns>
         /// <seealso cref="SetDTDHandler"/>
-        DTDHandler DTDHandler { get; set; }
+        DTDHandler? DTDHandler { get; set; }
 
         /// <summary>Return the current content handler.</summary>
         /// <returns>
@@ -229,7 +229,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         has been registered.
         /// </returns>
         /// <seealso cref="SetContentHandler"/>
-        ContentHandler ContentHandler { get; set; }
+        ContentHandler? ContentHandler { get; set; }
 
         /// <summary>Return the current error handler.</summary>
         /// <returns>
@@ -237,7 +237,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         has been registered.
         /// </returns>
         /// <seealso cref="SetErrorHandler"/>
-        ErrorHandler ErrorHandler { get; set; }
+        ErrorHandler? ErrorHandler { get; set; }
 
         ////////////////////////////////////////////////////////////////////
         // Parsing.

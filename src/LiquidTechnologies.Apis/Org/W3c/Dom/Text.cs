@@ -126,6 +126,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// NO_MODIFICATION_ALLOWED_ERR: Raised if one of the <c>Text</c>
         ///   nodes being replaced is readonly.
         /// </exception>
-        Text ReplaceWholeText(string content);
+        Text? ReplaceWholeText(string content);
     }
 }

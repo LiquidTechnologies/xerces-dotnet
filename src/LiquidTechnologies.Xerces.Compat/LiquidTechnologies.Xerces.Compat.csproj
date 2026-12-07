@@ -2,6 +2,7 @@
   <!-- Minimal Java runtime shims (BigDecimal, .properties/MessageFormat, Java number formatting, stream helpers). -->
   <PropertyGroup>
     <RootNamespace>LiquidTechnologies.Xerces.Compat</RootNamespace>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <!-- Java's InputStreamReader knows the legacy code pages; .NET Core needs this provider for them. -->

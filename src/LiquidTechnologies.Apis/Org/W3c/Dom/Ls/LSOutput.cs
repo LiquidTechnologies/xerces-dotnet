@@ -58,13 +58,13 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// An attribute of a language and binding dependent type that represents
         /// a writable stream to which 16-bit units can be output.
         /// </summary>
-        TextWriter CharacterStream { get; set; }
+        TextWriter? CharacterStream { get; set; }
 
         /// <summary>
         /// An attribute of a language and binding dependent type that represents
         /// a writable stream of bytes.
         /// </summary>
-        Stream ByteStream { get; set; }
+        Stream? ByteStream { get; set; }
 
         /// <summary>
         /// The system identifier, a URI reference [<a href='http://www.ietf.org/rfc/rfc2396.txt'>IETF RFC 2396</a>], for this
@@ -72,7 +72,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// <br> If the system ID is a relative URI reference (see section 5 in [<a href='http://www.ietf.org/rfc/rfc2396.txt'>IETF RFC 2396</a>]), the
         /// behavior is implementation dependent.
         /// </summary>
-        string SystemId { get; set; }
+        string? SystemId { get; set; }
 
         /// <summary>
         /// The character encoding to use for the output. The encoding must be a
@@ -82,6 +82,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// Assigned Numbers Authority [<a href='ftp://ftp.isi.edu/in-notes/iana/assignments/character-sets'>IANA-CHARSETS</a>]
         ///  should be referred to using their registered names.
         /// </summary>
-        string Encoding { get; set; }
+        string? Encoding { get; set; }
     }
 }

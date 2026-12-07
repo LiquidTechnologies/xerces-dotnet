@@ -89,7 +89,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         ///        or null if there is none.
         /// </param>
         /// <exception cref="SAXException">The application may raise an exception.</exception>
-        void AttributeDecl(string eName, string aName, string type, string mode, string value);
+        void AttributeDecl(string eName, string aName, string type, string? mode, string? value);
 
         /// <summary>
         /// Report an internal entity declaration.
@@ -129,6 +129,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// <exception cref="SAXException">The application may raise an exception.</exception>
         /// <seealso cref="InternalEntityDecl"/>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DTDHandler.UnparsedEntityDecl"/>
-        void ExternalEntityDecl(string name, string publicId, string systemId);
+        void ExternalEntityDecl(string name, string? publicId, string systemId);
     }
 }

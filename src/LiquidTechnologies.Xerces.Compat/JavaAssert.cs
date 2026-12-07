@@ -44,7 +44,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public class JavaAssertionError : Exception
     {
         /// <summary>Creates the error with the assertion's detail message.</summary>
-        public JavaAssertionError(string message) : base(message)
+        public JavaAssertionError(string? message) : base(message)
         {
         }
     }

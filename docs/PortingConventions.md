@@ -665,6 +665,23 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   double (CS1718) becomes `double.IsNaN(x)`. In a `net48;net8.0` project, CA1307 on `IndexOf('c')`
   becomes `IndexOf("c", StringComparison.Ordinal)` (net48 has no `IndexOf(char, StringComparison)`).
   The pipeline runs it twice, as one fix can uncover another warning.
+- **Nullable reference types:** `Directory.Build.props` keeps `<Nullable>disable</Nullable>`;
+  `LiquidTechnologies.Apis`, `LiquidTechnologies.Xerces.Compat` and
+  `LiquidTechnologies.Xerces.SystemXml` turn it on in their own `.csproj` and must build with 0
+  nullable warnings. The converted `LiquidTechnologies.Xerces` stays oblivious for now (Phase 2).
+  Rules:
+  - Annotate from the spec, not from the implementation: a DOM/SAX/StAX/JAXP member that may return
+    or accept `null` is `T?` (`Node.ParentNode`, `Attributes.GetValue`, `NamespaceContext.GetPrefix`,
+    `SAXException.Message`). Java collections may hold `null`, so raw elements, keys and values
+    in Compat are `object?` (`Iterator.Next()`, `Enumeration.NextElement()`, `AbstractMap.Get`).
+  - Keep Java behaviour: where Java would throw a `NullPointerException`, write `!` rather than a new
+    null check (`parent!.Parse(input)`, `qAtts.GetName(i)!.Intern()`).
+  - A field set by a `Setup()`/`Reset()` method that every constructor calls is declared
+    non-nullable with `= null!; // PORT: set by Setup(), called from the constructors`.
+  - netstandard2.0 has no `NotNullWhen`/`MaybeNull` attributes and no polyfills are added
+    (`InternalsVisibleTo` to the net8.0 tests would make them ambiguous), and
+    `string.IsNullOrEmpty` does not tell the compiler the string is non-null: write
+    `s == null || s.Length == 0` where the flow matters.
 - **CS0618** (use of `[Obsolete]` members) is suppressed in the library projects: the libraries
   implement and use the deprecated SAX1/DOM APIs they define, as Xerces-J does.
 - `private const bool DEBUG = false;` guards → `private static readonly bool DEBUG = false;` (avoids

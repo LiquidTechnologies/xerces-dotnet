@@ -61,7 +61,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// NOT_SUPPORTED_ERR: Raised if the specified <c>root</c> is
         ///   <c>null</c>.
         /// </exception>
-        NodeIterator CreateNodeIterator(Node root, int whatToShow, NodeFilter filter, bool entityReferenceExpansion);
+        NodeIterator CreateNodeIterator(Node root, int whatToShow, NodeFilter? filter, bool entityReferenceExpansion);
 
         /// <summary>
         /// Create a new <c>TreeWalker</c> over the subtree rooted at the
@@ -100,6 +100,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// NOT_SUPPORTED_ERR: Raised if the specified <c>root</c> is
         ///   <c>null</c>.
         /// </exception>
-        TreeWalker CreateTreeWalker(Node root, int whatToShow, NodeFilter filter, bool entityReferenceExpansion);
+        TreeWalker CreateTreeWalker(Node root, int whatToShow, NodeFilter? filter, bool entityReferenceExpansion);
     }
 }

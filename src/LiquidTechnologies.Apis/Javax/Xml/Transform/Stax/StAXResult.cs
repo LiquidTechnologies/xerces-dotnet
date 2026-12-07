@@ -31,9 +31,9 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
     {
         public const string FEATURE = "http://javax.xml.transform.stax.StAXResult/feature";
 
-        private readonly XMLStreamWriter xmlStreamWriter;
+        private readonly XMLStreamWriter? xmlStreamWriter;
 
-        private readonly XMLEventWriter xmlEventWriter;
+        private readonly XMLEventWriter? xmlEventWriter;
 
         public StAXResult(XMLStreamWriter xmlStreamWriter)
         {
@@ -53,7 +53,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             this.xmlEventWriter = xmlEventWriter;
         }
 
-        public virtual XMLStreamWriter XMLStreamWriter
+        public virtual XMLStreamWriter? XMLStreamWriter
         {
             get
             {
@@ -61,7 +61,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             }
         }
 
-        public virtual XMLEventWriter XMLEventWriter
+        public virtual XMLEventWriter? XMLEventWriter
         {
             get
             {
@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             }
         }
 
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {

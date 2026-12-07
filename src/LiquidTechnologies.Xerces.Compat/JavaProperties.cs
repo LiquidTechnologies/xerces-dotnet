@@ -18,7 +18,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public class JavaProperties : Hashtable
     {
         /// <summary>Java <c>getProperty(key)</c>: the value, or null.</summary>
-        public virtual string GetProperty(string key)
+        public virtual string? GetProperty(string key)
         {
             return this[key] as string;
         }
@@ -30,9 +30,9 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>setProperty(key, value)</c>: returns the previous value, or null.</summary>
-        public virtual object SetProperty(string key, string value)
+        public virtual object? SetProperty(string key, string value)
         {
-            object old = this[key];
+            object? old = this[key];
             this[key] = value;
             return old;
         }

@@ -38,6 +38,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
     {
         /// <summary>Return the node where the event occurred.</summary>
         /// <returns>The node that is the location for the event.</returns>
-        Node OriginatingNode { get; }
+        Node? OriginatingNode { get; }
     }
 }

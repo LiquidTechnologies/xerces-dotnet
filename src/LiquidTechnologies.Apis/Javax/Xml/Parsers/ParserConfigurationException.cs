@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// the <c>String</c> specified as an error message.
         /// </summary>
         /// <param name="msg">The error message for the exception.</param>
-        public ParserConfigurationException(string msg) : base(msg)
+        public ParserConfigurationException(string? msg) : base(msg)
         {
         }
     }

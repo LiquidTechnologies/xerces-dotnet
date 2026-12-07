@@ -38,13 +38,13 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
     public class DOMSource : Source
     {
         /// <summary><c>Node</c> to serve as DOM source.</summary>
-        private Node node;
+        private Node? node;
 
         /// <summary>
         /// The base ID (URL or system ID) from where URLs
         /// will be resolved.
         /// </summary>
-        private string systemID;
+        private string? systemID;
 
         /// <summary>
         /// If <see cref="LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerFactory.GetFeature"/>
@@ -73,7 +73,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// from the root node also.
         /// </summary>
         /// <param name="n">The DOM node that will contain the Source tree.</param>
-        public DOMSource(Node n)
+        public DOMSource(Node? n)
         {
             Node = n;
         }
@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// </summary>
         /// <param name="node">The DOM node that will contain the Source tree.</param>
         /// <param name="systemID">Specifies the base URI associated with node.</param>
-        public DOMSource(Node node, string systemID)
+        public DOMSource(Node? node, string? systemID)
         {
             Node = node;
             SystemId = systemID;
@@ -92,7 +92,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
 
         /// <summary>Get the node that represents a Source DOM tree.</summary>
         /// <returns>The node that is to be transformed.</returns>
-        public virtual Node Node
+        public virtual Node? Node
         {
             get
             {
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// will be resolved.
         /// </summary>
         /// <returns>Base URL for this DOM tree.</returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {

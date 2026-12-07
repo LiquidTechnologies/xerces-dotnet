@@ -52,8 +52,8 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private readonly List<Source> fSources = new List<Source>();
         private readonly List<XercesValidationError> fWarnings = new List<XercesValidationError>();
         private readonly object fLock = new object();
-        private Schema fSchema;
-        private XSModel fModel;
+        private Schema? fSchema;
+        private XSModel? fModel;
         private bool fModelBuilt;
 
         /// <summary>A set that validates with XML Schema 1.0.</summary>
@@ -73,7 +73,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>Resolves the schema documents' <c>xs:include</c>, <c>xs:import</c>, <c>xs:redefine</c> and
         /// <c>xs:override</c> locations, and the external entities and DTDs of validated documents. Null is
         /// Xerces' own resolution (files and URLs).</summary>
-        public XmlResolver XmlResolver { get; set; }
+        public XmlResolver? XmlResolver { get; set; }
 
         /// <summary>Apply Xerces' security limits (the JAXP secure-processing feature): entity expansion in
         /// the schema documents and in the documents validated, and the size of content models. A content
@@ -89,7 +89,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Raised for each error and warning while a document is validated, as well as being
         /// collected in the <see cref="XercesValidationResult"/>.</summary>
-        public event EventHandler<XercesValidationEventArgs> ValidationEventHandler;
+        public event EventHandler<XercesValidationEventArgs>? ValidationEventHandler;
 
         /// <summary>Whether the set has been compiled.</summary>
         public bool IsCompiled => fSchema != null;
@@ -101,7 +101,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Adds a schema document read from a stream. Give <paramref name="baseUri"/> when it
         /// includes or imports other schema documents by relative location.</summary>
-        public XercesSchemaSet Add(Stream schema, string baseUri = null)
+        public XercesSchemaSet Add(Stream schema, string? baseUri = null)
         {
             if (schema == null)
             {
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Adds a schema document read from a text reader.</summary>
-        public XercesSchemaSet Add(TextReader schema, string baseUri = null)
+        public XercesSchemaSet Add(TextReader schema, string? baseUri = null)
         {
             if (schema == null)
             {
@@ -236,14 +236,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
             get
             {
                 Compile();
-                return fSchema;
+                return fSchema!;
             }
         }
 
         /// <summary>The schema component model of the compiled set: element and type declarations, facets,
         /// particles, annotations (see <see cref="XSModelExtensions"/>). Null for an empty set. Compiles the
         /// set if needed.</summary>
-        public XSModel Model
+        public XSModel? Model
         {
             get
             {
@@ -260,7 +260,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        private static XSModel BuildModel(Schema schema)
+        private static XSModel? BuildModel(Schema schema)
         {
             if (!(schema is XSGrammarPoolContainer container))
             {
@@ -284,7 +284,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>Validates a document read from a stream. Give <paramref name="baseUri"/> when the document
         /// refers to other files by relative URI. Throws <see cref="XmlException"/> if the document is not
         /// well-formed.</summary>
-        public XercesValidationResult Validate(Stream document, string baseUri = null)
+        public XercesValidationResult Validate(Stream document, string? baseUri = null)
         {
             if (document == null)
             {
@@ -294,7 +294,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Validates a document read from a text reader.</summary>
-        public XercesValidationResult Validate(TextReader document, string baseUri = null)
+        public XercesValidationResult Validate(TextReader document, string? baseUri = null)
         {
             if (document == null)
             {
@@ -408,11 +408,11 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>Collects the errors of a JAXP schema factory or validator.</summary>
         private sealed class Collector : ErrorHandler
         {
-            private readonly XercesSchemaSet fOwner;
+            private readonly XercesSchemaSet? fOwner;
             internal readonly List<XercesValidationError> Items = new List<XercesValidationError>();
             private readonly List<SAXParseException> fExceptions = new List<SAXParseException>();
 
-            internal Collector(XercesSchemaSet owner)
+            internal Collector(XercesSchemaSet? owner)
             {
                 fOwner = owner;
             }
@@ -453,7 +453,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         internal XercesValidationError(XmlSeverityType severity, SAXParseException e)
         {
             Severity = severity;
-            Message = e.Message;
+            Message = e.Message ?? string.Empty; // a SAXException message may be null; .NET messages are not
             Key = KeyOf(e.Message);
             LineNumber = Math.Max(e.LineNumber, 0);
             LinePosition = Math.Max(e.ColumnNumber, 0);
@@ -470,9 +470,9 @@ namespace LiquidTechnologies.Xerces.SystemXml
             SourceUri = (e.Exception.InnerException as Xni.Parser.XMLParseException)?.ExpandedSystemId;
         }
 
-        private static string KeyOf(string message)
+        private static string? KeyOf(string? message)
         {
-            Match match = message == null ? null : KeyPrefix.Match(message);
+            Match? match = message == null ? null : KeyPrefix.Match(message);
             return match != null && match.Success ? match.Groups[1].Value : null;
         }
 
@@ -484,7 +484,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>The XML Schema error code (for example <c>cvc-complex-type.2.4.a</c>, the constraint of the
         /// XML Schema recommendation that failed), or null when the error has none.</summary>
-        public string Key { get; }
+        public string? Key { get; }
 
         /// <summary>The line of the error, or 0 when unknown.</summary>
         public int LineNumber { get; }
@@ -493,7 +493,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public int LinePosition { get; }
 
         /// <summary>The URI of the document the error is in, or null when unknown.</summary>
-        public string SourceUri { get; }
+        public string? SourceUri { get; }
 
         /// <summary>"source(line,column): error message", as compilers report.</summary>
         public override string ToString()
@@ -547,7 +547,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             Errors = errors.AsReadOnly();
         }
 
-        internal XercesSchemaException(string message, Exception inner) : base(message, inner)
+        internal XercesSchemaException(string? message, Exception? inner) : base(message, inner)
         {
             Errors = new List<XercesValidationError>().AsReadOnly();
         }
@@ -555,14 +555,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>Every error and warning found in the schema documents.</summary>
         public IReadOnlyList<XercesValidationError> Errors { get; }
 
-        private static XercesValidationError First(List<XercesValidationError> errors)
+        private static XercesValidationError? First(List<XercesValidationError> errors)
         {
             return errors.Find(e => e.Severity == XmlSeverityType.Error);
         }
 
         private static string Describe(List<XercesValidationError> errors)
         {
-            XercesValidationError first = First(errors);
+            XercesValidationError? first = First(errors);
             int count = errors.FindAll(e => e.Severity == XmlSeverityType.Error).Count;
             string message = first?.ToString() ?? "The schema could not be compiled.";
             return count > 1 ? message + " (and " + (count - 1) + " more errors)" : message;

@@ -37,27 +37,27 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns the first child element node of this element. <c>null</c>
         /// if this element has no child elements.
         /// </summary>
-        Element FirstElementChild { get; }
+        Element? FirstElementChild { get; }
 
         /// <summary>
         /// Returns the last child element node of this element. <c>null</c>
         /// if this element has no child elements.
         /// </summary>
-        Element LastElementChild { get; }
+        Element? LastElementChild { get; }
 
         /// <summary>
         /// Returns the previous sibling element node of this element.
         /// <c>null</c> if this element has no element sibling nodes that
         /// come before this one in the document tree.
         /// </summary>
-        Element PreviousElementSibling { get; }
+        Element? PreviousElementSibling { get; }
 
         /// <summary>
         /// Returns the next sibling element node of this element.
         /// <c>null</c> if this element has no element sibling nodes that
         /// come after this one in the document tree.
         /// </summary>
-        Element NextElementSibling { get; }
+        Element? NextElementSibling { get; }
 
         /// <summary>
         /// Returns the current number of element nodes that are children of this

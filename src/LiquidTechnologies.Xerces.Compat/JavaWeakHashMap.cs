@@ -17,10 +17,10 @@ namespace LiquidTechnologies.Xerces.Compat
     {
         private readonly Dictionary<WeakKey, TValue> map = new Dictionary<WeakKey, TValue>();
         private bool hasNullKey;
-        private TValue nullValue;
+        private TValue? nullValue;
 
         /// <summary>The value for a key, or the default (<c>null</c>) when absent (Java <c>get</c>).</summary>
-        public virtual TValue Get(object key)
+        public virtual TValue? Get(object? key)
         {
             Expunge();
             if (key == null)
@@ -32,17 +32,17 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Whether the map holds the key (Java <c>containsKey</c>).</summary>
-        public virtual bool ContainsKey(object key)
+        public virtual bool ContainsKey(object? key)
         {
             Expunge();
             return key == null ? hasNullKey : map.ContainsKey(new WeakKey(key, false));
         }
 
         /// <summary>Maps a key to a value; returns the previous value or the default (Java <c>put</c>).</summary>
-        public virtual TValue Put(TKey key, TValue value)
+        public virtual TValue? Put(TKey? key, TValue value)
         {
             Expunge();
-            TValue old;
+            TValue? old;
             if (key == null)
             {
                 old = hasNullKey ? nullValue : default(TValue);
@@ -61,10 +61,10 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Removes a key; returns its value or the default (Java <c>remove</c>).</summary>
-        public virtual TValue Remove(object key)
+        public virtual TValue? Remove(object? key)
         {
             Expunge();
-            TValue old;
+            TValue? old;
             if (key == null)
             {
                 old = hasNullKey ? nullValue : default(TValue);
@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
         private void Expunge()
         {
-            List<WeakKey> dead = null;
+            List<WeakKey>? dead = null;
             foreach (WeakKey k in map.Keys)
             {
                 if (!k.IsAlive)
@@ -118,8 +118,8 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <summary>A key wrapper: weak when stored, strong when used for a lookup.</summary>
         private sealed class WeakKey : IEquatable<WeakKey>
         {
-            private readonly WeakReference weak;
-            private readonly object strong;
+            private readonly WeakReference? weak;
+            private readonly object? strong;
             private readonly int hash;
 
             internal WeakKey(object key, bool stored)
@@ -135,11 +135,11 @@ namespace LiquidTechnologies.Xerces.Compat
                 }
             }
 
-            internal bool IsAlive => strong != null || weak.IsAlive;
+            internal bool IsAlive => strong != null || weak!.IsAlive;
 
-            private object Target => strong ?? weak.Target;
+            private object? Target => strong ?? weak!.Target;
 
-            public bool Equals(WeakKey other)
+            public bool Equals(WeakKey? other)
             {
                 if (ReferenceEquals(this, other))
                 {
@@ -149,12 +149,12 @@ namespace LiquidTechnologies.Xerces.Compat
                 {
                     return false;
                 }
-                object a = Target;
-                object b = other.Target;
+                object? a = Target;
+                object? b = other.Target;
                 return a != null && b != null && hash == other.hash && a.Equals(b);
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 return Equals(obj as WeakKey);
             }

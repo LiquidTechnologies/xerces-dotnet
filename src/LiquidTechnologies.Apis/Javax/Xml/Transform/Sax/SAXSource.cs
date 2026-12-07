@@ -70,7 +70,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         /// A SAX input source reference that must be non-null
         /// and that will be passed to the reader parse method.
         /// </param>
-        public SAXSource(XMLReader reader, InputSource inputSource)
+        public SAXSource(XMLReader? reader, InputSource? inputSource)
         {
             this.reader      = reader;
             this.inputSource = inputSource;
@@ -89,14 +89,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         /// An input source reference that must be non-null
         /// and that will be passed to the parse method of the reader.
         /// </param>
-        public SAXSource(InputSource inputSource)
+        public SAXSource(InputSource? inputSource)
         {
             this.inputSource = inputSource;
         }
 
         /// <summary>Get the XMLReader to be used for the Source.</summary>
         /// <returns>A valid XMLReader or XMLFilter reference, or null.</returns>
-        public virtual XMLReader XMLReader
+        public virtual XMLReader? XMLReader
         {
             get
             {
@@ -112,7 +112,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
 
         /// <summary>Get the SAX InputSource to be used for the Source.</summary>
         /// <returns>A valid InputSource reference, or null.</returns>
-        public virtual InputSource InputSource
+        public virtual InputSource? InputSource
         {
             get
             {
@@ -131,7 +131,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         /// will be resolved.
         /// </summary>
         /// <returns>Base URL for the <c>Source</c>, or <c>null</c>.</returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -167,13 +167,13 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         }
 
         /// <summary>The XMLReader to be used for the source tree input. May be null.</summary>
-        private XMLReader reader;
+        private XMLReader? reader;
 
         /// <summary>
         /// The SAX InputSource to be used for the source tree input.
         /// Should not be <c>null<c>.
         /// </summary>
-        private InputSource inputSource;
+        private InputSource? inputSource;
 
         /// <summary>
         /// Attempt to obtain a SAX InputSource object from a Source
@@ -181,7 +181,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         /// </summary>
         /// <param name="source">Must be a non-null Source reference.</param>
         /// <returns>An InputSource, or null if Source can not be converted.</returns>
-        public static InputSource SourceToInputSource(Source source)
+        public static InputSource? SourceToInputSource(Source? source)
         {
 
             if (source is SAXSource) {

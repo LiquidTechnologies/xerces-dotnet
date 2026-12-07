@@ -100,7 +100,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         if the index is out of range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetName(int i);
+        string? GetName(int i);
 
         /// <summary>
         /// Return the type of an attribute in the list (by position).
@@ -124,7 +124,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </returns>
         /// <seealso cref="Length"/>
         /// <seealso cref="Type"/>
-        string GetType(int i);
+        string? GetType(int i);
 
         /// <summary>
         /// Return the value of an attribute in the list (by position).
@@ -140,7 +140,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </returns>
         /// <seealso cref="Length"/>
         /// <seealso cref="Value"/>
-        string GetValue(int i);
+        string? GetValue(int i);
 
         ////////////////////////////////////////////////////////////////////
         // Lookup methods.
@@ -160,7 +160,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         such attribute exists.
         /// </returns>
         /// <seealso cref="Type"/>
-        string GetType(string name);
+        string? GetType(string name);
 
         /// <summary>
         /// Return the value of an attribute in the list (by name).
@@ -177,6 +177,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         no such attribute exists.
         /// </returns>
         /// <seealso cref="Value"/>
-        string GetValue(string name);
+        string? GetValue(string name);
     }
 }

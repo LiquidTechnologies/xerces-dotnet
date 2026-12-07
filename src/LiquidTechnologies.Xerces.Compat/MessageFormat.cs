@@ -22,7 +22,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <summary>Formats a pattern with arguments, Java style.</summary>
         /// <exception cref="ArgumentException">The pattern is malformed (unmatched braces, a bad
         /// argument index, or a format type).</exception>
-        public static string Format(string pattern, params object[] arguments)
+        public static string Format(string pattern, params object?[] arguments)
         {
             if (pattern == null)
             {
@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         // Java: Number -> NumberFormat.getInstance(default locale); String as is; else toString().
-        private static string FormatArgument(object o)
+        private static string FormatArgument(object? o)
         {
             switch (o)
             {

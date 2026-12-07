@@ -84,10 +84,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         available, or null if the index is out of range.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.GetURI"/>
-        public virtual string GetURI(int index)
+        public virtual string? GetURI(int index)
         {
             if (index >= 0 && index < length) {
-                return data[index*5];
+                return data![index*5];
             } else {
                 return null;
             }
@@ -100,10 +100,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         none is available, or null if the index if out of range.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.LocalName"/>
-        public virtual string GetLocalName(int index)
+        public virtual string? GetLocalName(int index)
         {
             if (index >= 0 && index < length) {
-                return data[index*5+1];
+                return data![index*5+1];
             } else {
                 return null;
             }
@@ -116,10 +116,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         none is available, or null if the index is out of bounds.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.GetQName"/>
-        public virtual string GetQName(int index)
+        public virtual string? GetQName(int index)
         {
             if (index >= 0 && index < length) {
-                return data[index*5+2];
+                return data![index*5+2];
             } else {
                 return null;
             }
@@ -132,10 +132,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         if the index is out of bounds.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Type"/>
-        public virtual string GetType(int index)
+        public virtual string? GetType(int index)
         {
             if (index >= 0 && index < length) {
-                return data[index*5+3];
+                return data![index*5+3];
             } else {
                 return null;
             }
@@ -145,10 +145,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <param name="index">The attribute's index (zero-based).</param>
         /// <returns>The attribute's value or null if the index is out of bounds.</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Value"/>
-        public virtual string GetValue(int index)
+        public virtual string? GetValue(int index)
         {
             if (index >= 0 && index < length) {
-                return data[index*5+4];
+                return data![index*5+4];
             } else {
                 return null;
             }
@@ -168,11 +168,11 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <param name="localName">The attribute's local name.</param>
         /// <returns>The attribute's index, or -1 if none matches.</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.GetIndex"/>
-        public virtual int GetIndex(string uri, string localName)
+        public virtual int GetIndex(string? uri, string localName)
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i].Equals(uri, StringComparison.Ordinal) && data[i+1].Equals(localName, StringComparison.Ordinal)) {
+                if (data![i]!.Equals(uri, StringComparison.Ordinal) && data![i+1]!.Equals(localName, StringComparison.Ordinal)) {
                 return i / 5;
                 }
             }
@@ -187,7 +187,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i+2].Equals(qName, StringComparison.Ordinal)) {
+                if (data![i+2]!.Equals(qName, StringComparison.Ordinal)) {
                 return i / 5;
                 }
             }
@@ -205,12 +205,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         matching attribute.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Type"/>
-        public virtual string GetType(string uri, string localName)
+        public virtual string? GetType(string? uri, string localName)
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i].Equals(uri, StringComparison.Ordinal) && data[i+1].Equals(localName, StringComparison.Ordinal)) {
-                return data[i+3];
+                if (data![i]!.Equals(uri, StringComparison.Ordinal) && data![i+1]!.Equals(localName, StringComparison.Ordinal)) {
+                return data![i+3];
                 }
             }
             return null;
@@ -223,12 +223,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         matching attribute.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Type"/>
-        public virtual string GetType(string qName)
+        public virtual string? GetType(string qName)
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i+2].Equals(qName, StringComparison.Ordinal)) {
-                return data[i+3];
+                if (data![i+2]!.Equals(qName, StringComparison.Ordinal)) {
+                return data![i+3];
                 }
             }
             return null;
@@ -245,12 +245,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         matching attribute.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Value"/>
-        public virtual string GetValue(string uri, string localName)
+        public virtual string? GetValue(string? uri, string localName)
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i].Equals(uri, StringComparison.Ordinal) && data[i+1].Equals(localName, StringComparison.Ordinal)) {
-                return data[i+4];
+                if (data![i]!.Equals(uri, StringComparison.Ordinal) && data![i+1]!.Equals(localName, StringComparison.Ordinal)) {
+                return data![i+4];
                 }
             }
             return null;
@@ -263,12 +263,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         matching attribute.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.Value"/>
-        public virtual string GetValue(string qName)
+        public virtual string? GetValue(string qName)
         {
             int max = length * 5;
             for (int i = 0; i < max; i += 5) {
-                if (data[i+2].Equals(qName, StringComparison.Ordinal)) {
-                return data[i+4];
+                if (data![i+2]!.Equals(qName, StringComparison.Ordinal)) {
+                return data![i+4];
                 }
             }
             return null;
@@ -288,7 +288,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         {
             if (data != null) {
                 for (int i = 0; i < (length * 5); i++)
-                data [i] = null;
+                data![i] = null;
             }
             length = 0;
         }
@@ -307,11 +307,11 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 if (length > 0) {
                     data = new string[length*5];
                     for (int i = 0; i < length; i++) {
-                        data[i*5] = atts.GetURI(i);
-                        data[i*5+1] = atts.GetLocalName(i);
-                        data[i*5+2] = atts.GetQName(i);
-                        data[i*5+3] = atts.GetType(i);
-                        data[i*5+4] = atts.GetValue(i);
+                        data![i*5] = atts.GetURI(i);
+                        data![i*5+1] = atts.GetLocalName(i);
+                        data![i*5+2] = atts.GetQName(i);
+                        data![i*5+3] = atts.GetType(i);
+                        data![i*5+4] = atts.GetValue(i);
                     }
             }
         }
@@ -338,14 +338,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </param>
         /// <param name="type">The attribute type as a string.</param>
         /// <param name="value">The attribute value.</param>
-        public virtual void AddAttribute(string uri, string localName, string qName, string type, string value)
+        public virtual void AddAttribute(string? uri, string? localName, string? qName, string? type, string? value)
         {
             EnsureCapacity(length+1);
-            data[length*5] = uri;
-            data[length*5+1] = localName;
-            data[length*5+2] = qName;
-            data[length*5+3] = type;
-            data[length*5+4] = value;
+            data![length*5] = uri;
+            data![length*5+1] = localName;
+            data![length*5+2] = qName;
+            data![length*5+3] = type;
+            data![length*5+4] = value;
             length++;
         }
 
@@ -377,14 +377,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetAttribute(int index, string uri, string localName, string qName, string type, string value)
+        public virtual void SetAttribute(int index, string? uri, string? localName, string? qName, string? type, string? value)
         {
             if (index >= 0 && index < length) {
-                data[index*5] = uri;
-                data[index*5+1] = localName;
-                data[index*5+2] = qName;
-                data[index*5+3] = type;
-                data[index*5+4] = value;
+                data![index*5] = uri;
+                data![index*5+1] = localName;
+                data![index*5+2] = qName;
+                data![index*5+3] = type;
+                data![index*5+4] = value;
             } else {
                 BadIndex(index);
             }
@@ -401,15 +401,15 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         {
             if (index >= 0 && index < length) {
                 if (index < length - 1) {
-                Array.Copy(data, (index+1)*5, data, index*5,
+                Array.Copy(data!, (index+1)*5, data, index*5,
                          (length-index-1)*5);
                 }
                 index = (length - 1) * 5;
-                data [index++] = null;
-                data [index++] = null;
-                data [index++] = null;
-                data [index++] = null;
-                data [index] = null;
+                data![index++] = null;
+                data![index++] = null;
+                data![index++] = null;
+                data![index++] = null;
+                data![index] = null;
                 length--;
             } else {
                 BadIndex(index);
@@ -427,10 +427,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetURI(int index, string uri)
+        public virtual void SetURI(int index, string? uri)
         {
             if (index >= 0 && index < length) {
-                data[index*5] = uri;
+                data![index*5] = uri;
             } else {
                 BadIndex(index);
             }
@@ -447,10 +447,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetLocalName(int index, string localName)
+        public virtual void SetLocalName(int index, string? localName)
         {
             if (index >= 0 && index < length) {
-                data[index*5+1] = localName;
+                data![index*5+1] = localName;
             } else {
                 BadIndex(index);
             }
@@ -467,10 +467,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetQName(int index, string qName)
+        public virtual void SetQName(int index, string? qName)
         {
             if (index >= 0 && index < length) {
-                data[index*5+2] = qName;
+                data![index*5+2] = qName;
             } else {
                 BadIndex(index);
             }
@@ -484,10 +484,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetType(int index, string type)
+        public virtual void SetType(int index, string? type)
         {
             if (index >= 0 && index < length) {
-                data[index*5+3] = type;
+                data![index*5+3] = type;
             } else {
                 BadIndex(index);
             }
@@ -501,10 +501,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            supplied index does not point to an attribute
         ///            in the list.
         /// </exception>
-        public virtual void SetValue(int index, string value)
+        public virtual void SetValue(int index, string? value)
         {
             if (index >= 0 && index < length) {
-                data[index*5+4] = value;
+                data![index*5+4] = value;
             } else {
                 BadIndex(index);
             }
@@ -537,9 +537,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 max *= 2;
             }
 
-            string[] newData= new string[max];
+            string?[] newData= new string?[max];
             if (length > 0) {
-                Array.Copy(data, 0, newData, 0, length*5);
+                Array.Copy(data!, 0, newData, 0, length*5);
             }
             data = newData;
         }
@@ -559,6 +559,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         internal int length;
 
-        internal string[] data;
+        internal string?[]? data;
     }
 }

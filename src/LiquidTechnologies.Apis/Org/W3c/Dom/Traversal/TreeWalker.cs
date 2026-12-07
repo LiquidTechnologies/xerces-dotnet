@@ -53,7 +53,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         int WhatToShow { get; }
 
         /// <summary>The filter used to screen nodes.</summary>
-        NodeFilter Filter { get; }
+        NodeFilter? Filter { get; }
 
         /// <summary>
         /// The value of this flag determines whether the children of entity
@@ -97,7 +97,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new parent node, or <c>null</c> if the current node
         ///   has no parent  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node ParentNode();
+        Node? ParentNode();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the first visible child of the
@@ -109,7 +109,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   visible children  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node FirstChild();
+        Node? FirstChild();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the last visible child of the
@@ -121,7 +121,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   children  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node LastChild();
+        Node? LastChild();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the previous sibling of the
@@ -133,7 +133,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   previous sibling.  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node PreviousSibling();
+        Node? PreviousSibling();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the next sibling of the current
@@ -144,7 +144,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   next sibling.  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node NextSibling();
+        Node? NextSibling();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the previous visible node in
@@ -158,7 +158,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   previous node  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node PreviousNode();
+        Node? PreviousNode();
 
         /// <summary>
         /// Moves the <c>TreeWalker</c> to the next visible node in document
@@ -171,6 +171,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// The new node, or <c>null</c> if the current node has no
         ///   next node  in the <c>TreeWalker</c>'s logical view.
         /// </returns>
-        Node NextNode();
+        Node? NextNode();
     }
 }

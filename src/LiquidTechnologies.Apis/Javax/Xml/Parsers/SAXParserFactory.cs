@@ -119,7 +119,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// if the implementation is
         /// not available or cannot be instantiated.
         /// </exception>
-        public static SAXParserFactory NewInstance(string factoryClassName, object classLoader)
+        public static SAXParserFactory NewInstance(string factoryClassName, object? classLoader)
         {
             if (factoryClassName == null) {
                 throw new FactoryConfigurationError("factoryClassName cannot be null.");
@@ -290,7 +290,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///      if the method was not invoked since a <see cref="SAXParserFactory"/>
         ///      is created.
         /// </returns>
-        public virtual Schema Schema
+        public virtual Schema? Schema
         {
             get
             {

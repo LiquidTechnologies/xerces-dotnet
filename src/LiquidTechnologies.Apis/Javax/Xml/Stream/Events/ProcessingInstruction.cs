@@ -28,7 +28,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 {
     public interface ProcessingInstruction : XMLEvent
     {
-        string Data { get; }
+        string? Data { get; }
 
         string Target { get; }
     }

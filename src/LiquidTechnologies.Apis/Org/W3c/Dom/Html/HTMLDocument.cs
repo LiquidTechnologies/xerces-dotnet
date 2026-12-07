@@ -35,16 +35,16 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         /// empty string if the user navigated to the page directly (notthrough a
         /// link, but, for example, via a bookmark).
         /// </summary>
-        string Referrer { get; }
+        string? Referrer { get; }
 
         /// <summary>
         /// The domain name of the server that served the document, or a nullstring
         /// if the server cannot be identified by a domain name.
         /// </summary>
-        string Domain { get; }
+        string? Domain { get; }
 
         /// <summary>The complete URI of the document.</summary>
-        string URL { get; }
+        string? URL { get; }
 
         /// <summary>
         /// The element that contains the content for the document. In documentswith
@@ -52,7 +52,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         /// frameset documents, this returns the outermost<c>FRAMESET</c>
         /// element.
         /// </summary>
-        HTMLElement Body { get; set; }
+        HTMLElement? Body { get; set; }
 
         /// <summary>
         /// A collection of all the <c>IMG</c> elements in a document.The
@@ -91,7 +91,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         /// list of "name, value" pairs for all the cookiesassociated with the page.
         /// For example, <c>name=value;expires=date</c>.
         /// </summary>
-        string Cookie { get; set; }
+        string? Cookie { get; set; }
 
         /// <summary>
         /// Note.This method and the ones following allow a user to add to or replace
@@ -139,7 +139,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         /// </summary>
         /// <param name="elementId">The unique <c>id</c> value for an element.</param>
         /// <returns>The matching element.</returns>
-        new Element GetElementById(string elementId);
+        new Element? GetElementById(string elementId);
 
         /// <summary>
         /// Returns the (possibly empty) collection of elements whose<c>name</c>

@@ -45,14 +45,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
 
         /// <summary>Create a SAXResult that targets a SAX2 <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.ContentHandler"/>.</summary>
         /// <param name="handler">Must be a non-null ContentHandler reference.</param>
-        public SAXResult(ContentHandler handler)
+        public SAXResult(ContentHandler? handler)
         {
             Handler = handler;
         }
 
         /// <summary>Get the <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.ContentHandler"/> that is the Result.</summary>
         /// <returns>The ContentHandler that is to be transformation output.</returns>
-        public virtual ContentHandler Handler
+        public virtual ContentHandler? Handler
         {
             get
             {
@@ -68,7 +68,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
 
         /// <summary>Get a SAX2 <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.Ext.LexicalHandler"/> for the output.</summary>
         /// <returns>A <c>LexicalHandler</c>, or null.</returns>
-        public virtual LexicalHandler LexicalHandler
+        public virtual LexicalHandler? LexicalHandler
         {
             get
             {
@@ -97,7 +97,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         /// The system identifier that was set with setSystemId, or null
         /// if setSystemId was not called.
         /// </returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -118,15 +118,15 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Sax
         // Internal state.
         //////////////////////////////////////////////////////////////////////
         /// <summary>The handler for parse events.</summary>
-        private ContentHandler handler;
+        private ContentHandler? handler;
 
         /// <summary>The handler for lexical events.</summary>
-        private LexicalHandler lexhandler;
+        private LexicalHandler? lexhandler;
 
         /// <summary>
         /// The systemID that may be used in association
         /// with the node.
         /// </summary>
-        private string systemId;
+        private string? systemId;
     }
 }

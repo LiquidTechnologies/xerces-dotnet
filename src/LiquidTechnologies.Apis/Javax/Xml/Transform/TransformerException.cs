@@ -34,14 +34,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
     public class TransformerException : Exception
     {
         /// <summary>Field locator specifies where the error occurred</summary>
-        internal SourceLocator locator;
+        internal SourceLocator? locator;
 
         /// <summary>
         /// Method getLocator retrieves an instance of a SourceLocator
         /// object that specifies where an error occurred.
         /// </summary>
         /// <returns>A SourceLocator object, or null if none was specified.</returns>
-        public virtual SourceLocator Locator
+        public virtual SourceLocator? Locator
         {
             get
             {
@@ -59,12 +59,12 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         }
 
         /// <summary>Field containedException specifies a wrapped exception.  May be null.</summary>
-        internal Exception containedException;
+        internal Exception? containedException;
 
         /// <summary>This method retrieves an exception that this exception wraps.</summary>
         /// <returns>An Throwable object, or null.</returns>
         /// <seealso cref="Cause"/>
-        public virtual Exception Exception
+        public virtual Exception? Exception
         {
             get
             {
@@ -77,7 +77,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// cause is nonexistent or unknown.  (The cause is the throwable that
         /// caused this throwable to get thrown.)
         /// </summary>
-        public virtual Exception Cause
+        public virtual Exception? Cause
         {
             get
             {
@@ -118,7 +118,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         ///         been called on this throwable.
         /// </exception>
         [MethodImpl(MethodImplOptions.Synchronized)]
-        public virtual Exception InitCause(Exception cause)
+        public virtual Exception InitCause(Exception? cause)
         {
 
             if (this.containedException != null) {
@@ -137,7 +137,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
 
         /// <summary>Create a new TransformerException.</summary>
         /// <param name="message">The error or warning message.</param>
-        public TransformerException(string message) : base(message)
+        public TransformerException(string? message) : base(message)
         {
 
             this.containedException = null;
@@ -164,7 +164,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         ///                use the message from the embedded exception.
         /// </param>
         /// <param name="e">Any exception</param>
-        public TransformerException(string message, Exception e) : base(((message == null) || (message.Length == 0))
+        public TransformerException(string? message, Exception e) : base(((message == null) || (message.Length == 0))
               ? e.ToString()
               : message, e)
         {
@@ -182,7 +182,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// </summary>
         /// <param name="message">The error or warning message.</param>
         /// <param name="locator">The locator object for the error or warning.</param>
-        public TransformerException(string message, SourceLocator locator) : base(message)
+        public TransformerException(string? message, SourceLocator? locator) : base(message)
         {
 
             this.containedException = null;
@@ -196,7 +196,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// </param>
         /// <param name="locator">The locator object for the error or warning.</param>
         /// <param name="e">Any exception</param>
-        public TransformerException(string message, SourceLocator locator, Exception e) : base(message, e)
+        public TransformerException(string? message, SourceLocator? locator, Exception? e) : base(message, e)
         {
 
             this.containedException = e;
@@ -217,14 +217,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
             {
 
                 StringBuilder sbuffer = new StringBuilder();
-                string       message = base.Message;
+                string?      message = base.Message;
 
                 if (null != message) {
                     sbuffer.Append(message);
                 }
 
                 if (null != locator) {
-                    string systemID = locator.SystemId;
+                    string? systemID = locator.SystemId;
                     int    line     = locator.LineNumber;
                     int    column   = locator.ColumnNumber;
 
@@ -253,14 +253,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// A string with location info, or null
         /// if there is no location information.
         /// </returns>
-        public virtual string LocationAsString
+        public virtual string? LocationAsString
         {
             get
             {
 
                 if (null != locator) {
                     StringBuilder sbuffer  = new StringBuilder();
-                    string       systemID = locator.SystemId;
+                    string?      systemID = locator.SystemId;
                     int          line     = locator.LineNumber;
                     int          column   = locator.ColumnNumber;
 
@@ -300,12 +300,12 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// its inner exceptions) to the specified writer.
         /// </summary>
         /// <param name="s">The writer where the dump will be sent to; <c>null</c> means standard error.</param>
-        public virtual void PrintStackTrace(TextWriter s)
+        public virtual void PrintStackTrace(TextWriter? s)
         {
             if (s == null) {
                 s = Console.Error;
             }
-            string locInfo = LocationAsString;
+            string? locInfo = LocationAsString;
             if (null != locInfo) {
                 s.WriteLine(locInfo);
             }

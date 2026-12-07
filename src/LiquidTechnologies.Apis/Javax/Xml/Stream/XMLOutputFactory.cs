@@ -49,7 +49,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public static XMLInputFactory NewInstance(string factoryId, object classLoader)
+        public static XMLInputFactory NewInstance(string factoryId, object? classLoader)
         {
             if (classLoader == null) {
                 classLoader = SecuritySupport.GetContextClassLoader();
@@ -67,22 +67,22 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         public abstract XMLStreamWriter CreateXMLStreamWriter(System.IO.Stream stream);
 
-        public abstract XMLStreamWriter CreateXMLStreamWriter(System.IO.Stream stream, string encoding);
+        public abstract XMLStreamWriter CreateXMLStreamWriter(System.IO.Stream stream, string? encoding);
 
-        public abstract XMLStreamWriter CreateXMLStreamWriter(LiquidTechnologies.Apis.Javax.Xml.Transform.Result result);
+        public abstract XMLStreamWriter CreateXMLStreamWriter(LiquidTechnologies.Apis.Javax.Xml.Transform.Result? result);
 
-        public abstract XMLEventWriter CreateXMLEventWriter(LiquidTechnologies.Apis.Javax.Xml.Transform.Result result);
+        public abstract XMLEventWriter CreateXMLEventWriter(LiquidTechnologies.Apis.Javax.Xml.Transform.Result? result);
 
         public abstract XMLEventWriter CreateXMLEventWriter(System.IO.Stream stream);
 
-        public abstract XMLEventWriter CreateXMLEventWriter(System.IO.Stream stream, string encoding);
+        public abstract XMLEventWriter CreateXMLEventWriter(System.IO.Stream stream, string? encoding);
 
         public abstract XMLEventWriter CreateXMLEventWriter(TextWriter stream);
 
-        public abstract void SetProperty(string name, object value);
+        public abstract void SetProperty(string? name, object? value);
 
-        public abstract object GetProperty(string name);
+        public abstract object? GetProperty(string? name);
 
-        public abstract bool IsPropertySupported(string name);
+        public abstract bool IsPropertySupported(string? name);
     }
 }

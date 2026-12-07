@@ -48,7 +48,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The first DOM implementation that support the desired
         ///   features, or <c>null</c> if this source has none.
         /// </returns>
-        DOMImplementation GetDOMImplementation(string features);
+        DOMImplementation? GetDOMImplementation(string? features);
 
         /// <summary>
         /// A method to request a list of DOM implementations that support the
@@ -65,6 +65,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// A list of DOM implementations that support the desired
         ///   features.
         /// </returns>
-        DOMImplementationList GetDOMImplementationList(string features);
+        DOMImplementationList GetDOMImplementationList(string? features);
     }
 }

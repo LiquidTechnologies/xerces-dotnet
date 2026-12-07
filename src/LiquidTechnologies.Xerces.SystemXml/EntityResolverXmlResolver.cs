@@ -26,14 +26,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
     /// </remarks>
     public class EntityResolverXmlResolver : XmlResolver
     {
-        private readonly XMLEntityResolver fEntityResolver;
-        private readonly LSResourceResolver fResourceResolver;
-        private readonly string fResourceType;
+        private readonly XMLEntityResolver? fEntityResolver;
+        private readonly LSResourceResolver? fResourceResolver;
+        private readonly string fResourceType = "http://www.w3.org/TR/REC-xml";
         private readonly XmlUrlResolver fDefault = new XmlUrlResolver();
 
         // the last resolution, kept between SupportsType and GetEntity
-        private Uri fLastUri;
-        private object fLastEntity;
+        private Uri? fLastUri;
+        private object? fLastEntity;
 
         /// <summary>A resolver asking <paramref name="resolver"/>.</summary>
         public EntityResolverXmlResolver(XMLEntityResolver resolver)
@@ -51,16 +51,16 @@ namespace LiquidTechnologies.Xerces.SystemXml
             fResourceType = resourceType;
         }
 
-        public override ICredentials Credentials
+        public override ICredentials? Credentials
         {
             set => fDefault.Credentials = value;
         }
 
-        private object Resolve(Uri absoluteUri)
+        private object? Resolve(Uri absoluteUri)
         {
             if (fLastUri != null && fLastUri.Equals(absoluteUri))
             {
-                object cached = fLastEntity;
+                object? cached = fLastEntity;
                 fLastUri = null;
                 fLastEntity = null;
                 return cached;
@@ -68,7 +68,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             string systemId = absoluteUri.IsAbsoluteUri ? absoluteUri.AbsoluteUri : absoluteUri.OriginalString;
             if (fEntityResolver != null)
             {
-                XMLInputSource source = fEntityResolver.ResolveEntity(new XMLResourceIdentifierImpl(null, systemId, null, systemId));
+                XMLInputSource? source = fEntityResolver.ResolveEntity(new XMLResourceIdentifierImpl(null, systemId, null, systemId));
                 if (source != null)
                 {
                     if (source.CharacterStream != null)
@@ -83,7 +83,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
             else
             {
-                LSInput input = fResourceResolver.ResolveResource(fResourceType, null, null, systemId, null);
+                LSInput? input = fResourceResolver!.ResolveResource(fResourceType, null, null, systemId, null);
                 if (input != null)
                 {
                     if (input.CharacterStream != null)
@@ -103,13 +103,13 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return null;
         }
 
-        public override object GetEntity(Uri absoluteUri, string role, Type ofObjectToReturn)
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn)
         {
             if (absoluteUri == null)
             {
                 throw new ArgumentNullException(nameof(absoluteUri));
             }
-            object entity = Resolve(absoluteUri);
+            object? entity = Resolve(absoluteUri);
             switch (entity)
             {
                 case null:
@@ -118,7 +118,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                     return stream;
                 case TextReader reader when ofObjectToReturn != null && ofObjectToReturn.IsAssignableFrom(typeof(TextReader)):
                     return reader;
-                case Stream stream when ofObjectToReturn.IsAssignableFrom(typeof(TextReader)):
+                case Stream stream when ofObjectToReturn!.IsAssignableFrom(typeof(TextReader)):
                     return new StreamReader(stream);
                 case TextReader reader:
                     // a byte stream was asked for: UTF-8 without a declaration the reader would re-apply
@@ -128,7 +128,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        public override bool SupportsType(Uri absoluteUri, Type type)
+        public override bool SupportsType(Uri? absoluteUri, Type? type)
         {
             if (type == null || type == typeof(Stream))
             {
@@ -137,7 +137,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             if (type == typeof(TextReader) && absoluteUri != null)
             {
                 // System.Xml asks for a TextReader first; say yes only for a character source
-                object entity = Resolve(absoluteUri);
+                object? entity = Resolve(absoluteUri);
                 fLastUri = absoluteUri;
                 fLastEntity = entity;
                 return entity is TextReader;

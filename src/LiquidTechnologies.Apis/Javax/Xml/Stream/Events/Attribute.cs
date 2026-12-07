@@ -29,7 +29,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 {
     public interface Attribute : XMLEvent
     {
-        string DTDType { get; }
+        string? DTDType { get; }
 
         QName Name { get; }
 

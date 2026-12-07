@@ -99,7 +99,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap
             ArrayList sources = new ArrayList();
 
             // PORT: no class loaders or META-INF/services; the system property or the default is used.
-            string p = JavaSystem.GetProperty(PROPERTY);
+            string? p = JavaSystem.GetProperty(PROPERTY);
             if (p == null || p.Length == 0) {
                 p = DEFAULT_DOM_IMPLEMENTATION_SOURCE;
             }
@@ -125,13 +125,13 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap
         /// An implementation that has the desired features,
         ///         or <c>null</c> if none found.
         /// </returns>
-        public DOMImplementation GetDOMImplementation(string features)
+        public DOMImplementation? GetDOMImplementation(string? features)
         {
             int size = sources.Count;
             for (int i = 0; i < size; i++) {
                 DOMImplementationSource source =
                     (DOMImplementationSource) sources[i];
-                DOMImplementation impl = source.GetDOMImplementation(features);
+                DOMImplementation? impl = source.GetDOMImplementation(features);
                 if (impl != null) {
                     return impl;
                 }
@@ -150,7 +150,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap
         ///            This is something like: "XML 1.0 Traversal +Events 2.0"
         /// </param>
         /// <returns>A list of DOMImplementations that support the desired features.</returns>
-        public DOMImplementationList GetDOMImplementationList(string features)
+        public DOMImplementationList GetDOMImplementationList(string? features)
         {
             ArrayList implementations = new ArrayList();
             int size = sources.Count;
@@ -160,7 +160,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap
                 DOMImplementationList impls =
                     source.GetDOMImplementationList(features);
                 for (int j = 0; j < impls.Length; j++) {
-                    DOMImplementation impl = impls.Item(j);
+                    DOMImplementation? impl = impls.Item(j);
                     implementations.Add(impl);
                 }
             }
@@ -177,7 +177,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap
                 this.implementations = implementations;
             }
 
-            public DOMImplementation Item(int index)
+            public DOMImplementation? Item(int index)
             {
                 if (index >= 0 && index < implementations.Count) {
                     return (DOMImplementation) implementations[index];

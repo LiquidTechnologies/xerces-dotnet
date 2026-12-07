@@ -50,7 +50,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///        null).
         /// </param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator"/>
-        public SAXParseException(string message, Locator locator) : base(message)
+        public SAXParseException(string? message, Locator? locator) : base(message)
         {
             if (locator != null) {
                 Init(locator.PublicId, locator.SystemId,
@@ -77,7 +77,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </param>
         /// <param name="e">Any exception.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator"/>
-        public SAXParseException(string message, Locator locator, Exception e) : base(message, e)
+        public SAXParseException(string? message, Locator? locator, Exception? e) : base(message, e)
         {
             if (locator != null) {
                 Init(locator.PublicId, locator.SystemId,
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// The column number of the end of the text that
         ///                     cause the error or warning.
         /// </param>
-        public SAXParseException(string message, string publicId, string systemId, int lineNumber, int columnNumber) : base(message)
+        public SAXParseException(string? message, string? publicId, string? systemId, int lineNumber, int columnNumber) : base(message)
         {
             Init(publicId, systemId, lineNumber, columnNumber);
         }
@@ -152,7 +152,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///                     cause the error or warning.
         /// </param>
         /// <param name="e">Another exception to embed in this one.</param>
-        public SAXParseException(string message, string publicId, string systemId, int lineNumber, int columnNumber, Exception e) : base(message, e)
+        public SAXParseException(string? message, string? publicId, string? systemId, int lineNumber, int columnNumber, Exception? e) : base(message, e)
         {
             Init(publicId, systemId, lineNumber, columnNumber);
         }
@@ -168,7 +168,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </param>
         /// <param name="lineNumber">The line number of the error, or -1.</param>
         /// <param name="columnNumber">The column number of the error, or -1.</param>
-        private void Init(string publicId, string systemId, int lineNumber, int columnNumber)
+        private void Init(string? publicId, string? systemId, int lineNumber, int columnNumber)
         {
             this.publicId = publicId;
             this.systemId = systemId;
@@ -182,7 +182,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         if none is available.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator.PublicId"/>
-        public virtual string PublicId
+        public virtual string? PublicId
         {
             get
             {
@@ -201,7 +201,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         if none is available.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator.SystemId"/>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -249,10 +249,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         // Internal state.
         //////////////////////////////////////////////////////////////////////
         /// <seealso cref="PublicId"/>
-        private string publicId;
+        private string? publicId;
 
         /// <seealso cref="SystemId"/>
-        private string systemId;
+        private string? systemId;
 
         /// <seealso cref="LineNumber"/>
         private int lineNumber;

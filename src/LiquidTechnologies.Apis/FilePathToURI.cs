@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Apis
         /// 0x00~0x1F, 0x7F, ' ', '&lt;', '&gt;', '#', '%' and '"' and non-ASCII characters
         /// (whose value &gt;= 128).
         /// </summary>
-        public static string Filepath2URI(string path)
+        public static string? Filepath2URI(string? path)
         {
             // return null if path is null.
             if (path == null)

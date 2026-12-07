@@ -79,7 +79,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <param name="resolver">The object for resolving entities.</param>
         /// <seealso cref="EntityResolver"/>
         /// <seealso cref="HandlerBase"/>
-        void SetEntityResolver(EntityResolver resolver);
+        void SetEntityResolver(EntityResolver? resolver);
 
         /// <summary>
         /// Allow an application to register a DTD event handler.
@@ -96,7 +96,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <param name="handler">The DTD handler.</param>
         /// <seealso cref="DTDHandler"/>
         /// <seealso cref="HandlerBase"/>
-        void SetDTDHandler(DTDHandler handler);
+        void SetDTDHandler(DTDHandler? handler);
 
         /// <summary>
         /// Allow an application to register a document event handler.
@@ -113,7 +113,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <param name="handler">The document handler.</param>
         /// <seealso cref="DocumentHandler"/>
         /// <seealso cref="HandlerBase"/>
-        void SetDocumentHandler(DocumentHandler handler);
+        void SetDocumentHandler(DocumentHandler? handler);
 
         /// <summary>
         /// Allow an application to register an error event handler.
@@ -131,7 +131,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <seealso cref="ErrorHandler"/>
         /// <seealso cref="SAXException"/>
         /// <seealso cref="HandlerBase"/>
-        void SetErrorHandler(ErrorHandler handler);
+        void SetErrorHandler(ErrorHandler? handler);
 
         /// <summary>
         /// Parse an XML document.

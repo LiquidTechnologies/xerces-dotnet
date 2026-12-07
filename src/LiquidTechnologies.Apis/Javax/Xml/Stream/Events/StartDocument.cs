@@ -30,9 +30,9 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
     {
         bool EncodingSet();
 
-        string CharacterEncodingScheme { get; }
+        string? CharacterEncodingScheme { get; }
 
-        string SystemId { get; }
+        string? SystemId { get; }
 
         string Version { get; }
 

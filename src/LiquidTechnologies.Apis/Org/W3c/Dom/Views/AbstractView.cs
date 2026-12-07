@@ -26,6 +26,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Views
         /// The source <c>DocumentView</c> of which this is an
         /// <c>AbstractView</c>.
         /// </summary>
-        DocumentView Document { get; }
+        DocumentView? Document { get; }
     }
 }

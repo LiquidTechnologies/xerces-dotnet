@@ -29,7 +29,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         short Severity { get; }
 
         /// <summary>An implementation specific string describing the error that occurred.</summary>
-        string Message { get; }
+        string? Message { get; }
 
         /// <summary>
         /// A <c>DOMString</c> indicating which related data is expected in
@@ -44,16 +44,16 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>CDATASection</c> node in document order resulting from the
         /// split is returned by the <c>relatedData</c> attribute.
         /// </summary>
-        string Type { get; }
+        string? Type { get; }
 
         /// <summary>The related platform dependent exception if any.</summary>
-        object RelatedException { get; }
+        object? RelatedException { get; }
 
         /// <summary>The related <c>DOMError.type</c> dependent data if any.</summary>
-        object RelatedData { get; }
+        object? RelatedData { get; }
 
         /// <summary>The location of the error.</summary>
-        DOMLocator Location { get; }
+        DOMLocator? Location { get; }
     }
 
     /// <summary>Constants of <see cref="DOMError"/> (Java interface constants; see PortingConventions §3.2).</summary>

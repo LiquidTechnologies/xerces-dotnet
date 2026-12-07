@@ -35,7 +35,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
     /// </remarks>
     public class XmlReaderInputFactory : XMLInputFactory
     {
-        private readonly Dictionary<string, object> fProperties = new Dictionary<string, object>(StringComparer.Ordinal)
+        private readonly Dictionary<string, object?> fProperties = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             { IS_NAMESPACE_AWARE, true },
             { IS_VALIDATING, false },
@@ -68,7 +68,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                 IgnoreComments = false,
                 IgnoreProcessingInstructions = false,
             };
-            XMLResolver resolver = XMLResolver;
+            XMLResolver? resolver = XMLResolver;
             if (!Flag(IS_SUPPORTING_EXTERNAL_ENTITIES))
             {
                 settings.XmlResolver = null;
@@ -90,7 +90,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new XmlReaderStreamReader(reader, false, Flag(IS_COALESCING));
         }
 
-        private XMLStreamReader Create(TextReader reader, string systemId)
+        private XMLStreamReader Create(TextReader reader, string? systemId)
         {
             if (reader == null)
             {
@@ -99,7 +99,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new XmlReaderStreamReader(XmlReader.Create(reader, CreateReaderSettings(), systemId), true, Flag(IS_COALESCING));
         }
 
-        private XMLStreamReader Create(System.IO.Stream stream, string systemId)
+        private XMLStreamReader Create(System.IO.Stream stream, string? systemId)
         {
             if (stream == null)
             {
@@ -113,7 +113,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Create(reader, null);
         }
 
-        public override XMLStreamReader CreateXMLStreamReader(string systemId, TextReader reader)
+        public override XMLStreamReader CreateXMLStreamReader(string? systemId, TextReader reader)
         {
             return Create(reader, systemId);
         }
@@ -123,12 +123,12 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Create(stream, null);
         }
 
-        public override XMLStreamReader CreateXMLStreamReader(string systemId, System.IO.Stream stream)
+        public override XMLStreamReader CreateXMLStreamReader(string? systemId, System.IO.Stream stream)
         {
             return Create(stream, systemId);
         }
 
-        public override XMLStreamReader CreateXMLStreamReader(System.IO.Stream stream, string encoding)
+        public override XMLStreamReader CreateXMLStreamReader(System.IO.Stream stream, string? encoding)
         {
             if (stream == null)
             {
@@ -150,7 +150,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Create(new StreamReader(stream, e, false), null);
         }
 
-        public override XMLStreamReader CreateXMLStreamReader(Source source)
+        public override XMLStreamReader CreateXMLStreamReader(Source? source)
         {
             switch (source)
             {
@@ -185,7 +185,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Events(CreateXMLStreamReader(reader));
         }
 
-        public override XMLEventReader CreateXMLEventReader(string systemId, TextReader reader)
+        public override XMLEventReader CreateXMLEventReader(string? systemId, TextReader reader)
         {
             return Events(CreateXMLStreamReader(systemId, reader));
         }
@@ -201,7 +201,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Events(CreateXMLStreamReader(reader));
         }
 
-        public override XMLEventReader CreateXMLEventReader(Source source)
+        public override XMLEventReader CreateXMLEventReader(Source? source)
         {
             if (source is StAXSource stax && stax.XMLEventReader != null)
             {
@@ -215,12 +215,12 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return Events(CreateXMLStreamReader(stream));
         }
 
-        public override XMLEventReader CreateXMLEventReader(System.IO.Stream stream, string encoding)
+        public override XMLEventReader CreateXMLEventReader(System.IO.Stream stream, string? encoding)
         {
             return Events(CreateXMLStreamReader(stream, encoding));
         }
 
-        public override XMLEventReader CreateXMLEventReader(string systemId, System.IO.Stream stream)
+        public override XMLEventReader CreateXMLEventReader(string? systemId, System.IO.Stream stream)
         {
             return Events(CreateXMLStreamReader(systemId, stream));
         }
@@ -235,25 +235,25 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new FilteredEventReader(reader, filter);
         }
 
-        public override XMLResolver XMLResolver
+        public override XMLResolver? XMLResolver
         {
-            get => (XMLResolver)fProperties[RESOLVER];
+            get => (XMLResolver?)fProperties[RESOLVER];
             set => fProperties[RESOLVER] = value;
         }
 
-        public override XMLReporter XMLReporter
+        public override XMLReporter? XMLReporter
         {
-            get => (XMLReporter)fProperties[REPORTER];
+            get => (XMLReporter?)fProperties[REPORTER];
             set => fProperties[REPORTER] = value;
         }
 
-        public override XMLEventAllocator EventAllocator
+        public override XMLEventAllocator? EventAllocator
         {
-            get => (XMLEventAllocator)fProperties[ALLOCATOR];
+            get => (XMLEventAllocator?)fProperties[ALLOCATOR];
             set => fProperties[ALLOCATOR] = value;
         }
 
-        public override void SetProperty(string name, object value)
+        public override void SetProperty(string? name, object? value)
         {
             if (name == null || !fProperties.ContainsKey(name))
             {
@@ -304,16 +304,16 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             fProperties[name] = value;
         }
 
-        public override object GetProperty(string name)
+        public override object? GetProperty(string? name)
         {
-            if (name == null || !fProperties.TryGetValue(name, out object value))
+            if (name == null || !fProperties.TryGetValue(name, out object? value))
             {
                 throw new ArgumentException("Property " + name + " is not supported.");
             }
             return value;
         }
 
-        public override bool IsPropertySupported(string name)
+        public override bool IsPropertySupported(string? name)
         {
             return name != null && fProperties.ContainsKey(name);
         }

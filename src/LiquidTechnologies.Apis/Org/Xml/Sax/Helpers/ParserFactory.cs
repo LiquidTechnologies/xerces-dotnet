@@ -76,7 +76,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser"/>
         public static Parser MakeParser()
         {
-            string className = JavaSystem.GetProperty("org.xml.sax.parser");
+            string? className = JavaSystem.GetProperty("org.xml.sax.parser");
             if (className == null) {
                 throw new NullReferenceException("No value for sax.parser property");
             } else {

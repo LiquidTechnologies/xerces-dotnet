@@ -40,13 +40,13 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public XmlResolver Resolver { get; }
 
         /// <summary>The absolute URI of <paramref name="systemId"/> against <paramref name="baseUri"/>, or null.</summary>
-        protected virtual Uri ResolveUri(string systemId, string baseUri)
+        protected virtual Uri? ResolveUri(string? systemId, string? baseUri)
         {
             if (string.IsNullOrEmpty(systemId))
             {
                 return null;
             }
-            Uri baseLocation = null;
+            Uri? baseLocation = null;
             if (!string.IsNullOrEmpty(baseUri))
             {
                 Uri.TryCreate(baseUri, UriKind.Absolute, out baseLocation);
@@ -54,7 +54,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return Resolver.ResolveUri(baseLocation, systemId);
         }
 
-        private object Open(Uri uri)
+        private object? Open(Uri uri)
         {
             // PORT: take text when the resolver offers it. XmlPreloadedResolver keeps string entries as
             // text, and gives them as a Stream of UTF-16 bytes without a byte order mark, which Xerces
@@ -63,14 +63,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return Resolver.GetEntity(uri, null, type);
         }
 
-        public virtual XMLInputSource ResolveEntity(XMLResourceIdentifier resourceIdentifier)
+        public virtual XMLInputSource? ResolveEntity(XMLResourceIdentifier? resourceIdentifier)
         {
             if (resourceIdentifier == null)
             {
                 return null;
             }
-            string literal = resourceIdentifier.LiteralSystemId;
-            Uri uri = literal != null
+            string? literal = resourceIdentifier.LiteralSystemId;
+            Uri? uri = literal != null
                 ? ResolveUri(literal, resourceIdentifier.BaseSystemId)
                 : ResolveUri(resourceIdentifier.ExpandedSystemId, null);
             if (uri == null)
@@ -89,9 +89,9 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        public virtual LSInput ResolveResource(string type, string namespaceURI, string publicId, string systemId, string baseURI)
+        public virtual LSInput? ResolveResource(string? type, string? namespaceURI, string? publicId, string? systemId, string? baseURI)
         {
-            Uri uri = ResolveUri(systemId, baseURI);
+            Uri? uri = ResolveUri(systemId, baseURI);
             if (uri == null)
             {
                 return null;

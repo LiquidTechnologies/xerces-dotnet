@@ -152,7 +152,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   fit in a <c>DOMString</c> variable on the implementation
         ///   platform.
         /// </exception>
-        string NodeValue { get; set; }
+        string? NodeValue { get; set; }
 
         /// <summary>A code representing the type of the underlying object, as defined above.</summary>
         short NodeType { get; }
@@ -165,7 +165,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// tree, or if it has been removed from the tree, this is
         /// <c>null</c>.
         /// </summary>
-        Node ParentNode { get; }
+        Node? ParentNode { get; }
 
         /// <summary>
         /// A <c>NodeList</c> that contains all children of this node. If
@@ -178,31 +178,31 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The first child of this node. If there is no such node, this returns
         /// <c>null</c>.
         /// </summary>
-        Node FirstChild { get; }
+        Node? FirstChild { get; }
 
         /// <summary>
         /// The last child of this node. If there is no such node, this returns
         /// <c>null</c>.
         /// </summary>
-        Node LastChild { get; }
+        Node? LastChild { get; }
 
         /// <summary>
         /// The node immediately preceding this node. If there is no such node,
         /// this returns <c>null</c>.
         /// </summary>
-        Node PreviousSibling { get; }
+        Node? PreviousSibling { get; }
 
         /// <summary>
         /// The node immediately following this node. If there is no such node,
         /// this returns <c>null</c>.
         /// </summary>
-        Node NextSibling { get; }
+        Node? NextSibling { get; }
 
         /// <summary>
         /// A <c>NamedNodeMap</c> containing the attributes of this node (if
         /// it is an <c>Element</c>) or <c>null</c> otherwise.
         /// </summary>
-        NamedNodeMap Attributes { get; }
+        NamedNodeMap? Attributes { get; }
 
         /// <summary>
         /// The <c>Document</c> object associated with this node. This is
@@ -211,7 +211,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// which is not used with any <c>Document</c> yet, this is
         /// <c>null</c>.
         /// </summary>
-        Document OwnerDocument { get; }
+        Document? OwnerDocument { get; }
 
         /// <summary>
         /// Inserts the node <c>newChild</c> before the existing child node
@@ -248,7 +248,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the insertion of a <c>DocumentType</c> or
         ///   <c>Element</c> node.
         /// </exception>
-        Node InsertBefore(Node newChild, Node refChild);
+        Node InsertBefore(Node newChild, Node? refChild);
 
         /// <summary>
         /// Replaces the child node <c>oldChild</c> with <c>newChild</c>
@@ -409,7 +409,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns <c>true</c> if the specified feature is
         ///   supported on this node, <c>false</c> otherwise.
         /// </returns>
-        bool IsSupported(string feature, string version);
+        bool IsSupported(string feature, string? version);
 
         /// <summary>
         /// The namespace URI of this node, or <c>null</c> if it is
@@ -426,7 +426,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// attached to. If an attribute is not explicitly given a namespace, it
         /// simply has no namespace.
         /// </summary>
-        string NamespaceURI { get; }
+        string? NamespaceURI { get; }
 
         /// <summary>
         /// The namespace prefix of this node, or <c>null</c> if it is
@@ -448,7 +448,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// method, such as <c>createElement</c> from the
         /// <c>Document</c> interface, this is always <c>null</c>.
         /// </summary>
-        string Prefix { get; set; }
+        string? Prefix { get; set; }
 
         /// <summary>
         /// Returns the local part of the qualified name of this node.
@@ -457,7 +457,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// method, such as <c>Document.createElement()</c>, this is always
         /// <c>null</c>.
         /// </summary>
-        string LocalName { get; }
+        string? LocalName { get; }
 
         /// <summary>Returns whether this node (if it is an element) has any attributes.</summary>
         /// <returns>
@@ -476,7 +476,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>documentURI</c> attribute from the <c>Document</c>
         /// interface otherwise.
         /// </summary>
-        string BaseURI { get; }
+        string? BaseURI { get; }
 
         /// <summary>
         /// Compares the reference node, i.e. the node on which this method is
@@ -543,7 +543,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   fit in a <c>DOMString</c> variable on the implementation
         ///   platform.
         /// </exception>
-        string TextContent { get; set; }
+        string? TextContent { get; set; }
 
         /// <summary>
         /// Returns whether this node is the same node as the given one.
@@ -560,7 +560,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns <c>true</c> if the nodes are the same,
         ///   <c>false</c> otherwise.
         /// </returns>
-        bool IsSameNode(Node other);
+        bool IsSameNode(Node? other);
 
         /// <summary>
         /// Look up the prefix associated to the given namespace URI, starting from
@@ -575,7 +575,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   associated to the namespace prefix, the returned namespace prefix
         ///   is implementation dependent.
         /// </returns>
-        string LookupPrefix(string namespaceURI);
+        string? LookupPrefix(string? namespaceURI);
 
         /// <summary>
         /// This method checks if the specified <c>namespaceURI</c> is the
@@ -587,7 +587,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>namespaceURI</c> is the default namespace,
         ///   <c>false</c> otherwise.
         /// </returns>
-        bool IsDefaultNamespace(string namespaceURI);
+        bool IsDefaultNamespace(string? namespaceURI);
 
         /// <summary>
         /// Look up the namespace URI associated to the given prefix, starting from
@@ -603,7 +603,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns the associated namespace URI or <c>null</c> if
         ///   none is found.
         /// </returns>
-        string LookupNamespaceURI(string prefix);
+        string? LookupNamespaceURI(string? prefix);
 
         /// <summary>
         /// Tests whether two nodes are equal.
@@ -669,7 +669,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns <c>true</c> if the nodes are equal,
         ///   <c>false</c> otherwise.
         /// </returns>
-        bool IsEqualNode(Node arg);
+        bool IsEqualNode(Node? arg);
 
         /// <summary>
         /// This method returns a specialized object which implements the
@@ -696,7 +696,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   with the primary core <c>Node</c> such as attributes,
         ///   childNodes, etc.
         /// </returns>
-        object GetFeature(string feature, string version);
+        object? GetFeature(string feature, string? version);
 
         /// <summary>
         /// Associate an object to a key on this node. The object can later be
@@ -716,7 +716,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns the <c>DOMUserData</c> previously associated to
         ///   the given key on this node, or <c>null</c> if there was none.
         /// </returns>
-        object SetUserData(string key, object data, UserDataHandler handler);
+        object? SetUserData(string key, object? data, UserDataHandler? handler);
 
         /// <summary>
         /// Retrieves the object associated to a key on a this node. The object
@@ -728,7 +728,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Returns the <c>DOMUserData</c> associated to the given
         ///   key on this node, or <c>null</c> if there was none.
         /// </returns>
-        object GetUserData(string key);
+        object? GetUserData(string key);
     }
 
     /// <summary>Constants of <see cref="Node"/> (Java interface constants; see PortingConventions §3.2).</summary>

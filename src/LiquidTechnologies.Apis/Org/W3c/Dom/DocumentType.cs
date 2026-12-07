@@ -63,13 +63,13 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         NamedNodeMap Notations { get; }
 
         /// <summary>The public identifier of the external subset.</summary>
-        string PublicId { get; }
+        string? PublicId { get; }
 
         /// <summary>
         /// The system identifier of the external subset. This may be an absolute
         /// URI or not.
         /// </summary>
-        string SystemId { get; }
+        string? SystemId { get; }
 
         /// <summary>
         /// The internal subset as a string, or <c>null</c> if there is none.
@@ -79,6 +79,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// depending on various parameters, including the XML processor used to
         /// build the document.
         /// </summary>
-        string InternalSubset { get; }
+        string? InternalSubset { get; }
     }
 }

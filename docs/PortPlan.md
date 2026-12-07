@@ -207,7 +207,7 @@ xerces-dotnet/
 ### Target frameworks
 - Libraries: **`netstandard2.0`** (one binary for .NET Framework 4.8 and .NET 8+).
 - Tests and samples: **`net48;net8.0`**.
-- `LangVersion` latest, nullable off: the code is a straight port and annotating would be noise.
+- `LangVersion` latest. Nullable reference types are on in the hand-written projects (`Apis`, `Compat`, `SystemXml`; see `docs/PortingConventions.md` §8) and off in the converted `LiquidTechnologies.Xerces` (`Directory.Build.props` default).
 - netstandard2.0 notes:
   - `System.Numerics.BigInteger` is available.
   - Legacy code pages need the `System.Text.Encoding.CodePages` package, plus registering

@@ -27,40 +27,40 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 {
     public class XMLStreamException : Exception
     {
-        protected internal Exception nested;
+        protected internal Exception? nested;
 
-        protected internal Location location;
+        protected internal Location? location;
 
         public XMLStreamException() : base()
         {
         }
 
-        public XMLStreamException(string msg) : base(msg)
+        public XMLStreamException(string? msg) : base(msg)
         {
         }
 
-        public XMLStreamException(Exception th)
-        {
-            this.nested = th;
-        }
-
-        public XMLStreamException(string msg, Exception th) : base(msg)
+        public XMLStreamException(Exception? th)
         {
             this.nested = th;
         }
 
-        public XMLStreamException(string msg, Location location, Exception th) : base(msg)
+        public XMLStreamException(string? msg, Exception? th) : base(msg)
+        {
+            this.nested = th;
+        }
+
+        public XMLStreamException(string? msg, Location? location, Exception? th) : base(msg)
         {
             this.location = location;
             this.nested = th;
         }
 
-        public XMLStreamException(string msg, Location location) : base(msg)
+        public XMLStreamException(string? msg, Location? location) : base(msg)
         {
             this.location = location;
         }
 
-        public virtual Exception NestedException
+        public virtual Exception? NestedException
         {
             get
             {
@@ -68,7 +68,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public virtual Location Location
+        public virtual Location? Location
         {
             get
             {

@@ -29,6 +29,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Views
         /// The default <c>AbstractView</c> for this <c>Document</c>,
         /// or <c>null</c> if none available.
         /// </summary>
-        AbstractView DefaultView { get; }
+        AbstractView? DefaultView { get; }
     }
 }

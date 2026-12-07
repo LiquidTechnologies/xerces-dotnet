@@ -48,7 +48,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         int WhatToShow { get; }
 
         /// <summary>The <c>NodeFilter</c> used to screen nodes.</summary>
-        NodeFilter Filter { get; }
+        NodeFilter? Filter { get; }
 
         /// <summary>
         /// The value of this flag determines whether the children of entity
@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// INVALID_STATE_ERR: Raised if this method is called after the
         ///   <c>detach</c> method was invoked.
         /// </exception>
-        Node NextNode();
+        Node? NextNode();
 
         /// <summary>
         /// Returns the previous node in the set and moves the position of the
@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Traversal
         /// INVALID_STATE_ERR: Raised if this method is called after the
         ///   <c>detach</c> method was invoked.
         /// </exception>
-        Node PreviousNode();
+        Node? PreviousNode();
 
         /// <summary>
         /// Detaches the <c>NodeIterator</c> from the set which it iterated

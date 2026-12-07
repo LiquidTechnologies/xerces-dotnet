@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         QName GetAttributeName(int index);
 
-        string GetAttributeNamespace(int index);
+        string? GetAttributeNamespace(int index);
 
         string GetAttributePrefix(int index);
 
@@ -46,13 +46,13 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         string GetAttributeValue(int index);
 
-        string GetAttributeValue(string namespaceURI, string localName);
+        string? GetAttributeValue(string? namespaceURI, string localName);
 
-        string CharacterEncodingScheme { get; }
+        string? CharacterEncodingScheme { get; }
 
         string GetElementText();
 
-        string Encoding { get; }
+        string? Encoding { get; }
 
         int EventType { get; }
 
@@ -66,23 +66,23 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         int NamespaceCount { get; }
 
-        string GetNamespacePrefix(int index);
+        string? GetNamespacePrefix(int index);
 
-        string NamespaceURI { get; }
+        string? NamespaceURI { get; }
 
         string GetNamespaceURI(int index);
 
-        string GetNamespaceURI(string prefix);
+        string? GetNamespaceURI(string prefix);
 
-        string PIData { get; }
+        string? PIData { get; }
 
-        string PITarget { get; }
+        string? PITarget { get; }
 
-        string Prefix { get; }
+        string? Prefix { get; }
 
-        object GetProperty(string name);
+        object? GetProperty(string name);
 
-        string Text { get; }
+        string? Text { get; }
 
         char[] TextCharacters { get; }
 
@@ -92,7 +92,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         int TextStart { get; }
 
-        string Version { get; }
+        string? Version { get; }
 
         bool HasName();
 
@@ -116,7 +116,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         int NextTag();
 
-        void Require(int type, string namespaceURI, string localName);
+        void Require(int type, string? namespaceURI, string? localName);
 
         bool StandaloneSet();
     }

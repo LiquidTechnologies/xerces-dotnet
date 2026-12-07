@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>NameList</c>, or <c>null</c> if there is no name for
         ///   the specified index or if the index is out of range.
         /// </returns>
-        string GetName(int index);
+        string? GetName(int index);
 
         /// <summary>Returns the <c>index</c>th namespaceURI item in the collection.</summary>
         /// <param name="index">Index into the collection.</param>
@@ -42,7 +42,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>NameList</c>, or <c>null</c> if there is no name for
         ///   the specified index or if the index is out of range.
         /// </returns>
-        string GetNamespaceURI(int index);
+        string? GetNamespaceURI(int index);
 
         /// <summary>
         /// The number of pairs (name and namespaceURI) in the list. The range of
@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>true</c> if the name has been found,
         ///   <c>false</c> otherwise.
         /// </returns>
-        bool Contains(string str);
+        bool Contains(string? str);
 
         /// <summary>
         /// Test if the pair namespaceURI/name is part of this
@@ -68,6 +68,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>true</c> if the pair namespaceURI/name has been
         ///   found, <c>false</c> otherwise.
         /// </returns>
-        bool ContainsNS(string namespaceURI, string name);
+        bool ContainsNS(string? namespaceURI, string? name);
     }
 }

@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Register the entity resolver.</summary>
         /// <param name="resolver">The new resolver.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser.SetEntityResolver"/>
-        public virtual void SetEntityResolver(EntityResolver resolver)
+        public virtual void SetEntityResolver(EntityResolver? resolver)
         {
             xmlReader.EntityResolver = resolver;
         }
@@ -106,7 +106,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Register the DTD event handler.</summary>
         /// <param name="handler">The new DTD event handler.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser.SetDTDHandler"/>
-        public virtual void SetDTDHandler(DTDHandler handler)
+        public virtual void SetDTDHandler(DTDHandler? handler)
         {
             xmlReader.DTDHandler = handler;
         }
@@ -119,7 +119,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </summary>
         /// <param name="handler">The new SAX1 document event handler.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser.SetDocumentHandler"/>
-        public virtual void SetDocumentHandler(DocumentHandler handler)
+        public virtual void SetDocumentHandler(DocumentHandler? handler)
         {
             documentHandler = handler;
         }
@@ -127,7 +127,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Register the error event handler.</summary>
         /// <param name="handler">The new error event handler.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser.SetErrorHandler"/>
-        public virtual void SetErrorHandler(ErrorHandler handler)
+        public virtual void SetErrorHandler(ErrorHandler? handler)
         {
             xmlReader.ErrorHandler = handler;
         }
@@ -314,7 +314,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            processing exception.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.ContentHandler.ProcessingInstruction"/>
-        public virtual void ProcessingInstruction(string target, string data)
+        public virtual void ProcessingInstruction(string target, string? data)
         {
             if (documentHandler != null)
                 documentHandler.ProcessingInstruction(target, data);
@@ -331,11 +331,11 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        internal XMLReader xmlReader;
+        internal XMLReader xmlReader = null!; // PORT: set by Setup(), called from the constructors
 
-        internal DocumentHandler documentHandler;
+        internal DocumentHandler? documentHandler;
 
-        internal AttributesAdapter qAtts;
+        internal AttributesAdapter qAtts = null!; // PORT: set by Setup(), called from the constructors
 
         ////////////////////////////////////////////////////////////////////
         // Internal class.
@@ -369,7 +369,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Return the qualified (prefixed) name of an attribute by position.</summary>
             /// <returns>The qualified name.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Name"/>
-            public string GetName(int i)
+            public string? GetName(int i)
             {
                 return attributes.GetQName(i);
             }
@@ -377,7 +377,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Return the type of an attribute by position.</summary>
             /// <returns>The type.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Type"/>
-            public string GetType(int i)
+            public string? GetType(int i)
             {
                 return attributes.GetType(i);
             }
@@ -385,7 +385,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Return the value of an attribute by position.</summary>
             /// <returns>The value.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Value"/>
-            public string GetValue(int i)
+            public string? GetValue(int i)
             {
                 return attributes.GetValue(i);
             }
@@ -393,7 +393,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Return the type of an attribute by qualified (prefixed) name.</summary>
             /// <returns>The type.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Type"/>
-            public string GetType(string qName)
+            public string? GetType(string qName)
             {
                 return attributes.GetType(qName);
             }
@@ -401,12 +401,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Return the value of an attribute by qualified (prefixed) name.</summary>
             /// <returns>The value.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Value"/>
-            public string GetValue(string qName)
+            public string? GetValue(string qName)
             {
                 return attributes.GetValue(qName);
             }
 
-            private Attributes attributes;
+            private Attributes attributes = null!; // PORT: set by SetAttributes() before use
         }
     }
 }

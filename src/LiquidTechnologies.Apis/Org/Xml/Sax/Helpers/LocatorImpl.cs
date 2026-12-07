@@ -86,7 +86,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator.PublicId"/>
         /// <seealso cref="SetPublicId"/>
-        public virtual string PublicId
+        public virtual string? PublicId
         {
             get
             {
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Locator.SystemId"/>
         /// <seealso cref="SetSystemId"/>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -170,9 +170,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        private string publicId;
+        private string? publicId;
 
-        private string systemId;
+        private string? systemId;
 
         private int lineNumber;
 

@@ -27,14 +27,14 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             fResolver = resolver;
         }
 
-        public override ICredentials Credentials
+        public override ICredentials? Credentials
         {
             set => fDefault.Credentials = value;
         }
 
-        public override object GetEntity(Uri absoluteUri, string role, Type ofObjectToReturn)
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn)
         {
-            object entity = fResolver.ResolveEntity(null, absoluteUri.OriginalString, null, null);
+            object? entity = fResolver.ResolveEntity(null, absoluteUri.OriginalString, null, null);
             switch (entity)
             {
                 case null:
@@ -50,7 +50,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public override bool SupportsType(Uri absoluteUri, Type type)
+        public override bool SupportsType(Uri? absoluteUri, Type? type)
         {
             return type == null || type == typeof(System.IO.Stream) || type == typeof(TextReader);
         }

@@ -32,7 +32,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         string GetElementText();
 
-        object GetProperty(string name);
+        object? GetProperty(string name);
 
         new bool HasNext();
 
@@ -40,6 +40,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         XMLEvent NextTag();
 
-        XMLEvent Peek();
+        XMLEvent? Peek();
     }
 }

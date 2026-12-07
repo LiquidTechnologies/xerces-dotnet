@@ -37,7 +37,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>nodeName</c>, or <c>null</c> if it does not identify
         ///   any node in this map.
         /// </returns>
-        Node GetNamedItem(string name);
+        Node? GetNamedItem(string name);
 
         /// <summary>
         /// Adds a node using its <c>nodeName</c> attribute. If a node with
@@ -72,7 +72,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   of attributes, or a non-Entity node into the DocumentType's map of
         ///   Entities.
         /// </exception>
-        Node SetNamedItem(Node arg);
+        Node? SetNamedItem(Node arg);
 
         /// <summary>
         /// Removes a node specified by name. When this map contains the attributes
@@ -103,7 +103,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The node at the <c>index</c>th position in the map, or
         ///   <c>null</c> if that is not a valid index.
         /// </returns>
-        Node Item(int index);
+        Node? Item(int index);
 
         /// <summary>
         /// The number of nodes in this map. The range of valid child node indices
@@ -129,7 +129,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature "XML" and the language exposed through the
         ///   Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Node GetNamedItemNS(string namespaceURI, string localName);
+        Node? GetNamedItemNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Adds a node using its <c>namespaceURI</c> and
@@ -167,7 +167,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature "XML" and the language exposed through the
         ///   Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Node SetNamedItemNS(Node arg);
+        Node? SetNamedItemNS(Node arg);
 
         /// <summary>
         /// Removes a node specified by local name and namespace URI. A removed
@@ -194,6 +194,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature "XML" and the language exposed through the
         ///   Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Node RemoveNamedItemNS(string namespaceURI, string localName);
+        Node RemoveNamedItemNS(string? namespaceURI, string localName);
     }
 }

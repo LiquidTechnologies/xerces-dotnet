@@ -51,13 +51,13 @@ namespace LiquidTechnologies.Xerces.Compat
         private static readonly ResourceBundle NONE = new PropertyResourceBundle(new Dictionary<string, string>());
 
         /// <summary>The bundle searched when a key is not found in this one.</summary>
-        protected ResourceBundle parent;
+        protected ResourceBundle? parent;
 
-        private string name;
-        private CultureInfo locale;
+        private string? name;
+        private CultureInfo? locale;
 
         /// <summary>The locale of this bundle (Java <c>getLocale()</c>).</summary>
-        public virtual CultureInfo Locale => locale;
+        public virtual CultureInfo? Locale => locale;
 
         /// <summary>Gets a bundle for the default locale.</summary>
         public static ResourceBundle GetBundle(string baseName)
@@ -73,7 +73,7 @@ namespace LiquidTechnologies.Xerces.Compat
             {
                 throw new ArgumentNullException(baseName == null ? nameof(baseName) : nameof(locale));
             }
-            ResourceBundle result = Find(baseName, locale);
+            ResourceBundle? result = Find(baseName, locale);
             // Java falls back to the default locale, except when the root locale was requested
             if (result == null && locale.Name.Length != 0 && !Equals(locale, CultureInfo.CurrentCulture))
             {
@@ -107,9 +107,9 @@ namespace LiquidTechnologies.Xerces.Compat
             {
                 throw new ArgumentNullException(nameof(key));
             }
-            for (ResourceBundle b = this; b != null; b = b.parent)
+            for (ResourceBundle? b = this; b != null; b = b.parent)
             {
-                object o = b.HandleGetObject(key);
+                object? o = b.HandleGetObject(key);
                 if (o != null)
                 {
                     return o;
@@ -123,7 +123,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <summary>Whether the key is in this bundle or its parents.</summary>
         public virtual bool ContainsKey(string key)
         {
-            for (ResourceBundle b = this; b != null; b = b.parent)
+            for (ResourceBundle? b = this; b != null; b = b.parent)
             {
                 if (b.HandleGetObject(key) != null)
                 {
@@ -134,7 +134,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>The value for a key in this bundle only, or <c>null</c>.</summary>
-        protected abstract object HandleGetObject(string key);
+        protected abstract object? HandleGetObject(string key);
 
         /// <summary>The keys of this bundle only.</summary>
         protected abstract IEnumerable<string> HandleKeys();
@@ -143,7 +143,7 @@ namespace LiquidTechnologies.Xerces.Compat
         public virtual IEnumerable<string> GetKeys()
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            for (ResourceBundle b = this; b != null; b = b.parent)
+            for (ResourceBundle? b = this; b != null; b = b.parent)
             {
                 foreach (string k in b.HandleKeys())
                 {
@@ -166,7 +166,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
         // Most specific existing bundle for the locale's candidates (lang_COUNTRY, lang),
         // chained to the less specific ones and the base bundle. Null when only the base exists.
-        private static ResourceBundle Find(string baseName, CultureInfo locale)
+        private static ResourceBundle? Find(string baseName, CultureInfo locale)
         {
             List<CultureInfo> chain = new List<CultureInfo>();
             for (CultureInfo c = locale; c != null && c.Name.Length != 0; c = c.Parent)
@@ -177,12 +177,12 @@ namespace LiquidTechnologies.Xerces.Compat
                     break;
                 }
             }
-            ResourceBundle root = Load(baseName, CultureInfo.InvariantCulture, null);
-            ResourceBundle current = root;
-            ResourceBundle found = null;
+            ResourceBundle? root = Load(baseName, CultureInfo.InvariantCulture, null);
+            ResourceBundle? current = root;
+            ResourceBundle? found = null;
             for (int i = chain.Count - 1; i >= 0; i--)
             {
-                ResourceBundle b = Load(baseName, chain[i], current);
+                ResourceBundle? b = Load(baseName, chain[i], current);
                 if (b != null)
                 {
                     current = b;
@@ -192,7 +192,7 @@ namespace LiquidTechnologies.Xerces.Compat
             return found;
         }
 
-        private static ResourceBundle Load(string baseName, CultureInfo culture, ResourceBundle parent)
+        private static ResourceBundle? Load(string baseName, CultureInfo culture, ResourceBundle? parent)
         {
             string suffix = culture.Name.Length == 0 ? "" : "_" + JavaLocaleName(culture);
             string resourceName = baseName + suffix + ".properties";
@@ -202,8 +202,8 @@ namespace LiquidTechnologies.Xerces.Compat
                 {
                     return ReferenceEquals(cached, NONE) ? null : cached;
                 }
-                ResourceBundle b = null;
-                using (Stream s = OpenResource(resourceName))
+                ResourceBundle? b = null;
+                using (Stream? s = OpenResource(resourceName))
                 {
                     if (s != null)
                     {
@@ -218,7 +218,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
         }
 
-        private static Stream OpenResource(string resourceName)
+        private static Stream? OpenResource(string resourceName)
         {
             foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
             {
@@ -274,7 +274,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <inheritdoc/>
-        protected override object HandleGetObject(string key)
+        protected override object? HandleGetObject(string key)
         {
             return lookup.TryGetValue(key, out string v) ? v : null;
         }

@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   th position in the <c>DOMImplementationList</c>, or
         ///   <c>null</c> if that is not a valid index.
         /// </returns>
-        DOMImplementation Item(int index);
+        DOMImplementation? Item(int index);
 
         /// <summary>
         /// The number of <c>DOMImplementation</c>s in the list. The range

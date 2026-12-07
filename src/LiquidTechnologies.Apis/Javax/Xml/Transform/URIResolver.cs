@@ -47,6 +47,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// if an error occurs when trying to
         /// resolve the URI.
         /// </exception>
-        Source Resolve(string href, string @base);
+        Source? Resolve(string href, string? @base);
     }
 }

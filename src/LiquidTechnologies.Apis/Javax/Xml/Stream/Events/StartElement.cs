@@ -29,16 +29,16 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 {
     public interface StartElement : XMLEvent
     {
-        Attribute GetAttributeByName(QName name);
+        Attribute? GetAttributeByName(QName name);
 
         Iterator Attributes { get; }
 
         QName Name { get; }
 
-        NamespaceContext NamespaceContext { get; }
+        NamespaceContext? NamespaceContext { get; }
 
         Iterator Namespaces { get; }
 
-        string GetNamespaceURI(string prefix);
+        string? GetNamespaceURI(string prefix);
     }
 }

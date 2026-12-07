@@ -268,7 +268,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ranges
         ///   <br>INVALID_STATE_ERR: Raised if <c>detach()</c> has already
         ///   been invoked on this object.
         /// </exception>
-        DocumentFragment ExtractContents();
+        DocumentFragment? ExtractContents();
 
         /// <summary>Duplicates the contents of a Range</summary>
         /// <returns>
@@ -281,7 +281,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ranges
         ///   <br>INVALID_STATE_ERR: Raised if <c>detach()</c> has already
         ///   been invoked on this object.
         /// </exception>
-        DocumentFragment CloneContents();
+        DocumentFragment? CloneContents();
 
         /// <summary>
         /// Inserts a node into the Document or DocumentFragment at the start of

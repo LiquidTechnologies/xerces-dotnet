@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// using character streams. If an XML declaration is present, the value
         /// of the encoding attribute will be ignored.
         /// </summary>
-        TextReader CharacterStream { get; set; }
+        TextReader? CharacterStream { get; set; }
 
         /// <summary>
         /// An attribute of a language and binding dependent type that represents
@@ -79,7 +79,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// this way will override any encoding specified in an XML declaration
         /// in the data.
         /// </summary>
-        Stream ByteStream { get; set; }
+        Stream? ByteStream { get; set; }
 
         /// <summary>
         /// String data to parse. If provided, this will always be treated as a
@@ -88,7 +88,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// <c>stringData</c>. If an XML declaration is present, the value
         /// of the encoding attribute will be ignored.
         /// </summary>
-        string StringData { get; set; }
+        string? StringData { get; set; }
 
         /// <summary>
         /// The system identifier, a URI reference [<a href='http://www.ietf.org/rfc/rfc2396.txt'>IETF RFC 2396</a>], for this
@@ -108,7 +108,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// <c>baseURI</c> as the base, if that fails, the behavior is
         /// implementation dependent.
         /// </summary>
-        string SystemId { get; set; }
+        string? SystemId { get; set; }
 
         /// <summary>
         /// The public identifier for this input source. This may be mapped to an
@@ -117,7 +117,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// may also be reported as part of the location information when errors
         /// are reported.
         /// </summary>
-        string PublicId { get; set; }
+        string? PublicId { get; set; }
 
         /// <summary>
         /// The base URI to be used (see section 5.1.4 in [<a href='http://www.ietf.org/rfc/rfc2396.txt'>IETF RFC 2396</a>]) for
@@ -125,7 +125,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// <br> If, when used, the base URI is itself a relative URI, an empty
         /// string, or null, the behavior is implementation dependent.
         /// </summary>
-        string BaseURI { get; set; }
+        string? BaseURI { get; set; }
 
         /// <summary>
         /// The character encoding, if known. The encoding must be a string
@@ -137,7 +137,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// encoding specified in the XML declaration or the Text declaration, or
         /// an encoding obtained from a higher level protocol, such as HTTP [<a href='http://www.ietf.org/rfc/rfc2616.txt'>IETF RFC 2616</a>].
         /// </summary>
-        string Encoding { get; set; }
+        string? Encoding { get; set; }
 
         /// <summary>
         /// If set to true, assume that the input is certified (see section 2.13

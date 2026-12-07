@@ -41,7 +41,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// the entity's text, or null if that information is not yet
         /// available in the current parsing state.
         /// </returns>
-        string XMLVersion { get; }
+        string? XMLVersion { get; }
 
         /// <summary>
         /// Returns the name of the character encoding for the entity.
@@ -71,6 +71,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// character stream passed through an InputSource or is otherwise
         /// not yet available in the current parsing state.
         /// </returns>
-        string Encoding { get; }
+        string? Encoding { get; }
     }
 }

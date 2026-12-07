@@ -51,12 +51,12 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The node this locator is pointing to, or <c>null</c> if no node
         /// is available.
         /// </summary>
-        Node RelatedNode { get; }
+        Node? RelatedNode { get; }
 
         /// <summary>
         /// The URI this locator is pointing to, or <c>null</c> if no URI is
         /// available.
         /// </summary>
-        string Uri { get; }
+        string? Uri { get; }
     }
 }

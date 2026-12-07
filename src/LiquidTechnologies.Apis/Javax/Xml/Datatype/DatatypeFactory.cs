@@ -107,7 +107,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// If the implementation is not
         ///   available or cannot be instantiated.
         /// </exception>
-        public static DatatypeFactory NewInstance(string factoryClassName, object classLoader)
+        public static DatatypeFactory NewInstance(string factoryClassName, object? classLoader)
         {
             if (factoryClassName == null) {
                 throw new DatatypeConfigurationException("factoryClassName cannot be null.");
@@ -209,7 +209,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// <returns>New <c>Duration</c> created from the specified values.</returns>
         /// <exception cref="ArgumentException">If values are not a valid representation of a <c>Duration</c>.</exception>
         /// <exception cref="NotSupportedException">If implementation cannot support requested values.</exception>
-        public abstract Duration NewDuration(bool isPositive, BigInteger? years, BigInteger? months, BigInteger? days, BigInteger? hours, BigInteger? minutes, BigDecimal seconds);
+        public abstract Duration NewDuration(bool isPositive, BigInteger? years, BigInteger? months, BigInteger? days, BigInteger? hours, BigInteger? minutes, BigDecimal? seconds);
 
         /// <summary>
         /// Obtain a new instance of a <c>Duration</c>
@@ -249,7 +249,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
             BigInteger? realMinutes = (minutes != DatatypeConstants.FIELD_UNDEFINED) ? new BigInteger((long) minutes) : null;
 
             // seconds may not be set
-            BigDecimal realSeconds = (seconds != DatatypeConstants.FIELD_UNDEFINED) ? BigDecimal.ValueOf((long) seconds) : null;
+            BigDecimal? realSeconds = (seconds != DatatypeConstants.FIELD_UNDEFINED) ? BigDecimal.ValueOf((long) seconds) : null;
 
             return NewDuration(
                     isPositive,
@@ -717,7 +717,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         ///   or if the composite values constitute an invalid <c>XMLGregorianCalendar</c> instance
         ///   as determined by <see cref="XMLGregorianCalendar.IsValid"/>.
         /// </exception>
-        public abstract XMLGregorianCalendar NewXMLGregorianCalendar(BigInteger? year, int month, int day, int hour, int minute, int second, BigDecimal fractionalSecond, int timezone);
+        public abstract XMLGregorianCalendar NewXMLGregorianCalendar(BigInteger? year, int month, int day, int hour, int minute, int second, BigDecimal? fractionalSecond, int timezone);
 
         /// <summary>
         /// Constructor of value spaces that a
@@ -752,7 +752,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
 
             // millisecond may be undefined
             // millisecond must be >= 0 millisecond <= 1000
-            BigDecimal realMillisecond = null; // undefined value
+            BigDecimal? realMillisecond = null; // undefined value
             if (millisecond != DatatypeConstants.FIELD_UNDEFINED) {
                 if (millisecond < 0 || millisecond > 1000) {
                     throw new ArgumentException(
@@ -861,7 +861,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         ///   or if the composite values constitute an invalid <c>XMLGregorianCalendar</c> instance
         ///   as determined by <see cref="XMLGregorianCalendar.IsValid"/>.
         /// </exception>
-        public virtual XMLGregorianCalendar NewXMLGregorianCalendarTime(int hours, int minutes, int seconds, BigDecimal fractionalSecond, int timezone)
+        public virtual XMLGregorianCalendar NewXMLGregorianCalendarTime(int hours, int minutes, int seconds, BigDecimal? fractionalSecond, int timezone)
         {
 
             return NewXMLGregorianCalendar(
@@ -898,7 +898,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
 
             // millisecond may be undefined
             // millisecond must be >= 0 millisecond <= 1000
-            BigDecimal realMilliseconds = null; // undefined value
+            BigDecimal? realMilliseconds = null; // undefined value
             if (milliseconds != DatatypeConstants.FIELD_UNDEFINED) {
                 if (milliseconds < 0 || milliseconds > 1000) {
                     throw new ArgumentException(

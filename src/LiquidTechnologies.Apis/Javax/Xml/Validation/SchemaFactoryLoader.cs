@@ -34,6 +34,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Validation
         {
         }
 
-        public abstract SchemaFactory NewFactory(string schemaLanguage);
+        public abstract SchemaFactory? NewFactory(string schemaLanguage);
     }
 }

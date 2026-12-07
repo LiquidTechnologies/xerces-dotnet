@@ -25,13 +25,13 @@ namespace LiquidTechnologies.Xerces.Compat
         private const string PathPunct = ";/:@&=+$,";
         private const string RegistryPunct = "$,;:@&=+";
 
-        private string scheme;
-        private string schemeSpecificPart; // opaque URIs only
-        private string authority;
-        private string path;               // null for an opaque URI
-        private string query;
-        private string fragment;
-        private string text;
+        private string? scheme;
+        private string? schemeSpecificPart; // opaque URIs only
+        private string? authority;
+        private string? path;               // null for an opaque URI
+        private string? query;
+        private string? fragment;
+        private string? text;
 
         private JavaUri()
         {
@@ -76,19 +76,19 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>getScheme()</c>.</summary>
-        public string GetScheme() => scheme;
+        public string? GetScheme() => scheme;
 
         /// <summary>Java <c>getRawAuthority()</c>.</summary>
-        public string GetRawAuthority() => authority;
+        public string? GetRawAuthority() => authority;
 
         /// <summary>Java <c>getRawPath()</c>.</summary>
-        public string GetRawPath() => path;
+        public string? GetRawPath() => path;
 
         /// <summary>Java <c>getRawQuery()</c>.</summary>
-        public string GetRawQuery() => query;
+        public string? GetRawQuery() => query;
 
         /// <summary>Java <c>getRawFragment()</c>.</summary>
-        public string GetRawFragment() => fragment;
+        public string? GetRawFragment() => fragment;
 
         /// <summary>Java <c>resolve(String)</c>: <c>resolve(URI.create(str))</c>.</summary>
         /// <exception cref="ArgumentException">the string is not a URI.</exception>
@@ -106,7 +106,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return child;
             }
             // a fragment-only reference: this URI with the child's fragment
-            if (child.fragment != null && child.path.Length == 0 && child.authority == null && child.query == null)
+            if (child.fragment != null && child.path!.Length == 0 && child.authority == null && child.query == null) // PORT: not opaque, so path is set
             {
                 if (fragment != null && child.fragment == fragment)
                 {
@@ -122,7 +122,7 @@ namespace LiquidTechnologies.Xerces.Compat
             if (child.authority == null)
             {
                 ru.authority = authority;
-                if (child.path.Length > 0 && child.path[0] == '/')
+                if (child.path!.Length > 0 && child.path[0] == '/')
                 {
                     ru.path = child.path;
                 }
@@ -130,7 +130,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 {
                     // JDK 19+: an empty base path under an authority resolves as "/" for a non-empty child path (http://a + g ->
                     // http://a/g; older JDKs gave http://ag)
-                    string bp = path.Length == 0 && authority != null && child.path.Length > 0 ? "/" : path;
+                    string bp = path!.Length == 0 && authority != null && child.path.Length > 0 ? "/" : path;
                     ru.path = Normalize(ResolvePath(bp, child.path));
                 }
             }
@@ -178,7 +178,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Equal string forms (simpler than Java's component-wise equality; the engine does not compare URIs).</summary>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             return obj is JavaUri u && ToString() == u.ToString();
         }

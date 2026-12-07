@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// the <c>String </c> specified as an error message.
         /// </summary>
         /// <param name="msg">The error message for the exception.</param>
-        public TransformerConfigurationException(string msg) : base(msg)
+        public TransformerConfigurationException(string? msg) : base(msg)
         {
         }
 
@@ -65,7 +65,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         ///      TransformerConfigurationException
         /// </param>
         /// <param name="msg">The detail message.</param>
-        public TransformerConfigurationException(string msg, Exception e) : base(msg, e)
+        public TransformerConfigurationException(string? msg, Exception e) : base(msg, e)
         {
         }
 
@@ -78,7 +78,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// </summary>
         /// <param name="message">The error or warning message.</param>
         /// <param name="locator">The locator object for the error or warning.</param>
-        public TransformerConfigurationException(string message, SourceLocator locator) : base(message, locator)
+        public TransformerConfigurationException(string? message, SourceLocator? locator) : base(message, locator)
         {
         }
 
@@ -89,7 +89,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// </param>
         /// <param name="locator">The locator object for the error or warning.</param>
         /// <param name="e">Any exception.</param>
-        public TransformerConfigurationException(string message, SourceLocator locator, Exception e) : base(message, locator, e)
+        public TransformerConfigurationException(string? message, SourceLocator? locator, Exception? e) : base(message, locator, e)
         {
         }
     }

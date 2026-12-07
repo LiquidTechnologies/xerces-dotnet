@@ -115,6 +115,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///            or Reader for the InputSource.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.InputSource"/>
-        InputSource ResolveEntity(string publicId, string systemId);
+        InputSource? ResolveEntity(string? publicId, string? systemId);
     }
 }

@@ -104,7 +104,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// exited and with the mouseout event to indicate the
         /// <c>EventTarget</c> which the pointing device entered.
         /// </summary>
-        EventTarget RelatedTarget { get; }
+        EventTarget? RelatedTarget { get; }
 
         /// <summary>
         /// The <c>initMouseEvent</c> method is used to initialize the value
@@ -163,6 +163,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// Specifies the <c>Event</c>'s related
         ///   <c>EventTarget</c>.
         /// </param>
-        void InitMouseEvent(string typeArg, bool canBubbleArg, bool cancelableArg, AbstractView viewArg, int detailArg, int screenXArg, int screenYArg, int clientXArg, int clientYArg, bool ctrlKeyArg, bool altKeyArg, bool shiftKeyArg, bool metaKeyArg, short buttonArg, EventTarget relatedTargetArg);
+        void InitMouseEvent(string typeArg, bool canBubbleArg, bool cancelableArg, AbstractView? viewArg, int detailArg, int screenXArg, int screenYArg, int clientXArg, int clientYArg, bool ctrlKeyArg, bool altKeyArg, bool shiftKeyArg, bool metaKeyArg, short buttonArg, EventTarget? relatedTargetArg);
     }
 }

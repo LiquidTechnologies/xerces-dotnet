@@ -32,39 +32,39 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         void Flush();
 
-        NamespaceContext NamespaceContext { get; set; }
+        NamespaceContext? NamespaceContext { get; set; }
 
-        string GetPrefix(string uri);
+        string? GetPrefix(string uri);
 
-        object GetProperty(string name);
+        object GetProperty(string? name);
 
-        void SetDefaultNamespace(string uri);
+        void SetDefaultNamespace(string? uri);
 
-        void SetPrefix(string prefix, string uri);
+        void SetPrefix(string prefix, string? uri);
 
-        void WriteAttribute(string localName, string value);
+        void WriteAttribute(string localName, string? value);
 
-        void WriteAttribute(string namespaceURI, string localName, string value);
+        void WriteAttribute(string? namespaceURI, string localName, string? value);
 
-        void WriteAttribute(string prefix, string namespaceURI, string localName, string value);
+        void WriteAttribute(string? prefix, string? namespaceURI, string localName, string? value);
 
-        void WriteCData(string data);
+        void WriteCData(string? data);
 
         void WriteCharacters(char[] text, int start, int len);
 
-        void WriteCharacters(string text);
+        void WriteCharacters(string? text);
 
-        void WriteComment(string data);
+        void WriteComment(string? data);
 
-        void WriteDefaultNamespace(string namespaceURI);
+        void WriteDefaultNamespace(string? namespaceURI);
 
         void WriteDTD(string dtd);
 
         void WriteEmptyElement(string localName);
 
-        void WriteEmptyElement(string namespaceURI, string localName);
+        void WriteEmptyElement(string? namespaceURI, string localName);
 
-        void WriteEmptyElement(string prefix, string localName, string namespaceURI);
+        void WriteEmptyElement(string? prefix, string localName, string? namespaceURI);
 
         void WriteEndDocument();
 
@@ -72,22 +72,22 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         void WriteEntityRef(string name);
 
-        void WriteNamespace(string prefix, string namespaceURI);
+        void WriteNamespace(string? prefix, string? namespaceURI);
 
         void WriteProcessingInstruction(string target);
 
-        void WriteProcessingInstruction(string target, string data);
+        void WriteProcessingInstruction(string target, string? data);
 
         void WriteStartDocument();
 
-        void WriteStartDocument(string version);
+        void WriteStartDocument(string? version);
 
-        void WriteStartDocument(string encoding, string version);
+        void WriteStartDocument(string? encoding, string? version);
 
         void WriteStartElement(string localName);
 
-        void WriteStartElement(string namespaceURI, string localName);
+        void WriteStartElement(string? namespaceURI, string localName);
 
-        void WriteStartElement(string prefix, string localName, string namespaceURI);
+        void WriteStartElement(string? prefix, string localName, string? namespaceURI);
     }
 }

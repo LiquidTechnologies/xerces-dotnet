@@ -42,7 +42,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 target.AppendChild(target.CreateXmlDeclaration(version, document.XmlEncoding, document.XmlStandalone ? "yes" : null));
             }
-            for (Node child = document.FirstChild; child != null; child = child.NextSibling)
+            for (Node? child = document.FirstChild; child != null; child = child.NextSibling)
             {
                 AppendTo(target, target, child);
             }
@@ -67,7 +67,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             XmlDocumentFragment fragment = owner.CreateDocumentFragment();
             AppendTo(owner, fragment, node);
             return fragment.ChildNodes.Count == 1 && node.NodeType != NodeConstants.DOCUMENT_FRAGMENT_NODE
-                ? fragment.RemoveChild(fragment.FirstChild)
+                ? fragment.RemoveChild(fragment.FirstChild!)
                 : fragment;
         }
 
@@ -80,10 +80,10 @@ namespace LiquidTechnologies.Xerces.SystemXml
                         XmlElement element = node.LocalName == null
                             ? owner.CreateElement(node.NodeName)
                             : owner.CreateElement(node.Prefix ?? "", node.LocalName, node.NamespaceURI ?? "");
-                        NamedNodeMap attributes = node.Attributes;
+                        NamedNodeMap attributes = node.Attributes!; // an element always has an attribute map
                         for (int i = 0; i < attributes.Length; i++)
                         {
-                            Node attribute = attributes.Item(i);
+                            Node attribute = attributes.Item(i)!;
                             XmlAttribute copy = attribute.LocalName == null
                                 ? owner.CreateAttribute(attribute.NodeName)
                                 : owner.CreateAttribute(attribute.Prefix ?? "", attribute.LocalName, attribute.NamespaceURI ?? "");
@@ -146,7 +146,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         private static void AppendChildren(XmlDocument owner, XmlNode parent, Node node)
         {
-            for (Node child = node.FirstChild; child != null; child = child.NextSibling)
+            for (Node? child = node.FirstChild; child != null; child = child.NextSibling)
             {
                 AppendTo(owner, parent, child);
             }
@@ -193,7 +193,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             DocumentFragment fragment = owner.CreateDocumentFragment();
             AppendTo(owner, fragment, node);
             return fragment.ChildNodes.Length == 1 && node.NodeType != XmlNodeType.DocumentFragment
-                ? fragment.RemoveChild(fragment.FirstChild)
+                ? fragment.RemoveChild(fragment.FirstChild!)
                 : fragment;
         }
 
@@ -276,14 +276,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        private static string Uri(string namespaceURI)
+        private static string? Uri(string? namespaceURI)
         {
             return string.IsNullOrEmpty(namespaceURI) ? null : namespaceURI;
         }
 
         private static void AppendChildren(Document owner, Node parent, XmlNode node)
         {
-            for (XmlNode child = node.FirstChild; child != null; child = child.NextSibling)
+            for (XmlNode? child = node.FirstChild; child != null; child = child.NextSibling)
             {
                 AppendTo(owner, parent, child);
             }
@@ -313,7 +313,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 copy.PublicId = entity.PublicId;
                 copy.SystemId = entity.SystemId;
                 copy.NotationName = entity.NotationName;
-                XmlNode first;
+                XmlNode? first;
                 try
                 {
                     // XmlEntity expands its content on first use, which fails in System.Xml for some
@@ -325,7 +325,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 {
                     first = null;
                 }
-                for (XmlNode child = first; child != null; child = child.NextSibling)
+                for (XmlNode? child = first; child != null; child = child.NextSibling)
                 {
                     AppendTo(owner, copy, child);
                 }

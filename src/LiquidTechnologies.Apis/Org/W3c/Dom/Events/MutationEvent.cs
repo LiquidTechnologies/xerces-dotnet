@@ -35,27 +35,27 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// the DOMAttrModified event it indicates the <c>Attr</c> node
         /// which was modified, added, or removed.
         /// </summary>
-        Node RelatedNode { get; }
+        Node? RelatedNode { get; }
 
         /// <summary>
         /// <c>prevValue</c> indicates the previous value of the
         /// <c>Attr</c> node in DOMAttrModified events, and of the
         /// <c>CharacterData</c> node in DOMCharacterDataModified events.
         /// </summary>
-        string PrevValue { get; }
+        string? PrevValue { get; }
 
         /// <summary>
         /// <c>newValue</c> indicates the new value of the <c>Attr</c>
         /// node in DOMAttrModified events, and of the <c>CharacterData</c>
         /// node in DOMCharacterDataModified events.
         /// </summary>
-        string NewValue { get; }
+        string? NewValue { get; }
 
         /// <summary>
         /// <c>attrName</c> indicates the name of the changed
         /// <c>Attr</c> node in a DOMAttrModified event.
         /// </summary>
-        string AttrName { get; }
+        string? AttrName { get; }
 
         /// <summary>
         /// <c>attrChange</c> indicates the type of change which triggered
@@ -96,7 +96,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// Specifies the <c>Event</c>'s
         ///   <c>attrChange</c> attribute
         /// </param>
-        void InitMutationEvent(string typeArg, bool canBubbleArg, bool cancelableArg, Node relatedNodeArg, string prevValueArg, string newValueArg, string attrNameArg, short attrChangeArg);
+        void InitMutationEvent(string typeArg, bool canBubbleArg, bool cancelableArg, Node? relatedNodeArg, string? prevValueArg, string? newValueArg, string? attrNameArg, short attrChangeArg);
     }
 
     /// <summary>Constants of <see cref="MutationEvent"/> (Java interface constants; see PortingConventions §3.2).</summary>

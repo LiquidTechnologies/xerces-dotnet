@@ -18,7 +18,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public static class JavaCollections
     {
         /// <summary>Java <c>Map.get</c>: the value, or <c>default</c> when the key is missing.</summary>
-        public static TValue Get<TKey, TValue>(this IDictionary<TKey, TValue> map, TKey key)
+        public static TValue? Get<TKey, TValue>(this IDictionary<TKey, TValue> map, TKey key)
         {
             return map.TryGetValue(key, out TValue v) ? v : default;
         }
@@ -96,17 +96,17 @@ namespace LiquidTechnologies.Xerces.Compat
         /// Java <c>Map.put</c> on a raw map, where the previous value is used (statements use the
         /// indexer instead).
         /// </summary>
-        public static object JavaPut(this IDictionary map, object key, object value)
+        public static object? JavaPut(this IDictionary map, object key, object? value)
         {
-            object old = map[key];
+            object? old = map[key];
             map[key] = value;
             return old;
         }
 
         /// <summary>Java <c>Map.remove</c> on a raw map: removes the key and returns its value (or <c>null</c>).</summary>
-        public static object JavaRemove(this IDictionary map, object key)
+        public static object? JavaRemove(this IDictionary map, object key)
         {
-            object old = map[key];
+            object? old = map[key];
             map.Remove(key);
             return old;
         }
@@ -149,7 +149,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
             while (list.Count < newSize)
             {
-                list.Add(default);
+                list.Add(default!); // PORT: Java pads with null
             }
         }
 
@@ -194,9 +194,9 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>List.remove(int index)</c> on a raw list: removes and returns the element.</summary>
-        public static object JavaRemoveAt(this System.Collections.IList list, int index)
+        public static object? JavaRemoveAt(this System.Collections.IList list, int index)
         {
-            object old = list[index];
+            object? old = list[index];
             list.RemoveAt(index);
             return old;
         }
@@ -211,7 +211,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// A Java <see cref="Comparator"/> as an <see cref="IComparer"/>, e.g. for a
         /// <see cref="SortedList"/> standing in for a raw <c>TreeMap(Comparator)</c>.
         /// </summary>
-        public static IComparer ToComparer(Comparator c)
+        public static IComparer? ToComparer(Comparator c)
         {
             return new ComparatorComparer(c);
         }
@@ -225,7 +225,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 this.c = c ?? throw new ArgumentNullException(nameof(c));
             }
 
-            public int Compare(object x, object y)
+            public int Compare(object? x, object? y)
             {
                 return c.Compare(x, y);
             }
@@ -233,7 +233,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
         private sealed class EmptyMap : IDictionary
         {
-            public object this[object key]
+            public object? this[object key]
             {
                 get { return null; }
                 set { throw new NotSupportedException(); }

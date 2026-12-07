@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
     public class FactoryConfigurationError : Exception
     {
         /// <summary><c>Exception</c> that represents the error.</summary>
-        private Exception exception;
+        private Exception? exception;
 
         /// <summary>
         /// Create a new <c>FactoryConfigurationError</c> with no
@@ -50,7 +50,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// the <c>String </c> specified as an error message.
         /// </summary>
         /// <param name="msg">The error message for the exception.</param>
-        public FactoryConfigurationError(string msg) : base(msg)
+        public FactoryConfigurationError(string? msg) : base(msg)
         {
             this.ctorMessage = msg;
             this.exception = null;
@@ -79,7 +79,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// FactoryConfigurationError
         /// </param>
         /// <param name="msg">The detail message.</param>
-        public FactoryConfigurationError(Exception e, string msg) : base(msg)
+        public FactoryConfigurationError(Exception? e, string? msg) : base(msg)
         {
             this.ctorMessage = msg;
             this.exception = e;
@@ -93,11 +93,11 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// returned.
         /// </summary>
         /// <returns>The error message.</returns>
-        public override string Message
+        public override string? Message
         {
             get
             {
-                string message = ctorMessage;
+                string? message = ctorMessage;
 
                 if (message == null && exception != null) {
                     return exception.Message;
@@ -112,7 +112,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// be raised.
         /// </summary>
         /// <returns>The encapsulated exception, or null if there is none.</returns>
-        public virtual Exception Exception
+        public virtual Exception? Exception
         {
             get
             {
@@ -122,6 +122,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
 
         // PORT: the constructor's message (may be null, unlike .NET Exception.Message, which
         // never is); used where Java tests super.getMessage() for null.
-        private readonly string ctorMessage;
+        private readonly string? ctorMessage;
     }
 }

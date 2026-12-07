@@ -36,7 +36,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
     /// </summary>
     public class DOMException : Exception
     {
-        public DOMException(short code, string message) : base(message)
+        public DOMException(short code, string? message) : base(message)
         {
             this.code = code;
         }
@@ -45,7 +45,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// PORT: .NET only. Java sets the cause after construction with <c>initCause</c>
         /// (Xerces DOMUtil.createDOMException/createLSException); .NET exceptions take it here.
         /// </summary>
-        public DOMException(short code, string message, Exception cause) : base(message, cause)
+        public DOMException(short code, string? message, Exception? cause) : base(message, cause)
         {
             this.code = code;
         }

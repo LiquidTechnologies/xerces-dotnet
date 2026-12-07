@@ -46,7 +46,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         {
         }
 
-        public virtual void StartDTD(string name, string publicId, string systemId)
+        public virtual void StartDTD(string name, string? publicId, string? systemId)
         {
         }
 
@@ -67,7 +67,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         }
 
         // SAX2 ext-1.0 DeclHandler
-        public virtual void AttributeDecl(string eName, string aName, string type, string mode, string value)
+        public virtual void AttributeDecl(string eName, string aName, string type, string? mode, string? value)
         {
         }
 
@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         {
         }
 
-        public virtual void ExternalEntityDecl(string name, string publicId, string systemId)
+        public virtual void ExternalEntityDecl(string name, string? publicId, string systemId)
         {
         }
 
@@ -88,7 +88,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// Tells the parser that if no external subset has been declared
         /// in the document text, none should be used.
         /// </summary>
-        public virtual InputSource GetExternalSubset(string name, string baseURI)
+        public virtual InputSource? GetExternalSubset(string name, string? baseURI)
         {
             return null;
         }
@@ -102,7 +102,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// be invoked with null <em>name</em> and <em>baseURI</em>, and
         /// with the <em>systemId</em> already absolutized.
         /// </summary>
-        public virtual InputSource ResolveEntity(string name, string publicId, string baseURI, string systemId)
+        public virtual InputSource? ResolveEntity(string? name, string? publicId, string? baseURI, string? systemId)
         {
             return null;
         }
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// with null entity name and base URI.
         /// You only need to override that method to use this class.
         /// </summary>
-        public override InputSource ResolveEntity(string publicId, string systemId)
+        public override InputSource? ResolveEntity(string? publicId, string? systemId)
         {
             return ResolveEntity(null, publicId, null, systemId);
         }

@@ -48,7 +48,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// Specifies the node newly created if any, or
         ///   <c>null</c>.
         /// </param>
-        void Handle(short operation, string key, object data, Node src, Node dst);
+        void Handle(short operation, string key, object? data, Node? src, Node? dst);
     }
 
     /// <summary>Constants of <see cref="UserDataHandler"/> (Java interface constants; see PortingConventions §3.2).</summary>

@@ -82,7 +82,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         /// NOT_SUPPORTED_ERR: Raised if the requested mode or schema type is
         ///   not supported.
         /// </exception>
-        LSParser CreateLSParser(short mode, string schemaType);
+        LSParser CreateLSParser(short mode, string? schemaType);
 
         /// <summary>Create a new <c>LSSerializer</c> object.</summary>
         /// <returns>

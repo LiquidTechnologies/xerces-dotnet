@@ -64,7 +64,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <param name="expression">The XPath 2.0 expression.</param>
         /// <param name="namespaces">Prefixes to bind (prefix to namespace URI), in addition to <c>fn</c> and <c>xs</c>.</param>
         /// <param name="variables">The names of the variables the expression uses (without the <c>$</c>).</param>
-        public static XercesXPath2Expression Compile(string expression, IEnumerable<KeyValuePair<string, string>> namespaces = null, IEnumerable<string> variables = null)
+        public static XercesXPath2Expression Compile(string expression, IEnumerable<KeyValuePair<string, string>>? namespaces = null, IEnumerable<string>? variables = null)
         {
             if (expression == null)
             {
@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Evaluates the expression with a document as the context item, and returns the result
         /// sequence as .NET values.</summary>
-        public IReadOnlyList<object> Evaluate(Document document, IDictionary<string, object> variables = null)
+        public IReadOnlyList<object> Evaluate(Document document, IDictionary<string, object>? variables = null)
         {
             if (document == null)
             {
@@ -108,7 +108,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Evaluates the expression with a node (an element, say) as the context item.</summary>
-        public IReadOnlyList<object> Evaluate(Node contextNode, IDictionary<string, object> variables = null)
+        public IReadOnlyList<object> Evaluate(Node contextNode, IDictionary<string, object>? variables = null)
         {
             if (contextNode == null)
             {
@@ -118,12 +118,12 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 return Run(document, null, variables);
             }
-            return Run(contextNode.OwnerDocument, contextNode, variables);
+            return Run(contextNode.OwnerDocument!, contextNode, variables);
         }
 
         /// <summary>Evaluates the expression over a copy of an <see cref="XmlDocument"/>. The nodes in the
         /// result belong to the copy (Xerces DOM nodes).</summary>
-        public IReadOnlyList<object> Evaluate(XmlDocument document, IDictionary<string, object> variables = null)
+        public IReadOnlyList<object> Evaluate(XmlDocument document, IDictionary<string, object>? variables = null)
         {
             if (document == null)
             {
@@ -136,19 +136,19 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// (<see cref="Convert.ChangeType(object, Type, IFormatProvider)"/> when it is not one already);
         /// <c>default</c> for an empty result. Throws <see cref="XercesXPath2Exception"/> when there is
         /// more than one item.</summary>
-        public T EvaluateScalar<T>(Document document, IDictionary<string, object> variables = null)
+        public T? EvaluateScalar<T>(Document document, IDictionary<string, object>? variables = null)
         {
             return Single<T>(Evaluate(document, variables));
         }
 
         /// <summary>The single item of the result for a context node, converted to <typeparamref name="T"/>.</summary>
-        public T EvaluateScalar<T>(Node contextNode, IDictionary<string, object> variables = null)
+        public T? EvaluateScalar<T>(Node contextNode, IDictionary<string, object>? variables = null)
         {
             return Single<T>(Evaluate(contextNode, variables));
         }
 
         /// <summary>The single item of the result over an <see cref="XmlDocument"/>, converted to <typeparamref name="T"/>.</summary>
-        public T EvaluateScalar<T>(XmlDocument document, IDictionary<string, object> variables = null)
+        public T? EvaluateScalar<T>(XmlDocument document, IDictionary<string, object>? variables = null)
         {
             return Single<T>(Evaluate(document, variables));
         }
@@ -156,7 +156,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>The expression text.</summary>
         public override string ToString() => Expression;
 
-        private T Single<T>(IReadOnlyList<object> items)
+        private T? Single<T>(IReadOnlyList<object> items)
         {
             if (items.Count == 0)
             {
@@ -179,7 +179,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return (T)Convert.ChangeType(item, target, CultureInfo.InvariantCulture);
         }
 
-        private DefaultDynamicContext CreateContext(Document document)
+        private DefaultDynamicContext CreateContext(Document? document)
         {
             var context = new DefaultDynamicContext(null, document);
             foreach (KeyValuePair<string, string> binding in fNamespaces)
@@ -195,7 +195,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return context;
         }
 
-        private IReadOnlyList<object> Run(Document document, Node contextNode, IDictionary<string, object> variables)
+        private IReadOnlyList<object> Run(Document document, Node? contextNode, IDictionary<string, object>? variables)
         {
             try
             {
@@ -227,7 +227,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             }
         }
 
-        private static AnyType ToXPath(object value)
+        private static AnyType? ToXPath(object? value)
         {
             switch (value)
             {
@@ -301,7 +301,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public string Expression { get; }
 
         /// <summary>The XPath error code (for example <c>XPST0008</c>), when there is one.</summary>
-        public string ErrorCode { get; }
+        public string? ErrorCode { get; }
 
         private static string Describe(string expression, XPathException e)
         {

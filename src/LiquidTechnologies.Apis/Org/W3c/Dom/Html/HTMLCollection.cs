@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         /// The <c>Node</c> at the corresponding position upon success.
         ///   A value of <c>null</c> is returned if the index is out of range.
         /// </returns>
-        Node Item(int index);
+        Node? Item(int index);
 
         /// <summary>
         /// This method retrieves a <c>Node</c> using a name. It first searches
@@ -49,6 +49,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Html
         ///   failure (e.g., no node with this name exists), returns
         ///   <c>null</c>.
         /// </returns>
-        Node NamedItem(string name);
+        Node? NamedItem(string name);
     }
 }

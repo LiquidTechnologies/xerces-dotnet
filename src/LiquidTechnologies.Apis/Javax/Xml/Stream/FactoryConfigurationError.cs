@@ -27,37 +27,37 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 {
     public class FactoryConfigurationError : Exception
     {
-        private Exception nested;
+        private Exception? nested;
 
         public FactoryConfigurationError() : base()
         {
             this.ctorMessage = null;
         }
 
-        public FactoryConfigurationError(Exception e)
+        public FactoryConfigurationError(Exception? e)
         {
             this.ctorMessage = null;
             nested = e;
         }
 
-        public FactoryConfigurationError(Exception e, string msg) : base(msg)
+        public FactoryConfigurationError(Exception? e, string? msg) : base(msg)
         {
             this.ctorMessage = msg;
             nested = e;
         }
 
-        public FactoryConfigurationError(string msg) : base(msg)
+        public FactoryConfigurationError(string? msg) : base(msg)
         {
             this.ctorMessage = msg;
         }
 
-        public FactoryConfigurationError(string msg, Exception e) : base(msg)
+        public FactoryConfigurationError(string? msg, Exception? e) : base(msg)
         {
             this.ctorMessage = msg;
             nested = e;
         }
 
-        public virtual Exception Exception
+        public virtual Exception? Exception
         {
             get
             {
@@ -65,11 +65,11 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
             }
         }
 
-        public override string Message
+        public override string? Message
         {
             get
             {
-                string msg = ctorMessage;
+                string? msg = ctorMessage;
                 if (msg != null) {
                     return msg;
                 }
@@ -84,6 +84,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         // PORT: the constructor's message (may be null, unlike .NET Exception.Message, which
         // never is); used where Java tests super.getMessage() for null.
-        private readonly string ctorMessage;
+        private readonly string? ctorMessage;
     }
 }

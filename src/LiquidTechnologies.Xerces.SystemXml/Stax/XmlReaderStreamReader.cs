@@ -49,17 +49,17 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         private bool fClosed;
 
         // XML declaration
-        private string fVersion;
-        private string fEncoding;
+        private string? fVersion;
+        private string? fEncoding;
         private bool fStandalone;
         private bool fStandaloneSet;
 
         // current event
-        private string fLocalName;
-        private string fPrefix;
-        private string fNamespaceURI;
-        private string fText;
-        private string fPITarget;
+        private string? fLocalName;
+        private string? fPrefix;
+        private string? fNamespaceURI;
+        private string? fText;
+        private string? fPITarget;
         private Attr[] fAttributes = new Attr[0];
         private string[] fNsPrefixes = Empty;
         private string[] fNsURIs = Empty;
@@ -146,7 +146,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         {
             fVersion = fReader.GetAttribute("version");
             fEncoding = fReader.GetAttribute("encoding");
-            string standalone = fReader.GetAttribute("standalone");
+            string? standalone = fReader.GetAttribute("standalone");
             if (standalone != null)
             {
                 fStandaloneSet = true;
@@ -363,8 +363,8 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         {
             var sb = new StringBuilder("<!DOCTYPE ");
             sb.Append(fReader.Name);
-            string pub = fReader.GetAttribute("PUBLIC");
-            string sys = fReader.GetAttribute("SYSTEM");
+            string? pub = fReader.GetAttribute("PUBLIC");
+            string? sys = fReader.GetAttribute("SYSTEM");
             if (pub != null)
             {
                 sb.Append(" PUBLIC \"").Append(pub).Append("\" \"").Append(sys).Append('"');
@@ -436,7 +436,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return content.ToString();
         }
 
-        public virtual void Require(int type, string namespaceURI, string localName)
+        public virtual void Require(int type, string? namespaceURI, string? localName)
         {
             if (type != fEventType)
             {
@@ -466,7 +466,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
             if (name == null)
             {
@@ -495,7 +495,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                 {
                     return false;
                 }
-                foreach (char c in fText)
+                foreach (char c in fText!)
                 {
                     if (c != ' ' && c != '\t' && c != '\n' && c != '\r')
                     {
@@ -537,7 +537,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return new QName(a.NamespaceURI, a.LocalName, a.Prefix);
         }
 
-        public virtual string GetAttributeNamespace(int index)
+        public virtual string? GetAttributeNamespace(int index)
         {
             string ns = Attribute(index).NamespaceURI;
             return ns.Length == 0 ? null : ns;
@@ -553,7 +553,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
 
         public virtual string GetAttributeValue(int index) => Attribute(index).Value;
 
-        public virtual string GetAttributeValue(string namespaceURI, string localName)
+        public virtual string? GetAttributeValue(string? namespaceURI, string localName)
         {
             RequireElement(false);
             foreach (Attr a in fAttributes)
@@ -577,7 +577,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual string GetNamespacePrefix(int index)
+        public virtual string? GetNamespacePrefix(int index)
         {
             RequireElement(true);
             string p = fNsPrefixes[index];
@@ -590,7 +590,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return fNsURIs[index];
         }
 
-        public virtual string GetNamespaceURI(string prefix)
+        public virtual string? GetNamespaceURI(string prefix)
         {
             if (prefix == null)
             {
@@ -607,10 +607,10 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             {
                 if (fEventType == XMLStreamConstants.ENTITY_REFERENCE)
                 {
-                    return fLocalName;
+                    return fLocalName!;
                 }
                 RequireElement(true);
-                return fLocalName;
+                return fLocalName!;
             }
         }
 
@@ -619,11 +619,11 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             get
             {
                 RequireElement(true);
-                return new QName(fNamespaceURI, fLocalName, fPrefix);
+                return new QName(fNamespaceURI, fLocalName!, fPrefix!); // set for an element (RequireElement)
             }
         }
 
-        public virtual string NamespaceURI
+        public virtual string? NamespaceURI
         {
             get
             {
@@ -631,11 +631,11 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                 {
                     return null;
                 }
-                return fNamespaceURI.Length == 0 ? null : fNamespaceURI;
+                return fNamespaceURI!.Length == 0 ? null : fNamespaceURI;
             }
         }
 
-        public virtual string Prefix
+        public virtual string? Prefix
         {
             get
             {
@@ -665,7 +665,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual string Text
+        public virtual string? Text
         {
             get
             {
@@ -677,11 +677,11 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual char[] TextCharacters => Text.ToCharArray();
+        public virtual char[] TextCharacters => Text!.ToCharArray();
 
         public virtual int GetTextCharacters(int sourceStart, char[] target, int targetStart, int length)
         {
-            string text = Text;
+            string text = Text!;
             if (target == null)
             {
                 throw new ArgumentNullException(nameof(target));
@@ -695,7 +695,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             return n;
         }
 
-        public virtual int TextLength => Text.Length;
+        public virtual int TextLength => Text!.Length;
 
         public virtual int TextStart
         {
@@ -706,15 +706,15 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
             }
         }
 
-        public virtual string PITarget => fEventType == XMLStreamConstants.PROCESSING_INSTRUCTION ? fPITarget : null;
+        public virtual string? PITarget => fEventType == XMLStreamConstants.PROCESSING_INSTRUCTION ? fPITarget : null;
 
-        public virtual string PIData => fEventType == XMLStreamConstants.PROCESSING_INSTRUCTION ? fText : null;
+        public virtual string? PIData => fEventType == XMLStreamConstants.PROCESSING_INSTRUCTION ? fText : null;
 
-        public virtual string Encoding => null;
+        public virtual string? Encoding => null;
 
-        public virtual string CharacterEncodingScheme => fEncoding;
+        public virtual string? CharacterEncodingScheme => fEncoding;
 
-        public virtual string Version => fVersion;
+        public virtual string? Version => fVersion;
 
         public virtual bool IsStandalone => fStandalone;
 
@@ -727,9 +727,9 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
         {
             private readonly int fLineNumber;
             private readonly int fColumnNumber;
-            private readonly string fSystemId;
+            private readonly string? fSystemId;
 
-            internal SimpleLocation(int line, int column, string systemId)
+            internal SimpleLocation(int line, int column, string? systemId)
             {
                 fLineNumber = line;
                 fColumnNumber = column;
@@ -742,9 +742,9 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
 
             public int LineNumber => fLineNumber;
 
-            public string PublicId => null;
+            public string? PublicId => null;
 
-            public string SystemId => fSystemId;
+            public string? SystemId => fSystemId;
         }
 
         /// <summary>The namespace context of the open elements (a snapshot).</summary>
@@ -757,7 +757,7 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                 fScopes = new List<KeyValuePair<string[], string[]>>(scopes);
             }
 
-            internal static string Lookup(List<KeyValuePair<string[], string[]>> scopes, string prefix)
+            internal static string? Lookup(List<KeyValuePair<string[], string[]>> scopes, string prefix)
             {
                 if (prefix == XMLConstants.XML_NS_PREFIX)
                 {
@@ -791,10 +791,10 @@ namespace LiquidTechnologies.Xerces.SystemXml.Stax
                 return Lookup(fScopes, prefix) ?? XMLConstants.NULL_NS_URI;
             }
 
-            public string GetPrefix(string namespaceURI)
+            public string? GetPrefix(string namespaceURI)
             {
                 Iterator prefixes = GetPrefixes(namespaceURI);
-                return prefixes.HasNext() ? (string)prefixes.Next() : null;
+                return prefixes.HasNext() ? (string?)prefixes.Next() : null;
             }
 
             public Iterator GetPrefixes(string namespaceURI)

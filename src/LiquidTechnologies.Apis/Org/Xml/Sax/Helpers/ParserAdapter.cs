@@ -53,7 +53,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         public ParserAdapter() : base()
         {
 
-            string driver = JavaSystem.GetProperty("org.xml.sax.parser");
+            string? driver = JavaSystem.GetProperty("org.xml.sax.parser");
 
             try {
                 Setup(ParserFactory.MakeParser());
@@ -218,7 +218,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            can't be assigned that value.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.SetProperty"/>
-        public virtual void SetProperty(string name, object value)
+        public virtual void SetProperty(string name, object? value)
         {
             throw new SAXNotRecognizedException("Property: " + name);
         }
@@ -247,7 +247,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Return the current entity resolver.</summary>
         /// <returns>The current entity resolver, or null if none was supplied.</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.EntityResolver"/>
-        public virtual EntityResolver EntityResolver
+        public virtual EntityResolver? EntityResolver
         {
             get
             {
@@ -265,7 +265,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Return the current DTD handler.</summary>
         /// <returns>the current DTD handler, or null if none was supplied</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.EntityResolver"/>
-        public virtual DTDHandler DTDHandler
+        public virtual DTDHandler? DTDHandler
         {
             get
             {
@@ -283,7 +283,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Return the current content handler.</summary>
         /// <returns>The current content handler, or null if none was supplied.</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.EntityResolver"/>
-        public virtual ContentHandler ContentHandler
+        public virtual ContentHandler? ContentHandler
         {
             get
             {
@@ -301,7 +301,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Return the current error handler.</summary>
         /// <returns>The current error handler, or null if none was supplied.</returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.EntityResolver"/>
-        public virtual ErrorHandler ErrorHandler
+        public virtual ErrorHandler? ErrorHandler
         {
             get
             {
@@ -427,7 +427,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                         // first pass; they should be
                         // ignored if there's a second pass,
                         // but reported otherwise.
-            ArrayList exceptions = null;
+            ArrayList? exceptions = null;
 
                         // If we're not doing Namespace
                         // processing, dispatch this quickly.
@@ -447,7 +447,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
 
                         // First pass:  handle NS decls
             for (int i = 0; i < length; i++) {
-                string attQName = qAtts.GetName(i);
+                string attQName = qAtts.GetName(i)!;
 
                 if (!attQName.StartsWith("xmlns", StringComparison.Ordinal))
                 continue;
@@ -465,7 +465,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 } else      // xmlns:foo=...
                 prefix = attQName.Substring(n+1);
 
-                string value = qAtts.GetValue(i);
+                string value = qAtts.GetValue(i)!;
                 if (!nsSupport.DeclarePrefix(prefix, value)) {
                 ReportError("Illegal Namespace prefix: " + prefix);
                 continue;
@@ -479,13 +479,13 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                         // using updated prefix bindings
             atts.Clear();
             for (int i = 0; i < length; i++) {
-                string attQName = qAtts.GetName(i);
-                string type = qAtts.GetType(i);
-                string value = qAtts.GetValue(i);
+                string attQName = qAtts.GetName(i)!;
+                string? type = qAtts.GetType(i);
+                string? value = qAtts.GetValue(i);
 
                         // Declaration?
                 if (attQName.StartsWith("xmlns", StringComparison.Ordinal)) {
-                string prefix;
+                string? prefix;
                 int n = attQName.IndexOf(':');
 
                 if (n == -1 && attQName.Length == 5) {
@@ -568,7 +568,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 contentHandler.EndElement(names[0], names[1], names[2]);
                 Enumeration prefixes = nsSupport.DeclaredPrefixes;
                 while (prefixes.HasMoreElements()) {
-                string prefix = (string)prefixes.NextElement();
+                string prefix = (string)prefixes.NextElement()!;
                 contentHandler.EndPrefixMapping(prefix);
                 }
             }
@@ -624,7 +624,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            processing exception.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.ProcessingInstruction"/>
-        public virtual void ProcessingInstruction(string target, string data)
+        public virtual void ProcessingInstruction(string target, string? data)
         {
             if (contentHandler != null) {
                 contentHandler.ProcessingInstruction(target, data);
@@ -674,7 +674,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </exception>
         private string[] ProcessName(string qName, bool isAttribute, bool useException)
         {
-            string[] parts= nsSupport.ProcessName(qName, nameParts,
+            string[]? parts= nsSupport.ProcessName(qName, nameParts,
                                    isAttribute);
             if (parts == null) {
                 if (useException)
@@ -735,17 +735,17 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        private NamespaceSupport nsSupport;
+        private NamespaceSupport nsSupport = null!; // PORT: set by Setup(), called from the constructors
 
-        private AttributeListAdapter attAdapter;
+        private AttributeListAdapter attAdapter = null!; // PORT: set by Setup(), called from the constructors
 
         private bool parsing = false;
 
         private string[] nameParts = new string[3];
 
-        private Parser parser = null;
+        private Parser parser = null!; // PORT: set by Setup(), called from the constructors
 
-        private AttributesImpl atts = null;
+        private AttributesImpl atts = null!; // PORT: set by Setup(), called from the constructors
 
         // Features
         private bool namespaces = true;
@@ -757,15 +757,15 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         // Properties
         
         // Handlers
-        internal Locator locator;
+        internal Locator? locator;
 
-        internal EntityResolver entityResolver = null;
+        internal EntityResolver? entityResolver = null;
 
-        internal DTDHandler dtdHandler = null;
+        internal DTDHandler? dtdHandler = null;
 
-        internal ContentHandler contentHandler = null;
+        internal ContentHandler? contentHandler = null;
 
-        internal ErrorHandler errorHandler = null;
+        internal ErrorHandler? errorHandler = null;
 
         ////////////////////////////////////////////////////////////////////
         // Inner class to wrap an AttributeList when not doing NS proc.
@@ -838,7 +838,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <returns>The attribute's qualified name, internalized.</returns>
             public string GetQName(int i)
             {
-                return qAtts.GetName(i).Intern();
+                return qAtts.GetName(i)!.Intern();
             }
 
             /// <summary>Return the type of the specified attribute.</summary>
@@ -846,13 +846,13 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <returns>The attribute's type as an internalized string.</returns>
             public string GetType(int i)
             {
-                return qAtts.GetType(i).Intern();
+                return qAtts.GetType(i)!.Intern();
             }
 
             /// <summary>Return the value of the specified attribute.</summary>
             /// <param name="The">attribute's index.</param>
             /// <returns>The attribute's value.</returns>
-            public string GetValue(int i)
+            public string? GetValue(int i)
             {
                 return qAtts.GetValue(i);
             }
@@ -862,7 +862,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <param name="localName">The local name.</param>
             /// <returns>The attributes index, or -1 if none was found.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Attributes.GetIndex"/>
-            public int GetIndex(string uri, string localName)
+            public int GetIndex(string? uri, string localName)
             {
                 return -1;
             }
@@ -875,7 +875,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             {
                 int max = outer.atts.Length;
                 for (int i = 0; i < max; i++) {
-                if (qAtts.GetName(i).Equals(qName, StringComparison.Ordinal)) {
+                if (qAtts.GetName(i)!.Equals(qName, StringComparison.Ordinal)) {
                     return i;
                 }
                 }
@@ -886,7 +886,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <param name="uri">The Namespace URI</param>
             /// <param name="localName">The local name.</param>
             /// <returns>The attribute's type as an internalized string.</returns>
-            public string GetType(string uri, string localName)
+            public string? GetType(string? uri, string localName)
             {
                 return null;
             }
@@ -896,14 +896,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <returns>The attribute's type as an internalized string.</returns>
             public string GetType(string qName)
             {
-                return qAtts.GetType(qName).Intern();
+                return qAtts.GetType(qName)!.Intern();
             }
 
             /// <summary>Look up the value of an attribute by Namespace name.</summary>
             /// <param name="uri">The Namespace URI</param>
             /// <param name="localName">The local name.</param>
             /// <returns>The attribute's value.</returns>
-            public string GetValue(string uri, string localName)
+            public string? GetValue(string? uri, string localName)
             {
                 return null;
             }
@@ -911,12 +911,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <summary>Look up the value of an attribute by qualified (prefixed) name.</summary>
             /// <param name="qName">The qualified name.</param>
             /// <returns>The attribute's value.</returns>
-            public string GetValue(string qName)
+            public string? GetValue(string qName)
             {
                 return qAtts.GetValue(qName);
             }
 
-            private AttributeList qAtts;
+            private AttributeList qAtts = null!; // PORT: set by SetAttributeList() before use
         }
     }
 }

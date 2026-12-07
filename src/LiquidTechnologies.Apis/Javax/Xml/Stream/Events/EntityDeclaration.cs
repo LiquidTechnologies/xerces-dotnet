@@ -28,16 +28,16 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 {
     public interface EntityDeclaration : XMLEvent
     {
-        string BaseURI { get; }
+        string? BaseURI { get; }
 
         string Name { get; }
 
-        string NotationName { get; }
+        string? NotationName { get; }
 
-        string PublicId { get; }
+        string? PublicId { get; }
 
-        string ReplacementText { get; }
+        string? ReplacementText { get; }
 
-        string SystemId { get; }
+        string? SystemId { get; }
     }
 }

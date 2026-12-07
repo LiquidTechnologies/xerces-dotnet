@@ -50,7 +50,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// changing it afterwards is very unlikely to result in a change of the
         /// features supported.
         /// </summary>
-        DocumentType Doctype { get; }
+        DocumentType? Doctype { get; }
 
         /// <summary>
         /// The <c>DOMImplementation</c> object that handles this document. A
@@ -62,7 +62,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// This is a convenience attribute that allows direct access to the child
         /// node that is the document element of the document.
         /// </summary>
-        Element DocumentElement { get; }
+        Element? DocumentElement { get; }
 
         /// <summary>
         /// Creates an element of the type specified. Note that the instance
@@ -387,7 +387,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the <c>"XML"</c> feature, since namespaces were
         ///   defined by XML.
         /// </exception>
-        Element CreateElementNS(string namespaceURI, string qualifiedName);
+        Element CreateElementNS(string? namespaceURI, string qualifiedName);
 
         /// <summary>
         /// Creates an attribute of the given qualified name and namespace URI.
@@ -458,7 +458,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the <c>"XML"</c> feature, since namespaces were
         ///   defined by XML.
         /// </exception>
-        Attr CreateAttributeNS(string namespaceURI, string qualifiedName);
+        Attr CreateAttributeNS(string? namespaceURI, string qualifiedName);
 
         /// <summary>
         /// Returns a <c>NodeList</c> of all the <c>Elements</c> with a
@@ -476,7 +476,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// A new <c>NodeList</c> object containing all the matched
         ///   <c>Elements</c>.
         /// </returns>
-        NodeList GetElementsByTagNameNS(string namespaceURI, string localName);
+        NodeList GetElementsByTagNameNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Returns the <c>Element</c> that has an ID attribute with the
@@ -490,21 +490,21 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// </summary>
         /// <param name="elementId">The unique <c>id</c> value for an element.</param>
         /// <returns>The matching element or <c>null</c> if there is none.</returns>
-        Element GetElementById(string elementId);
+        Element? GetElementById(string elementId);
 
         /// <summary>
         /// An attribute specifying the encoding used for this document at the time
         /// of the parsing. This is <c>null</c> when it is not known, such
         /// as when the <c>Document</c> was created in memory.
         /// </summary>
-        string InputEncoding { get; }
+        string? InputEncoding { get; }
 
         /// <summary>
         /// An attribute specifying, as part of the <a href='http://www.w3.org/TR/2004/REC-xml-20040204#NT-XMLDecl'>XML declaration</a>, the encoding of this document. This is <c>null</c> when
         /// unspecified or when it is not known, such as when the
         /// <c>Document</c> was created in memory.
         /// </summary>
-        string XmlEncoding { get; }
+        string? XmlEncoding { get; }
 
         /// <summary>
         /// An attribute specifying, as part of the <a href='http://www.w3.org/TR/2004/REC-xml-20040204#NT-XMLDecl'>XML declaration</a>, whether this document is standalone. This is <c>false</c> when
@@ -565,7 +565,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// , the href attribute of the HTML BASE element takes precedence over
         /// this attribute when computing <c>Node.baseURI</c>.
         /// </summary>
-        string DocumentURI { get; set; }
+        string? DocumentURI { get; set; }
 
         /// <summary>
         /// Attempts to adopt a node from another document to this document. If
@@ -638,7 +638,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <br>NO_MODIFICATION_ALLOWED_ERR: Raised when the source node is
         ///   readonly.
         /// </exception>
-        Node AdoptNode(Node source);
+        Node? AdoptNode(Node source);
 
         /// <summary>
         /// The configuration used when <c>Document.normalizeDocument()</c>
@@ -748,6 +748,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>qualifiedName</c>, or its prefix, is "xmlns" and the
         ///   <c>namespaceURI</c> is different from "<a href='http://www.w3.org/2000/xmlns/'>http://www.w3.org/2000/xmlns/</a>".
         /// </exception>
-        Node RenameNode(Node n, string namespaceURI, string qualifiedName);
+        Node RenameNode(Node n, string? namespaceURI, string qualifiedName);
     }
 }

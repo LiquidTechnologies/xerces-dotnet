@@ -113,7 +113,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>nodeName</c>) or <c>null</c> if there is no such
         ///   attribute.
         /// </returns>
-        Attr GetAttributeNode(string name);
+        Attr? GetAttributeNode(string name);
 
         /// <summary>
         /// Adds a new attribute node. If an attribute with that name (
@@ -138,7 +138,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   explicitly clone <c>Attr</c> nodes to re-use them in other
         ///   elements.
         /// </exception>
-        Attr SetAttributeNode(Attr newAttr);
+        Attr? SetAttributeNode(Attr newAttr);
 
         /// <summary>
         /// Removes the specified attribute node. If a default value for the
@@ -191,7 +191,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        string GetAttributeNS(string namespaceURI, string localName);
+        string GetAttributeNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Adds a new attribute. If an attribute with the same local name and
@@ -239,7 +239,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        void SetAttributeNS(string namespaceURI, string qualifiedName, string value);
+        void SetAttributeNS(string? namespaceURI, string qualifiedName, string value);
 
         /// <summary>
         /// Removes an attribute by local name and namespace URI. If a default
@@ -265,7 +265,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        void RemoveAttributeNS(string namespaceURI, string localName);
+        void RemoveAttributeNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Retrieves an <c>Attr</c> node by local name and namespace URI.
@@ -286,7 +286,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Attr GetAttributeNodeNS(string namespaceURI, string localName);
+        Attr? GetAttributeNodeNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Adds a new attribute. If an attribute with that local name and that
@@ -316,7 +316,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Attr SetAttributeNodeNS(Attr newAttr);
+        Attr? SetAttributeNodeNS(Attr newAttr);
 
         /// <summary>
         /// Returns a <c>NodeList</c> of all the descendant
@@ -340,7 +340,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        NodeList GetElementsByTagNameNS(string namespaceURI, string localName);
+        NodeList GetElementsByTagNameNS(string? namespaceURI, string localName);
 
         /// <summary>
         /// Returns <c>true</c> when an attribute with a given name is
@@ -376,7 +376,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature <c>"XML"</c> and the language exposed
         ///   through the Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        bool HasAttributeNS(string namespaceURI, string localName);
+        bool HasAttributeNS(string? namespaceURI, string localName);
 
         /// <summary>The type information associated with this element.</summary>
         TypeInfo SchemaTypeInfo { get; }
@@ -422,7 +422,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <br>NOT_FOUND_ERR: Raised if the specified node is not an attribute
         ///   of this element.
         /// </exception>
-        void SetIdAttributeNS(string namespaceURI, string localName, bool isId);
+        void SetIdAttributeNS(string? namespaceURI, string localName, bool isId);
 
         /// <summary>
         /// If the parameter <c>isId</c> is <c>true</c>, this method

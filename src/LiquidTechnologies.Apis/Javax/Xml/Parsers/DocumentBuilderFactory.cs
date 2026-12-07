@@ -123,7 +123,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// if the implementation is not
         /// available or cannot be instantiated.
         /// </exception>
-        public static DocumentBuilderFactory NewInstance(string factoryClassName, object classLoader)
+        public static DocumentBuilderFactory NewInstance(string factoryClassName, object? classLoader)
         {
             if (factoryClassName == null) {
                 throw new FactoryConfigurationError("factoryClassName cannot be null.");
@@ -359,7 +359,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// thrown if the underlying
         /// implementation doesn't recognize the attribute.
         /// </exception>
-        public abstract void SetAttribute(string name, object value);
+        public abstract void SetAttribute(string name, object? value);
 
         /// <summary>
         /// Allows the user to retrieve specific attributes on the underlying
@@ -371,7 +371,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// thrown if the underlying
         /// implementation doesn't recognize the attribute.
         /// </exception>
-        public abstract object GetAttribute(string name);
+        public abstract object? GetAttribute(string name);
 
         /// <summary>
         /// Set a feature for this <c>DocumentBuilderFactory</c> and <c>DocumentBuilder</c>s created by this factory.
@@ -444,7 +444,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///      if the method was not invoked since a <see cref="DocumentBuilderFactory"/>
         ///      is created.
         /// </returns>
-        public virtual Schema Schema
+        public virtual Schema? Schema
         {
             get
             {

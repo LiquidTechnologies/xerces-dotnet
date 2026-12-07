@@ -23,7 +23,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ranges
     /// </summary>
     public class RangeException : Exception
     {
-        public RangeException(short code, string message) : base(message)
+        public RangeException(short code, string? message) : base(message)
         {
             this.code = code;
         }

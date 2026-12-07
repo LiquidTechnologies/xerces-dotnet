@@ -54,7 +54,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         null if none is available.
         /// </returns>
         /// <seealso cref="SystemId"/>
-        string PublicId { get; }
+        string? PublicId { get; }
 
         /// <summary>
         /// Return the system identifier for the current document event.
@@ -73,7 +73,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         if none is available.
         /// </returns>
         /// <seealso cref="PublicId"/>
-        string SystemId { get; }
+        string? SystemId { get; }
 
         /// <summary>
         /// Return the line number where the current document event ends.

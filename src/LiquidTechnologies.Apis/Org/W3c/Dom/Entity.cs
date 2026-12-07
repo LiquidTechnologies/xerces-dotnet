@@ -54,19 +54,19 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The public identifier associated with the entity if specified, and
         /// <c>null</c> otherwise.
         /// </summary>
-        string PublicId { get; }
+        string? PublicId { get; }
 
         /// <summary>
         /// The system identifier associated with the entity if specified, and
         /// <c>null</c> otherwise. This may be an absolute URI or not.
         /// </summary>
-        string SystemId { get; }
+        string? SystemId { get; }
 
         /// <summary>
         /// For unparsed entities, the name of the notation for the entity. For
         /// parsed entities, this is <c>null</c>.
         /// </summary>
-        string NotationName { get; }
+        string? NotationName { get; }
 
         /// <summary>
         /// An attribute specifying the encoding used for this entity at the time
@@ -74,20 +74,20 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>null</c> if it an entity from the internal subset or if it
         /// is not known.
         /// </summary>
-        string InputEncoding { get; }
+        string? InputEncoding { get; }
 
         /// <summary>
         /// An attribute specifying, as part of the text declaration, the encoding
         /// of this entity, when it is an external parsed entity. This is
         /// <c>null</c> otherwise.
         /// </summary>
-        string XmlEncoding { get; }
+        string? XmlEncoding { get; }
 
         /// <summary>
         /// An attribute specifying, as part of the text declaration, the version
         /// number of this entity, when it is an external parsed entity. This is
         /// <c>null</c> otherwise.
         /// </summary>
-        string XmlVersion { get; }
+        string? XmlVersion { get; }
     }
 }

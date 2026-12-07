@@ -30,14 +30,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <summary>A compiled schema (from a Xerces <c>SchemaFactory</c>) to validate against; turns on
         /// <see cref="SchemaValidation"/>. A schema made from sources is used alone; hints in the document
         /// are not loaded.</summary>
-        public Schema Schema { get; set; }
+        public Schema? Schema { get; set; }
 
         /// <summary>A <see cref="XercesSchemaSet"/> to validate against (compiled when first used); turns
         /// on <see cref="SchemaValidation"/> and takes precedence over <see cref="Schema"/>.</summary>
-        public XercesSchemaSet SchemaSet { get; set; }
+        public XercesSchemaSet? SchemaSet { get; set; }
 
         /// <summary>The schema to validate against: <see cref="SchemaSet"/>'s, else <see cref="Schema"/>.</summary>
-        internal Schema EffectiveSchema => SchemaSet?.Schema ?? Schema;
+        internal Schema? EffectiveSchema => SchemaSet?.Schema ?? Schema;
 
         /// <summary>
         /// Limit what a document can make the parser do, for untrusted input: Xerces' security manager
@@ -66,17 +66,17 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public XercesSchemaVersion SchemaVersion { get; set; } = XercesSchemaVersion.Xsd10;
 
         /// <summary>Xerces' <c>schema/external-schemaLocation</c> property: namespace and location pairs.</summary>
-        public string ExternalSchemaLocation { get; set; }
+        public string? ExternalSchemaLocation { get; set; }
 
         /// <summary>Xerces' <c>schema/external-noNamespaceSchemaLocation</c> property.</summary>
-        public string ExternalNoNamespaceSchemaLocation { get; set; }
+        public string? ExternalNoNamespaceSchemaLocation { get; set; }
 
         /// <summary>Resolves external entities, the external DTD subset and schema documents; null is
         /// Xerces' own resolution (files and URLs). <see cref="EntityResolver"/> takes precedence.</summary>
-        public XmlResolver XmlResolver { get; set; }
+        public XmlResolver? XmlResolver { get; set; }
 
         /// <summary>A Xerces resolver for external entities, the external DTD subset and schema documents.</summary>
-        public XMLEntityResolver EntityResolver { get; set; }
+        public XMLEntityResolver? EntityResolver { get; set; }
 
         /// <summary><see cref="System.Xml.DtdProcessing.Prohibit"/> rejects a document type declaration;
         /// <see cref="System.Xml.DtdProcessing.Ignore"/> does not load the external DTD subset (the internal
@@ -102,14 +102,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public bool CloseInput { get; set; }
 
         /// <summary>The name table; null makes a new one.</summary>
-        public XmlNameTable NameTable { get; set; }
+        public XmlNameTable? NameTable { get; set; }
 
         /// <summary>Xerces features to set, by their Java names (for example
         /// <c>http://apache.org/xml/features/validation/schema-full-checking</c>).</summary>
         public IDictionary<string, bool> Features { get; private set; } = new Dictionary<string, bool>(StringComparer.Ordinal);
 
         /// <summary>Xerces properties to set, by their Java names.</summary>
-        public IDictionary<string, object> Properties { get; private set; } = new Dictionary<string, object>(StringComparer.Ordinal);
+        public IDictionary<string, object?> Properties { get; private set; } = new Dictionary<string, object?>(StringComparer.Ordinal);
 
         /// <summary>
         /// Receives validation errors and warnings. Without a handler a validation error throws an
@@ -117,7 +117,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// <see cref="XmlReaderSettings.ValidationEventHandler"/>. Well-formedness errors always throw
         /// an <see cref="XmlException"/>.
         /// </summary>
-        public event EventHandler<XercesValidationEventArgs> ValidationEventHandler;
+        public event EventHandler<XercesValidationEventArgs>? ValidationEventHandler;
 
         internal bool HasValidationEventHandler => ValidationEventHandler != null;
 
@@ -131,7 +131,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         {
             var clone = (XercesXmlReaderSettings)MemberwiseClone();
             clone.Features = new Dictionary<string, bool>(Features, StringComparer.Ordinal);
-            clone.Properties = new Dictionary<string, object>(Properties, StringComparer.Ordinal);
+            clone.Properties = new Dictionary<string, object?>(Properties, StringComparer.Ordinal);
             return clone;
         }
     }
@@ -149,7 +149,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
     /// <summary>A validation error or warning reported by a <see cref="XercesXmlReader"/>.</summary>
     public class XercesValidationEventArgs : EventArgs
     {
-        public XercesValidationEventArgs(XmlSeverityType severity, XmlSchemaValidationException exception, string domain, string key)
+        public XercesValidationEventArgs(XmlSeverityType severity, XmlSchemaValidationException exception, string? domain, string? key)
         {
             Severity = severity;
             Exception = exception;
@@ -167,9 +167,9 @@ namespace LiquidTechnologies.Xerces.SystemXml
         public string Message => Exception.Message;
 
         /// <summary>Xerces' error domain (for example <c>http://www.w3.org/TR/xml-schema-1</c>).</summary>
-        public string Domain { get; }
+        public string? Domain { get; }
 
         /// <summary>Xerces' error key (for example <c>cvc-datatype-valid.1.2.1</c>).</summary>
-        public string Key { get; }
+        public string? Key { get; }
     }
 }

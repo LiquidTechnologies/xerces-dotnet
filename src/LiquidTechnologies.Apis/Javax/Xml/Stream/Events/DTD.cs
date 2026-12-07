@@ -31,10 +31,10 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
     {
         string DocumentTypeDeclaration { get; }
 
-        IList Entities { get; }
+        IList? Entities { get; }
 
-        IList Notations { get; }
+        IList? Notations { get; }
 
-        object ProcessedDTD { get; }
+        object? ProcessedDTD { get; }
     }
 }

@@ -133,7 +133,7 @@ namespace LiquidTechnologies.Xerces.Compat
                     }
                     if (g >= m.Groups.Count)
                     {
-                        throw new ArgumentOutOfRangeException("No group " + g, (Exception)null);
+                        throw new ArgumentOutOfRangeException("No group " + g, (Exception?)null);
                     }
                     if (m.Groups[g].Success)
                     {

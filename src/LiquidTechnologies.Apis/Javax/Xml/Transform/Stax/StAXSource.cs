@@ -31,11 +31,11 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
     {
         public const string FEATURE = "http://javax.xml.transform.stax.StAXSource/feature";
 
-        private readonly XMLStreamReader xmlStreamReader;
+        private readonly XMLStreamReader? xmlStreamReader;
 
-        private readonly XMLEventReader xmlEventReader;
+        private readonly XMLEventReader? xmlEventReader;
 
-        private readonly string systemId;
+        private readonly string? systemId;
 
         public StAXSource(XMLStreamReader xmlStreamReader)
         {
@@ -49,7 +49,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             }
             this.xmlStreamReader = xmlStreamReader;
             this.xmlEventReader = null;
-            this.systemId = xmlStreamReader.Location.SystemId;
+            this.systemId = xmlStreamReader.Location!.SystemId;
         }
 
         public StAXSource(XMLEventReader xmlEventReader)
@@ -57,17 +57,17 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             if (xmlEventReader == null) {
                 throw new ArgumentException("XMLEventReader cannot be null.");
             }
-            XMLEvent @event = xmlEventReader.Peek();
-            if (!@event.IsStartDocument &&
+            XMLEvent? @event = xmlEventReader.Peek();
+            if (!@event!.IsStartDocument &&
                 !@event.IsStartElement) {
                 throw new InvalidOperationException("The state of the XMLEventReader must be START_DOCUMENT or START_ELEMENT");
             }
             this.xmlStreamReader = null;
             this.xmlEventReader = xmlEventReader;
-            this.systemId = @event.Location.SystemId;
+            this.systemId = @event.Location!.SystemId;
         }
 
-        public virtual XMLStreamReader XMLStreamReader
+        public virtual XMLStreamReader? XMLStreamReader
         {
             get
             {
@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             }
         }
 
-        public virtual XMLEventReader XMLEventReader
+        public virtual XMLEventReader? XMLEventReader
         {
             get
             {
@@ -83,7 +83,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Stax
             }
         }
 
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {

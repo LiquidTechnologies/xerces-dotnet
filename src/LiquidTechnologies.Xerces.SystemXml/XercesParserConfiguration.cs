@@ -44,10 +44,10 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private const string SCHEMA_VERSION_ID = "http://apache.org/xml/properties/validation/schema/version";
         private const string SECURITY_MANAGER_ID = "http://apache.org/xml/properties/security-manager";
 
-        private string fSchemaVersion;
+        private string? fSchemaVersion;
 
         /// <summary>A configuration with <paramref name="settings"/> applied.</summary>
-        internal XercesParserConfiguration(XercesXmlReaderSettings settings)
+        internal XercesParserConfiguration(XercesXmlReaderSettings? settings)
         {
             Apply(settings ?? new XercesXmlReaderSettings());
         }
@@ -76,7 +76,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         {
             SetFeature(NAMESPACES_ID, true);
             SetFeature(XINCLUDE_ID, s.XIncludeAware);
-            Apis.Javax.Xml.Validation.Schema compiled = s.EffectiveSchema;
+            Apis.Javax.Xml.Validation.Schema? compiled = s.EffectiveSchema;
             bool schema = s.SchemaValidation || compiled != null;
             if (schema || s.DtdValidation)
             {
@@ -87,10 +87,10 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 SetFeature(DYNAMIC_VALIDATION_ID, true);
             }
-            string version = s.SchemaVersion == XercesSchemaVersion.Xsd11 ? Constants.W3C_XML_SCHEMA11_NS_URI : null;
-            if (s.Properties.TryGetValue(SCHEMA_VERSION_ID, out object versionProperty))
+            string? version = s.SchemaVersion == XercesSchemaVersion.Xsd11 ? Constants.W3C_XML_SCHEMA11_NS_URI : null;
+            if (s.Properties.TryGetValue(SCHEMA_VERSION_ID, out object? versionProperty))
             {
-                version = (string)versionProperty;
+                version = (string?)versionProperty;
             }
             if (compiled is XSGrammarPoolContainer container)
             {
@@ -119,7 +119,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                     SetFeature(LOAD_EXTERNAL_DTD_ID, false);
                     break;
             }
-            Util.SecurityManager securityManager = CreateSecurityManager(s);
+            Util.SecurityManager? securityManager = CreateSecurityManager(s);
             if (securityManager != null)
             {
                 SetProperty(SECURITY_MANAGER_ID, securityManager);
@@ -136,7 +136,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 SetFeature(feature.Key, feature.Value);
             }
-            foreach (KeyValuePair<string, object> property in s.Properties)
+            foreach (KeyValuePair<string, object?> property in s.Properties)
             {
                 if (property.Key != SCHEMA_VERSION_ID)
                 {
@@ -150,7 +150,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>The Xerces security manager the settings ask for, or null for none.</summary>
-        internal static Util.SecurityManager CreateSecurityManager(XercesXmlReaderSettings s)
+        internal static Util.SecurityManager? CreateSecurityManager(XercesXmlReaderSettings s)
         {
             if (!s.SecureProcessing && s.EntityExpansionLimit == null && s.MaxOccurNodeLimit == null)
             {
@@ -175,7 +175,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// </summary>
         internal static Exception Translate(Exception e)
         {
-            for (Exception cause = e; cause != null; cause = cause.InnerException)
+            for (Exception? cause = e; cause != null; cause = cause.InnerException)
             {
                 switch (cause)
                 {

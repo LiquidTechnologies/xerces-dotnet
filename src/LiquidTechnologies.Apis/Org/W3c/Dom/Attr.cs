@@ -199,7 +199,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The <c>Element</c> node this attribute is attached to or
         /// <c>null</c> if this attribute is not in use.
         /// </summary>
-        Element OwnerElement { get; }
+        Element? OwnerElement { get; }
 
         /// <summary>
         /// The type information associated with this attribute. While the type

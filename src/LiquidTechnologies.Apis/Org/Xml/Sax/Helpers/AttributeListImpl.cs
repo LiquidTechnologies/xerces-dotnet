@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <param name="value">The attribute value (must not be null).</param>
         /// <seealso cref="RemoveAttribute"/>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.StartElement"/>
-        public virtual void AddAttribute(string name, string type, string value)
+        public virtual void AddAttribute(string? name, string? type, string? value)
         {
             names.Add(name);
             types.Add(type);
@@ -134,7 +134,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </summary>
         /// <param name="name">The attribute name.</param>
         /// <seealso cref="AddAttribute"/>
-        public virtual void RemoveAttribute(string name)
+        public virtual void RemoveAttribute(string? name)
         {
             int i = names.IndexOf(name);
 
@@ -182,7 +182,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         is no attribute at that position.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Name"/>
-        public virtual string GetName(int i)
+        public virtual string? GetName(int i)
         {
             if (i < 0) {
                 return null;
@@ -203,7 +203,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         that position.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Type"/>
-        public virtual string GetType(int i)
+        public virtual string? GetType(int i)
         {
             if (i < 0) {
                 return null;
@@ -222,7 +222,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         there is no attribute at that position.
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Value"/>
-        public virtual string GetValue(int i)
+        public virtual string? GetValue(int i)
         {
             if (i < 0) {
                 return null;
@@ -242,7 +242,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///         read).
         /// </returns>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Type"/>
-        public virtual string GetType(string name)
+        public virtual string? GetType(string name)
         {
             return GetType(names.IndexOf(name));
         }
@@ -250,7 +250,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Get the value of an attribute (by name).</summary>
         /// <param name="name">The attribute name.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.AttributeList.Value"/>
-        public virtual string GetValue(string name)
+        public virtual string? GetValue(string name)
         {
             return GetValue(names.IndexOf(name));
         }

@@ -180,14 +180,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             }
 
                         // Allocate the context if necessary.
-            currentContext = contexts[contextPos];
+            currentContext = contexts[contextPos]!;
             if (currentContext == null) {
                 contexts[contextPos] = currentContext = new Context(this);
             }
 
                         // Set the parent, if any.
             if (contextPos > 0) {
-                currentContext.SetParent(contexts[contextPos - 1]);
+                currentContext.SetParent(contexts[contextPos - 1]!);
             }
         }
 
@@ -205,13 +205,13 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <seealso cref="PushContext"/>
         public virtual void PopContext()
         {
-            contexts[contextPos].Clear();
+            contexts[contextPos]!.Clear();
             contextPos--;
             if (contextPos < 0) {
                 throw new InvalidOperationException();
             }
-            currentContext = contexts[contextPos];
-        }
+            currentContext = contexts[contextPos]!;
+            }
 
         ////////////////////////////////////////////////////////////////////
         // Operations within a context.
@@ -303,9 +303,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </returns>
         /// <seealso cref="DeclarePrefix"/>
         /// <seealso cref="string.Intern"/>
-        public virtual string[] ProcessName(string qName, string[] parts, bool isAttribute)
+        public virtual string[]? ProcessName(string qName, string[] parts, bool isAttribute)
         {
-            string[] myParts= currentContext.ProcessName(qName, isAttribute);
+            string[]? myParts= currentContext.ProcessName(qName, isAttribute);
             if (myParts == null) {
                 return null;
             } else {
@@ -329,7 +329,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </returns>
         /// <seealso cref="Prefix"/>
         /// <seealso cref="Prefixes"/>
-        public virtual string GetURI(string prefix)
+        public virtual string? GetURI(string prefix)
         {
             return currentContext.GetURI(prefix);
         }
@@ -375,7 +375,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// </returns>
         /// <seealso cref="Prefixes"/>
         /// <seealso cref="GetURI"/>
-        public virtual string GetPrefix(string uri)
+        public virtual string? GetPrefix(string uri)
         {
             return currentContext.GetPrefix(uri);
         }
@@ -407,7 +407,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             ArrayList prefixes = new ArrayList();
             Enumeration allPrefixes = Prefixes;
             while (allPrefixes.HasMoreElements()) {
-                string prefix = (string)allPrefixes.NextElement();
+                string prefix = (string)allPrefixes.NextElement()!;
                 if (uri.Equals(GetURI(prefix), StringComparison.Ordinal)) {
                 prefixes.Add(prefix);
                 }
@@ -475,9 +475,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        private Context[] contexts;
+        private Context?[] contexts = null!; // PORT: set by Reset(), called from the constructor
 
-        private Context currentContext;
+        private Context currentContext = null!; // PORT: set by Reset(), called from the constructor
 
         private int contextPos;
 
@@ -570,8 +570,8 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                             defaultNS = uri;
                         }
                         } else {
-                        prefixTable[prefix] = uri;
-                        uriTable[uri] = prefix; // may wipe out another prefix
+                        prefixTable![prefix] = uri;
+                        uriTable![uri] = prefix; // may wipe out another prefix
                         }
                         declarations.Add(prefix);
             }
@@ -586,10 +586,10 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             ///         if there is an undeclared prefix.
             /// </returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Helpers.NamespaceSupport.ProcessName"/>
-            internal string[] ProcessName(string qName, bool isAttribute)
+            internal string[]? ProcessName(string qName, bool isAttribute)
             {
-                string[] name;
-                Hashtable table;
+                string[]? name;
+                Hashtable? table;
 
                         // Select the appropriate table.
                 if (isAttribute) {
@@ -601,7 +601,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                         // Start by looking in the cache, and
                         // return immediately if the name
                         // is already known in this content
-                name = (string[])table[qName];
+                name = (string[]?)table![qName];
                 if (name != null) {
                 return name;
                 }
@@ -634,11 +634,11 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 else {
                 string prefix = qName.Substring(0, index);
                 string local = qName.Substring(index+1);
-                string uri;
+                string? uri;
                 if ("".Equals(prefix, StringComparison.Ordinal)) {
                     uri = defaultNS;
                 } else {
-                    uri = (string)prefixTable[prefix];
+                    uri = (string?)prefixTable![prefix];
                 }
                 if (uri == null
                     || (!isAttribute && "xmlns".Equals(prefix, StringComparison.Ordinal))) {
@@ -661,14 +661,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             ///         declared.
             /// </returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Helpers.NamespaceSupport.GetURI"/>
-            internal string GetURI(string prefix)
+            internal string? GetURI(string prefix)
             {
                 if ("".Equals(prefix, StringComparison.Ordinal)) {
                 return defaultNS;
                 } else if (prefixTable == null) {
                 return null;
                 } else {
-                return (string)prefixTable[prefix];
+                return (string?)prefixTable[prefix];
                 }
             }
 
@@ -681,12 +681,12 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             /// <param name="uri">The URI to look up.</param>
             /// <returns>The associated prefix, or null if none is declared.</returns>
             /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Helpers.NamespaceSupport.Prefix"/>
-            internal string GetPrefix(string uri)
+            internal string? GetPrefix(string uri)
             {
                 if (uriTable == null) {
                 return null;
                 } else {
-                return (string)uriTable[uri];
+                return (string?)uriTable[uri];
                 }
             }
 
@@ -754,24 +754,24 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
             ////////////////////////////////////////////////////////////////
             // Protected state.
             ////////////////////////////////////////////////////////////////
-            internal Hashtable prefixTable;
+            internal Hashtable? prefixTable;
 
-            internal Hashtable uriTable;
+            internal Hashtable? uriTable;
 
-            internal Hashtable elementNameTable;
+            internal Hashtable? elementNameTable;
 
-            internal Hashtable attributeNameTable;
+            internal Hashtable? attributeNameTable;
 
-            internal string defaultNS = null;
+            internal string? defaultNS = null;
 
             ////////////////////////////////////////////////////////////////
             // Internal state.
             ////////////////////////////////////////////////////////////////
-            private ArrayList declarations = null;
+            private ArrayList? declarations = null;
 
             private bool declSeen = false;
 
-            private Context parent = null;
+            private Context? parent = null;
         }
     }
 }

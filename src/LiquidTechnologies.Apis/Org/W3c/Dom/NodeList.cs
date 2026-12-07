@@ -37,7 +37,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>NodeList</c>, or <c>null</c> if that is not a valid
         ///   index.
         /// </returns>
-        Node Item(int index);
+        Node? Item(int index);
 
         /// <summary>
         /// The number of nodes in the list. The range of valid child node indices

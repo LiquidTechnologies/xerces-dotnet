@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>true</c> if the feature is implemented in the
         ///   specified version, <c>false</c> otherwise.
         /// </returns>
-        bool HasFeature(string feature, string version);
+        bool HasFeature(string feature, string? version);
 
         /// <summary>
         /// Creates an empty <c>DocumentType</c> node. Entity declarations
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature "XML" and the language exposed through the
         ///   Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        DocumentType CreateDocumentType(string qualifiedName, string publicId, string systemId);
+        DocumentType CreateDocumentType(string qualifiedName, string? publicId, string? systemId);
 
         /// <summary>
         /// Creates a DOM Document object of the specified type with its document
@@ -117,7 +117,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   support the feature "XML" and the language exposed through the
         ///   Document does not support XML Namespaces (such as [<a href='http://www.w3.org/TR/1999/REC-html401-19991224/'>HTML 4.01</a>]).
         /// </exception>
-        Document CreateDocument(string namespaceURI, string qualifiedName, DocumentType doctype);
+        Document CreateDocument(string? namespaceURI, string? qualifiedName, DocumentType? doctype);
 
         /// <summary>
         /// This method returns a specialized object which implements the
@@ -145,6 +145,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   <c>DOMImplementation</c> such as <c>hasFeature</c>,
         ///   <c>getFeature</c>, etc.
         /// </returns>
-        object GetFeature(string feature, string version);
+        object? GetFeature(string feature, string? version);
     }
 }

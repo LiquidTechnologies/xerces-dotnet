@@ -84,7 +84,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <seealso cref="SetByteStream"/>
         /// <seealso cref="SetEncoding"/>
         /// <seealso cref="SetCharacterStream"/>
-        public InputSource(string systemId)
+        public InputSource(string? systemId)
         {
             SystemId = systemId;
         }
@@ -103,7 +103,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <seealso cref="SetEncoding"/>
         /// <seealso cref="SetByteStream"/>
         /// <seealso cref="SetCharacterStream"/>
-        public InputSource(Stream byteStream)
+        public InputSource(Stream? byteStream)
         {
             ByteStream = byteStream;
         }
@@ -121,7 +121,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <seealso cref="SetSystemId"/>
         /// <seealso cref="SetByteStream"/>
         /// <seealso cref="SetCharacterStream"/>
-        public InputSource(TextReader characterStream)
+        public InputSource(TextReader? characterStream)
         {
             CharacterStream = characterStream;
         }
@@ -129,7 +129,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <summary>Get the public identifier for this input source.</summary>
         /// <returns>The public identifier, or null if none was supplied.</returns>
         /// <seealso cref="SetPublicId"/>
-        public virtual string PublicId
+        public virtual string? PublicId
         {
             get
             {
@@ -163,7 +163,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <returns>The system identifier, or null if none was supplied.</returns>
         /// <seealso cref="SetSystemId"/>
         /// <seealso cref="Encoding"/>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -206,7 +206,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <returns>The byte stream, or null if none was supplied.</returns>
         /// <seealso cref="Encoding"/>
         /// <seealso cref="SetByteStream"/>
-        public virtual Stream ByteStream
+        public virtual Stream? ByteStream
         {
             get
             {
@@ -245,7 +245,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <seealso cref="SetByteStream"/>
         /// <seealso cref="SystemId"/>
         /// <seealso cref="ByteStream"/>
-        public virtual string Encoding
+        public virtual string? Encoding
         {
             get
             {
@@ -274,7 +274,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <summary>Get the character stream for this input source.</summary>
         /// <returns>The character stream, or null if none was supplied.</returns>
         /// <seealso cref="SetCharacterStream"/>
-        public virtual TextReader CharacterStream
+        public virtual TextReader? CharacterStream
         {
             get
             {
@@ -302,14 +302,14 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        private string publicId;
+        private string? publicId;
 
-        private string systemId;
+        private string? systemId;
 
-        private Stream byteStream;
+        private Stream? byteStream;
 
-        private string encoding;
+        private string? encoding;
 
-        private TextReader characterStream;
+        private TextReader? characterStream;
     }
 }

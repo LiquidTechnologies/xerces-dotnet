@@ -130,7 +130,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// Probably indicating a failure to create
         /// a new InputStream or Reader, or an illegal URL.
         /// </exception>
-        InputSource GetExternalSubset(string name, string baseURI);
+        InputSource? GetExternalSubset(string name, string? baseURI);
 
         /// <summary>
         /// Allows applications to map references to external entities into input
@@ -195,6 +195,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// Probably indicating a failure to create
         /// a new InputStream or Reader, or an illegal URL.
         /// </exception>
-        InputSource ResolveEntity(string name, string publicId, string baseURI, string systemId);
+        InputSource? ResolveEntity(string? name, string? publicId, string? baseURI, string? systemId);
     }
 }

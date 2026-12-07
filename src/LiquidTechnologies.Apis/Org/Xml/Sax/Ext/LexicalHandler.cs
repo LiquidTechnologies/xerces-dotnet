@@ -85,7 +85,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// </exception>
         /// <seealso cref="EndDTD"/>
         /// <seealso cref="StartEntity"/>
-        void StartDTD(string name, string publicId, string systemId);
+        void StartDTD(string name, string? publicId, string? systemId);
 
         /// <summary>
         /// Report the end of DTD declarations.

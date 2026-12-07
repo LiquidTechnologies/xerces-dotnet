@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///            wrapping another exception.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.EntityResolver.ResolveEntity"/>
-        public virtual InputSource ResolveEntity(string publicId, string systemId)
+        public virtual InputSource? ResolveEntity(string? publicId, string? systemId)
         {
             return null;
         }
@@ -91,7 +91,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// </param>
         /// <param name="systemId">The notation system identifier.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DTDHandler.NotationDecl"/>
-        public virtual void NotationDecl(string name, string publicId, string systemId)
+        public virtual void NotationDecl(string name, string? publicId, string? systemId)
         {
             // no op
         }
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// <param name="systemId">The entity system identifier.</param>
         /// <param name="notationName">The name of the associated notation.</param>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DTDHandler.UnparsedEntityDecl"/>
-        public virtual void UnparsedEntityDecl(string name, string publicId, string systemId, string notationName)
+        public virtual void UnparsedEntityDecl(string name, string? publicId, string? systemId, string notationName)
         {
             // no op
         }
@@ -275,7 +275,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///            wrapping another exception.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.ProcessingInstruction"/>
-        public virtual void ProcessingInstruction(string target, string data)
+        public virtual void ProcessingInstruction(string target, string? data)
         {
             // no op
         }

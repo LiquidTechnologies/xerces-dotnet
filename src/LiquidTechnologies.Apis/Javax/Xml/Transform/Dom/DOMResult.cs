@@ -71,7 +71,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// will be set to <c>null</c>.
         /// </summary>
         /// <param name="node">The DOM node that will contain the result tree.</param>
-        public DOMResult(Node node)
+        public DOMResult(Node? node)
         {
             Node = node;
             NextSibling = null;
@@ -91,7 +91,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// </summary>
         /// <param name="node">The DOM node that will contain the result tree.</param>
         /// <param name="systemId">The system identifier which may be used in association with this node.</param>
-        public DOMResult(Node node, string systemId)
+        public DOMResult(Node? node, string? systemId)
         {
             Node = node;
             NextSibling = null;
@@ -123,7 +123,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// <param name="nextSibling">The child node where the result nodes should be inserted before.</param>
         /// <exception cref="ArgumentException">If <c>nextSibling</c> is not a sibling of <c>node</c>.</exception>
         /// <exception cref="ArgumentException">If <c>node</c> is <c>null</c> and <c>nextSibling</c> is not <c>null</c>.</exception>
-        public DOMResult(Node node, Node nextSibling)
+        public DOMResult(Node? node, Node? nextSibling)
         {
 
             // does the corrent parent/child relationship exist?
@@ -169,7 +169,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// <param name="systemId">The system identifier which may be used in association with this node.</param>
         /// <exception cref="ArgumentException">If <c>nextSibling</c> is not a sibling of <c>node</c>.</exception>
         /// <exception cref="ArgumentException">If <c>node</c> is <c>null</c> and <c>nextSibling</c> is not <c>null</c>.</exception>
-        public DOMResult(Node node, Node nextSibling, string systemId)
+        public DOMResult(Node? node, Node? nextSibling, string? systemId)
         {
 
             // does the current parent/child relationship exist?
@@ -203,7 +203,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// Calling this method before the transformation will return <c>null</c>.
         /// </summary>
         /// <returns>The node to which the transformation will be appended.</returns>
-        public virtual Node Node
+        public virtual Node? Node
         {
             get
             {
@@ -261,7 +261,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// then <c>null</c> will be returned.
         /// </summary>
         /// <returns>The child node before which the result nodes will be inserted.</returns>
-        public virtual Node NextSibling
+        public virtual Node? NextSibling
         {
             get
             {
@@ -313,7 +313,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         /// then <c>null</c> will be returned.
         /// </summary>
         /// <returns>The system identifier.</returns>
-        public virtual string SystemId
+        public virtual string? SystemId
         {
             get
             {
@@ -331,12 +331,12 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform.Dom
         // Internal state.
         //////////////////////////////////////////////////////////////////////
         /// <summary>The node to which the transformation will be appended.</summary>
-        private Node node = null;
+        private Node? node = null;
 
         /// <summary>The child node before which the result nodes will be inserted.</summary>
-        private Node nextSibling = null;
+        private Node? nextSibling = null;
 
         /// <summary>The System ID that may be used in association with the node.</summary>
-        private string systemId = null;
+        private string? systemId = null;
     }
 }

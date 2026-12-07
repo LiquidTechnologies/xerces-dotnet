@@ -91,7 +91,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetURI(int index);
+        string? GetURI(int index);
 
         /// <summary>Look up an attribute's local name by index.</summary>
         /// <param name="index">The attribute index (zero-based).</param>
@@ -101,7 +101,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         if the index is out of range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetLocalName(int index);
+        string? GetLocalName(int index);
 
         /// <summary>Look up an attribute's XML qualified (prefixed) name by index.</summary>
         /// <param name="index">The attribute index (zero-based).</param>
@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         is out of range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetQName(int index);
+        string? GetQName(int index);
 
         /// <summary>
         /// Look up an attribute's type by index.
@@ -134,7 +134,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         index is out of range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetType(int index);
+        string? GetType(int index);
 
         /// <summary>
         /// Look up an attribute's value by index.
@@ -150,7 +150,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         index is out of range.
         /// </returns>
         /// <seealso cref="Length"/>
-        string GetValue(int index);
+        string? GetValue(int index);
 
         ////////////////////////////////////////////////////////////////////
         // Name-based query.
@@ -165,7 +165,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// The index of the attribute, or -1 if it does not
         ///         appear in the list.
         /// </returns>
-        int GetIndex(string uri, string localName);
+        int GetIndex(string? uri, string localName);
 
         /// <summary>Look up the index of an attribute by XML qualified (prefixed) name.</summary>
         /// <param name="qName">The qualified (prefixed) name.</param>
@@ -191,7 +191,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         attribute is not in the list or if Namespace
         ///         processing is not being performed.
         /// </returns>
-        string GetType(string uri, string localName);
+        string? GetType(string? uri, string localName);
 
         /// <summary>
         /// Look up an attribute's type by XML qualified (prefixed) name.
@@ -205,7 +205,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         attribute is not in the list or if qualified names
         ///         are not available.
         /// </returns>
-        string GetType(string qName);
+        string? GetType(string qName);
 
         /// <summary>
         /// Look up an attribute's value by Namespace name.
@@ -222,7 +222,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// The attribute value as a string, or null if the
         ///         attribute is not in the list.
         /// </returns>
-        string GetValue(string uri, string localName);
+        string? GetValue(string? uri, string localName);
 
         /// <summary>
         /// Look up an attribute's value by XML qualified (prefixed) name.
@@ -236,6 +236,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         ///         attribute is not in the list or if qualified names
         ///         are not available.
         /// </returns>
-        string GetValue(string qName);
+        string? GetValue(string qName);
     }
 }

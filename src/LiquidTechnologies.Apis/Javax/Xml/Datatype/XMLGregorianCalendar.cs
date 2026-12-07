@@ -296,7 +296,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// outside value constraints for the field as specified in
         /// <a href="#datetimefieldmapping">date/time field mapping table</a>.
         /// </exception>
-        public virtual void SetTime(int hour, int minute, int second, BigDecimal fractional)
+        public virtual void SetTime(int hour, int minute, int second, BigDecimal? fractional)
         {
 
             Hour = hour;
@@ -469,14 +469,14 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
             get
             {
 
-                BigDecimal fractionalSeconds = FractionalSecond;
+                BigDecimal? fractionalSeconds = FractionalSecond;
 
                 // is field undefined?
                 if (fractionalSeconds == null) {
                     return DatatypeConstants.FIELD_UNDEFINED;
                 }
 
-                return FractionalSecond.MovePointRight(3).IntValue();
+                return FractionalSecond!.MovePointRight(3).IntValue();
             }
             // <summary>
             // Set milliseconds.
@@ -511,7 +511,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// <returns>fractional seconds  of this <c>XMLGregorianCalendar</c>.</returns>
         /// <seealso cref="Second"/>
         /// <seealso cref="SetTime"/>
-        public abstract BigDecimal FractionalSecond { get; set; }
+        public abstract BigDecimal? FractionalSecond { get; set; }
 
         // comparisons
         /// <summary>
@@ -551,7 +551,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// <c>true</c> when <c>obj</c> is an instance of <c>XMLGregorianCalendar</c>
         ///   and  <see cref="Compare(XMLGregorianCalendar">obj)</see> returns <see cref="DatatypeConstants.EQUAL"/>, otherwise <c>false</c>.
         /// </returns>
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (obj == this) {
                 return true;
@@ -897,7 +897,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         ///                 just use <c>java.util.GregorianCalendar</c> defaults.
         /// </param>
         /// <returns>a java.util.GregorianCalendar conversion of this instance.</returns>
-        public abstract JavaGregorianCalendar ToGregorianCalendar(JavaTimeZone timezone, CultureInfo aLocale, XMLGregorianCalendar defaults);
+        public abstract JavaGregorianCalendar ToGregorianCalendar(JavaTimeZone? timezone, CultureInfo? aLocale, XMLGregorianCalendar? defaults);
 
         /// <summary>
         /// Returns a <c>java.util.TimeZone</c> for this class.

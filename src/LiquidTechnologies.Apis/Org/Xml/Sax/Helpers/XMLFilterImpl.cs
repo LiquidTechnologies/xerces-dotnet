@@ -64,7 +64,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// <summary>Get the parent reader.</summary>
         /// <returns>The parent XML reader, or null if none is set.</returns>
         /// <seealso cref="SetParent"/>
-        public virtual XMLReader Parent
+        public virtual XMLReader? Parent
         {
             get
             {
@@ -157,7 +157,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            parent recognizes the property name but
         ///            cannot set the requested value.
         /// </exception>
-        public virtual void SetProperty(string name, object value)
+        public virtual void SetProperty(string name, object? value)
         {
             if (parent != null) {
                 parent.SetProperty(name, value);
@@ -178,7 +178,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            parent recognizes the property name but
         ///            cannot determine its value at this time.
         /// </exception>
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
             if (parent != null) {
                 return parent.GetProperty(name);
@@ -189,7 +189,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
 
         /// <summary>Get the current entity resolver.</summary>
         /// <returns>The current entity resolver, or null if none was set.</returns>
-        public virtual EntityResolver EntityResolver
+        public virtual EntityResolver? EntityResolver
         {
             get
             {
@@ -205,7 +205,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
 
         /// <summary>Get the current DTD event handler.</summary>
         /// <returns>The current DTD handler, or null if none was set.</returns>
-        public virtual DTDHandler DTDHandler
+        public virtual DTDHandler? DTDHandler
         {
             get
             {
@@ -221,7 +221,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
 
         /// <summary>Get the content event handler.</summary>
         /// <returns>The current content handler, or null if none was set.</returns>
-        public virtual ContentHandler ContentHandler
+        public virtual ContentHandler? ContentHandler
         {
             get
             {
@@ -237,7 +237,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
 
         /// <summary>Get the current error event handler.</summary>
         /// <returns>The current error handler, or null if none was set.</returns>
-        public virtual ErrorHandler ErrorHandler
+        public virtual ErrorHandler? ErrorHandler
         {
             get
             {
@@ -265,7 +265,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         public virtual void Parse(InputSource input)
         {
             SetupParse();
-            parent.Parse(input);
+            parent!.Parse(input);
         }
 
         /// <summary>Parse a document.</summary>
@@ -300,7 +300,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ///            I/O-related exception while obtaining the
         ///            new InputSource.
         /// </exception>
-        public virtual InputSource ResolveEntity(string publicId, string systemId)
+        public virtual InputSource? ResolveEntity(string? publicId, string? systemId)
         {
             if (entityResolver != null) {
                 return entityResolver.ResolveEntity(publicId, systemId);
@@ -320,7 +320,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// The client may throw
         ///            an exception during processing.
         /// </exception>
-        public virtual void NotationDecl(string name, string publicId, string systemId)
+        public virtual void NotationDecl(string name, string? publicId, string? systemId)
         {
             if (dtdHandler != null) {
                 dtdHandler.NotationDecl(name, publicId, systemId);
@@ -336,7 +336,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// The client may throw
         ///            an exception during processing.
         /// </exception>
-        public virtual void UnparsedEntityDecl(string name, string publicId, string systemId, string notationName)
+        public virtual void UnparsedEntityDecl(string name, string? publicId, string? systemId, string notationName)
         {
             if (dtdHandler != null) {
                 dtdHandler.UnparsedEntityDecl(name, publicId, systemId,
@@ -482,7 +482,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         /// The client may throw
         ///            an exception during processing.
         /// </exception>
-        public virtual void ProcessingInstruction(string target, string data)
+        public virtual void ProcessingInstruction(string target, string? data)
         {
             if (contentHandler != null) {
                 contentHandler.ProcessingInstruction(target, data);
@@ -568,16 +568,16 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         ////////////////////////////////////////////////////////////////////
         // Internal state.
         ////////////////////////////////////////////////////////////////////
-        private XMLReader parent = null;
+        private XMLReader? parent = null;
 
-        private Locator locator = null;
+        private Locator? locator = null;
 
-        private EntityResolver entityResolver = null;
+        private EntityResolver? entityResolver = null;
 
-        private DTDHandler dtdHandler = null;
+        private DTDHandler? dtdHandler = null;
 
-        private ContentHandler contentHandler = null;
+        private ContentHandler? contentHandler = null;
 
-        private ErrorHandler errorHandler = null;
+        private ErrorHandler? errorHandler = null;
     }
 }

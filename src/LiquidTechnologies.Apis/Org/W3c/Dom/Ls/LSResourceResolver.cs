@@ -89,6 +89,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
         ///   source, or <c>null</c> to request that the parser open a
         ///   regular URI connection to the resource.
         /// </returns>
-        LSInput ResolveResource(string type, string namespaceURI, string publicId, string systemId, string baseURI);
+        LSInput? ResolveResource(string? type, string? namespaceURI, string? publicId, string? systemId, string? baseURI);
     }
 }

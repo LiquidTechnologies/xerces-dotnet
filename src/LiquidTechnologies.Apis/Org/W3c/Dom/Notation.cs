@@ -34,13 +34,13 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The public identifier of this notation. If the public identifier was
         /// not specified, this is <c>null</c>.
         /// </summary>
-        string PublicId { get; }
+        string? PublicId { get; }
 
         /// <summary>
         /// The system identifier of this notation. If the system identifier was
         /// not specified, this is <c>null</c>. This may be an absolute URI
         /// or not.
         /// </summary>
-        string SystemId { get; }
+        string? SystemId { get; }
     }
 }

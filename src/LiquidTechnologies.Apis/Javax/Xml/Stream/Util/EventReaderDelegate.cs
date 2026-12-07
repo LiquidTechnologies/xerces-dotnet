@@ -29,7 +29,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
 {
     public class EventReaderDelegate : XMLEventReader
     {
-        private XMLEventReader reader;
+        private XMLEventReader? reader;
 
         public EventReaderDelegate()
         {
@@ -40,7 +40,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
             this.reader = reader;
         }
 
-        public virtual XMLEventReader Parent
+        public virtual XMLEventReader? Parent
         {
             get
             {
@@ -57,47 +57,47 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         */
         public virtual void Close()
         {
-            reader.Close();
+            reader!.Close();
         }
 
         public virtual string GetElementText()
         {
-            return reader.GetElementText();
+            return reader!.GetElementText();
         }
 
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
-            return reader.GetProperty(name);
+            return reader!.GetProperty(name);
         }
 
         public virtual bool HasNext()
         {
-            return reader.HasNext();
+            return reader!.HasNext();
         }
 
-        public virtual object Next()
+        public virtual object? Next()
         {
-            return reader.Next();
+            return reader!.Next();
         }
 
         public virtual XMLEvent NextEvent()
         {
-            return reader.NextEvent();
+            return reader!.NextEvent();
         }
 
         public virtual XMLEvent NextTag()
         {
-            return reader.NextTag();
+            return reader!.NextTag();
         }
 
-        public virtual XMLEvent Peek()
+        public virtual XMLEvent? Peek()
         {
-            return reader.Peek();
+            return reader!.Peek();
         }
 
         public virtual void Remove()
         {
-            reader.Remove();
+            reader!.Remove();
         }
     }
 }

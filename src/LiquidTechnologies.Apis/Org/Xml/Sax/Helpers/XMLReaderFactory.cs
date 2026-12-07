@@ -103,7 +103,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
         public static XMLReader CreateXMLReader()
         {
             // PORT: the system property, then the Xerces default; no META-INF/services lookup.
-            string className = null;
+            string? className = null;
 
             // 1. try the JVM-instance-wide system property
             try { className = JavaSystem.GetProperty(property); }
@@ -155,7 +155,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Helpers
                 throw new SAXException("SAX2 driver class " + className +
                         " found but cannot be loaded", e2);
             }
-            XMLReader reader = o as XMLReader;
+            XMLReader? reader = o as XMLReader;
             if (reader == null) {
                 throw new SAXException("SAX2 driver class " + className +
                         " does not implement XMLReader");

@@ -61,7 +61,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return cursor > 0;
             }
 
-            public object Previous()
+            public object? Previous()
             {
                 if (cursor <= 0)
                 {
@@ -93,7 +93,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 lastRet = -1;
             }
 
-            public void Set(object o)
+            public void Set(object? o)
             {
                 if (lastRet < 0)
                 {
@@ -102,7 +102,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 list[lastRet] = o;
             }
 
-            public void Add(object o)
+            public void Add(object? o)
             {
                 list.Insert(cursor++, o);
                 lastRet = -1;

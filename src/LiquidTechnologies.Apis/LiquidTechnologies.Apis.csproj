@@ -2,6 +2,7 @@
   <!-- Port of xml-commons-external: org.w3c.dom, org.xml.sax, javax.xml.* (namespaces LiquidTechnologies.Apis.*). -->
   <PropertyGroup>
     <RootNamespace>LiquidTechnologies.Apis</RootNamespace>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />

@@ -37,7 +37,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   position in the <c>DOMStringList</c>, or <c>null</c> if
         ///   that is not a valid index.
         /// </returns>
-        string Item(int index);
+        string? Item(int index);
 
         /// <summary>
         /// The number of <c>DOMString</c>s in the list. The range of valid
@@ -51,6 +51,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// <c>true</c> if the string has been found,
         ///   <c>false</c> otherwise.
         /// </returns>
-        bool Contains(string str);
+        bool Contains(string? str);
     }
 }

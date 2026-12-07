@@ -27,6 +27,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 {
     public interface XMLReporter
     {
-        void Report(string message, string errorType, object relatedInformation, Location location);
+        void Report(string? message, string? errorType, object? relatedInformation, Location? location);
     }
 }

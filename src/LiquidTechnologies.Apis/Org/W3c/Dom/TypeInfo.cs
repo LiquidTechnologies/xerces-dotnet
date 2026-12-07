@@ -100,14 +100,14 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         /// The name of a type declared for the associated element or attribute,
         /// or <c>null</c> if unknown.
         /// </summary>
-        string TypeName { get; }
+        string? TypeName { get; }
 
         /// <summary>
         /// The namespace of the type declared for the associated element or
         /// attribute or <c>null</c> if the element does not have
         /// declaration or if no namespace information is available.
         /// </summary>
-        string TypeNamespace { get; }
+        string? TypeNamespace { get; }
 
         /// <summary>
         /// This method returns if there is a derivation between the reference
@@ -135,7 +135,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom
         ///   type definition}, {item type definition}, or {member type
         ///   definitions} from the reference type definition.
         /// </returns>
-        bool IsDerivedFrom(string typeNamespaceArg, string typeNameArg, int derivationMethod);
+        bool IsDerivedFrom(string? typeNamespaceArg, string typeNameArg, int derivationMethod);
     }
 
     /// <summary>Constants of <see cref="TypeInfo"/> (Java interface constants; see PortingConventions §3.2).</summary>

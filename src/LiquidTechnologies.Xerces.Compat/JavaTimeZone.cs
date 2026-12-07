@@ -29,7 +29,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public abstract class JavaTimeZone : ICloneable
     {
         private static readonly object fLock = new object();
-        private static JavaTimeZone fDefault;
+        private static JavaTimeZone? fDefault;
 
         private string fId;
 

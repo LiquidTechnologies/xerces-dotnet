@@ -38,9 +38,9 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Events
 
         int EventType { get; }
 
-        Location Location { get; }
+        Location? Location { get; }
 
-        QName SchemaType { get; }
+        QName? SchemaType { get; }
 
         bool IsAttribute { get; }
 

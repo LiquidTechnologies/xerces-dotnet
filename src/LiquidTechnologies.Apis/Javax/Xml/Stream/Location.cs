@@ -33,8 +33,8 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream
 
         int LineNumber { get; }
 
-        string PublicId { get; }
+        string? PublicId { get; }
 
-        string SystemId { get; }
+        string? SystemId { get; }
     }
 }

@@ -35,6 +35,6 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Transform
         /// The system identifier that was set with setSystemId, or null
         /// if setSystemId was not called.
         /// </returns>
-        string SystemId { get; set; }
+        string? SystemId { get; set; }
     }
 }

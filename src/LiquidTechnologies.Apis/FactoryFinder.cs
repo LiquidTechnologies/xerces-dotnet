@@ -35,7 +35,7 @@ namespace LiquidTechnologies.Apis
         /// <exception cref="ConfigurationError">if the class cannot be found or instantiated.</exception>
         internal static object Find(string factoryId, string fallbackClassName)
         {
-            string className = null;
+            string? className = null;
             try
             {
                 className = JavaSystem.GetProperty(factoryId);
@@ -56,19 +56,19 @@ namespace LiquidTechnologies.Apis
         }
 
         /// <summary>Finds the implementation for <paramref name="factoryId"/> (class loader ignored).</summary>
-        internal static object Find(string factoryId, object classLoader, string fallbackClassName)
+        internal static object Find(string factoryId, object? classLoader, string fallbackClassName)
         {
             return Find(factoryId, fallbackClassName);
         }
 
         /// <summary>Creates an instance of the named class (class loader ignored).</summary>
-        internal static object NewInstance(string className, object classLoader)
+        internal static object NewInstance(string className, object? classLoader)
         {
             return NewInstance(className, classLoader, true);
         }
 
         /// <summary>Creates an instance of the named class (class loader and fallback flag ignored).</summary>
-        internal static object NewInstance(string className, object classLoader, bool doFallback)
+        internal static object NewInstance(string className, object? classLoader, bool doFallback)
         {
             try
             {
@@ -88,13 +88,13 @@ namespace LiquidTechnologies.Apis
         [Serializable]
         internal sealed class ConfigurationError : Exception
         {
-            internal ConfigurationError(string msg, Exception x) : base(msg, x)
+            internal ConfigurationError(string msg, Exception? x) : base(msg, x)
             {
                 Exception = x;
             }
 
             /// <summary>The underlying exception, if any.</summary>
-            internal Exception Exception { get; }
+            internal Exception? Exception { get; }
         }
     }
 
@@ -105,13 +105,13 @@ namespace LiquidTechnologies.Apis
     internal static class SecuritySupport
     {
         /// <summary>Always <c>null</c> (no class loaders).</summary>
-        internal static object GetContextClassLoader()
+        internal static object? GetContextClassLoader()
         {
             return null;
         }
 
         /// <summary>Reads a system property.</summary>
-        internal static string GetSystemProperty(string propName)
+        internal static string? GetSystemProperty(string propName)
         {
             return JavaSystem.GetProperty(propName);
         }

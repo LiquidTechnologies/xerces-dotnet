@@ -62,14 +62,14 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private readonly XmlNamespaceManager fNamespaces;
         private readonly EventHandler fHandler;
         private readonly XercesErrorReporter fErrors;
-        private readonly IDisposable fInput;
+        private readonly IDisposable? fInput;
         private readonly string fBaseUri;
 
         private readonly Queue<Node> fQueue = new Queue<Node>();
         private readonly List<Scope> fScopes = new List<Scope>();
         private ReadState fState = ReadState.Initial;
         private bool fParseDone;
-        private Node fNode;
+        private Node? fNode;
         private bool fPopPending;
         private int fAttribute = -1;
         private bool fOnAttributeValue;
@@ -77,7 +77,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         // ---- creation ----
 
         /// <summary>A reader of <paramref name="input"/>.</summary>
-        public static XercesXmlReader Create(Stream input, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static XercesXmlReader Create(Stream input, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -87,7 +87,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>A reader of <paramref name="input"/>.</summary>
-        public static XercesXmlReader Create(TextReader input, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static XercesXmlReader Create(TextReader input, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>A reader of the document at <paramref name="uri"/> (a file path or URL), opened by Xerces
         /// or by the settings' resolver.</summary>
-        public static XercesXmlReader Create(string uri, XercesXmlReaderSettings settings = null)
+        public static XercesXmlReader Create(string uri, XercesXmlReaderSettings? settings = null)
         {
             if (uri == null)
             {
@@ -107,7 +107,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return new XercesXmlReader(new XMLInputSource(null, uri, null), null, settings, uri);
         }
 
-        private XercesXmlReader(XMLInputSource source, IDisposable input, XercesXmlReaderSettings settings, string baseUri)
+        private XercesXmlReader(XMLInputSource source, IDisposable? input, XercesXmlReaderSettings? settings, string? baseUri)
         {
             fSettings = settings?.Clone() ?? new XercesXmlReaderSettings();
             fInput = fSettings.CloseInput ? input : null;
@@ -137,13 +137,13 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         private sealed class Attribute
         {
-            internal string Prefix;
-            internal string LocalName;
-            internal string NamespaceURI;
-            internal string Name;
-            internal string Value;
+            internal string Prefix = "";
+            internal string LocalName = "";
+            internal string NamespaceURI = "";
+            internal string Name = "";
+            internal string Value = "";
             internal bool Specified;
-            internal AttributePSVI Psvi;
+            internal AttributePSVI? Psvi;
         }
 
         private sealed class Node
@@ -158,13 +158,13 @@ namespace LiquidTechnologies.Xerces.SystemXml
             internal int Depth;
             internal int Line;
             internal int Position;
-            internal List<Attribute> Attributes;
-            internal ElementPSVI Psvi;
+            internal List<Attribute>? Attributes;
+            internal ElementPSVI? Psvi;
         }
 
         private sealed class Scope
         {
-            internal string Lang;
+            internal string Lang = "";
             internal XmlSpace Space;
         }
 
@@ -176,7 +176,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             private readonly StringBuilder fText = new StringBuilder();
             private readonly QName fName = new QName();
             private readonly Stack<bool> fPreserve = new Stack<bool>();
-            private XMLLocator fLocator;
+            private XMLLocator? fLocator;
             private bool fTextIgnorable;
             private bool fInCData;
             private int fDepth;
@@ -190,7 +190,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 fReader = reader;
             }
 
-            public XMLDocumentSource DocumentSource { get; set; }
+            public XMLDocumentSource? DocumentSource { get; set; }
 
             private void Mark()
             {
@@ -265,7 +265,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 fText.Append(text.ch, text.offset, text.length);
             }
 
-            private string Name(string name)
+            private string Name(string? name)
             {
                 return name == null ? "" : fReader.fNameTable.Add(name);
             }
@@ -320,7 +320,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 return node;
             }
 
-            private static ElementPSVI Psvi(Augmentations augs)
+            private static ElementPSVI? Psvi(Augmentations? augs)
             {
                 return augs?.GetItem(Constants.ELEMENT_PSVI) is ElementPSVI psvi ? new ElementPSVImpl(true, psvi) : null;
             }
@@ -331,19 +331,19 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 Mark();
             }
 
-            public void XmlDecl(string version, string encoding, string standalone, Augmentations augs)
+            public void XmlDecl(string? version, string? encoding, string? standalone, Augmentations augs)
             {
                 Node node = Add(XmlNodeType.XmlDeclaration, 2);
                 node.Name = node.LocalName = Name("xml");
                 node.Attributes = new List<Attribute>();
                 var value = new StringBuilder();
-                void Pseudo(string name, string text)
+                void Pseudo(string name, string? text)
                 {
                     if (text == null)
                     {
                         return;
                     }
-                    node.Attributes.Add(new Attribute
+                    node.Attributes!.Add(new Attribute
                     {
                         Prefix = "", LocalName = Name(name), Name = Name(name), NamespaceURI = "", Value = text, Specified = true,
                     });
@@ -356,18 +356,18 @@ namespace LiquidTechnologies.Xerces.SystemXml
                 Mark();
             }
 
-            public void DoctypeDecl(string rootElement, string publicId, string systemId, Augmentations augs)
+            public void DoctypeDecl(string rootElement, string? publicId, string? systemId, Augmentations augs)
             {
                 Node node = Add(XmlNodeType.DocumentType, 2);
                 node.Name = node.LocalName = Name(rootElement);
                 node.Attributes = new List<Attribute>();
                 if (publicId != null)
                 {
-                    node.Attributes.Add(new Attribute { Prefix = "", LocalName = "PUBLIC", Name = "PUBLIC", NamespaceURI = "", Value = publicId, Specified = true });
+                    node.Attributes!.Add(new Attribute { Prefix = "", LocalName = "PUBLIC", Name = "PUBLIC", NamespaceURI = "", Value = publicId, Specified = true });
                 }
                 if (systemId != null)
                 {
-                    node.Attributes.Add(new Attribute { Prefix = "", LocalName = "SYSTEM", Name = "SYSTEM", NamespaceURI = "", Value = systemId, Specified = true });
+                    node.Attributes!.Add(new Attribute { Prefix = "", LocalName = "SYSTEM", Name = "SYSTEM", NamespaceURI = "", Value = systemId, Specified = true });
                 }
                 Mark();
             }
@@ -515,7 +515,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         private void PushScope(Node element)
         {
             fNamespaces.PushScope();
-            Scope parent = fScopes.Count > 0 ? fScopes[fScopes.Count - 1] : null;
+            Scope? parent = fScopes.Count > 0 ? fScopes[fScopes.Count - 1] : null;
             var scope = new Scope { Lang = parent?.Lang ?? "", Space = parent?.Space ?? XmlSpace.None };
             if (element.Attributes != null)
             {
@@ -615,7 +615,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         // ---- current node ----
 
-        private Attribute CurrentAttribute => fAttribute >= 0 ? fNode.Attributes[fAttribute] : null;
+        private Attribute? CurrentAttribute => fAttribute >= 0 ? fNode!.Attributes![fAttribute] : null;
 
         public override XmlNodeType NodeType
         {
@@ -659,7 +659,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         public override bool IsEmptyElement => fAttribute < 0 && fNode != null && fNode.IsEmpty;
 
-        public override bool IsDefault => CurrentAttribute != null && !CurrentAttribute.Specified;
+        public override bool IsDefault => CurrentAttribute is Attribute attribute && !attribute.Specified;
 
         public override bool EOF => fState == ReadState.EndOfFile;
 
@@ -675,11 +675,11 @@ namespace LiquidTechnologies.Xerces.SystemXml
         /// declaration and type found at the start tag; on an <see cref="XmlNodeType.EndElement"/> node, or an
         /// empty element, the complete result (validity, errors, normalized value). Null without schema
         /// validation, or on other nodes.</summary>
-        public ElementPSVI ElementPsvi => fAttribute < 0 ? fNode?.Psvi : null;
+        public ElementPSVI? ElementPsvi => fAttribute < 0 ? fNode?.Psvi : null;
 
         /// <summary>The Xerces PSVI of the current attribute (after <see cref="MoveToAttribute(int)"/> and the
         /// other attribute moves). Null without schema validation.</summary>
-        public AttributePSVI AttributePsvi => CurrentAttribute?.Psvi;
+        public AttributePSVI? AttributePsvi => CurrentAttribute?.Psvi;
 
         // ---- attributes ----
 
@@ -687,7 +687,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         private int IndexOf(string name)
         {
-            List<Attribute> attributes = fNode?.Attributes;
+            List<Attribute>? attributes = fNode?.Attributes;
             if (attributes != null)
             {
                 for (int i = 0; i < attributes.Count; i++)
@@ -701,9 +701,9 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return -1;
         }
 
-        private int IndexOf(string localName, string namespaceURI)
+        private int IndexOf(string localName, string? namespaceURI)
         {
-            List<Attribute> attributes = fNode?.Attributes;
+            List<Attribute>? attributes = fNode?.Attributes;
             namespaceURI = namespaceURI ?? "";
             if (attributes != null)
             {
@@ -718,16 +718,16 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return -1;
         }
 
-        public override string GetAttribute(string name)
+        public override string? GetAttribute(string name)
         {
             int i = IndexOf(name);
-            return i < 0 ? null : fNode.Attributes[i].Value;
+            return i < 0 ? null : fNode!.Attributes![i].Value;
         }
 
-        public override string GetAttribute(string name, string namespaceURI)
+        public override string? GetAttribute(string name, string? namespaceURI)
         {
             int i = IndexOf(name, namespaceURI);
-            return i < 0 ? null : fNode.Attributes[i].Value;
+            return i < 0 ? null : fNode!.Attributes![i].Value;
         }
 
         public override string GetAttribute(int i)
@@ -736,7 +736,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             {
                 throw new ArgumentOutOfRangeException(nameof(i));
             }
-            return fNode.Attributes[i].Value;
+            return fNode!.Attributes![i].Value;
         }
 
         private bool MoveTo(int i)
@@ -755,7 +755,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return MoveTo(IndexOf(name));
         }
 
-        public override bool MoveToAttribute(string name, string ns)
+        public override bool MoveToAttribute(string name, string? ns)
         {
             return MoveTo(IndexOf(name, ns));
         }
@@ -811,7 +811,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         // ---- namespaces ----
 
-        public override string LookupNamespace(string prefix)
+        public override string? LookupNamespace(string? prefix)
         {
             return fNamespaces.LookupNamespace(prefix ?? "");
         }
@@ -821,7 +821,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return fNamespaces.GetNamespacesInScope(scope);
         }
 
-        string IXmlNamespaceResolver.LookupPrefix(string namespaceName)
+        string? IXmlNamespaceResolver.LookupPrefix(string namespaceName)
         {
             return fNamespaces.LookupPrefix(namespaceName);
         }

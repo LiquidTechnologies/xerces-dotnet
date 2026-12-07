@@ -120,7 +120,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// </summary>
         /// <param name="prefix">prefix to look up</param>
         /// <returns>Namespace URI bound to prefix in the current scope</returns>
-        string GetNamespaceURI(string prefix);
+        string? GetNamespaceURI(string prefix);
 
         /// <summary>
         /// Get prefix bound to Namespace URI in the current scope.
@@ -181,7 +181,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Namespace
         /// </summary>
         /// <param name="namespaceURI">URI of Namespace to lookup</param>
         /// <returns>prefix bound to Namespace URI in current context</returns>
-        string GetPrefix(string namespaceURI);
+        string? GetPrefix(string namespaceURI);
 
         /// <summary>
         /// Get all prefixes bound to a Namespace URI in the current

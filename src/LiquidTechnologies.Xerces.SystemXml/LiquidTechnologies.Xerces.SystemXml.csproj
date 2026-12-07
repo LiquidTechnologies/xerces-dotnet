@@ -4,6 +4,7 @@
        pipeline. Namespaces LiquidTechnologies.Xerces.SystemXml.*. -->
   <PropertyGroup>
     <RootNamespace>LiquidTechnologies.Xerces.SystemXml</RootNamespace>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />

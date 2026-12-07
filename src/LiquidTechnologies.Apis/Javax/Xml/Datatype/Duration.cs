@@ -414,7 +414,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         ///      method returns a <see cref="BigDecimal"/>.
         /// </returns>
         /// <exception cref="NullReferenceException">If the <c>field</c> is <c>null</c>.</exception>
-        public abstract object GetField(DatatypeConstants.Field field);
+        public abstract object? GetField(DatatypeConstants.Field field);
 
         /// <summary>Gets the value of a field as an <c>int</c>.</summary>
         /// <param name="field">
@@ -427,7 +427,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         /// </returns>
         private int GetFieldValueAsInt(DatatypeConstants.Field field)
         {
-            object n = GetField(field);
+            object? n = GetField(field);
             if (n != null) {
                 return JavaNumber.IntValue(n);
             }
@@ -843,7 +843,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
         ///   implementations capability.
         /// </exception>
         /// <seealso cref="Compare"/>
-        public override bool Equals(object duration)
+        public override bool Equals(object? duration)
         {
             if (duration == this) {
                 return true;
@@ -898,7 +898,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Datatype
 
             BigInteger? hours = (BigInteger?) GetField(DatatypeConstants.HOURS);
             BigInteger? minutes = (BigInteger?) GetField(DatatypeConstants.MINUTES);
-            BigDecimal seconds = (BigDecimal) GetField(DatatypeConstants.SECONDS);
+            BigDecimal? seconds = (BigDecimal?) GetField(DatatypeConstants.SECONDS);
             if (hours != null || minutes != null || seconds != null) {
                 buf.Append('T');
                 if (hours != null) {

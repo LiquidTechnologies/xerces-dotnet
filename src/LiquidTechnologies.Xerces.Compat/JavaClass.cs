@@ -118,7 +118,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <exception cref="TypeLoadException">if no type can be found.</exception>
         public static Type ForName(string className)
         {
-            Type t = TryForName(className);
+            Type? t = TryForName(className);
             if (t == null)
             {
                 throw new TypeLoadException("Class not found: " + className);
@@ -127,7 +127,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Resolves a class name to a type, or returns <c>null</c>.</summary>
-        public static Type TryForName(string className)
+        public static Type? TryForName(string className)
         {
             if (string.IsNullOrEmpty(className))
             {
@@ -137,7 +137,7 @@ namespace LiquidTechnologies.Xerces.Compat
             {
                 return cached;
             }
-            Type t = Lookup(MapJavaName(className)) ?? Lookup(className);
+            Type? t = Lookup(MapJavaName(className)) ?? Lookup(className);
             if (t != null)
             {
                 fTypes[className] = t;
@@ -172,7 +172,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
         }
 
-        private static Type Lookup(string typeName)
+        private static Type? Lookup(string typeName)
         {
             Type t = Type.GetType(typeName, false);
             if (t != null)

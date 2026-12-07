@@ -36,14 +36,14 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// Used to indicate the <c>EventTarget</c> to which the event was
         /// originally dispatched.
         /// </summary>
-        EventTarget Target { get; }
+        EventTarget? Target { get; }
 
         /// <summary>
         /// Used to indicate the <c>EventTarget</c> whose
         /// <c>EventListeners</c> are currently being processed. This is
         /// particularly useful during capturing and bubbling.
         /// </summary>
-        EventTarget CurrentTarget { get; }
+        EventTarget? CurrentTarget { get; }
 
         /// <summary>
         /// Used to indicate which phase of event flow is currently being

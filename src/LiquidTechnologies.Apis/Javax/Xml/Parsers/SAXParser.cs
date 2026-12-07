@@ -111,7 +111,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///   <c>InputStream</c>.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(System.IO.Stream @is, HandlerBase hb)
+        public virtual void Parse(System.IO.Stream @is, HandlerBase? hb)
         {
             if (@is == null) {
                 throw new ArgumentException("InputStream cannot be null");
@@ -140,7 +140,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// </exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(System.IO.Stream @is, HandlerBase hb, string systemId)
+        public virtual void Parse(System.IO.Stream @is, HandlerBase? hb, string? systemId)
         {
             if (@is == null) {
                 throw new ArgumentException("InputStream cannot be null");
@@ -162,7 +162,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(System.IO.Stream @is, DefaultHandler dh)
+        public virtual void Parse(System.IO.Stream @is, DefaultHandler? dh)
         {
             if (@is == null) {
                 throw new ArgumentException("InputStream cannot be null");
@@ -184,7 +184,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(System.IO.Stream @is, DefaultHandler dh, string systemId)
+        public virtual void Parse(System.IO.Stream @is, DefaultHandler? dh, string? systemId)
         {
             if (@is == null) {
                 throw new ArgumentException("InputStream cannot be null");
@@ -208,7 +208,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(string uri, HandlerBase hb)
+        public virtual void Parse(string uri, HandlerBase? hb)
         {
             if (uri == null) {
                 throw new ArgumentException("uri cannot be null");
@@ -229,7 +229,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(string uri, DefaultHandler dh)
+        public virtual void Parse(string uri, DefaultHandler? dh)
         {
             if (uri == null) {
                 throw new ArgumentException("uri cannot be null");
@@ -251,13 +251,13 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(FileInfo f, HandlerBase hb)
+        public virtual void Parse(FileInfo f, HandlerBase? hb)
         {
             if (f == null) {
                 throw new ArgumentException("File cannot be null");
             }
 
-            string escapedURI = FilePathToURI.Filepath2URI(f.FullName);
+            string? escapedURI = FilePathToURI.Filepath2URI(f.FullName);
 
             if (DEBUG) {
                 Console.Out.WriteLine("Escaped URI = " + escapedURI);
@@ -277,13 +277,13 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(FileInfo f, DefaultHandler dh)
+        public virtual void Parse(FileInfo f, DefaultHandler? dh)
         {
             if (f == null) {
                 throw new ArgumentException("File cannot be null");
             }
 
-            string escapedURI = FilePathToURI.Filepath2URI(f.FullName);
+            string? escapedURI = FilePathToURI.Filepath2URI(f.FullName);
 
             if (DEBUG) {
                 Console.Out.WriteLine("Escaped URI = " + escapedURI);
@@ -309,7 +309,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(InputSource @is, HandlerBase hb)
+        public virtual void Parse(InputSource @is, HandlerBase? hb)
         {
             if (@is == null) {
                 throw new ArgumentException("InputSource cannot be null");
@@ -339,7 +339,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         /// <exception cref="IOException">If any IO errors occur.</exception>
         /// <exception cref="SAXException">If any SAX errors occur during processing.</exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>
-        public virtual void Parse(InputSource @is, DefaultHandler dh)
+        public virtual void Parse(InputSource @is, DefaultHandler? dh)
         {
             if (@is == null) {
                 throw new ArgumentException("InputSource cannot be null");
@@ -415,7 +415,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///  recognizes the property name but doesn't support the property.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.SetProperty"/>
-        public abstract void SetProperty(string name, object value);
+        public abstract void SetProperty(string name, object? value);
 
         /// <summary>
         /// Returns the particular property requested for in the underlying
@@ -432,7 +432,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///  recognizes the property name but doesn't support the property.
         /// </exception>
         /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.XMLReader.GetProperty"/>
-        public abstract object GetProperty(string name);
+        public abstract object? GetProperty(string name);
 
         /// <summary>
         /// Get a reference to the the <see cref="Schema"/> being used by
@@ -449,7 +449,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Parsers
         ///      earlier versions of JAXP is used, this exception will be
         ///      thrown.
         /// </exception>
-        public virtual Schema Schema
+        public virtual Schema? Schema
         {
             get
             {

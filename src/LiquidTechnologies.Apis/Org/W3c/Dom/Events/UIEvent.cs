@@ -29,7 +29,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         /// The <c>view</c> attribute identifies the <c>AbstractView</c>
         ///  from which the event was generated.
         /// </summary>
-        AbstractView View { get; }
+        AbstractView? View { get; }
 
         /// <summary>
         /// Specifies some detail information about the <c>Event</c>,
@@ -57,6 +57,6 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Events
         ///   <c>AbstractView</c>.
         /// </param>
         /// <param name="detailArg">Specifies the <c>Event</c>'s detail.</param>
-        void InitUIEvent(string typeArg, bool canBubbleArg, bool cancelableArg, AbstractView viewArg, int detailArg);
+        void InitUIEvent(string typeArg, bool canBubbleArg, bool cancelableArg, AbstractView? viewArg, int detailArg);
     }
 }

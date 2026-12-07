@@ -31,7 +31,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
 {
     public class StreamReaderDelegate : XMLStreamReader
     {
-        private XMLStreamReader reader;
+        private XMLStreamReader? reader;
 
         public StreamReaderDelegate()
         {
@@ -42,7 +42,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
             this.reader = reader;
         }
 
-        public virtual XMLStreamReader Parent
+        public virtual XMLStreamReader? Parent
         {
             get
             {
@@ -59,44 +59,44 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         */
         public virtual int Next()
         {
-            return reader.Next();
+            return reader!.Next();
         }
 
         public virtual int NextTag()
         {
-            return reader.NextTag();
+            return reader!.NextTag();
         }
 
         public virtual string GetElementText()
         {
-            return reader.GetElementText();
+            return reader!.GetElementText();
         }
 
-        public virtual void Require(int type, string namespaceURI, string localName)
+        public virtual void Require(int type, string? namespaceURI, string? localName)
         {
-            reader.Require(type, namespaceURI, localName);
+            reader!.Require(type, namespaceURI, localName);
         }
 
         public virtual bool HasNext()
         {
-            return reader.HasNext();
+            return reader!.HasNext();
         }
 
         public virtual void Close()
         {
-            reader.Close();
+            reader!.Close();
         }
 
-        public virtual string GetNamespaceURI(string prefix)
+        public virtual string? GetNamespaceURI(string prefix)
         {
-            return reader.GetNamespaceURI(prefix);
+            return reader!.GetNamespaceURI(prefix);
         }
 
         public virtual NamespaceContext NamespaceContext
         {
             get
             {
-                return reader.NamespaceContext;
+                return reader!.NamespaceContext;
             }
         }
 
@@ -104,7 +104,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.IsStartElement;
+                return reader!.IsStartElement;
             }
         }
 
@@ -112,7 +112,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.IsEndElement;
+                return reader!.IsEndElement;
             }
         }
 
@@ -120,7 +120,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.IsCharacters;
+                return reader!.IsCharacters;
             }
         }
 
@@ -128,95 +128,95 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.IsWhiteSpace;
+                return reader!.IsWhiteSpace;
             }
         }
 
-        public virtual string GetAttributeValue(string namespaceURI, string localName)
+        public virtual string? GetAttributeValue(string? namespaceURI, string localName)
         {
-            return reader.GetAttributeValue(namespaceURI, localName);
+            return reader!.GetAttributeValue(namespaceURI, localName);
         }
 
         public virtual int AttributeCount
         {
             get
             {
-                return reader.AttributeCount;
+                return reader!.AttributeCount;
             }
         }
 
         public virtual QName GetAttributeName(int index)
         {
-            return reader.GetAttributeName(index);
+            return reader!.GetAttributeName(index);
         }
 
         public virtual string GetAttributePrefix(int index)
         {
-            return reader.GetAttributePrefix(index);
+            return reader!.GetAttributePrefix(index);
         }
 
-        public virtual string GetAttributeNamespace(int index)
+        public virtual string? GetAttributeNamespace(int index)
         {
-            return reader.GetAttributeNamespace(index);
+            return reader!.GetAttributeNamespace(index);
         }
 
         public virtual string GetAttributeLocalName(int index)
         {
-            return reader.GetAttributeLocalName(index);
+            return reader!.GetAttributeLocalName(index);
         }
 
         public virtual string GetAttributeType(int index)
         {
-            return reader.GetAttributeType(index);
+            return reader!.GetAttributeType(index);
         }
 
         public virtual string GetAttributeValue(int index)
         {
-            return reader.GetAttributeValue(index);
+            return reader!.GetAttributeValue(index);
         }
 
         public virtual bool IsAttributeSpecified(int index)
         {
-            return reader.IsAttributeSpecified(index);
+            return reader!.IsAttributeSpecified(index);
         }
 
         public virtual int NamespaceCount
         {
             get
             {
-                return reader.NamespaceCount;
+                return reader!.NamespaceCount;
             }
         }
 
-        public virtual string GetNamespacePrefix(int index)
+        public virtual string? GetNamespacePrefix(int index)
         {
-            return reader.GetNamespacePrefix(index);
+            return reader!.GetNamespacePrefix(index);
         }
 
         public virtual string GetNamespaceURI(int index)
         {
-            return reader.GetNamespaceURI(index);
+            return reader!.GetNamespaceURI(index);
         }
 
         public virtual int EventType
         {
             get
             {
-                return reader.EventType;
+                return reader!.EventType;
             }
         }
 
-        public virtual string Text
+        public virtual string? Text
         {
             get
             {
-                return reader.Text;
+                return reader!.Text;
             }
         }
 
         public virtual int GetTextCharacters(int sourceStart, char[] target, int targetStart, int length)
         {
-            return reader.GetTextCharacters(sourceStart, target, targetStart,
+            return reader!.GetTextCharacters(sourceStart, target, targetStart,
                     length);
         }
 
@@ -224,7 +224,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.TextCharacters;
+                return reader!.TextCharacters;
             }
         }
 
@@ -232,7 +232,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.TextStart;
+                return reader!.TextStart;
             }
         }
 
@@ -240,28 +240,28 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.TextLength;
+                return reader!.TextLength;
             }
         }
 
-        public virtual string Encoding
+        public virtual string? Encoding
         {
             get
             {
-                return reader.Encoding;
+                return reader!.Encoding;
             }
         }
 
         public virtual bool HasText()
         {
-            return reader.HasText();
+            return reader!.HasText();
         }
 
         public virtual Location Location
         {
             get
             {
-                return reader.Location;
+                return reader!.Location;
             }
         }
 
@@ -269,7 +269,7 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.Name;
+                return reader!.Name;
             }
         }
 
@@ -277,36 +277,36 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.LocalName;
+                return reader!.LocalName;
             }
         }
 
         public virtual bool HasName()
         {
-            return reader.HasName();
+            return reader!.HasName();
         }
 
-        public virtual string NamespaceURI
+        public virtual string? NamespaceURI
         {
             get
             {
-                return reader.NamespaceURI;
+                return reader!.NamespaceURI;
             }
         }
 
-        public virtual string Prefix
+        public virtual string? Prefix
         {
             get
             {
-                return reader.Prefix;
+                return reader!.Prefix;
             }
         }
 
-        public virtual string Version
+        public virtual string? Version
         {
             get
             {
-                return reader.Version;
+                return reader!.Version;
             }
         }
 
@@ -314,42 +314,42 @@ namespace LiquidTechnologies.Apis.Javax.Xml.Stream.Util
         {
             get
             {
-                return reader.IsStandalone;
+                return reader!.IsStandalone;
             }
         }
 
         public virtual bool StandaloneSet()
         {
-            return reader.StandaloneSet();
+            return reader!.StandaloneSet();
         }
 
-        public virtual string CharacterEncodingScheme
+        public virtual string? CharacterEncodingScheme
         {
             get
             {
-                return reader.CharacterEncodingScheme;
+                return reader!.CharacterEncodingScheme;
             }
         }
 
-        public virtual string PITarget
+        public virtual string? PITarget
         {
             get
             {
-                return reader.PITarget;
+                return reader!.PITarget;
             }
         }
 
-        public virtual string PIData
+        public virtual string? PIData
         {
             get
             {
-                return reader.PIData;
+                return reader!.PIData;
             }
         }
 
-        public virtual object GetProperty(string name)
+        public virtual object? GetProperty(string name)
         {
-            return reader.GetProperty(name);
+            return reader!.GetProperty(name);
         }
     }
 }

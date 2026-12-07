@@ -25,9 +25,9 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
     /// </summary>
     public class Locator2Impl : LocatorImpl, Locator2
     {
-        private string encoding;
+        private string? encoding;
 
-        private string version;
+        private string? version;
 
         /// <summary>
         /// Construct a new, empty Locator2Impl object.
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         ////////////////////////////////////////////////////////////////////
         /// <summary>Returns the current value of the version property.</summary>
         /// <seealso cref="SetXMLVersion"/>
-        public virtual string XMLVersion
+        public virtual string? XMLVersion
         {
             get
             {
@@ -77,7 +77,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
 
         /// <summary>Returns the current value of the encoding property.</summary>
         /// <seealso cref="SetEncoding"/>
-        public virtual string Encoding
+        public virtual string? Encoding
         {
             get
             {

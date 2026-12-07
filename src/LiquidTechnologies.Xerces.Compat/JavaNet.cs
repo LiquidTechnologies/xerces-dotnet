@@ -79,9 +79,9 @@ namespace LiquidTechnologies.Xerces.Compat
     public class URLConnection
     {
         private Uri url;
-        private WebRequest request;
-        private Stream input;
-        private string contentType;
+        private WebRequest? request;
+        private Stream? input;
+        private string? contentType;
 
         /// <summary>A connection to the given URL (Java <c>URL.openConnection()</c>).</summary>
         public URLConnection(Uri url)
@@ -203,7 +203,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <c>content/unknown</c> when not known); otherwise it is the response's Content-Type header
         /// (the request is made if it has not been), or null.
         /// </summary>
-        public virtual string ContentType
+        public virtual string? ContentType
         {
             get
             {

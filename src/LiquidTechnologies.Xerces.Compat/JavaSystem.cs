@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Xerces.Compat
         private static readonly Dictionary<string, string> fProperties = CreateDefaults();
         private static readonly Stopwatch fNanoClock = Stopwatch.StartNew();
         private static readonly long fNanoBase = DateTime.UtcNow.Ticks * 100L;
-        private static Stream fOut;
+        private static Stream? fOut;
 
         /// <summary>
         /// Java's <c>System.out</c> where it is used as an <c>OutputStream</c> (the samples pass it to
@@ -77,7 +77,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Gets a system property, or <c>null</c> if it is not set.</summary>
-        public static string GetProperty(string key)
+        public static string? GetProperty(string key)
         {
             if (key == null)
             {
@@ -101,7 +101,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Sets a system property and returns its previous value.</summary>
-        public static string SetProperty(string key, string value)
+        public static string? SetProperty(string key, string value)
         {
             if (key == null)
             {
@@ -113,14 +113,14 @@ namespace LiquidTechnologies.Xerces.Compat
             }
             lock (fLock)
             {
-                fProperties.TryGetValue(key, out string old);
+                fProperties.TryGetValue(key, out string? old);
                 fProperties[key] = value;
                 return old;
             }
         }
 
         /// <summary>Removes a system property and returns its previous value.</summary>
-        public static string ClearProperty(string key)
+        public static string? ClearProperty(string key)
         {
             if (key == null)
             {
@@ -128,7 +128,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
             lock (fLock)
             {
-                if (fProperties.TryGetValue(key, out string old))
+                if (fProperties.TryGetValue(key, out string? old))
                 {
                     fProperties.Remove(key);
                 }
@@ -158,7 +158,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>System.getSecurityManager()</c>: always null (.NET has no Java security manager).</summary>
-        public static object GetSecurityManager()
+        public static object? GetSecurityManager()
         {
             return null;
         }
@@ -176,7 +176,7 @@ namespace LiquidTechnologies.Xerces.Compat
         /// <summary>Java <c>Boolean.getBoolean(name)</c>: whether the system property is "true" (any case).</summary>
         public static bool GetBoolean(string name)
         {
-            string v = name == null || name.Length == 0 ? null : JavaSystem.GetProperty(name);
+            string? v = name == null || name.Length == 0 ? null : JavaSystem.GetProperty(name);
             return v != null && string.Equals(v, "true", StringComparison.OrdinalIgnoreCase);
         }
 

@@ -33,7 +33,7 @@ namespace LiquidTechnologies.Xerces.Compat
 
         /// <summary>Returns the next element.</summary>
         /// <exception cref="InvalidOperationException">if there are no more elements.</exception>
-        object Next();
+        object? Next();
 
         /// <summary>Removes the last element returned (optional operation).</summary>
         /// <exception cref="NotSupportedException">if removal is not supported.</exception>
@@ -59,7 +59,7 @@ namespace LiquidTechnologies.Xerces.Compat
         bool HasMoreElements();
 
         /// <summary>Returns the next element.</summary>
-        object NextElement();
+        object? NextElement();
     }
 
     /// <summary>Adapters between <see cref="Iterator"/>/<see cref="Enumeration"/> and .NET enumeration.</summary>
@@ -120,7 +120,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return cursor < list.Count;
             }
 
-            public object Next()
+            public object? Next()
             {
                 if (cursor >= list.Count)
                 {
@@ -169,7 +169,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return list[cursor++];
             }
 
-            object Iterator.Next()
+            object? Iterator.Next()
             {
                 return Next();
             }
@@ -213,7 +213,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return fHasNext;
             }
 
-            public object Next()
+            public object? Next()
             {
                 if (!HasNext())
                 {
@@ -233,7 +233,7 @@ namespace LiquidTechnologies.Xerces.Compat
                 return HasNext();
             }
 
-            public object NextElement()
+            public object? NextElement()
             {
                 return Next();
             }

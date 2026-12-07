@@ -41,6 +41,6 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
         /// directly: they should all pass through this filter.
         /// </summary>
         /// <returns>The parent filter, or null if none has been set.</returns>
-        XMLReader Parent { get; set; }
+        XMLReader? Parent { get; set; }
     }
 }

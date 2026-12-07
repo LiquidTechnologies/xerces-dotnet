@@ -93,7 +93,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// When the
         ///            supplied names do not identify an attribute.
         /// </exception>
-        bool IsDeclared(string uri, string localName);
+        bool IsDeclared(string? uri, string localName);
 
         /// <summary>
         /// Returns true unless the attribute value was provided
@@ -132,7 +132,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax.Ext
         /// When the
         ///            supplied names do not identify an attribute.
         /// </exception>
-        bool IsSpecified(string uri, string localName);
+        bool IsSpecified(string? uri, string localName);
 
         /// <summary>
         /// Returns true unless the attribute value was provided

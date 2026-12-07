@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Loads a document from a stream. Give <paramref name="baseUri"/> when the document refers to
         /// other files (a DTD, XInclude, schema locations) by relative URI.</summary>
-        public static Document Load(Stream input, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static Document Load(Stream input, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -49,7 +49,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Loads a document from a text reader. Give <paramref name="baseUri"/> when the document
         /// refers to other files by relative URI.</summary>
-        public static Document Load(TextReader input, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static Document Load(TextReader input, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (input == null)
             {
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Loads the document at a file path or URL (opened by Xerces, or by the settings'
         /// <see cref="XercesXmlReaderSettings.XmlResolver"/>).</summary>
-        public static Document Load(string uriOrPath, XercesXmlReaderSettings settings = null)
+        public static Document Load(string uriOrPath, XercesXmlReaderSettings? settings = null)
         {
             if (uriOrPath == null)
             {
@@ -70,7 +70,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Loads the document at a URI.</summary>
-        public static Document Load(Uri uri, XercesXmlReaderSettings settings = null)
+        public static Document Load(Uri uri, XercesXmlReaderSettings? settings = null)
         {
             if (uri == null)
             {
@@ -80,7 +80,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Loads a document from a file.</summary>
-        public static Document Load(FileInfo file, XercesXmlReaderSettings settings = null)
+        public static Document Load(FileInfo file, XercesXmlReaderSettings? settings = null)
         {
             if (file == null)
             {
@@ -90,7 +90,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Loads a document from a string of XML.</summary>
-        public static Document LoadXml(string xml, XercesXmlReaderSettings settings = null, string baseUri = null)
+        public static Document LoadXml(string xml, XercesXmlReaderSettings? settings = null, string? baseUri = null)
         {
             if (xml == null)
             {
@@ -99,7 +99,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
             return Load(new StringReader(xml), settings, baseUri);
         }
 
-        private static Document Load(XMLInputSource source, XercesXmlReaderSettings settings)
+        private static Document Load(XMLInputSource source, XercesXmlReaderSettings? settings)
         {
             settings = settings ?? new XercesXmlReaderSettings();
             var configuration = new XercesParserConfiguration(settings);
@@ -124,7 +124,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Writes a node (a whole document, or an element and its content) to a stream, encoded as
         /// <see cref="XercesWriterSettings.Encoding"/> (UTF-8 by default).</summary>
-        public static void Save(Node node, Stream output, XercesWriterSettings settings = null)
+        public static void Save(Node node, Stream output, XercesWriterSettings? settings = null)
         {
             if (output == null)
             {
@@ -140,7 +140,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>Writes a node to a text writer. The XML declaration names
         /// <see cref="XercesWriterSettings.Encoding"/> when it is set.</summary>
-        public static void Save(Node node, TextWriter output, XercesWriterSettings settings = null)
+        public static void Save(Node node, TextWriter output, XercesWriterSettings? settings = null)
         {
             if (output == null)
             {
@@ -159,7 +159,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Writes a node to a file (created or overwritten).</summary>
-        public static void Save(Node node, string path, XercesWriterSettings settings = null)
+        public static void Save(Node node, string path, XercesWriterSettings? settings = null)
         {
             if (path == null)
             {
@@ -172,7 +172,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
         }
 
         /// <summary>Writes a node to a file (created or overwritten).</summary>
-        public static void Save(Node node, FileInfo file, XercesWriterSettings settings = null)
+        public static void Save(Node node, FileInfo file, XercesWriterSettings? settings = null)
         {
             if (file == null)
             {
@@ -183,7 +183,7 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>The XML text of a node. There is no XML declaration unless
         /// <see cref="XercesWriterSettings.OmitXmlDeclaration"/> is false.</summary>
-        public static string ToXmlString(Node node, XercesWriterSettings settings = null)
+        public static string ToXmlString(Node node, XercesWriterSettings? settings = null)
         {
             settings = settings ?? new XercesWriterSettings { OmitXmlDeclaration = true };
             var writer = new StringWriter();
@@ -218,8 +218,8 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         private sealed class FirstError : DOMErrorHandler
         {
-            internal string Message;
-            internal Exception Exception;
+            internal string? Message;
+            internal Exception? Exception;
 
             public bool HandleError(DOMError error)
             {
@@ -245,17 +245,17 @@ namespace LiquidTechnologies.Xerces.SystemXml
 
         /// <summary>The output encoding: the bytes written to a stream, and the name in the XML declaration.
         /// Null is UTF-8 for streams; for a text writer null leaves the declaration to the serializer.</summary>
-        public Encoding Encoding { get; set; }
+        public Encoding? Encoding { get; set; }
 
         /// <summary>The line break to write; null is the serializer's default.</summary>
-        public string NewLine { get; set; }
+        public string? NewLine { get; set; }
     }
 
     /// <summary>Extension methods for Xerces DOM nodes and <see cref="XmlDocument"/>.</summary>
     public static class XercesDomExtensions
     {
         /// <summary>The XML text of the node (no XML declaration unless the settings ask for one).</summary>
-        public static string ToXmlString(this Node node, XercesWriterSettings settings = null)
+        public static string ToXmlString(this Node node, XercesWriterSettings? settings = null)
         {
             return XercesDom.ToXmlString(node, settings);
         }

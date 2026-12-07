@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Apis.Org.Xml.Sax
 
         /// <summary>Construct a new exception with the given message.</summary>
         /// <param name="message">The text message of the exception.</param>
-        public SAXNotRecognizedException(string message) : base(message)
+        public SAXNotRecognizedException(string? message) : base(message)
         {
         }
     }

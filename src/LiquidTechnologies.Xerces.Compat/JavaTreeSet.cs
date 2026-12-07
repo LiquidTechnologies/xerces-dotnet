@@ -18,7 +18,7 @@ namespace LiquidTechnologies.Xerces.Compat
     public class TreeSet : ICollection
     {
         private readonly List<object> items = new List<object>();
-        private readonly Comparator comparator;
+        private readonly Comparator? comparator;
 
         /// <summary>Java <c>new TreeSet()</c>: natural order.</summary>
         public TreeSet()
@@ -26,7 +26,7 @@ namespace LiquidTechnologies.Xerces.Compat
         }
 
         /// <summary>Java <c>new TreeSet(Comparator)</c>; <c>null</c> means natural order.</summary>
-        public TreeSet(Comparator comparator)
+        public TreeSet(Comparator? comparator)
         {
             this.comparator = comparator;
         }
@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Xerces.Compat
         public bool IsEmpty() => items.Count == 0;
 
         /// <summary>Java <c>comparator()</c>.</summary>
-        public Comparator Comparator() => comparator;
+        public Comparator? Comparator() => comparator;
 
         /// <summary>Java <c>add(Object)</c>: false if an equal element is already present.</summary>
         public bool Add(object o)

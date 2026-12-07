@@ -28,7 +28,7 @@ namespace LiquidTechnologies.Apis.Org.W3c.Dom.Ls
     public interface LSLoadEvent : Event
     {
         /// <summary>The document that finished loading.</summary>
-        Document NewDocument { get; }
+        Document? NewDocument { get; }
 
         /// <summary>The input source that was parsed.</summary>
         LSInput Input { get; }
