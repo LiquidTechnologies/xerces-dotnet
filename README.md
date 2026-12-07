@@ -134,7 +134,8 @@ The libraries target `netstandard2.0`; the tests run on `net48` and `net8.0`.
 
 The package is published on nuget.org as `xerces-dotnet` by `.github/workflows/publish.yml`. The
 workflow runs when a version tag is pushed: it builds, runs the tests, packs, and pushes the
-package. The tag sets the version (`v0.2.0` gives 0.2.0, `v0.2.0-preview.1` gives a preview). CI
+package. It then creates a GitHub release for the tag, which links to the package on nuget.org.
+The tag sets the version (`v0.2.0` gives 0.2.0, `v0.2.0-preview.1` gives a preview). CI
 (`dotnet.yml`) also packs the package on every push, so you can download it from the run and check
 it before tagging. Each version can be published only once, and nuget.org lets you unlist a
 version but never delete it.

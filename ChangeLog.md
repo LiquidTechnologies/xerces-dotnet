@@ -10,6 +10,12 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+### Added
+
+- **GitHub releases.** Publishing a version tag now also creates a GitHub release for it, with a
+  link to the package on nuget.org and the `.nupkg` attached, so the repository's Releases section
+  lists each published version. Versions with a suffix (`-preview.1`) are marked as pre-releases.
+
 ### Changed
 
 - **Nullable reference types (Phase 1).** `LiquidTechnologies.Apis`,
