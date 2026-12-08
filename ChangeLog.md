@@ -10,6 +10,14 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+### Changed
+
+- **Test sources from Apache.** `tools/setup-work.sh` now clones the XML Schema 1.1 JUnit tests and
+  W3C 1.1 suite from Apache's own `xml-schema-1.1-tests` branch, pinned to a commit like the other
+  Java sources, in place of the `LiquidTechnologies/xerces-dotnet-tests` copy (which held the same
+  commit). The folder is still `../xerces-dotnet-tests`. An existing clone can be repointed with
+  `git remote set-url origin https://github.com/apache/xerces-j.git`.
+
 ## [0.1.4] - 2026-12-07
 
 ### Changed

@@ -14,8 +14,8 @@ The tools expect these sibling folders (`tools/port/README.md`):
 | `../ClaudeWork` | the Java reference sources and builds the converter and oracles read (`xerces-j`, `xerces-j-2.12.3`, `xml-apis-src`, `xpath20-j`, `cup-j`, `conformance`) | `bash tools/setup-work.sh`; disposable |
 | `../ClaudeTemp` | scratch: converter output, build logs, scan output | the tools; can be emptied at any time |
 | `../xerces-j` | clone of apache/xerces-j with branch `xsd11-merge`: Xerces-J `main` merged with the XML Schema 1.1 branch, the Java source of the port | `setup-work.sh` clones it |
-| `../xerces-xpath20-dotnet` | the XPath 2.0 engine's Java source (LiquidTechnologies/xerces-xpath20-dotnet) | `setup-work.sh` clones it |
-| `../xerces-dotnet-tests` | the XML Schema 1.1 JUnit tests and the W3C XSD 1.1 suite (branch `xml-schema-1.1-tests`) | `setup-work.sh` clones it |
+| `../xerces-xpath20-dotnet` | the XPath 2.0 engine's Java source (LiquidTechnologies/xerces-xpath20-dotnet, a fork of xercesj/xpath20 kept as a backup: the upstream is a single personal account, and Xerces-J ships the engine only as a jar) | `setup-work.sh` clones it |
+| `../xerces-dotnet-tests` | the XML Schema 1.1 JUnit tests and the W3C XSD 1.1 suite: apache/xerces-j's branch `xml-schema-1.1-tests`, at the commit `TESTS_COMMIT` in `setup-work.sh` | `setup-work.sh` clones it |
 
 `xsd11-merge` is pushed to this repository as the branch `xerces-j/xsd11-merge` (this repository
 started as a copy of apache/xerces-j). Never merge that branch into `main`.

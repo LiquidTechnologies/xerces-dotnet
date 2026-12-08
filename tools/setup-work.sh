@@ -34,9 +34,13 @@ XPATH20_COMMIT=be006f925b9c96a118413bdc96628b0fafdc7b19     # xercesj/xpath20 (d
 APACHE_URL=https://github.com/apache/xerces-j.git
 FORK_URL=https://github.com/LiquidTechnologies/xerces-dotnet.git
 FORK_BRANCH=xerces-j/xsd11-merge
+# our fork of xercesj/xpath20 (same commits), kept as a backup of the engine's Java source
 XPATH20_URL=https://github.com/LiquidTechnologies/xerces-xpath20-dotnet.git
-TESTS_URL=https://github.com/LiquidTechnologies/xerces-dotnet-tests.git
+# the XML Schema 1.1 JUnit tests and W3C 1.1 suite: Apache's xml-schema-1.1-tests branch, cloned on
+# its own into ../xerces-dotnet-tests (the folder name the tools and docs use)
+TESTS_URL=https://github.com/apache/xerces-j.git
 TESTS_BRANCH=xml-schema-1.1-tests
+TESTS_COMMIT=c4710e2641999a6bb7bc14f06267edb2fc1a95b7
 CUP_URL=https://repo1.maven.org/maven2/edu/princeton/cup/java-cup/10k/java-cup-10k-sources.jar
 CUP_SHA1=cd22d1714aca6607ad3c95609029ce22a4efabc1
 XMLTS_URL=https://www.w3.org/XML/Test/xmlts20130923.tar.gz
@@ -80,7 +84,12 @@ git -C "$X" rev-parse -q --verify refs/heads/xsd11-merge > /dev/null || git -C "
 XP="$PARENT/xerces-xpath20-dotnet"
 [ -d "$XP/.git" ] || { echo "cloning $XPATH20_URL"; git clone -q "$XPATH20_URL" "$XP"; }
 T="$PARENT/xerces-dotnet-tests"
-[ -d "$T/.git" ] || { echo "cloning $TESTS_URL"; git clone -q -b "$TESTS_BRANCH" "$TESTS_URL" "$T"; }
+if [ ! -d "$T/.git" ]; then
+  echo "cloning $TESTS_BRANCH of $TESTS_URL into $T"
+  git clone -q --single-branch -b "$TESTS_BRANCH" "$TESTS_URL" "$T"
+  git -C "$T" checkout -q -B "$TESTS_BRANCH" "$TESTS_COMMIT"
+fi
+[ "$(git -C "$T" rev-parse HEAD)" = "$TESTS_COMMIT" ] || echo "warning: $T is not at TESTS_COMMIT $TESTS_COMMIT"
 
 # a git tree at a commit, with CRLF line ends as a Windows checkout has them (the converter's
 # output was made from CRLF sources)
