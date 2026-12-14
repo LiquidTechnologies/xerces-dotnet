@@ -18,7 +18,7 @@
 // (org/apache/xerces/dom/DeferredProcessingInstructionImpl.java, commit 12a1d295).
 
 using System;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 using static LiquidTechnologies.Xerces.Dom.DeferredNodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom

@@ -5,10 +5,10 @@
 
 using System;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Util;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Util;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Stax;
 

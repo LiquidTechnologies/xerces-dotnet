@@ -7,11 +7,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Util;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Util;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
 
 namespace LiquidTechnologies.Xerces.SystemXml.Stax
 {

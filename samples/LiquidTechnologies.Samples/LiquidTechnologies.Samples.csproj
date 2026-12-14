@@ -2,7 +2,7 @@
   <!-- Port of the Xerces-J samples/ tree (Java package sax -> namespace LiquidTechnologies.Samples.Sax).
        One executable runs every sample, named as in Java: LiquidTechnologies.Samples sax.Counter file.xml -->
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <TargetFrameworks>$(RuntimeNetFrameworkVersion);$(RuntimeMinimumNetFrameworkVersion);$(RuntimeNetCoreVersion);$(RuntimeOldNetCoreVersion);$(RuntimeMinimumNetCoreVersion)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <!-- Folders mirror the namespace below "LiquidTechnologies.Samples." (Sax/...). -->
     <RootNamespace>LiquidTechnologies.Samples</RootNamespace>
@@ -13,7 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
-    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Apis\LiquidTechnologies.Xerces.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
   </ItemGroup>
 </Project>

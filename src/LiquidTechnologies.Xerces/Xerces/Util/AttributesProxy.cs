@@ -18,8 +18,8 @@
 // (org/apache/xerces/util/AttributesProxy.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Xni;
 

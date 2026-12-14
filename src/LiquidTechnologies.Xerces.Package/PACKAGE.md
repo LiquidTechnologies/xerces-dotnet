@@ -23,7 +23,7 @@ The port maps the Java classes 1:1:
 | Java package | C# namespace |
 |---|---|
 | `org.apache.xerces.*` | `LiquidTechnologies.Xerces.*` |
-| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `LiquidTechnologies.Apis.*` |
+| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `LiquidTechnologies.Xerces.Apis.*` |
 | `org.eclipse.wst.xml.xpath2.*` (the PsychoPath XPath 2.0 engine) | `LiquidTechnologies.XPath2.*` |
 
 Java getters and setters are C# properties, and Java methods are PascalCase.
@@ -33,7 +33,7 @@ Java getters and setters are C# properties, and Java methods are PascalCase.
 | Assembly | Contents |
 |---|---|
 | `LiquidTechnologies.Xerces` | The Xerces parser, DOM, validators and serializers, and the XPath 2.0 engine |
-| `LiquidTechnologies.Apis` | DOM, SAX and JAXP interfaces |
+| `LiquidTechnologies.Xerces.Apis` | DOM, SAX and JAXP interfaces |
 | `LiquidTechnologies.Xerces.Compat` | Java runtime shims the port uses |
 | `LiquidTechnologies.Xerces.SystemXml` | .NET helpers (`XercesSchemaSet`, `XercesDom`, `XercesSax`, `XercesXPath2Expression`) and bridges to `System.Xml` |
 
@@ -145,7 +145,7 @@ and `docs/UseCases.md` describes the use cases and the classes behind them.
 ## Validating with XML Schema (JAXP)
 
 ```csharp
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 
 var schema = new XMLSchemaFactory().NewSchema(new StreamSource("order.xsd"));
@@ -162,9 +162,9 @@ Use `XMLSchema11Factory`, or ask JAXP for the 1.1 language:
 
 ```csharp
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 const string xsd =
     "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'>" +

@@ -24,10 +24,10 @@
 using System;
 using System.Collections;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xs;
 using static LiquidTechnologies.XPath2.Processor.DynamicContextConstants;

@@ -20,8 +20,8 @@
 using System.IO;
 using System.Text;
 using NUnit.Framework;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Parsers;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Dtd

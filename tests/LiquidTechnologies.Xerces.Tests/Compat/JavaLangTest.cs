@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
 using LiquidTechnologies.Xerces.Compat;
 using NUnit.Framework;
 
@@ -45,8 +45,8 @@ namespace LiquidTechnologies.Xerces.Tests.Compat
         [TestCase("org.apache.xerces.jaxp.DocumentBuilderFactoryImpl", "LiquidTechnologies.Xerces.Jaxp.DocumentBuilderFactoryImpl")]
         [TestCase("org.apache.xerces.util.ObjectFactory$ConfigurationError", "LiquidTechnologies.Xerces.Util.ObjectFactory+ConfigurationError")]
         [TestCase("org.apache.xml.serialize.XMLSerializer", "LiquidTechnologies.Xml.Serialize.XMLSerializer")]
-        [TestCase("javax.xml.parsers.DocumentBuilderFactory", "LiquidTechnologies.Apis.Javax.Xml.Parsers.DocumentBuilderFactory")]
-        [TestCase("org.w3c.dom.ls.LSInput", "LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSInput")]
+        [TestCase("javax.xml.parsers.DocumentBuilderFactory", "LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers.DocumentBuilderFactory")]
+        [TestCase("org.w3c.dom.ls.LSInput", "LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSInput")]
         public void MapJavaName(string java, string dotnet)
         {
             Assert.That(JavaClass.MapJavaName(java), Is.EqualTo(dotnet));

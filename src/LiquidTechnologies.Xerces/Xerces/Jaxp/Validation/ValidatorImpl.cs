@@ -18,14 +18,14 @@
 // (org/apache/xerces/jaxp/validation/ValidatorImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Dom;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Sax;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni.Parser;

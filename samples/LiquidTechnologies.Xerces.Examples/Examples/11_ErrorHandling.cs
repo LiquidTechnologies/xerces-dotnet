@@ -8,8 +8,8 @@ using System;
 using System.IO;
 using System.Xml;
 using System.Xml.Schema;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 using LiquidTechnologies.Xerces.SystemXml;
 

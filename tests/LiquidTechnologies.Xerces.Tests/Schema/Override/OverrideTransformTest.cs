@@ -17,7 +17,7 @@
 // Ported to C# by Liquid Technologies from Apache Xerces-J
 // (schema/override/OverrideTransformTest.java, XML Schema 1.1 merge commit 12a1d295).
 
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs.Traversers;

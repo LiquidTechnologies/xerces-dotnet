@@ -21,7 +21,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xml.Serialize;
 

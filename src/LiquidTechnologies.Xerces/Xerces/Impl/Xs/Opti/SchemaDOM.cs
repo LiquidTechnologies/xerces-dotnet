@@ -20,11 +20,11 @@
 using System;
 using System.Collections;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
 {

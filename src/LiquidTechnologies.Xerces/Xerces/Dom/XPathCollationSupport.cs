@@ -20,7 +20,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Dom
@@ -92,7 +92,7 @@ namespace LiquidTechnologies.Xerces.Dom
         ///                           indicates that string 'str1' collates after string 'str2', the value 0
         ///                           indicates that string 'str1' is equal to string 'str2'.
         /// </returns>
-        /// <exception cref="LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerException"></exception>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.TransformerException"></exception>
         public virtual int CompareStringsUsingCollation(string str1, string str2, string collationUri)
         {
             int comparisonResult = 0;
@@ -111,12 +111,12 @@ namespace LiquidTechnologies.Xerces.Dom
                      comparisonResult = CompareStringsUsingCollation(str1, str2, fDefaultCollationUri);
                   }
                   else {
-                     throw new LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerException("FOCH0002 : The requested collation '" + collationUri +
+                     throw new LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.TransformerException("FOCH0002 : The requested collation '" + collationUri +
                                                                                                                         "' is not supported.");
                   }
                }
-               catch (LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerException ex) {
-                  throw new LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerException(ex.Message);
+               catch (LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.TransformerException ex) {
+                  throw new LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.TransformerException(ex.Message);
                }
 
                if (comparisonResult < 0) {
@@ -176,7 +176,7 @@ namespace LiquidTechnologies.Xerces.Dom
                }
             }
             else {
-               throw new LiquidTechnologies.Apis.Javax.Xml.Transform.TransformerException("FOCH0002 : The requested collation '" + collationUri + "' "
+               throw new LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.TransformerException("FOCH0002 : The requested collation '" + collationUri + "' "
                                                                                                                 + "is not supported.");
             }
 

@@ -18,7 +18,7 @@
 // (org/apache/xerces/dom/DOMLocatorImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

@@ -18,9 +18,9 @@
 // (dom/ElementPrinter.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Samples.Dom

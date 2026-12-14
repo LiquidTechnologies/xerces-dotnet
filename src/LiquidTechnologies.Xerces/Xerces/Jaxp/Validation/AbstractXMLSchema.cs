@@ -19,7 +19,7 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using LiquidTechnologies.Xerces.Xni.Grammars;
 
 namespace LiquidTechnologies.Xerces.Jaxp.Validation

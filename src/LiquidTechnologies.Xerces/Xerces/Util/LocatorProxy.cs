@@ -19,8 +19,8 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Xni;
 
 namespace LiquidTechnologies.Xerces.Util

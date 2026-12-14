@@ -19,13 +19,13 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Sax;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Parsers;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 

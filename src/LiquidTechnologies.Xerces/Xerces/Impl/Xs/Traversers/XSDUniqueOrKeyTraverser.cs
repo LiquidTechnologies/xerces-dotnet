@@ -18,7 +18,7 @@
 // (org/apache/xerces/impl/xs/traversers/XSDUniqueOrKeyTraverser.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 using LiquidTechnologies.Xerces.Util;

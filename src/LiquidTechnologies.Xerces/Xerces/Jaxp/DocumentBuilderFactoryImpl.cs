@@ -19,10 +19,10 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Parsers;
 using LiquidTechnologies.Xerces.Util;
@@ -66,7 +66,7 @@ namespace LiquidTechnologies.Xerces.Jaxp
         private bool fSecureProcess = false;
 
         /// <summary>
-        /// Creates a new instance of a <see cref="LiquidTechnologies.Apis.Javax.Xml.Parsers.DocumentBuilder"/>
+        /// Creates a new instance of a <see cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers.DocumentBuilder"/>
         /// using the currently configured parameters.
         /// </summary>
         public override DocumentBuilder NewDocumentBuilder()

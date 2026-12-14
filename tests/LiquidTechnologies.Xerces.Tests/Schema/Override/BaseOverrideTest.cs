@@ -19,8 +19,8 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Tests.Schema.Annotations;
 using LiquidTechnologies.Xerces.Util;

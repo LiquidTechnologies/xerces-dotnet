@@ -34,10 +34,10 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Util;
@@ -59,14 +59,14 @@ namespace LiquidTechnologies.Xml.Serialize
     /// The serializer supports both DOM and SAX. SAX serializing is done by firing
     /// SAX events and using the serializer as a document handler. DOM serializing is done
     /// by calling <see cref="Serialize"/> or by using DOM Level 3
-    /// <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer"/> and
-    /// serializing with <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer.Write"/>,
-    /// <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer.WriteToString"/>.
+    /// <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer"/> and
+    /// serializing with <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer.Write"/>,
+    /// <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer.WriteToString"/>.
     ///
     ///
     /// If an I/O exception occurs while serializing, the serializer
     /// will not throw an exception directly, but only throw it
-    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
+    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
     ///
     ///
     /// For elements that are not specified as whitespace preserving,
@@ -174,7 +174,7 @@ namespace LiquidTechnologies.Xml.Serialize
         }
 
         /// <summary>This method turns on namespace fixup algorithm during DOM serialization.</summary>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer"/>
         /// <param name="namespaces">set to true to enable namespace fixup algorithm</param>
         public virtual void SetNamespaces(bool namespaces)
         {

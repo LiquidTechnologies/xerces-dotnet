@@ -18,7 +18,7 @@
 // (org/apache/xerces/xs/XSImplementation.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 
 namespace LiquidTechnologies.Xerces.Xs
 {

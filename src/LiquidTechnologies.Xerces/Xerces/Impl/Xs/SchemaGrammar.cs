@@ -21,7 +21,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
@@ -35,7 +35,7 @@ using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Grammars;
 using LiquidTechnologies.Xerces.Xs;
 using LiquidTechnologies.Xerces.Xs.Datatypes;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 using static LiquidTechnologies.Xerces.Xs.XSComplexTypeDefinitionConstants;
 using static LiquidTechnologies.Xerces.Xs.XSTypeDefinitionConstants;
 

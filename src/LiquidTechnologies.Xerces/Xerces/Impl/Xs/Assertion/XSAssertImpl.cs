@@ -18,8 +18,8 @@
 // (org/apache/xerces/impl/xs/assertion/XSAssertImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor.Ast;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Traversers;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;

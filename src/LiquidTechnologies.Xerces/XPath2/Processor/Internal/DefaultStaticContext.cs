@@ -19,11 +19,11 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Functions;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xs;
 

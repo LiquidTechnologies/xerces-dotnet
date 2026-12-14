@@ -4,11 +4,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Ast;
 using LiquidTechnologies.XPath2.Processor.Functions;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
 

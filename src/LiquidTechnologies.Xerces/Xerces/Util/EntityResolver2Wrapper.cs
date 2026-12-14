@@ -20,8 +20,8 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Grammars;

@@ -19,7 +19,7 @@
 
 using System;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using LiquidTechnologies.Xerces.Compat;

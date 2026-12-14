@@ -18,8 +18,8 @@
 // (org/apache/xerces/stax/DefaultNamespaceContext.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Stax

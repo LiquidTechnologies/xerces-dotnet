@@ -20,13 +20,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ranges;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom.Events;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using Range = LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.Range;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -126,7 +127,7 @@ namespace LiquidTechnologies.Xerces.Dom
         /// which is DOM Level 2.
         /// </summary>
         /// <param name="deep">boolean, iff true replicate children</param>
-        /// <returns>a clone of this <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Node"/></returns>
+        /// <returns>a clone of this <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node"/></returns>
         public override Node CloneNode(bool deep)
         {
 

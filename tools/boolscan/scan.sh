@@ -24,7 +24,7 @@ BIN="src/LiquidTechnologies.Xerces/bin/Debug/netstandard2.0"
 : > "$OUT"
 # each library is compiled from source against the others' built assemblies (the scanner leaves out
 # the assembly with the scanned project's own name)
-for p in LiquidTechnologies.Xerces LiquidTechnologies.Apis; do
+for p in LiquidTechnologies.Xerces LiquidTechnologies.Xerces.Apis; do
   echo "== $p" >> "$OUT"
   dotnet "$REPO/tools/boolscan/bin/Debug/net8.0/boolscan.dll" "$REPO/src/$p" "$NS" "$REPO/$BIN" >> "$OUT"
 done

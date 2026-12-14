@@ -543,12 +543,12 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         protected internal readonly QName fTempQName = new QName();
 
         /// <summary>value of the "root-type-definition" property.</summary>
-        protected internal LiquidTechnologies.Apis.Javax.Xml.Namespace.QName fRootTypeQName = null;
+        protected internal LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName fRootTypeQName = null;
 
         protected internal XSTypeDefinition fRootTypeDefinition = null;
 
         /// <summary>value of the "root-element-declaration" property.</summary>
-        protected internal LiquidTechnologies.Apis.Javax.Xml.Namespace.QName fRootElementDeclQName = null;
+        protected internal LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName fRootElementDeclQName = null;
 
         protected internal XSElementDecl fRootElementDeclaration = null;
 

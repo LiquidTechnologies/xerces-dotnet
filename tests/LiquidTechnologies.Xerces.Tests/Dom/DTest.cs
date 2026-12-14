@@ -21,7 +21,7 @@ using System;
 using System.Reflection;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Tests.Dom
@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Xerces.Tests.Dom
         /// <summary>This method builds test documents for the XML DOM implementation.</summary>
         /// <param name="doc">org.w3c.dom.Document</param>
         /// <param name="name">document's name</param>
-        private static void BuildDocument(LiquidTechnologies.Apis.Org.W3c.Dom.Document doc, string name)
+        private static void BuildDocument(LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Document doc, string name)
         {
             Element docFirstElement = doc.CreateElement(name + "FirstElement");
             doc.AppendChild(docFirstElement);

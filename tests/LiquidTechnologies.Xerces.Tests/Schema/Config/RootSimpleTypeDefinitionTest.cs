@@ -18,11 +18,11 @@
 // (schema/config/RootSimpleTypeDefinitionTest.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Tests.Schema.Config

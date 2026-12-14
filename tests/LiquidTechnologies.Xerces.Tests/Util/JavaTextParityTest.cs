@@ -8,8 +8,8 @@
 using System;
 using System.Globalization;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 using LiquidTechnologies.Xerces.Util;
 using NUnit.Framework;

@@ -19,10 +19,10 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Bootstrap;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Samples.Dom

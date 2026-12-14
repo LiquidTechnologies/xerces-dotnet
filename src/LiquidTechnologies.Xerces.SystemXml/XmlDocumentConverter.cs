@@ -5,8 +5,8 @@
 
 using System;
 using System.Xml;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Dom;
 
 namespace LiquidTechnologies.Xerces.SystemXml

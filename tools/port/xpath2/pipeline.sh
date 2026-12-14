@@ -50,12 +50,12 @@ for p in $PHASES; do
   for f in $(ls "$HERE"/phase$p/x${p}_*.py 2>/dev/null | sort); do python "$f" > /dev/null; done
 done
 for i in 1 2 3 4 5 6; do
-  dotnet build "$X/LiquidTechnologies.Xerces.csproj" > "$TEMP/xb.txt" 2>&1 || true
+  dotnet build "$X/LiquidTechnologies.Xerces.csproj" -f netstandard2.0 > "$TEMP/xb.txt" 2>&1 || true
   python "$PORT/fix_compile.py" < "$TEMP/xb.txt" | tail -1
 done
 for i in 1 2; do
-  dotnet build --no-incremental "$X/LiquidTechnologies.Xerces.csproj" > "$TEMP/xb.txt" 2>&1 || true
+  dotnet build --no-incremental "$X/LiquidTechnologies.Xerces.csproj" -f netstandard2.0 > "$TEMP/xb.txt" 2>&1 || true
   python "$PORT/fix_analyzers.py" < "$TEMP/xb.txt" | tail -1
 done
-dotnet build --no-incremental "$X/LiquidTechnologies.Xerces.csproj" > "$TEMP/xb.txt" 2>&1 || true
+dotnet build --no-incremental "$X/LiquidTechnologies.Xerces.csproj" -f netstandard2.0 > "$TEMP/xb.txt" 2>&1 || true
 python "$PORT/diag.py" < "$TEMP/xb.txt" | tail -1

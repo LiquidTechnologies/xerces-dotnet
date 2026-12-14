@@ -19,7 +19,7 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 
 namespace LiquidTechnologies.Xerces.Xs
 {

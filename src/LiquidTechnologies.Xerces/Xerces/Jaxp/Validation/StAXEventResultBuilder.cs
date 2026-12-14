@@ -18,9 +18,9 @@
 // (org/apache/xerces/jaxp/validation/StAXEventResultBuilder.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -342,7 +342,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
         {
             private readonly StAXEventResultBuilder outer;
 
-            internal LiquidTechnologies.Apis.Javax.Xml.Namespace.NamespaceContext fNC;
+            internal LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.NamespaceContext fNC;
 
             internal int fIndex;
 

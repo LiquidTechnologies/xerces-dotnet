@@ -18,11 +18,11 @@
 // (org/apache/xerces/dom/AttrNSImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Xni;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -252,7 +252,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
         public override string TypeName
         {
             get
@@ -287,7 +287,7 @@ namespace LiquidTechnologies.Xerces.Dom
             return false;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
         public override string TypeNamespace
         {
             get

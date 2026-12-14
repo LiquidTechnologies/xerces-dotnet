@@ -20,7 +20,7 @@
 using System;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Xs;
 

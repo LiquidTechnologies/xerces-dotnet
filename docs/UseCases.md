@@ -3,7 +3,7 @@
 The main things people do with Xerces, and how each is done with the port. For each use case: what
 it is for, how it is used, and its touch points (the classes, features and properties, and
 handlers). Namespaces follow the port's mapping: `org.apache.xerces.*` →
-`LiquidTechnologies.Xerces.*`; `org.w3c`, `org.xml`, `javax.xml` → `LiquidTechnologies.Apis.*`.
+`LiquidTechnologies.Xerces.*`; `org.w3c`, `org.xml`, `javax.xml` → `LiquidTechnologies.Xerces.Apis.*`.
 
 The JAXP route (factories) and the native Xerces route (`Parsers.SAXParser`, `Parsers.DOMParser`)
 reach the same parser. JAXP is portable and simpler; the native parsers take any Xerces feature or
@@ -43,7 +43,7 @@ when a helper does not cover a case.
 Feature and property IDs are strings: `http://xml.org/sax/features/...` (SAX standard) and
 `http://apache.org/xml/features/...`, `http://apache.org/xml/properties/...` (Xerces). The constants
 are in `LiquidTechnologies.Xerces.Impl.Constants` (prefix plus suffix) and
-`LiquidTechnologies.Apis.Javax.Xml.XMLConstants`.
+`LiquidTechnologies.Xerces.Apis.Javax.Xml.XMLConstants`.
 
 ## 1. SAX parsing
 

@@ -20,14 +20,14 @@
 using System;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ranges;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges;
 using LiquidTechnologies.Xerces.Dom;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom.Range
 {
     // PORT: Range is the enclosing test namespace here, so the DOM type gets an alias
-    using Range = LiquidTechnologies.Apis.Org.W3c.Dom.Ranges.Range;
+    using Range = LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.Range;
 
     /// <summary>
     /// This class validates the implementation of DOM Ranges.

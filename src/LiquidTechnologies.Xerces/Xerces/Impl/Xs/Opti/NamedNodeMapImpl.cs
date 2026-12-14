@@ -18,7 +18,7 @@
 // (org/apache/xerces/impl/xs/opti/NamedNodeMapImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Opti
 {

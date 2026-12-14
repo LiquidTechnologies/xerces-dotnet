@@ -18,10 +18,10 @@
 // (org/apache/xerces/dom/events/MutationEventImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Events.EventConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Events.MutationEventConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events.EventConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events.MutationEventConstants;
 
 namespace LiquidTechnologies.Xerces.Dom.Events
 {

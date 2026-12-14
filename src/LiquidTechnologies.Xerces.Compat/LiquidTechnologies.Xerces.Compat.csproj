@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Java's InputStreamReader knows the legacy code pages; .NET Core needs this provider for them. -->
-    <PackageReference Include="System.Text.Encoding.CodePages" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Condition="'$(TargetFramework)'=='$(RuntimeNetStandardVersion)' Or '$(TargetFramework)'=='$(RuntimeNetFrameworkVersion)' Or '$(TargetFramework)'=='$(RuntimeMinimumNetFrameworkVersion)'" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LiquidTechnologies.Xerces.Tests" Key="$(XercesPublicKey)" />

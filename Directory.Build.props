@@ -10,7 +10,7 @@
     <Product>LiquidTechnologies.Xerces</Product>
     <Copyright>Licensed under the Apache License, Version 2.0. Ported from Apache Xerces-J.</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- AssemblyVersion is the major.minor of Version (0.1.4 and 0.1.5 -> 0.1.0.0; 0.2.0-preview.1 ->
          0.2.0.0), so a newer release of the same minor loads in place of an older one on .NET
          Framework without binding redirects. A breaking change needs a new minor version (a new
@@ -31,4 +31,25 @@
     <!-- Ported Javadoc is kept as comments; missing XML doc warnings would be noise. -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <RuntimeMinimumNetFrameworkTitle>.Net Framework 4.6.2</RuntimeMinimumNetFrameworkTitle>
+    <RuntimeMinimumNetFrameworkVersion>net462</RuntimeMinimumNetFrameworkVersion>
+
+    <RuntimeNetFrameworkTitle>.Net Framework 4.8</RuntimeNetFrameworkTitle>
+    <RuntimeNetFrameworkVersion>net48</RuntimeNetFrameworkVersion>
+
+    <RuntimeMinimumNetCoreTitle>.Net 8.0</RuntimeMinimumNetCoreTitle>
+    <RuntimeMinimumNetCoreVersion>net8.0</RuntimeMinimumNetCoreVersion>
+
+    <RuntimeOldNetCoreTitle>.Net 10.0</RuntimeOldNetCoreTitle>
+    <RuntimeOldNetCoreVersion>net10.0</RuntimeOldNetCoreVersion>
+
+    <RuntimeNetCoreTitle>.Net 11.0</RuntimeNetCoreTitle>
+    <RuntimeNetCoreVersion>net11.0</RuntimeNetCoreVersion>
+
+    <RuntimeNetStandardTitle>.Net Standard 2.0</RuntimeNetStandardTitle>
+    <RuntimeNetStandardVersion>netstandard2.0</RuntimeNetStandardVersion>
+  </PropertyGroup>
+
 </Project>

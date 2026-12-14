@@ -20,7 +20,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Dom
@@ -167,8 +167,8 @@ namespace LiquidTechnologies.Xerces.Dom
         ///      one.
         /// </param>
         /// <returns>the replaced Node, if the new Node replaces an existing one, otherwise null</returns>
-        /// <exception cref="LiquidTechnologies.Apis.Org.W3c.Dom.DOMException">the exception description</exception>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.DOMException">the exception description</exception>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
         public virtual Node SetNamedItem(Node arg)
         {
 
@@ -201,7 +201,7 @@ namespace LiquidTechnologies.Xerces.Dom
 
         // setNamedItem(Node):Node
         /// <summary>Adds a node using its namespaceURI and localName.</summary>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
         /// <returns>
         /// If the new Node replaces an existing node the replaced Node is returned,
         ///      otherwise null is returned.

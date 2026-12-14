@@ -12,11 +12,11 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using System.Xml.Schema;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.SystemXml;
 using NUnit.Framework;
 
@@ -314,7 +314,7 @@ namespace LiquidTechnologies.Xerces.Tests.SystemXml
             var expected = new Recorder();
             SAXParserFactory factory = SAXParserFactory.NewInstance();
             factory.IsNamespaceAware = true;
-            LiquidTechnologies.Apis.Javax.Xml.Parsers.SAXParser parser = factory.NewSAXParser();
+            LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers.SAXParser parser = factory.NewSAXParser();
             parser.SetProperty("http://xml.org/sax/properties/lexical-handler", expected);
             parser.Parse(new InputSource(new StringReader(xml)), expected);
 

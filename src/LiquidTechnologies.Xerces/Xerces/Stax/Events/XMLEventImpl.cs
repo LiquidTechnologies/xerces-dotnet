@@ -19,11 +19,11 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Stax;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -51,7 +51,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.EventType"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.EventType"/>
         public int EventType
         {
             get
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.Location"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.Location"/>
         public Location Location
         {
             get
@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsStartElement"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsStartElement"/>
         public bool IsStartElement
         {
             get
@@ -78,7 +78,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsAttribute"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsAttribute"/>
         public bool IsAttribute
         {
             get
@@ -87,7 +87,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsNamespace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsNamespace"/>
         public bool IsNamespace
         {
             get
@@ -96,7 +96,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEndElement"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEndElement"/>
         public bool IsEndElement
         {
             get
@@ -105,7 +105,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEntityReference"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEntityReference"/>
         public bool IsEntityReference
         {
             get
@@ -114,7 +114,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsProcessingInstruction"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsProcessingInstruction"/>
         public bool IsProcessingInstruction
         {
             get
@@ -123,7 +123,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsCharacters"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsCharacters"/>
         public bool IsCharacters
         {
             get
@@ -134,7 +134,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsStartDocument"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsStartDocument"/>
         public bool IsStartDocument
         {
             get
@@ -143,7 +143,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEndDocument"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.IsEndDocument"/>
         public bool IsEndDocument
         {
             get
@@ -152,25 +152,25 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.AsStartElement"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.AsStartElement"/>
         public StartElement AsStartElement()
         {
             return (StartElement) this;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.AsEndElement"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.AsEndElement"/>
         public EndElement AsEndElement()
         {
             return (EndElement) this;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.AsCharacters"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.AsCharacters"/>
         public Characters AsCharacters()
         {
             return (Characters) this;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.XMLEvent.SchemaType"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.XMLEvent.SchemaType"/>
         public QName SchemaType
         {
             get

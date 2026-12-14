@@ -6,7 +6,7 @@ The converter (j2cs.py convert --root xerces-j/tests) gives C# with JUnit names.
 - moves the namespaces under LiquidTechnologies.Xerces.Tests (Java test package dom.mem ->
   ...Tests.Dom.Mem; org.apache.xerces.dom -> ...Tests.Org.Apache.Xerces.Dom, with a using for the
   library namespace the test lived in);
-- replaces 'using LiquidTechnologies.Apis.Junit.Framework;' with NUnit usings;
+- replaces 'using LiquidTechnologies.Xerces.Apis.Junit.Framework;' with NUnit usings;
 - 'class X : TestCase' -> [TestFixture] class X; public test methods 'TestXxx()' -> [Test];
   SetUp/TearDown -> [SetUp]/[TearDown];
 - JUnit asserts -> NUnit ClassicAssert / Assert.Fail, moving JUnit's leading message argument to
@@ -95,8 +95,8 @@ def rewrite_asserts(text):
 
 
 def namespace_of(ns):
-    if ns.startswith('LiquidTechnologies.Apis.'):
-        return 'LiquidTechnologies.Xerces.Tests.' + ns[len('LiquidTechnologies.Apis.'):], None
+    if ns.startswith('LiquidTechnologies.Xerces.Apis.'):
+        return 'LiquidTechnologies.Xerces.Tests.' + ns[len('LiquidTechnologies.Xerces.Apis.'):], None
     if ns.startswith('LiquidTechnologies.'):
         return 'LiquidTechnologies.Xerces.Tests.Org.Apache.' + ns[len('LiquidTechnologies.'):], ns
     return ns, None
@@ -111,11 +111,11 @@ def draft(text, own_testcase=False):
         text = text[:m.start(1)] + new_ns + text[m.end(1):]
         if lib_ns:
             text = re.sub(r'(\nusing [^\n]+;\n)(?!using )', lambda mm: mm.group(1) + 'using %s;\n' % lib_ns, text, count=1)
-    # test-package usings (dom.util -> LiquidTechnologies.Apis.Dom.Util)
-    text = re.sub(r'\busing LiquidTechnologies\.Apis\.Dom\b(?!\.)', 'using LiquidTechnologies.Xerces.Tests.Dom', text)
-    text = re.sub(r'\busing LiquidTechnologies\.Apis\.Dom\.(Util|Events|Ids|Mem|Range|Registry|Rename)\b',
+    # test-package usings (dom.util -> LiquidTechnologies.Xerces.Apis.Dom.Util)
+    text = re.sub(r'\busing LiquidTechnologies\.Xerces\.Apis\.Dom\b(?!\.)', 'using LiquidTechnologies.Xerces.Tests.Dom', text)
+    text = re.sub(r'\busing LiquidTechnologies\.Xerces\.Apis\.Dom\.(Util|Events|Ids|Mem|Range|Registry|Rename)\b',
                   r'using LiquidTechnologies.Xerces.Tests.Dom.\1', text)
-    text = text.replace('using LiquidTechnologies.Apis.Junit.Framework;\n',
+    text = text.replace('using LiquidTechnologies.Xerces.Apis.Junit.Framework;\n',
                         'using NUnit.Framework;\nusing NUnit.Framework.Legacy;\n')
     if own_testcase:
         text = re.sub(r'^(\s*)(public class \w+ : TestCase\b)', r'\1[TestFixture]\n\1\2', text, flags=re.M)

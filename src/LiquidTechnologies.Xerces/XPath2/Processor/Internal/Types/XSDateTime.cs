@@ -21,9 +21,9 @@
 using System;
 using System.Numerics;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Types

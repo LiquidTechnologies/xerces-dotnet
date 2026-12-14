@@ -18,13 +18,13 @@
 // (org/apache/xerces/dom/ElementNSImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -295,7 +295,7 @@ namespace LiquidTechnologies.Xerces.Dom
         }
 
         // getXMLBaseAttribute():Attr
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
         public override string TypeName
         {
             get
@@ -311,7 +311,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
         public override string TypeNamespace
         {
             get

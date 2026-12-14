@@ -15,10 +15,10 @@
 using System;
 using System.Collections;
 using System.Runtime.CompilerServices;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions

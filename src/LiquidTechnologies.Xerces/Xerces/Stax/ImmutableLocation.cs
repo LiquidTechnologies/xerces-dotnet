@@ -18,7 +18,7 @@
 // (org/apache/xerces/stax/ImmutableLocation.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
 
 namespace LiquidTechnologies.Xerces.Stax
 {

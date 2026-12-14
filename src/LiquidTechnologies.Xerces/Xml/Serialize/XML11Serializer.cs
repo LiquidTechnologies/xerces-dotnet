@@ -32,8 +32,8 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Util;
@@ -53,14 +53,14 @@ namespace LiquidTechnologies.Xml.Serialize
     /// The serializer supports both DOM and SAX. SAX serializing is done by firing
     /// SAX events and using the serializer as a document handler. DOM serializing is done
     /// by calling <see cref="Serialize"/> or by using DOM Level 3
-    /// <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer"/> and
-    /// serializing with <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer.Write"/>,
-    /// <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer.WriteToString"/>.
+    /// <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer"/> and
+    /// serializing with <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer.Write"/>,
+    /// <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer.WriteToString"/>.
     ///
     ///
     /// If an I/O exception occurs while serializing, the serializer
     /// will not throw an exception directly, but only throw it
-    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
+    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
     ///
     ///
     /// For elements that are not specified as whitespace preserving,

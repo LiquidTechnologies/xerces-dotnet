@@ -20,7 +20,7 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Jaxp.Datatype;

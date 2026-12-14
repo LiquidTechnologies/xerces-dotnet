@@ -21,11 +21,11 @@ using System;
 using LiquidTechnologies.Samples.Dom;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.UserDataHandlerConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.UserDataHandlerConstants;
 
 namespace LiquidTechnologies.Xerces.Tests.Dom.Rename
 {

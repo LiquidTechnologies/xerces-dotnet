@@ -20,11 +20,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Validation;
@@ -32,7 +32,7 @@ using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Parser;
-using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
+using Attribute = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute;
 
 namespace LiquidTechnologies.Xerces.Jaxp.Validation
 {
@@ -609,7 +609,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
             }
 
             /// <summary>Fills in a QName object.</summary>
-            private void FillQName(QName toFill, LiquidTechnologies.Apis.Javax.Xml.Namespace.QName toCopy)
+            private void FillQName(QName toFill, LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName toCopy)
             {
                 outer.FillQName(toFill, toCopy.NamespaceURI, toCopy.LocalPart, toCopy.Prefix);
             }

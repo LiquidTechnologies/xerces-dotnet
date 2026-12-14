@@ -20,10 +20,10 @@
 using System;
 using System.Collections;
 using System.Runtime.CompilerServices;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Validation;
@@ -43,7 +43,7 @@ namespace LiquidTechnologies.Xerces.Jaxp
     /// This is the implementation specific class for the
     /// <c>javax.xml.parsers.SAXParser</c>.
     /// </summary>
-    public class SAXParserImpl : LiquidTechnologies.Apis.Javax.Xml.Parsers.SAXParser, PSVIProvider
+    public class SAXParserImpl : LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers.SAXParser, PSVIProvider
     {
         /// <summary>Feature identifier: namespaces.</summary>
         private static readonly string NAMESPACES_FEATURE = Constants.SAX_FEATURE_PREFIX + Constants.NAMESPACES_FEATURE;

@@ -27,11 +27,11 @@
 // (org/apache/xerces/dom/DeferredElementNSImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xs;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 using static LiquidTechnologies.Xerces.Dom.DeferredNodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom

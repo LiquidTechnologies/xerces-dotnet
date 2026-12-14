@@ -20,13 +20,13 @@
 using System;
 using System.Collections;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Stax;
-using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using Attribute = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -74,7 +74,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             fNamespaceContext = (namespaceContext != null) ? namespaceContext : DefaultNamespaceContext.GetInstance();
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.Attributes"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.Attributes"/>
         public Iterator Attributes
         {
             get
@@ -83,13 +83,13 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.GetAttributeByName"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.GetAttributeByName"/>
         public Attribute GetAttributeByName(QName name)
         {
             return (Attribute) fAttributes[name];
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.NamespaceContext"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.NamespaceContext"/>
         public NamespaceContext NamespaceContext
         {
             get
@@ -98,7 +98,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.NamespaceURI"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.NamespaceURI"/>
         public string GetNamespaceURI(string prefix)
         {
             return fNamespaceContext.GetNamespaceURI(prefix);

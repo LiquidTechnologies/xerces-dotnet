@@ -21,15 +21,15 @@ using System;
 using System.Collections;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Tests.Util;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Xs.Identity
 {
-    using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
+    using Schema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;
 
     [TestFixture]
     public class IDConstraintTest : XercesAbstractTestCase

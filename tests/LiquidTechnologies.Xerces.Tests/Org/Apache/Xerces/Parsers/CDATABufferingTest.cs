@@ -21,10 +21,10 @@ using System;
 using System.IO;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 using LiquidTechnologies.Xerces.Parsers;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Parsers

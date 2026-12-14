@@ -37,7 +37,7 @@ The .NET outcomes in the oracle's format are written to `XPath2-<tfm>.txt` in th
 
 | Test | Java | .NET | Why |
 |---|---|---|---|
-| `TestBugs.testBugFnSumOnDurationTypes` | ERROR `java.lang.IllegalArgumentException: No SchemaFactory that implements the schema language specified by: http://www.w3.org/2001/XMLSchema/v1.1 could be loaded` | ERROR `java.lang.IllegalArgumentException: http://www.w3.org/2001/XMLSchema/v1.1` | Both fail the same way (no XSD 1.1 schema factory). The oracle's JVM loads the JDK's own `javax.xml.validation` ahead of xml-apis, and the JDK words the message differently; `LiquidTechnologies.Apis` is ported from Xerces' xml-apis source, which throws `new IllegalArgumentException(schemaLanguage)`. |
+| `TestBugs.testBugFnSumOnDurationTypes` | ERROR `java.lang.IllegalArgumentException: No SchemaFactory that implements the schema language specified by: http://www.w3.org/2001/XMLSchema/v1.1 could be loaded` | ERROR `java.lang.IllegalArgumentException: http://www.w3.org/2001/XMLSchema/v1.1` | Both fail the same way (no XSD 1.1 schema factory). The oracle's JVM loads the JDK's own `javax.xml.validation` ahead of xml-apis, and the JDK words the message differently; `LiquidTechnologies.Xerces.Apis` is ported from Xerces' xml-apis source, which throws `new IllegalArgumentException(schemaLanguage)`. |
 
 It was in `XPath2OracleTest.KnownDifferences` until the XSD 1.1 port made it pass in both. A test in
 that list is reported as ignored while it differs, and as a failure once it matches Java, so the

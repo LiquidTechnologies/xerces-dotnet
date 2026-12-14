@@ -18,13 +18,13 @@
 // (org/apache/xerces/impl/xs/XSImplementationImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xs;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs
 {

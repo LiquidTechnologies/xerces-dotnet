@@ -19,7 +19,7 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
 using LiquidTechnologies.Xerces.Xni;
 
 namespace LiquidTechnologies.Xerces.Util

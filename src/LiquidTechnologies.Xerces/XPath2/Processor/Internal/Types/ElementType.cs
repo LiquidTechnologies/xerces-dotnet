@@ -24,8 +24,8 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Xs;
 

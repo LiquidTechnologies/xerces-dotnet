@@ -7,7 +7,7 @@
 using System.IO;
 using System.Text;
 using System.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
 using LiquidTechnologies.Xerces.SystemXml.Stax;
 using NUnit.Framework;
 

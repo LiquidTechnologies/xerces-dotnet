@@ -13,9 +13,9 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Schema;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 using LiquidTechnologies.Xerces.SystemXml;
 using LiquidTechnologies.Xerces.Xs;
@@ -75,7 +75,7 @@ namespace LiquidTechnologies.Xerces.Tests.SystemXml
         /// <summary>The messages Xerces' JAXP Validator reports for a document.</summary>
         private static List<string> JaxpMessages(string xsd, string xml)
         {
-            LiquidTechnologies.Apis.Javax.Xml.Validation.Schema schema = new XMLSchemaFactory().NewSchema(new StreamSource(new StringReader(xsd)));
+            LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema schema = new XMLSchemaFactory().NewSchema(new StreamSource(new StringReader(xsd)));
             Validator validator = schema.NewValidator();
             var messages = new List<string>();
             validator.ErrorHandler = new Collect(messages);
@@ -231,7 +231,7 @@ namespace LiquidTechnologies.Xerces.Tests.SystemXml
         {
             XercesSchemaSet set = Order();
             Assert.That(set.IsCompiled, Is.False);
-            LiquidTechnologies.Apis.Javax.Xml.Validation.Schema schema = set.Schema;
+            LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema schema = set.Schema;
             Assert.That(set.IsCompiled, Is.True);
             set.Compile();
             Assert.That(set.Schema, Is.SameAs(schema));

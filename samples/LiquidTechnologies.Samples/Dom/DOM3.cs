@@ -18,12 +18,12 @@
 // (dom/DOM3.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Bootstrap;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
 using LiquidTechnologies.Xerces.Compat;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserFilterConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserFilterConstants;
 
 namespace LiquidTechnologies.Samples.Dom
 {
@@ -156,13 +156,13 @@ namespace LiquidTechnologies.Samples.Dom
             return true;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserFilter.AcceptNode"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserFilter.AcceptNode"/>
         public virtual short AcceptNode(Node enode)
         {
             return NodeFilterConstants.FILTER_ACCEPT;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserFilter.WhatToShow"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserFilter.WhatToShow"/>
         public virtual int WhatToShow
         {
             get
@@ -171,7 +171,7 @@ namespace LiquidTechnologies.Samples.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserFilter.StartElement"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserFilter.StartElement"/>
         public virtual short StartElement(Element elt)
         {
             return LSParserFilterConstants.FILTER_ACCEPT;

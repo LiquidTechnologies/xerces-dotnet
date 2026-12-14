@@ -19,8 +19,8 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.Xml.Serialize
 {
@@ -29,10 +29,10 @@ namespace LiquidTechnologies.Xml.Serialize
     /// serializers, and static methods for serializing DOM documents.
     ///
     /// To serialize a document using SAX events, create a compatible serializer
-    /// and pass it around as a <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler"/>. If an I/O error occurs while serializing, it will
+    /// and pass it around as a <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DocumentHandler"/>. If an I/O error occurs while serializing, it will
     /// be thrown by <see cref="DocumentHandler.EndDocument"/>. The SAX serializer
-    /// may also be used as <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.DTDHandler"/>, <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.Ext.DeclHandler"/> and
-    /// <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.Ext.LexicalHandler"/>.
+    /// may also be used as <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DTDHandler"/>, <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext.DeclHandler"/> and
+    /// <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext.LexicalHandler"/>.
     ///
     ///
     /// To serialize a DOM document or DOM element, create a compatible

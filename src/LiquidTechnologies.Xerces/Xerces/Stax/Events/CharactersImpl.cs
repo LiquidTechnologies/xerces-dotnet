@@ -19,10 +19,10 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Util;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -34,15 +34,15 @@ namespace LiquidTechnologies.Xerces.Stax.Events
         /// <param name="data">the text characters of this event</param>
         /// <param name="eventType">int value representing the type of this event. javax.xml.stream.XMLStreamConstants</param>
         /// <param name="location">Location object for this event</param>
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants"/>
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Location"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Location"/>
         public CharactersImpl(string data, int eventType, Location location) : base(eventType, location)
         {
 
             fData = (data != null) ? data : "";
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Characters.Data"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Characters.Data"/>
         public string Data
         {
             get
@@ -51,7 +51,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Characters.IsWhiteSpace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Characters.IsWhiteSpace"/>
         public bool IsWhiteSpace
         {
             get
@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Characters.IsCData"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Characters.IsCData"/>
         public bool IsCData
         {
             get
@@ -78,7 +78,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Characters.IsIgnorableWhiteSpace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Characters.IsIgnorableWhiteSpace"/>
         public bool IsIgnorableWhiteSpace
         {
             get

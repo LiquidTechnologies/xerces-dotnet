@@ -19,7 +19,7 @@ The port is a 1:1 mapping of the Java classes. Java packages map to C# namespace
 | Java package | C# namespace |
 |---|---|
 | `org.apache.*` | `LiquidTechnologies.*` (e.g. `LiquidTechnologies.Xerces.Dom`) |
-| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `LiquidTechnologies.Apis.*` (e.g. `LiquidTechnologies.Apis.Org.W3c.Dom`) |
+| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `LiquidTechnologies.Xerces.Apis.*` (e.g. `LiquidTechnologies.Xerces.Apis.Org.W3c.Dom`) |
 | `org.eclipse.wst.xml.xpath2.*` (xercesj/xpath20, the PsychoPath XPath 2.0 engine) | `LiquidTechnologies.XPath2.*` (e.g. `LiquidTechnologies.XPath2.Processor`) |
 | `java_cup.runtime` | `LiquidTechnologies.JavaCup.Runtime` |
 
@@ -39,7 +39,7 @@ XML Schema 1.0 is the default. For 1.1 use `XMLSchema11Factory` (or
 ## Quick start
 
 The library is on nuget.org as [xerces-dotnet](https://www.nuget.org/packages/xerces-dotnet). It
-works with .NET Framework 4.8 and .NET 8 or later.
+works with .NET Framework 4.6.2 or later and .NET 8 or later.
 
 ```
 dotnet add package xerces-dotnet
@@ -97,7 +97,7 @@ side: the classes, features and handlers each one involves.
 
 | Path | Contents |
 |---|---|
-| `src/LiquidTechnologies.Apis` | DOM, SAX and JAXP API interfaces (port of xml-commons-external) |
+| `src/LiquidTechnologies.Xerces.Apis` | DOM, SAX and JAXP API interfaces (port of xml-commons-external) |
 | `src/LiquidTechnologies.Xerces.Compat` | Java runtime shims used by the port |
 | `src/LiquidTechnologies.Xerces` | The Xerces parser |
 | `src/LiquidTechnologies.Xerces/XPath2` | the XPath 2.0 engine XML Schema 1.1 uses, port of xercesj/xpath20 (EPL), compiled into `LiquidTechnologies.Xerces` |
@@ -120,15 +120,17 @@ side: the classes, features and handlers each one involves.
 
 ## Building
 
-Requires the .NET 10 SDK, plus the .NET Framework 4.8 developer pack on Windows to run the net48
-tests.
+Requires the .NET 11 SDK. To run the tests on every framework you also need the .NET 8 and .NET 10
+runtimes and, on Windows, the .NET Framework 4.6.2 and 4.8 developer packs.
 
 ```
-dotnet build Xerces.sln
-dotnet test Xerces.sln
+dotnet build Xerces.slnx
+dotnet test Xerces.slnx
 ```
 
-The libraries target `netstandard2.0`; the tests run on `net48` and `net8.0`.
+The libraries target `net462`, `net48`, `netstandard2.0`, `net8.0`, `net10.0` and `net11.0`; the
+tests and samples run on all of those except `netstandard2.0`. The list is in the root
+`Directory.Build.props`.
 
 Every project is strong-named with `xerces-dotnet.snk` (public key token `1bd166524ab3dfc5`), set in
 `Directory.Build.props`. The key is this repository's own and is public on purpose: a strong name

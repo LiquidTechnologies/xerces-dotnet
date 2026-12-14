@@ -18,14 +18,14 @@
 // (org/apache/xerces/tests/TargetNamespaceTests.java, xml-schema-1.1-tests commit c4710e26).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.XPath2.Tests.JUnit;
 
 namespace LiquidTechnologies.Xerces.Tests.Xsd11
 {
-    using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
+    using Schema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;
 
     public class TargetNamespaceTests : XercesAbstractTestCase
     {

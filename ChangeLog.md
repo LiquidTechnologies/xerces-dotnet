@@ -10,8 +10,43 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **Builds for .NET Framework 4.6.2 and 4.8 and .NET 8, 10 and 11.** The package now has the four
+  assemblies in `lib/net462`, `lib/net48`, `lib/net8.0`, `lib/net10.0` and `lib/net11.0` as well as
+  `lib/netstandard2.0`, so a project on one of those frameworks gets the build made for it. The
+  framework list is in the root `Directory.Build.props` (`RuntimeNetFrameworkVersion` and the
+  properties next to it), and the tests and samples run on the five runnable ones. The package
+  depends on `System.Text.Encoding.CodePages` only for .NET Framework and `netstandard2.0`: the
+  .NET 8 and later runtimes have it built in.
+
 ### Changed
 
+- **`LiquidTechnologies.Apis` is now `LiquidTechnologies.Xerces.Apis` (breaking).** The assembly with
+  the DOM, SAX, StAX and JAXP interfaces is `LiquidTechnologies.Xerces.Apis.dll`, and its namespaces
+  start with `LiquidTechnologies.Xerces.Apis` (for example
+  `LiquidTechnologies.Xerces.Apis.Org.W3c.Dom`), so everything in the package sits under
+  `LiquidTechnologies.Xerces` or `LiquidTechnologies.Xml`. Callers have to change their `using`
+  lines from `LiquidTechnologies.Apis.` to `LiquidTechnologies.Xerces.Apis.` and rebuild; anything
+  that names the old DLL (installers, obfuscation or merge lists, binding redirects) has to name the
+  new one. Type and member names are unchanged.
+- **Solution file is `Xerces.slnx`.** The solution moved from `Xerces.sln` to the XML solution
+  format, which needs Visual Studio 2022 17.13 or later (or Visual Studio 2026) and .NET SDK 9.0.200
+  or later. Build and test with `dotnet build Xerces.slnx` and `dotnet test Xerces.slnx`.
+- **No pinned SDK.** `global.json` (which pinned .NET SDK 10.0.400) is gone, so builds use the newest
+  installed .NET SDK, which has to be .NET 11 or later now that the projects target `net11.0`. The
+  GitHub workflows install the .NET 11 SDK and the .NET 8 and 10 runtimes, which the tests run on.
+- **Converter: `Range` is imported under an alias.** `org.w3c.dom.ranges.Range` clashes with
+  `System.Range` on .NET Core 3.0 and later, so the converter now writes
+  `using Range = LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.Range;` (in `DocumentImpl.cs` and
+  `RangeImpl.cs`), as it does for `Attribute`. The library pipelines (`tools/port/xerces/pipeline.sh`,
+  `tools/port/xpath2/pipeline.sh`) build `netstandard2.0` only: the compiler and analyzer fixers were
+  written against that target, and on the newer ones they made edits that do not compile on it. For
+  the same reason the test and sample pipelines (`xerces/samples.sh`, `xerces/xsd11tests.sh`,
+  `xpath2/tests.sh`, `xpath2/sample.sh`) give the fixers only the diagnostics of the project they
+  regenerate, not those of the libraries it references.
 - **Test sources from Apache.** `tools/setup-work.sh` now clones the XML Schema 1.1 JUnit tests and
   W3C 1.1 suite from Apache's own `xml-schema-1.1-tests` branch, pinned to a commit like the other
   Java sources, in place of the `LiquidTechnologies/xerces-dotnet-tests` copy (which held the same

@@ -19,8 +19,8 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Dom

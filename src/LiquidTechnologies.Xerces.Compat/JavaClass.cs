@@ -34,7 +34,7 @@ namespace LiquidTechnologies.Xerces.Compat
     /// <list type="number">
     /// <item>names registered with <see cref="Register(string, Func{object})"/>;</item>
     /// <item>the name mapped with the port's namespace rules (<c>org.apache.</c> → <c>LiquidTechnologies.</c>,
-    /// other packages → <c>LiquidTechnologies.Apis.</c>, PascalCase segments) and looked up in loaded
+    /// other packages → <c>LiquidTechnologies.Xerces.Apis.</c>, PascalCase segments) and looked up in loaded
     /// assemblies and the port's own assemblies;</item>
     /// <item>the name used as a .NET type name (assembly-qualified or not).</item>
     /// </list>
@@ -43,7 +43,7 @@ namespace LiquidTechnologies.Xerces.Compat
     {
         private static readonly string[] KnownAssemblies =
         {
-            "LiquidTechnologies.Xerces", "LiquidTechnologies.Apis", "LiquidTechnologies.Xerces.Compat",
+            "LiquidTechnologies.Xerces", "LiquidTechnologies.Xerces.Apis", "LiquidTechnologies.Xerces.Compat",
             "LiquidTechnologies.Xerces.SystemXml",
         };
 
@@ -96,7 +96,7 @@ namespace LiquidTechnologies.Xerces.Compat
             }
             else
             {
-                sb.Append("LiquidTechnologies.Apis");
+                sb.Append("LiquidTechnologies.Xerces.Apis");
             }
             for (int i = start; i < typeIndex; i++)
             {

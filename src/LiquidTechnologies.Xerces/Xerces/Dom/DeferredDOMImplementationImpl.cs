@@ -18,8 +18,8 @@
 // (org/apache/xerces/dom/DeferredDOMImplementationImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

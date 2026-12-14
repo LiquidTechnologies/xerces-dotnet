@@ -21,8 +21,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Xml.Serialize
     /// During serialization of XML data, namespace fixup is done when possible as
     /// defined in DOM Level 3 Core, Appendix B.
     /// </summary>
-    [Obsolete("Obtain an <see cref=\"LSSerializer\"/> through <see cref=\"LiquidTechnologies.Apis.Org.W3c.Dom.Ls.DOMImplementationLS.CreateLSSerializer\"/>. Since Xerces 2.9.0, the factory has preferred Xalan's <c>org.apache.xml.serializer.dom3.LSSerializerImpl</c> and uses this class as a fallback if it cannot load or instantiate that implementation.")]
+    [Obsolete("Obtain an <see cref=\"LSSerializer\"/> through <see cref=\"LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.DOMImplementationLS.CreateLSSerializer\"/>. Since Xerces 2.9.0, the factory has preferred Xalan's <c>org.apache.xml.serializer.dom3.LSSerializerImpl</c> and uses this class as a fallback if it cannot load or instantiate that implementation.")]
     public class DOMSerializerImpl : LSSerializer, DOMConfiguration
     {
         // TODO: When DOM Level 3 goes to REC replace method calls using

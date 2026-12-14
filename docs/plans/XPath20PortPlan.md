@@ -172,7 +172,7 @@ Each phase ends with a build at 0 warnings, the tests green, docs updated and a 
 per-library config, and prove it by regenerating Xerces from there: the output must be identical to
 what is committed (1,770 tests, conformance suites and sample oracles unchanged). Copy the xpath20
 Java to `ClaudeWork\xpath20-j`. Add the `XPath2` source folder and the empty
-`LiquidTechnologies.XPath2.Tests` project to `Xerces.sln`.
+`LiquidTechnologies.XPath2.Tests` project to `Xerces.slnx`.
 
 **Status: done (2026-12-04).** Tooling in `tools/port` (`portenv.py` locations, `xerces/` config, `xerces/pipeline.sh` and `xerces/samples.sh`, README). Regenerating the library and the samples from there leaves `src/` and `samples/` byte-identical to the commit; 1,770 passed / 1 skipped on net48 and net8.0. xpath20 be006f92 exported to `ClaudeWork\xpath20-j` (`SOURCE.txt`). `XPath2/` holds the EPL licence (upstream LICENSE is EPL 2.0; source headers cite EPL 1.0), about.html and a README; the empty test project is in the solution. `.gitattributes`: XQTS folder `-text`, `*.sh` LF.
 

@@ -20,11 +20,11 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Xs.Opti;
@@ -37,7 +37,7 @@ using static LiquidTechnologies.Xerces.Xni.XMLDTDHandlerConstants;
 namespace LiquidTechnologies.Xerces.Jaxp
 {
     /// <summary>
-    /// Runs events through a <see cref="LiquidTechnologies.Apis.Javax.Xml.Validation.ValidatorHandler"/>
+    /// Runs events through a <see cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.ValidatorHandler"/>
     /// and performs validation/infoset-augmentation by an external validator.
     ///
     ///

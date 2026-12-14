@@ -21,7 +21,7 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 

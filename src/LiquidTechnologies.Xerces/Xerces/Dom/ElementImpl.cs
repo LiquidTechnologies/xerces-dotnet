@@ -18,11 +18,11 @@
 // (org/apache/xerces/dom/ElementImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Util;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -159,7 +159,7 @@ namespace LiquidTechnologies.Xerces.Dom
         /// will not be copied unless the "deep" flag is true, but Attributes
         /// are <i>always</i> replicated.
         /// </summary>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Node.CloneNode"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node.CloneNode"/>
         public override Node CloneNode(bool deep)
         {
 
@@ -1150,7 +1150,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
         public virtual string TypeName
         {
             get
@@ -1159,7 +1159,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
         public virtual string TypeNamespace
         {
             get

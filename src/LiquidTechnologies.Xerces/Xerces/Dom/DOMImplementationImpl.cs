@@ -18,9 +18,9 @@
 // (org/apache/xerces/dom/DOMImplementationImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

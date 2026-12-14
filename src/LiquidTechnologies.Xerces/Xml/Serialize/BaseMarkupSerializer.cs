@@ -46,11 +46,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Util;
@@ -88,7 +88,7 @@ namespace LiquidTechnologies.Xml.Serialize
     ///
     /// If an I/O exception occurs while serializing, the serializer
     /// will not throw an exception directly, but only throw it
-    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
+    /// at the end of serializing (either DOM or SAX's <see cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DocumentHandler.EndDocument"/>.
     ///
     ///
     /// For elements that are not specified as whitespace preserving,
@@ -106,7 +106,7 @@ namespace LiquidTechnologies.Xml.Serialize
     ///
     /// </summary>
     /// <seealso cref="Serializer"/>
-    /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSSerializer"/>
+    /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSSerializer"/>
     [Obsolete("This class was deprecated in Xerces 2.9.0. It is recommended that new applications use the DOM Level 3 LSSerializer or JAXP's Transformation API for XML (TrAX) for serializing XML. See the Xerces documentation for more information.")]
     public abstract class BaseMarkupSerializer : ContentHandler, DocumentHandler, LexicalHandler, DTDHandler, DeclHandler, DOMSerializer, Serializer
     {

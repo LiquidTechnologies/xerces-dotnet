@@ -18,8 +18,8 @@
 // (org/apache/xerces/dom/NodeIteratorImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
