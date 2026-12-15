@@ -16,9 +16,9 @@
 using System;
 using System.Collections;
 using System.Numerics;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Functions

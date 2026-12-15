@@ -20,10 +20,10 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
@@ -128,7 +128,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         /// </pre>
         /// </summary>
         /// <param name="systemId">The system identifier (URI).</param>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXException">Throws exception on SAX error.</exception>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException">Throws exception on SAX error.</exception>
         /// <exception cref="IOException">Throws exception on i/o error.</exception>
         public virtual void Parse(string systemId)
         {
@@ -182,7 +182,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         // parse(String)
         /// <summary>parse</summary>
         /// <param name="inputSource"></param>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXException"></exception>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException"></exception>
         /// <exception cref="IOException"></exception>
         public virtual void Parse(InputSource inputSource)
         {
@@ -443,7 +443,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         ///                  being set.
         /// </param>
         /// <returns>The current state of the feature.</returns>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXNotRecognizedException">
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXNotRecognizedException">
         /// If the
         ///            requested feature is not known.
         /// </exception>
@@ -538,7 +538,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         ///                   being set.
         /// </param>
         /// <returns>The current value of the property.</returns>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXNotRecognizedException">
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXNotRecognizedException">
         /// If the
         ///            requested property is not known.
         /// </exception>

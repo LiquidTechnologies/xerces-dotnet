@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
-    <ProjectReference Include="..\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\LiquidTechnologies.Xerces.Apis\LiquidTechnologies.Xerces.Apis.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Java message bundles, unchanged. File name = Java bundle name + locale suffix + .properties,

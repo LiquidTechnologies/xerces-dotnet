@@ -14,7 +14,7 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 
 namespace LiquidTechnologies.XPath2.Processor
 {

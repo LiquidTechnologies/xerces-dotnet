@@ -4,7 +4,7 @@
  */
 
 using System.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
 
 namespace LiquidTechnologies.Xerces.SystemXml.Stax
 {

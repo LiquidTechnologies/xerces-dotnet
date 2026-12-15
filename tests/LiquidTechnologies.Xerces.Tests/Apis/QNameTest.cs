@@ -1,6 +1,6 @@
 using System;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
 using NUnit.Framework;
 
 namespace LiquidTechnologies.Xerces.Tests.Apis

@@ -19,9 +19,9 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Msg;

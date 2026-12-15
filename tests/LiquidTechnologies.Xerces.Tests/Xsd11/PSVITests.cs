@@ -19,11 +19,11 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Dom;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Sax;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
@@ -35,7 +35,7 @@ using LiquidTechnologies.XPath2.Tests.JUnit;
 
 namespace LiquidTechnologies.Xerces.Tests.Xsd11
 {
-    using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
+    using Schema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;
 
     public class PSVITests : XercesAbstractTestCase
     {

@@ -19,7 +19,7 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Parsers;
 using LiquidTechnologies.Xerces.Xni;
@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Samples.Dom
                @out = JavaWriters.PrintWriter(JavaWriters.OutputStreamWriter(JavaSystem.Out, "UTF8")); // PORT: Java passes System.out as the OutputStream
             } catch ( IOException e ) {
                Console.Error.WriteLine( "except" + e );
-            } catch ( LiquidTechnologies.Apis.Org.Xml.Sax.SAXException e ) {
+            } catch ( LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException e ) {
                Console.Error.WriteLine( "except" + e );
             }
         }
@@ -195,7 +195,7 @@ namespace LiquidTechnologies.Samples.Dom
             node = (Node) this.GetProperty( "http://apache.org/xml/properties/dom/current-element-node" );
             //System.out.println( "The node = " + node );  TODO JEFF
             }
-            catch( LiquidTechnologies.Apis.Org.Xml.Sax.SAXException ex )
+            catch( LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException ex )
             {
                 Console.Error.WriteLine( "except" + ex );;
             }
@@ -214,7 +214,7 @@ namespace LiquidTechnologies.Samples.Dom
              try {
              node = (Node) this.GetProperty( "http://apache.org/xml/properties/dom/current-element-node" );
              }
-            catch( LiquidTechnologies.Apis.Org.Xml.Sax.SAXException ex )
+            catch( LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException ex )
              {
                Console.Error.WriteLine( "except" + ex );;
              }

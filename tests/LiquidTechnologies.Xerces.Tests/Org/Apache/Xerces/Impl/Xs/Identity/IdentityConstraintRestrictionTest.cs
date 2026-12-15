@@ -19,10 +19,10 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 using LiquidTechnologies.Xerces.Impl.Xs.Identity;
 

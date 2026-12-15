@@ -14,9 +14,9 @@
 // (org/eclipse/wst/xml/xpath2/processor/internal/ast/ElementTest.java, xercesj/xpath20 commit be006f92).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.XPath2.Processor.Internal.Ast

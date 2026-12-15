@@ -2,7 +2,7 @@
   <!-- Port of the xercesj/xpath20 test suite (org.eclipse.wst.xml.xpath2.processor.tests): the
        generated XQTS tests and the hand-written engine tests. EPL, like the engine. -->
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <TargetFrameworks>$(RuntimeNetFrameworkVersion);$(RuntimeMinimumNetFrameworkVersion);$(RuntimeNetCoreVersion);$(RuntimeOldNetCoreVersion);$(RuntimeMinimumNetCoreVersion)</TargetFrameworks>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <RootNamespace>LiquidTechnologies.XPath2.Tests</RootNamespace>
@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
-    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Apis\LiquidTechnologies.Xerces.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
     <!-- the xpath2client sample, run by XPath2ClientSampleTest (with its data, copied to this output) -->
     <ProjectReference Include="..\..\samples\LiquidTechnologies.XPath2.Samples\LiquidTechnologies.XPath2.Samples.csproj" />

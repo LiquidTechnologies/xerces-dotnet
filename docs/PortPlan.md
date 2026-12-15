@@ -166,10 +166,10 @@ Test data (`tests/**`, `data/`) moves into the .NET test project.
 
 ```
 xerces-dotnet/
-  Xerces.sln
+  Xerces.slnx
   Directory.Build.props
   src/
-    LiquidTechnologies.Apis/             ← port of xml-commons-external (org.w3c.dom, org.xml.sax, javax.xml.*)
+    LiquidTechnologies.Xerces.Apis/             ← port of xml-commons-external (org.w3c.dom, org.xml.sax, javax.xml.*)
     LiquidTechnologies.Xerces.Compat/    ← minimal Java shims: BigDecimal, properties/MessageFormat, Java double formatting, stream helpers
     LiquidTechnologies.Xerces/           ← org.apache.xerces.* + org.apache.xml.serialize (one assembly)
     LiquidTechnologies.Xerces.SystemXml/ ← Phase 10: XmlReader/XmlDocument/XmlResolver bridges
@@ -189,14 +189,14 @@ xerces-dotnet/
   | `org.apache.xerces.impl.xpath.regex` | `LiquidTechnologies.Xerces.Impl.Xpath.Regex` |
   | `org.apache.xml.serialize` | `LiquidTechnologies.Xml.Serialize` |
 
-- Everything else → prefix with `LiquidTechnologies.Apis`, then PascalCase each segment:
+- Everything else → prefix with `LiquidTechnologies.Xerces.Apis`, then PascalCase each segment:
 
   | Java package | C# namespace |
   |---|---|
-  | `org.w3c.dom` | `LiquidTechnologies.Apis.Org.W3c.Dom` |
-  | `org.w3c.dom.ls` | `LiquidTechnologies.Apis.Org.W3c.Dom.Ls` |
-  | `org.xml.sax.helpers` | `LiquidTechnologies.Apis.Org.Xml.Sax.Helpers` |
-  | `javax.xml.parsers` | `LiquidTechnologies.Apis.Javax.Xml.Parsers` |
+  | `org.w3c.dom` | `LiquidTechnologies.Xerces.Apis.Org.W3c.Dom` |
+  | `org.w3c.dom.ls` | `LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls` |
+  | `org.xml.sax.helpers` | `LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers` |
+  | `javax.xml.parsers` | `LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers` |
 
 - PascalCase only uppercases the first letter of each segment: `w3c` → `W3c`, `xpath` → `Xpath`,
   `dv` → `Dv`. No words are split, so the mapping is mechanical and reversible.
@@ -205,8 +205,10 @@ xerces-dotnet/
   by renaming the namespace.
 
 ### Target frameworks
-- Libraries: **`netstandard2.0`** (one binary for .NET Framework 4.8 and .NET 8+).
-- Tests and samples: **`net48;net8.0`**.
+- Libraries: **`netstandard2.0`** (one binary for .NET Framework 4.8 and .NET 8+). Since 0.2.0 they
+  also build for `net462`, `net48`, `net8.0`, `net10.0` and `net11.0`.
+- Tests and samples: **`net48;net8.0`**. Since 0.2.0: `net462`, `net48`, `net8.0`, `net10.0` and
+  `net11.0`.
 - `LangVersion` latest. Nullable reference types are on in the hand-written projects (`Apis`, `Compat`, `SystemXml`; see `docs/PortingConventions.md` §8) and off in the converted `LiquidTechnologies.Xerces` (`Directory.Build.props` default).
 - netstandard2.0 notes:
   - `System.Numerics.BigInteger` is available.
@@ -241,7 +243,7 @@ net8.0.
 **Status: done** (commit 44d0b81c). Baseline in `docs/JavaBaseline.md`; tooling is a scripted
 pre-pass (`ClaudeWork/tools/j2cs.py`) followed by hand fixes.
 
-### Phase 1 — API layer (`LiquidTechnologies.Apis`), about 240 files, mostly interfaces
+### Phase 1 — API layer (`LiquidTechnologies.Xerces.Apis`), about 240 files, mostly interfaces
 `org.w3c.dom` (+`ls`, `events`, `traversal`, `ranges`, `views`, `bootstrap`, plus the single
 `html.HTMLDocument` interface), `org.xml.sax` (+`ext`, `helpers`), `javax.xml` (`XMLConstants`, `namespace`, `datatype`,
 `parsers`, `validation`, `transform` source/result classes, `stream` + `events` interfaces).
@@ -647,7 +649,7 @@ default. Java results: [Xsd11JavaBaseline.md](Xsd11JavaBaseline.md); .NET result
 - **Out:** `org.apache.html.dom`, `org.apache.wml.*` and `tests/org/apache/html/dom`.
   `org.apache.xml.serialize.HTMLSerializer`/`XHTMLSerializer` **stay**: they are serializers, not
   the HTML DOM, and `HTMLSerializerTest` covers them. `OutputFormat` checks
-  `instanceof HTMLDocument`, so `LiquidTechnologies.Apis` keeps the single `org.w3c.dom.html.HTMLDocument`
+  `instanceof HTMLDocument`, so `LiquidTechnologies.Xerces.Apis` keeps the single `org.w3c.dom.html.HTMLDocument`
   interface. The rest of `org.w3c.dom.html` is skipped. `ClassLoaderUtil`'s html/wml prefixes
   are dropped.
 - **Out:** `dom3.as` also removes `dom/ASDOMImplementationImpl`, `dom/ASModelImpl` and
@@ -681,5 +683,5 @@ default. Java results: [Xsd11JavaBaseline.md](Xsd11JavaBaseline.md); .NET result
 |---|---|---|
 | 5 | Repo layout | .NET solution at the repo root; Java copied to `ClaudeWork\xerces-j` and deleted from the repo (§5). |
 | 6 | Target frameworks | Libraries `netstandard2.0`; tests and samples `net48;net8.0`. |
-| 7 | Namespaces | `org.apache` → `LiquidTechnologies`; other packages prefixed with `LiquidTechnologies.Apis`; PascalCase segments (§5). |
+| 7 | Namespaces | `org.apache` → `LiquidTechnologies`; other packages prefixed with `LiquidTechnologies.Xerces.Apis`; PascalCase segments (§5). |
 | 8 | Java serialization | Dropped. Only the `[Serializable]` attribute is kept. |

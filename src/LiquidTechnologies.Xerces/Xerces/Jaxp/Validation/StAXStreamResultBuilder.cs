@@ -18,9 +18,9 @@
 // (org/apache/xerces/jaxp/validation/StAXStreamResultBuilder.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
@@ -187,7 +187,7 @@ namespace LiquidTechnologies.Xerces.Jaxp.Validation
                     fStreamWriter.WriteStartElement(element.localpart);
                 }
                 int size = fNamespaceContext.DeclaredPrefixCount;
-                LiquidTechnologies.Apis.Javax.Xml.Namespace.NamespaceContext nc = fNamespaceContext.NamespaceContext;
+                LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.NamespaceContext nc = fNamespaceContext.NamespaceContext;
                 for (int i = 0; i < size; ++i) {
                     string prefix = fNamespaceContext.GetDeclaredPrefixAt(i);
                     string uri = nc.GetNamespaceURI(prefix);

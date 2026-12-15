@@ -98,11 +98,11 @@ namespace LiquidTechnologies.Xerces.Impl.Dv.Xs
                 return rawname;
             }
 
-            public LiquidTechnologies.Apis.Javax.Xml.Namespace.QName JAXPQName
+            public LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName JAXPQName
             {
                 get
                 {
-                    return new LiquidTechnologies.Apis.Javax.Xml.Namespace.QName(uri, localpart, prefix);
+                    return new LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName(uri, localpart, prefix);
                 }
             }
 

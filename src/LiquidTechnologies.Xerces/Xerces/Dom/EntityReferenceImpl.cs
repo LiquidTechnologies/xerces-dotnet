@@ -19,9 +19,9 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Util;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

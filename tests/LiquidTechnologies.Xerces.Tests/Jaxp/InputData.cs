@@ -19,7 +19,7 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.Xerces.Tests.Jaxp
 {

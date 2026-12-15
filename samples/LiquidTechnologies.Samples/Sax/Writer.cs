@@ -20,9 +20,9 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Samples.Sax.Helpers;
 using LiquidTechnologies.Xerces.Compat;
 using AttributesImpl = LiquidTechnologies.Samples.Sax.Helpers.AttributesImpl;

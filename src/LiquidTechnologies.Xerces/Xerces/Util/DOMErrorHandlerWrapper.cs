@@ -20,7 +20,7 @@
 using System;
 using System.Collections;
 using System.IO;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl.Msg;

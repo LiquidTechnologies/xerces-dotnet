@@ -18,8 +18,8 @@
 // (org/apache/xerces/jaxp/DefaultValidationErrorHandler.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 
 namespace LiquidTechnologies.Xerces.Jaxp
 {

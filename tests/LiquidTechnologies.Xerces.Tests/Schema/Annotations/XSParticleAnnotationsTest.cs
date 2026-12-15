@@ -20,8 +20,8 @@
 using System;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Bootstrap;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Bootstrap;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xs;
 

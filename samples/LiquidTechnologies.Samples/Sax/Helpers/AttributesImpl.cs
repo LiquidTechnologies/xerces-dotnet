@@ -19,7 +19,7 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.Samples.Sax.Helpers
 {

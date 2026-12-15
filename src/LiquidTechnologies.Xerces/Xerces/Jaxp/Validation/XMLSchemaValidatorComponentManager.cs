@@ -20,9 +20,9 @@
 using System;
 using System.Collections;
 using System.Globalization;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Msg;

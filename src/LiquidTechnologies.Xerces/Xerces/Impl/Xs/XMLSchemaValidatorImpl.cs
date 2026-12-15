@@ -20,8 +20,8 @@
 using System;
 using System.Collections;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;
@@ -136,8 +136,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     fRootTypeQName = null;
                     fRootTypeDefinition = null;
                 }
-                else if (value is LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) {
-                    fRootTypeQName = (LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) value;
+                else if (value is LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) {
+                    fRootTypeQName = (LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) value;
                     fRootTypeDefinition = null;
                 }
                 else {
@@ -150,8 +150,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     fRootElementDeclQName = null;
                     fRootElementDeclaration = null;
                 }
-                else if (value is LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) {
-                    fRootElementDeclQName = (LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) value;
+                else if (value is LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) {
+                    fRootElementDeclQName = (LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) value;
                     fRootElementDeclaration = null;
                 }
                 else {
@@ -847,8 +847,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     fRootTypeQName = null;
                     fRootTypeDefinition = null;
                 }
-                else if (rootType is LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) {
-                    fRootTypeQName = (LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) rootType;
+                else if (rootType is LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) {
+                    fRootTypeQName = (LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) rootType;
                     fRootTypeDefinition = null;
                 }
                 else {
@@ -867,8 +867,8 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
                     fRootElementDeclQName = null;
                     fRootElementDeclaration = null;
                 }
-                else if (rootDecl is LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) {
-                    fRootElementDeclQName = (LiquidTechnologies.Apis.Javax.Xml.Namespace.QName) rootDecl;
+                else if (rootDecl is LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) {
+                    fRootElementDeclQName = (LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName) rootDecl;
                     fRootElementDeclaration = null;
                 }
                 else {
@@ -3076,7 +3076,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // elementLocallyValidComplexType
-        internal virtual void ProcessRootTypeQName(LiquidTechnologies.Apis.Javax.Xml.Namespace.QName rootTypeQName)
+        internal virtual void ProcessRootTypeQName(LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName rootTypeQName)
         {
             string rootTypeNamespace = rootTypeQName.NamespaceURI;
             // Add namespace to symbol table, to make sure it's interned.
@@ -3108,7 +3108,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs
         }
 
         // processRootTypeQName
-        internal virtual void ProcessRootElementDeclQName(LiquidTechnologies.Apis.Javax.Xml.Namespace.QName rootElementDeclQName, QName element)
+        internal virtual void ProcessRootElementDeclQName(LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName rootElementDeclQName, QName element)
         {
             string rootElementDeclNamespace = rootElementDeclQName.NamespaceURI;
             // Add namespace to symbol table, to make sure it's interned.

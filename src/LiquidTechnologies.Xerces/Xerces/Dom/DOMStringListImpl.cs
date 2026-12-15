@@ -20,7 +20,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -57,7 +57,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.DOMStringList.Item"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.DOMStringList.Item"/>
         public virtual string Item(int index)
         {
             int length = Length;
@@ -67,7 +67,7 @@ namespace LiquidTechnologies.Xerces.Dom
             return null;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.DOMStringList.Length"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.DOMStringList.Length"/>
         public virtual int Length
         {
             get
@@ -76,7 +76,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.DOMStringList.Contains"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.DOMStringList.Contains"/>
         public virtual bool Contains(string param)
         {
             return fStrings.Contains(param);

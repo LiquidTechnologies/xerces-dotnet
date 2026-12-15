@@ -355,7 +355,7 @@ def map_package(pkg, tests=False):
         return 'LiquidTechnologies.Xerces.Tests.' + '.'.join(pascal(s) for s in segs)
     if pkg.startswith('org.apache.'):
         return 'LiquidTechnologies.' + '.'.join(pascal(s) for s in segs[2:])
-    return 'LiquidTechnologies.Apis.' + '.'.join(pascal(s) for s in segs)
+    return 'LiquidTechnologies.Xerces.Apis.' + '.'.join(pascal(s) for s in segs)
 
 
 def mask_source(src):
@@ -1762,8 +1762,9 @@ ACCESS_RANK = {'private': 0, 'internal': 1, 'protected internal': 2, 'public': 3
 
 
 # Java type names that clash with a type in the always-imported System namespace
-# (phase7/patch_pubbase.py): imported under an alias.
-SYSTEM_CLASHES = {'Attribute'}
+# (phase7/patch_pubbase.py): imported under an alias. System.Range exists from .NET Core 3.0, so
+# org.w3c.dom.ranges.Range clashes on the net8.0 and later targets only.
+SYSTEM_CLASHES = {'Attribute', 'Range'}
 
 
 def access(mods, in_interface):

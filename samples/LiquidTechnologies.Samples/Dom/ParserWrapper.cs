@@ -18,8 +18,8 @@
 // (dom/ParserWrapper.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.Samples.Dom
 {
@@ -41,16 +41,16 @@ namespace LiquidTechnologies.Samples.Dom
         /// </summary>
         /// <param name="featureId">The unique identifier (URI) of the feature.</param>
         /// <param name="state">The requested state of the feature (true or false).</param>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXNotRecognizedException">
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXNotRecognizedException">
         /// If the
         ///            requested feature is not known.
         /// </exception>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXNotSupportedException">
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXNotSupportedException">
         /// If the
         ///            requested feature is known, but the requested
         ///            state is not supported.
         /// </exception>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXException">
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException">
         /// If there is any other
         ///            problem fulfilling the request.
         /// </exception>

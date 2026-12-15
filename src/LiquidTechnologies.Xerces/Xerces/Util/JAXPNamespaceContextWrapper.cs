@@ -20,7 +20,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xni;
 using static LiquidTechnologies.Xerces.Xni.NamespaceContextConstants;
@@ -30,7 +30,7 @@ namespace LiquidTechnologies.Xerces.Util
     /// <summary>A read-only XNI wrapper around a JAXP NamespaceContext.</summary>
     public sealed class JAXPNamespaceContextWrapper : NamespaceContext
     {
-        private LiquidTechnologies.Apis.Javax.Xml.Namespace.NamespaceContext fNamespaceContext;
+        private LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.NamespaceContext fNamespaceContext;
 
         private SymbolTable fSymbolTable;
 
@@ -50,7 +50,7 @@ namespace LiquidTechnologies.Xerces.Util
             SymbolTable = symbolTable;
         }
 
-        public LiquidTechnologies.Apis.Javax.Xml.Namespace.NamespaceContext NamespaceContext
+        public LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.NamespaceContext NamespaceContext
         {
             get
             {

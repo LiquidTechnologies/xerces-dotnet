@@ -19,8 +19,8 @@
 
 using System;
 using System.Runtime.CompilerServices;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dtd;
@@ -28,7 +28,7 @@ using LiquidTechnologies.Xerces.Parsers;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni.Grammars;
 using LiquidTechnologies.Xml.Serialize;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.DOMImplementationLSConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

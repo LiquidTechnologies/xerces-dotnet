@@ -14,9 +14,9 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 
 namespace LiquidTechnologies.XPath2.Processor
 {

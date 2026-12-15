@@ -19,9 +19,9 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -266,7 +266,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeName"/>
         public virtual string TypeName
         {
             get
@@ -275,7 +275,7 @@ namespace LiquidTechnologies.Xerces.Dom
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfo.TypeNamespace"/>
         public virtual string TypeNamespace
         {
             get

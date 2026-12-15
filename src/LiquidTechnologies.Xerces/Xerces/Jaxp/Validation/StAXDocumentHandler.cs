@@ -18,9 +18,9 @@
 // (org/apache/xerces/jaxp/validation/StAXDocumentHandler.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stax;
 using LiquidTechnologies.Xerces.Xni;
 
 namespace LiquidTechnologies.Xerces.Jaxp.Validation

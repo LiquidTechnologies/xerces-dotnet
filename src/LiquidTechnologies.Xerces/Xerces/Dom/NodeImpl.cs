@@ -20,10 +20,10 @@
 using System;
 using System.Collections;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

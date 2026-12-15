@@ -18,11 +18,11 @@
 // (org/apache/xerces/jaxp/validation/DOMValidatorHelper.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;

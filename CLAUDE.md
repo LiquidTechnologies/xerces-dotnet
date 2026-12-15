@@ -1,8 +1,9 @@
 # xerces-dotnet: notes for Claude (and anyone maintaining the port)
 
 A C# port of Apache Xerces-J 2.12.3 with its XML Schema 1.1 branch merged in, plus the PsychoPath
-XPath 2.0 engine that XML Schema 1.1 uses. The libraries target netstandard2.0; the tests run on
-net48 and net8.0. Java classes map 1:1 to C# classes so that upstream Xerces-J changes can be
+XPath 2.0 engine that XML Schema 1.1 uses. The libraries target net462, net48, netstandard2.0, net8.0,
+net10.0 and net11.0 (the list is in the root `Directory.Build.props`); the tests and samples run on
+all of those except netstandard2.0. Java classes map 1:1 to C# classes so that upstream Xerces-J changes can be
 applied again with little rework. That is the main design goal; keep it.
 
 ## Folders next to the repository
@@ -29,7 +30,7 @@ started as a copy of apache/xerces-j). Never merge that branch into `main`.
   `xsd11/x11_*.py`, `samples/ps_*.py`). A hand-fix script fails when its "before" text stops
   matching; that is how upstream changes are noticed.
 - **Files that may be edited directly**, each with a `// PORT:` note on the change: files marked
-  `PORT-HANDWRITTEN`, `src/LiquidTechnologies.Apis` (converted once, maintained by hand),
+  `PORT-HANDWRITTEN`, `src/LiquidTechnologies.Xerces.Apis` (converted once, maintained by hand),
   `src/LiquidTechnologies.Xerces.Compat`, `src/LiquidTechnologies.Xerces.SystemXml`, and the
   hand-ported tests.
 - **Regeneration must be byte-identical.** After running the pipelines, `git status` must show no
@@ -54,7 +55,7 @@ started as a copy of apache/xerces-j). Never merge that branch into `main`.
 ## Common tasks
 
 - **Regenerate everything:** the command list in `tools/port/README.md` ("Regenerating").
-- **Run the tests:** `dotnet test Xerces.sln`. The W3C conformance suites are `[Explicit]`; see
+- **Run the tests:** `dotnet test Xerces.slnx`. The W3C conformance suites are `[Explicit]`; see
   `README.md` for the environment variables (`XERCES_CONFORMANCE_DIR`, `XERCES_XSD11_SUITE_DIR`).
 - **Take in a new upstream Xerces-J change:** follow `docs/Xsd11Merge.md` ("Updating"): merge
   upstream `main` into `xsd11-merge`, rebuild the Java oracles, run `tools/setup-work.sh` to refresh

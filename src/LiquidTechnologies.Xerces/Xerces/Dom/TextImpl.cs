@@ -19,8 +19,8 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -31,7 +31,7 @@ namespace LiquidTechnologies.Xerces.Dom
     /// When a document is first made available to the DOM, there is only
     /// one Text object for each block of adjacent plain-text. Users (ie,
     /// applications) may create multiple adjacent Texts during editing --
-    /// see <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Element.Normalize"/> for discussion.
+    /// see <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Element.Normalize"/> for discussion.
     ///
     ///
     /// Note that CDATASection is a subclass of Text. This is conceptually

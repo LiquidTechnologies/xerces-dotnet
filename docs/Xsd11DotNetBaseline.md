@@ -52,7 +52,7 @@ information. Java's `"" + x`, `sb.append(x)` and `print(x)` write `true`, `1.0`,
 `StringBuilder.Append`, `TextWriter.Write`, interpolation and `ToString()` write `True`, `1` and an
 empty string, in the current culture.
 
-The scan compiled `src/LiquidTechnologies.Xerces` and `src/LiquidTechnologies.Apis` with Roslyn.
+The scan compiled `src/LiquidTechnologies.Xerces` and `src/LiquidTechnologies.Xerces.Apis` with Roslyn.
 It listed every such operation on a `bool`, `double`, `float` or `object` value: about 60 sites, none of
 them a direct `ToString()` or an interpolation. The tool is `tools/boolscan`
 (`bash tools/boolscan/scan.sh`). Rerun it after converting new Java code.
@@ -70,7 +70,7 @@ Message arguments (`MessageFormat`) were already formatted as Java formats them 
 ## How the suites are run
 
 ```
-dotnet test Xerces.sln
+dotnet test Xerces.slnx
 set XERCES_CONFORMANCE_DIR=<folder with xmlts/ and xsts/>
 set XERCES_XSD11_SUITE_DIR=<xerces-dotnet-tests>/w3c_xmlschema11-testsuite
 dotnet test tests/LiquidTechnologies.Xerces.Tests --filter "Category=Conformance" -- NUnit.Explicit=true

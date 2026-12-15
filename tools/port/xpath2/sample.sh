@@ -28,13 +28,16 @@ python "$PORT/j2cs.py" convert --index "$TEMP/xpath2-sample-index.json" --root "
 find "$S" -maxdepth 1 -name '*.cs' | xargs -r grep -L 'PORT-HANDWRITTEN' | xargs -r rm -f
 cp -r "$TEMP/xp2sconv/." "$S/"
 for f in $(ls "$HERE"/sample/xS_*.py 2>/dev/null | sort); do python "$f" > /dev/null; done
+# the fixers get this project's diagnostics only: the build also reports the libraries' warnings on
+# every target framework, and the fixes for those do not compile on netstandard2.0
+own() { grep -F '\LiquidTechnologies.XPath2.Samples.csproj' "$1" || true; }
 for i in 1 2 3; do
   dotnet build --no-incremental "$S/LiquidTechnologies.XPath2.Samples.csproj" > "$TEMP/xsb.txt" 2>&1 || true
-  python "$PORT/fix_compile.py" < "$TEMP/xsb.txt" | tail -1
+  own "$TEMP/xsb.txt" | python "$PORT/fix_compile.py" | tail -1
 done
 for i in 1 2; do
   dotnet build --no-incremental "$S/LiquidTechnologies.XPath2.Samples.csproj" > "$TEMP/xsb.txt" 2>&1 || true
-  python "$PORT/fix_analyzers.py" < "$TEMP/xsb.txt" | tail -1
+  own "$TEMP/xsb.txt" | python "$PORT/fix_analyzers.py" | tail -1
 done
 dotnet build --no-incremental "$S/LiquidTechnologies.XPath2.Samples.csproj" > "$TEMP/xsb.txt" 2>&1 || true
 python "$PORT/diag.py" < "$TEMP/xsb.txt" | tail -1

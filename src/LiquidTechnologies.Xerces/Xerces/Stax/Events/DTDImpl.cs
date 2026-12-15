@@ -20,10 +20,10 @@
 using System;
 using System.Collections;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Compat;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -38,7 +38,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             fDTD = (dtd != null) ? dtd : null;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.DTD.DocumentTypeDeclaration"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.DTD.DocumentTypeDeclaration"/>
         public string DocumentTypeDeclaration
         {
             get
@@ -47,7 +47,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.DTD.ProcessedDTD"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.DTD.ProcessedDTD"/>
         public object ProcessedDTD
         {
             get
@@ -56,7 +56,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.DTD.Notations"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.DTD.Notations"/>
         public IList Notations
         {
             get
@@ -65,7 +65,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.DTD.Entities"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.DTD.Entities"/>
         public IList Entities
         {
             get

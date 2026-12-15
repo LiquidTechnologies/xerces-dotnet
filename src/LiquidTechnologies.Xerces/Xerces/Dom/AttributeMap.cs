@@ -19,7 +19,7 @@
 
 using System;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -124,7 +124,7 @@ namespace LiquidTechnologies.Xerces.Dom
         /// <see cref="DOMException.WRONG_DOCUMENT_ERR"/>, <see cref="DOMException.HIERARCHY_REQUEST_ERR"/>, or
         /// <see cref="DOMException.INUSE_ATTRIBUTE_ERR"/>
         /// </exception>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NamedNodeMap.SetNamedItem"/>
         public override Node SetNamedItemNS(Node arg)
         {
 

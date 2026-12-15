@@ -18,7 +18,7 @@
 // (org/apache/xerces/util/ErrorHandlerProxy.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Xni.Parser;
 
 namespace LiquidTechnologies.Xerces.Util

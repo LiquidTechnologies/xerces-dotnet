@@ -19,10 +19,10 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -48,7 +48,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             fSystemId = systemId;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.NotationDeclaration.Name"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.NotationDeclaration.Name"/>
         public string Name
         {
             get
@@ -57,7 +57,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.NotationDeclaration.PublicId"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.NotationDeclaration.PublicId"/>
         public string PublicId
         {
             get
@@ -66,7 +66,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.NotationDeclaration.SystemId"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.NotationDeclaration.SystemId"/>
         public string SystemId
         {
             get

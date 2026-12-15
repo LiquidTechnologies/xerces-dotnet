@@ -22,8 +22,8 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Dom;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom.Serialize

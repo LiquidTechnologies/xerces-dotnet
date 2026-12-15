@@ -18,7 +18,7 @@
 // (org/apache/xerces/util/DOMInputSource.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Xni.Parser;
 
 namespace LiquidTechnologies.Xerces.Util

@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Xml;
 using System.Xml.Schema;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using LiquidTechnologies.Xerces.Xni.Parser;
 
 namespace LiquidTechnologies.Xerces.SystemXml

@@ -18,7 +18,7 @@
 // (org/apache/xerces/impl/xs/models/CMNodeFactory.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dtd.Models;

@@ -4,9 +4,9 @@
  */
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Util;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Util;
 
 namespace LiquidTechnologies.Xerces.SystemXml.Stax
 {

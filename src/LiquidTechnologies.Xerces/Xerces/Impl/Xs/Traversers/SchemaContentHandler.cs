@@ -18,9 +18,9 @@
 // (org/apache/xerces/impl/xs/traversers/SchemaContentHandler.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Xs.Opti;
 using LiquidTechnologies.Xerces.Util;

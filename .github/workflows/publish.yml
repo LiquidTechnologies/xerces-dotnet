@@ -25,7 +25,7 @@ on:
 jobs:
   publish:
     name: Build, test, pack and publish
-    # windows: the tests also run on net48
+    # windows: the tests also run on net462 and net48
     runs-on: windows-latest
     environment: release
     permissions:
@@ -39,8 +39,10 @@ jobs:
 
     - uses: actions/setup-dotnet@v4
       with:
-        global-json-file: global.json
-        dotnet-version: 8.0.x
+        dotnet-version: |
+          8.0.x
+          10.0.x
+          11.0.x
 
     - name: Version from the tag
       id: version
@@ -53,13 +55,13 @@ jobs:
         echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
     - name: Restore
-      run: dotnet restore Xerces.sln
+      run: dotnet restore Xerces.slnx
 
     - name: Build
-      run: dotnet build Xerces.sln -c Release --no-restore -p:Version=${{ steps.version.outputs.VERSION }} -p:ContinuousIntegrationBuild=true
+      run: dotnet build Xerces.slnx -c Release --no-restore -p:Version=${{ steps.version.outputs.VERSION }} -p:ContinuousIntegrationBuild=true
 
     - name: Test
-      run: dotnet test Xerces.sln -c Release --no-build
+      run: dotnet test Xerces.slnx -c Release --no-build
 
     - name: Pack
       run: dotnet pack src/LiquidTechnologies.Xerces.Package -c Release -o artifacts -p:Version=${{ steps.version.outputs.VERSION }} -p:ContinuousIntegrationBuild=true

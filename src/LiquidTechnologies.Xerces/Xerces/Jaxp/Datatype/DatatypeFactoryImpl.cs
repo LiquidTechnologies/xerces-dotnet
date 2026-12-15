@@ -19,7 +19,7 @@
 
 using System;
 using System.Numerics;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Jaxp.Datatype

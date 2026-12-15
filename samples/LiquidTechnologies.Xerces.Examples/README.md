@@ -8,7 +8,7 @@ use cases. Each one is a single file of a page or less, written with the .NET wr
 
 **The Java-shaped API.** The port maps Xerces-J 1:1, class for class. Java packages become C# namespaces
 (`org.apache.xerces.parsers` → `LiquidTechnologies.Xerces.Parsers`, `org.w3c.dom` →
-`LiquidTechnologies.Apis.Org.W3c.Dom`). Java methods become PascalCase. Java getters and setters become
+`LiquidTechnologies.Xerces.Apis.Org.W3c.Dom`). Java methods become PascalCase. Java getters and setters become
 properties. So the Xerces-J documentation, samples and the code you find online carry over with little change.
 [LiquidTechnologies.Samples](../LiquidTechnologies.Samples) is the Xerces-J samples, converted.
 
@@ -78,7 +78,7 @@ The examples read the files in [Data](Data), which the build copies next to the 
 
 ## Running them
 
-The project builds for `net48` and `net8.0`. Both give the same output.
+The project builds for `net462`, `net48`, `net8.0`, `net10.0` and `net11.0`. All give the same output.
 
 ```
 dotnet run --project samples/LiquidTechnologies.Xerces.Examples -f net8.0           # all of them

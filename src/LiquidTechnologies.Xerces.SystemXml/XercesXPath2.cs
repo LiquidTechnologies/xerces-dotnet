@@ -8,11 +8,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Xml;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Ast;
 using LiquidTechnologies.XPath2.Processor.Functions;
 using LiquidTechnologies.XPath2.Processor.Internal.Types;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using XPathQName = LiquidTechnologies.XPath2.Processor.Internal.Types.QName;
 
 namespace LiquidTechnologies.Xerces.SystemXml

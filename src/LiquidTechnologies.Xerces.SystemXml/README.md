@@ -9,7 +9,7 @@ The rest of the port is a 1:1 copy of the Java API: `DOMParser`, `SAXParser`, `S
 they do in `System.Xml`.
 
 The code here is hand-written, not converted from Java, so updating the port from Xerces-J does not
-regenerate it. It targets `netstandard2.0` and ships in the `LiquidTechnologies.Xerces` NuGet package.
+regenerate it. It targets the same frameworks as the other libraries and ships in the `LiquidTechnologies.Xerces` NuGet package.
 Everything is in the `LiquidTechnologies.Xerces.SystemXml` namespace, apart from the StAX bridges in
 `LiquidTechnologies.Xerces.SystemXml.Stax`.
 
@@ -71,7 +71,7 @@ string xml = order.ToXmlString();                    // no XML declaration unles
 XmlDocument copy = order.ToXmlDocument();            // and XmlDocument.ToXercesDocument()
 ```
 
-- **The document:** the result is Xerces' own DOM (`LiquidTechnologies.Apis.Org.W3c.Dom`), which carries DOM
+- **The document:** the result is Xerces' own DOM (`LiquidTechnologies.Xerces.Apis.Org.W3c.Dom`), which carries DOM
   Level 3 and the PSVI.
 - **Saving:** the default encoding is UTF-8 without a byte order mark. `XercesWriterSettings` controls the
   indent, the XML declaration, the encoding and the line ending.

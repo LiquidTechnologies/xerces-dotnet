@@ -18,9 +18,9 @@
 // (org/apache/xerces/dom/events/EventImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
 using LiquidTechnologies.Xerces.Compat;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Events.EventConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events.EventConstants;
 
 namespace LiquidTechnologies.Xerces.Dom.Events
 {

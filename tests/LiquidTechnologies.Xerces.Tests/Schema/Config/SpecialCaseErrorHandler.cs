@@ -19,7 +19,7 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xerces.Tests.Schema.Config

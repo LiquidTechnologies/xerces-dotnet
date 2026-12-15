@@ -18,7 +18,7 @@
 // (org/apache/xerces/xs/datatypes/XSDateTime.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 
 namespace LiquidTechnologies.Xerces.Xs.Datatypes
 {

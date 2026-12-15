@@ -9,16 +9,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Transform;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Jaxp.Validation;
 using LiquidTechnologies.Xerces.Parsers;
 using NUnit.Framework;
-using JaxpSchema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
+using JaxpSchema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;
 
 namespace LiquidTechnologies.Xerces.Tests.Conformance
 {

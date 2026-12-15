@@ -7,7 +7,7 @@ using System;
 using System.IO;
 using System.Net;
 using System.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
 
 namespace LiquidTechnologies.Xerces.SystemXml.Stax
 {

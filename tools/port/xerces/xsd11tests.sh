@@ -37,14 +37,17 @@ cp -r "$TEMP/x11tconv/." "$T/"
 rm -rf "$T/TestFiles/xsd11-data"
 cp -r "$TESTS/data" "$T/TestFiles/xsd11-data"
 for f in $(ls "$HERE"/xsd11tests/xt11_*.py 2>/dev/null | sort); do python "$f" > /dev/null; done
+# the fixers get this project's diagnostics only: the build also reports the libraries' warnings on
+# every target framework, and the fixes for those do not compile on netstandard2.0
+own() { grep -F '\LiquidTechnologies.Xerces.Tests.csproj' "$1" || true; }
 for i in 1 2 3 4; do
   # a full build each pass: an incremental one after a pass of fixes can miss the errors they uncover
   dotnet build --no-incremental "$T/LiquidTechnologies.Xerces.Tests.csproj" > "$TEMP/x11tb.txt" 2>&1 || true
-  python "$PORT/fix_compile.py" < "$TEMP/x11tb.txt" | tail -1
+  own "$TEMP/x11tb.txt" | python "$PORT/fix_compile.py" | tail -1
 done
 for i in 1 2; do
   dotnet build --no-incremental "$T/LiquidTechnologies.Xerces.Tests.csproj" > "$TEMP/x11tb.txt" 2>&1 || true
-  python "$PORT/fix_analyzers.py" < "$TEMP/x11tb.txt" | tail -1
+  own "$TEMP/x11tb.txt" | python "$PORT/fix_analyzers.py" | tail -1
 done
 dotnet build --no-incremental "$T/LiquidTechnologies.Xerces.Tests.csproj" > "$TEMP/x11tb.txt" 2>&1 || true
 python "$PORT/diag.py" < "$TEMP/x11tb.txt" | tail -1

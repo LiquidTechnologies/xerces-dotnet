@@ -20,9 +20,9 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using LiquidTechnologies.Xerces.Impl.Xs.Models;
@@ -31,7 +31,7 @@ using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Impl.Xs
 {
-    using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;
+    using Schema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;
 
     /// <summary>Tests that deeply nested schema particles do not exhaust the stack.</summary>
     [TestFixture]

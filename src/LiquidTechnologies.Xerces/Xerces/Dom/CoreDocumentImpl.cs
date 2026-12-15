@@ -20,13 +20,13 @@
 using System;
 using System.Collections;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Events;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Events;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {
@@ -285,7 +285,7 @@ namespace LiquidTechnologies.Xerces.Dom
         /// which is DOM Level 2.
         /// </summary>
         /// <param name="deep">boolean, iff true replicate children</param>
-        /// <returns>a clone of this <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Node"/></returns>
+        /// <returns>a clone of this <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node"/></returns>
         public override Node CloneNode(bool deep)
         {
 

@@ -20,7 +20,7 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Io;
 using LiquidTechnologies.Xerces.Impl.Msg;

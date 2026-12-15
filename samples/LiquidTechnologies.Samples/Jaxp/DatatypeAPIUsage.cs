@@ -18,7 +18,7 @@
 // (jaxp/DatatypeAPIUsage.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Samples.Jaxp

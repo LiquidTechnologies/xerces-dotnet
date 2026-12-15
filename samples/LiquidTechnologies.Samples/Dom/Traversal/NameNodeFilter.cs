@@ -18,9 +18,9 @@
 // (dom/traversal/NameNodeFilter.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Traversal.NodeFilterConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal.NodeFilterConstants;
 
 namespace LiquidTechnologies.Samples.Dom.Traversal
 {

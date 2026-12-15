@@ -18,9 +18,9 @@
 // (org/apache/xerces/dom/DOMErrorImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Xni.Parser;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.DOMErrorConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.DOMErrorConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

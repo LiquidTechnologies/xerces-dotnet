@@ -19,16 +19,19 @@ echo "$LISTS" > "$TEMP/samples-scope.txt"
 rel() { realpath --relative-to="$WORK" "$1"; }
 (cd "$WORK" && python "$PORT/j2cs.py" index -o "$TEMP/samples-index.json" "xml-apis-src:$(rel "$HERE/apis-port.txt")" "xerces-j/src:$(rel "$HERE/xerces-scope.txt")" "xerces-j/samples:$(rel "$TEMP/samples-scope.txt")" | tail -1)
 python "$PORT/j2cs.py" convert --index "$TEMP/samples-index.json" --root "$WORK/xerces-j/samples" --out "$TEMP/samples" $LISTS | tail -1
-# Java packages sax, dom, jaxp, xni, simpletype, socket, xs -> LiquidTechnologies.Samples.Sax/.Dom/... (the default rule would give LiquidTechnologies.Apis.Sax/...)
-find "$TEMP/samples" -name '*.cs' -exec sed -b -i -E 's/LiquidTechnologies\.Apis\.(Sax|Dom|Jaxp|Xni|Simpletype|Socket|Xs)\b/LiquidTechnologies.Samples.\1/g' {} +
+# Java packages sax, dom, jaxp, xni, simpletype, socket, xs -> LiquidTechnologies.Samples.Sax/.Dom/... (the default rule would give LiquidTechnologies.Xerces.Apis.Sax/...)
+find "$TEMP/samples" -name '*.cs' -exec sed -b -i -E 's/LiquidTechnologies\.Xerces\.Apis\.(Sax|Dom|Jaxp|Xni|Simpletype|Socket|Xs)\b/LiquidTechnologies.Samples.\1/g' {} +
 grep -rL 'PORT-HANDWRITTEN' --include='*.cs' "$S" | grep -v '/obj/\|/bin/' | xargs -r rm -f
-cp -r "$TEMP/samples/LiquidTechnologies/Apis/." "$S/"
+cp -r "$TEMP/samples/LiquidTechnologies/Xerces/Apis/." "$S/"
 for f in $(ls "$HERE"/samples/ps_*.py 2>/dev/null | sort); do python "$f" > /dev/null; done
+# the fixers get this project's diagnostics only: the build also reports the libraries' warnings on
+# every target framework, and the fixes for those do not compile on netstandard2.0
+own() { grep -F '\LiquidTechnologies.Samples.csproj' "$1" || true; }
 for i in 1 2 3 4; do
   dotnet build "$S/LiquidTechnologies.Samples.csproj" -f net8.0 > "$TEMP/sb.txt" 2>&1 || true
-  python "$PORT/fix_compile.py" < "$TEMP/sb.txt" | tail -1
+  own "$TEMP/sb.txt" | python "$PORT/fix_compile.py" | tail -1
 done
 dotnet build --no-incremental "$S/LiquidTechnologies.Samples.csproj" > "$TEMP/sb.txt" 2>&1 || true
-python "$PORT/fix_analyzers.py" < "$TEMP/sb.txt" | tail -1
+own "$TEMP/sb.txt" | python "$PORT/fix_analyzers.py" | tail -1
 dotnet build --no-incremental "$S/LiquidTechnologies.Samples.csproj" > "$TEMP/sb.txt" 2>&1 || true
 python "$PORT/diag.py" < "$TEMP/sb.txt" | tail -1

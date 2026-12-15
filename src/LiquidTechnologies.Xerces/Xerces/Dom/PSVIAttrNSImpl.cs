@@ -23,8 +23,8 @@ using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Xs;
 using LiquidTechnologies.Xerces.Impl.Xs.Util;
 using LiquidTechnologies.Xerces.Xs;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.TypeInfoConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.TypeInfoConstants;
 using static LiquidTechnologies.Xerces.Xs.ItemPSVIConstants;
 
 namespace LiquidTechnologies.Xerces.Dom

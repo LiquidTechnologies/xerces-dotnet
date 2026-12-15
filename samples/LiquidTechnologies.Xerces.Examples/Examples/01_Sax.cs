@@ -7,8 +7,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.SystemXml;
 
 namespace LiquidTechnologies.Xerces.Examples

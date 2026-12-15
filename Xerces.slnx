@@ -1,0 +1,23 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/samples/">
+    <Project Path="samples/LiquidTechnologies.Samples/LiquidTechnologies.Samples.csproj" />
+    <Project Path="samples/LiquidTechnologies.Xerces.Examples/LiquidTechnologies.Xerces.Examples.csproj" />
+    <Project Path="samples/LiquidTechnologies.XPath2.Samples/LiquidTechnologies.XPath2.Samples.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/LiquidTechnologies.Xerces.Apis/LiquidTechnologies.Xerces.Apis.csproj" />
+    <Project Path="src/LiquidTechnologies.Xerces.Compat/LiquidTechnologies.Xerces.Compat.csproj" />
+    <Project Path="src/LiquidTechnologies.Xerces.Package/LiquidTechnologies.Xerces.Package.csproj" />
+    <Project Path="src/LiquidTechnologies.Xerces.SystemXml/LiquidTechnologies.Xerces.SystemXml.csproj" />
+    <Project Path="src/LiquidTechnologies.Xerces/LiquidTechnologies.Xerces.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LiquidTechnologies.Xerces.Tests/LiquidTechnologies.Xerces.Tests.csproj" />
+    <Project Path="tests/LiquidTechnologies.XPath2.Tests/LiquidTechnologies.XPath2.Tests.csproj" />
+  </Folder>
+</Solution>

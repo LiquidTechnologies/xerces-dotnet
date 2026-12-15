@@ -19,11 +19,11 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using Attribute = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -51,7 +51,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             fIsSpecified = isSpecified;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute.Name"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute.Name"/>
         public QName Name
         {
             get
@@ -60,7 +60,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute.Value"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute.Value"/>
         public string Value
         {
             get
@@ -69,7 +69,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute.DTDType"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute.DTDType"/>
         public string DTDType
         {
             get
@@ -78,7 +78,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute.IsSpecified"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute.IsSpecified"/>
         public bool IsSpecified
         {
             get

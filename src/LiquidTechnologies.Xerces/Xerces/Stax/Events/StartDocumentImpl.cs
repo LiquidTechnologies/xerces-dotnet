@@ -19,9 +19,9 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -48,7 +48,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             fVersion = version;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.SystemId"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.SystemId"/>
         public string SystemId
         {
             get
@@ -57,7 +57,7 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.CharacterEncodingScheme"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.CharacterEncodingScheme"/>
         public string CharacterEncodingScheme
         {
             get
@@ -66,13 +66,13 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.EncodingSet"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.EncodingSet"/>
         public bool EncodingSet()
         {
             return fEncodingSet;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.IsStandalone"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.IsStandalone"/>
         public bool IsStandalone
         {
             get
@@ -81,13 +81,13 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.StandaloneSet"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.StandaloneSet"/>
         public bool StandaloneSet()
         {
             return fStandaloneSet;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartDocument.Version"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartDocument.Version"/>
         public string Version
         {
             get

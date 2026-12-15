@@ -19,7 +19,7 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
 using LiquidTechnologies.Xerces.Impl.Dv;
 
 namespace LiquidTechnologies.Xerces.Impl.Dv.Xs

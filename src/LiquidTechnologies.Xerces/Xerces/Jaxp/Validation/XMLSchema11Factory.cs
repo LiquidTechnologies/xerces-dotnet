@@ -18,7 +18,7 @@
 // (org/apache/xerces/jaxp/validation/XMLSchema11Factory.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Validation;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;
 using LiquidTechnologies.Xerces.Impl;
 
 namespace LiquidTechnologies.Xerces.Jaxp.Validation

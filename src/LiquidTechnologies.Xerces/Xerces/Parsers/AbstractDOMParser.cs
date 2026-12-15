@@ -20,10 +20,10 @@
 using System;
 using System.Globalization;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
@@ -2521,7 +2521,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         /// The default behaviour is to throw an <see cref="Abort"/> exception.
         /// </summary>
         /// <seealso cref="AbortException.INSTANCE"/>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParser.Abort"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParser.Abort"/>
         public virtual void Abort()
         {
             throw AbortException.INSTANCE;

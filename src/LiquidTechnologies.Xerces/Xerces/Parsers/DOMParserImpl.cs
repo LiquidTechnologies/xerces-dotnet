@@ -21,10 +21,10 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
@@ -32,8 +32,8 @@ using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
 using LiquidTechnologies.Xerces.Xni.Grammars;
 using LiquidTechnologies.Xerces.Xni.Parser;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserConstants;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParserFilterConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserConstants;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParserFilterConstants;
 using static LiquidTechnologies.Xerces.Xni.XMLDTDContentModelHandlerConstants;
 using static LiquidTechnologies.Xerces.Xni.XMLDTDHandlerConstants;
 
@@ -1059,7 +1059,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             return xis;
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParser.Async"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParser.Async"/>
         public virtual bool Async
         {
             get
@@ -1068,7 +1068,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParser.Busy"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParser.Busy"/>
         public virtual bool Busy
         {
             get
@@ -1077,7 +1077,7 @@ namespace LiquidTechnologies.Xerces.Parsers
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Ls.LSParser.Abort"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls.LSParser.Abort"/>
         public override void Abort()
         {
             // If parse operation is in progress then reset it

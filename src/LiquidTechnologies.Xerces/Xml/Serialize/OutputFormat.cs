@@ -27,8 +27,8 @@
 
 using System;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Html;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Html;
 using LiquidTechnologies.Xerces.Compat;
 
 namespace LiquidTechnologies.Xml.Serialize
@@ -749,7 +749,7 @@ namespace LiquidTechnologies.Xml.Serialize
 
         /// <summary>
         /// Determine the output method for the specified document.
-        /// If the document is an instance of <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Html.HTMLDocument"/>
+        /// If the document is an instance of <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Html.HTMLDocument"/>
         /// then the method is said to be <c>html</c>. If the root
         /// element is 'html' and all text nodes preceding the root
         /// element are all whitespace, then the method is said to be

@@ -21,8 +21,8 @@ using System;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using LiquidTechnologies.Apis.Javax.Xml.Datatype;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Util;
 
@@ -149,12 +149,12 @@ namespace LiquidTechnologies.Xerces.Jaxp.Datatype
     ///   <li>conversion between this class and <c>java.util.GregorianCalendar</c></li>
     ///   <li>partial order relation comparator method, <see cref="Compare"/></li>
     ///   <li><see cref="Equals"/> defined relative to <see cref="Compare"/>.</li>
-    ///   <li> addition operation with <see cref="LiquidTechnologies.Apis.Javax.Xml.Datatype.Duration"/>.
+    ///   <li> addition operation with <see cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype.Duration"/>.
     /// instance as defined in <a href="http://www.w3.org/TR/xmlschema-2/#adding-durations-to-dateTimes">
     /// W3C XML Schema 1.0 Part 2, Appendix E, <i>Adding durations to dateTimes</i></a>.</li>
     /// </ul>
     /// </summary>
-    /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Datatype.Duration"/>
+    /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Datatype.Duration"/>
     [Serializable]
     internal class XMLGregorianCalendarImpl : XMLGregorianCalendar
     {

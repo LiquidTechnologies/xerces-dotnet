@@ -19,8 +19,8 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 using LiquidTechnologies.Xerces.Xs;
 
 namespace LiquidTechnologies.Xerces.Tests.Xsd11

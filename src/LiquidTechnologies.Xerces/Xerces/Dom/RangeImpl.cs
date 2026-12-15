@@ -20,9 +20,10 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ranges;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.Ranges.RangeConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges;
+using Range = LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.Range;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.RangeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

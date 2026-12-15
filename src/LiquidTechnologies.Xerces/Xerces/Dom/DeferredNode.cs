@@ -18,8 +18,8 @@
 // (org/apache/xerces/dom/DeferredNode.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using static LiquidTechnologies.Apis.Org.W3c.Dom.NodeConstants;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using static LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.NodeConstants;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

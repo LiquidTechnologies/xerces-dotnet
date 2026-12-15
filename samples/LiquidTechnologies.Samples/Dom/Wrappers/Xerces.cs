@@ -19,8 +19,8 @@
 
 using System;
 using LiquidTechnologies.Samples.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Parsers;
 

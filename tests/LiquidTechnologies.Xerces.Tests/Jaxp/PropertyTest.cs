@@ -18,10 +18,10 @@
 // (jaxp/PropertyTest.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Helpers;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Helpers;
 
 namespace LiquidTechnologies.Xerces.Tests.Jaxp
 {

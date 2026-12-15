@@ -160,9 +160,9 @@ namespace LiquidTechnologies.Xerces.Tests.Xsd11
             {
                 return "org.apache.xerces." + ns.Substring("LiquidTechnologies.Xerces.".Length).ToLowerInvariant() + "." + t.Name;
             }
-            if (ns.StartsWith("LiquidTechnologies.Apis.", StringComparison.Ordinal))
+            if (ns.StartsWith("LiquidTechnologies.Xerces.Apis.", StringComparison.Ordinal))
             {
-                return ns.Substring("LiquidTechnologies.Apis.".Length).ToLowerInvariant() + "." + t.Name;
+                return ns.Substring("LiquidTechnologies.Xerces.Apis.".Length).ToLowerInvariant() + "." + t.Name;
             }
             return t.FullName;
         }

@@ -20,7 +20,7 @@
 using System;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

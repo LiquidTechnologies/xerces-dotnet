@@ -19,8 +19,8 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Transform.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Transform.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Impl.Dv;

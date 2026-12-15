@@ -31,6 +31,6 @@ namespace LiquidTechnologies.Xerces.Xs.Datatypes
 
         /// <summary>Returns org.apache.xerces.xni.QName class instance.</summary>
         /// <returns>javax.xml.namespace.QName class instance</returns>
-        LiquidTechnologies.Apis.Javax.Xml.Namespace.QName JAXPQName { get; }
+        LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName JAXPQName { get; }
     }
 }

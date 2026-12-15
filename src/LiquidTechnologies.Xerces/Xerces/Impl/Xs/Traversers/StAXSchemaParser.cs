@@ -19,15 +19,15 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl.Xs.Opti;
 using LiquidTechnologies.Xerces.Util;
 using LiquidTechnologies.Xerces.Xni;
-using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
-using ProcessingInstruction = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.ProcessingInstruction;
+using Attribute = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute;
+using ProcessingInstruction = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.ProcessingInstruction;
 
 namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
 {
@@ -410,7 +410,7 @@ namespace LiquidTechnologies.Xerces.Impl.Xs.Traversers
         }
 
         /// <summary>Fills in a QName object.</summary>
-        private void FillQName(QName toFill, LiquidTechnologies.Apis.Javax.Xml.Namespace.QName toCopy)
+        private void FillQName(QName toFill, LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace.QName toCopy)
         {
             FillQName(toFill, toCopy.NamespaceURI, toCopy.LocalPart, toCopy.Prefix);
         }

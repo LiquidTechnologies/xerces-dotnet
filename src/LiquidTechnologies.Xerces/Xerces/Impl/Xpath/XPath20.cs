@@ -19,7 +19,7 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
 using LiquidTechnologies.Xerces.Impl.Dv;
 using LiquidTechnologies.Xerces.Impl.Dv.Xs;
 using LiquidTechnologies.Xerces.Util;

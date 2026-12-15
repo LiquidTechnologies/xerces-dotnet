@@ -19,11 +19,11 @@
 
 using System;
 using System.IO;
-using LiquidTechnologies.Apis.Javax.Xml.Parsers;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Traversal;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Traversal;
 
 namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom.Treewalker
 {
@@ -205,11 +205,11 @@ namespace LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Dom.Treewalker
         ///  XXX Strings.
         /// </summary>
         /// <param name="nodeType">
-        /// as taken from the <see cref="LiquidTechnologies.Apis.Org.W3c.Dom.Node.NodeType"/>
+        /// as taken from the <see cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node.NodeType"/>
         /// function
         /// </param>
         /// <returns>the String value.</returns>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.W3c.Dom.Node.NodeType"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node.NodeType"/>
         /// <param name="nodeType"></param>
         /// <returns></returns>
         public static string GetNodeTypeString(short nodeType)

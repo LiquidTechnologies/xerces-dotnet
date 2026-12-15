@@ -36,7 +36,7 @@ using System;
 using System.Reflection;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Dom;
 
 namespace LiquidTechnologies.Xerces.Tests.Dom.Mem

@@ -13,11 +13,11 @@
 
 using System;
 using System.Collections.Generic;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
 using LiquidTechnologies.XPath2.Processor;
 using LiquidTechnologies.XPath2.Processor.Ast;
 using LiquidTechnologies.XPath2.Processor.Internal.Functions;
 using LiquidTechnologies.XPath2.Tests.Processor;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Xs;
 

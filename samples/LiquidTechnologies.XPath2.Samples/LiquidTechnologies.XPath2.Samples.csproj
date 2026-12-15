@@ -4,14 +4,14 @@
        the Java by tools/port/xpath2/sample.sh; the data is upstream's, unchanged.
        Run: LiquidTechnologies.XPath2.Samples (evaluates the sample's five XPath 2.0 expressions). -->
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <TargetFrameworks>$(RuntimeNetFrameworkVersion);$(RuntimeMinimumNetFrameworkVersion);$(RuntimeNetCoreVersion);$(RuntimeOldNetCoreVersion);$(RuntimeMinimumNetCoreVersion)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>LiquidTechnologies.XPath2.Client</RootNamespace>
     <StartupObject>LiquidTechnologies.XPath2.Client.XPathClient</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
-    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Apis\LiquidTechnologies.Xerces.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
   </ItemGroup>
   <ItemGroup>

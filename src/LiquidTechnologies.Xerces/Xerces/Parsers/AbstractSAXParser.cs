@@ -21,8 +21,8 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Util;
@@ -120,7 +120,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         protected internal NamespaceContext fNamespaceContext;
 
         /// <summary>DTD handler.</summary>
-        protected internal LiquidTechnologies.Apis.Org.Xml.Sax.DTDHandler fDTDHandler;
+        protected internal LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.DTDHandler fDTDHandler;
 
         /// <summary>Decl handler.</summary>
         protected internal DeclHandler fDeclHandler;
@@ -978,7 +978,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         /// </pre>
         /// </summary>
         /// <param name="systemId">the system identifier (URI)</param>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXException">any SAX exception, possibly wrapping another exception</exception>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException">any SAX exception, possibly wrapping another exception</exception>
         /// <exception cref="IOException">if an IO error occurs while parsing the input source</exception>
         public virtual void Parse(string systemId)
         {
@@ -1037,7 +1037,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         // parse(String)
         /// <summary>Parse an XML document.</summary>
         /// <param name="inputSource">the input source for the top-level of the XML document</param>
-        /// <exception cref="LiquidTechnologies.Apis.Org.Xml.Sax.SAXException">any SAX exception, possibly wrapping another exception</exception>
+        /// <exception cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.SAXException">any SAX exception, possibly wrapping another exception</exception>
         /// <exception cref="IOException">if an IO error occurs while parsing the input source</exception>
         public virtual void Parse(InputSource inputSource)
         {
@@ -1230,7 +1230,7 @@ namespace LiquidTechnologies.Xerces.Parsers
         /// <summary>Set the locale to use for messages.</summary>
         /// <param name="locale">The locale object to use for localization of messages</param>
         /// <exception cref="SAXException">if the parser does not support the specified locale</exception>
-        /// <seealso cref="LiquidTechnologies.Apis.Org.Xml.Sax.Parser.SetLocale"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Parser.SetLocale"/>
         // PORT: SAX1 Parser declares these setters as methods; they set the XMLReader properties.
         void Parser.SetEntityResolver(EntityResolver resolver)
         {

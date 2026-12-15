@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0</TargetFrameworks>
+    <TargetFrameworks>$(RuntimeNetFrameworkVersion);$(RuntimeMinimumNetFrameworkVersion);$(RuntimeNetCoreVersion);$(RuntimeOldNetCoreVersion);$(RuntimeMinimumNetCoreVersion)</TargetFrameworks>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <RootNamespace>LiquidTechnologies.Xerces.Tests</RootNamespace>
@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Compat\LiquidTechnologies.Xerces.Compat.csproj" />
-    <ProjectReference Include="..\..\src\LiquidTechnologies.Apis\LiquidTechnologies.Apis.csproj" />
+    <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces.Apis\LiquidTechnologies.Xerces.Apis.csproj" />
     <ProjectReference Include="..\..\src\LiquidTechnologies.Xerces\LiquidTechnologies.Xerces.csproj" />
     <!-- Oracle/SampleOracleTest runs the ported samples. -->
     <ProjectReference Include="..\..\samples\LiquidTechnologies.Samples\LiquidTechnologies.Samples.csproj" />

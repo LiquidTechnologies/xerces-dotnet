@@ -18,13 +18,13 @@
 // (org/apache/xerces/stax/XMLEventFactoryImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Javax.Xml;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Stax.Events;
-using Attribute = LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Attribute;
+using Attribute = LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Attribute;
 
 namespace LiquidTechnologies.Xerces.Stax
 {

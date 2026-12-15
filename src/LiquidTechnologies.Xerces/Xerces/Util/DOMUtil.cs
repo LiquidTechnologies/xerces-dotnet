@@ -21,8 +21,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl.Xs.Opti;
 using AttrImpl = LiquidTechnologies.Xerces.Dom.AttrImpl;
@@ -195,7 +195,7 @@ namespace LiquidTechnologies.Xerces.Util
             Node child = parent.FirstChild;
             while (child != null) {
                 if (child.NodeType == NodeConstants.ELEMENT_NODE &&
-                        !IsHidden(child, (System.Collections.Generic.Dictionary<LiquidTechnologies.Apis.Org.W3c.Dom.Node, object>) hiddenNodes)) {
+                        !IsHidden(child, (System.Collections.Generic.Dictionary<LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node, object>) hiddenNodes)) {
                     return (Element)child;
                 }
                 child = child.NextSibling;
@@ -260,7 +260,7 @@ namespace LiquidTechnologies.Xerces.Util
             Node child = parent.LastChild;
             while (child != null) {
                 if (child.NodeType == NodeConstants.ELEMENT_NODE &&
-                        !IsHidden(child, (System.Collections.Generic.Dictionary<LiquidTechnologies.Apis.Org.W3c.Dom.Node, object>) hiddenNodes)) {
+                        !IsHidden(child, (System.Collections.Generic.Dictionary<LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Node, object>) hiddenNodes)) {
                     return (Element)child;
                 }
                 child = child.PreviousSibling;

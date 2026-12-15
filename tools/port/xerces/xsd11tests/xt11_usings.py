@@ -10,7 +10,7 @@ from portenv import REPO  # noqa: E402
 
 T = os.path.join(REPO, 'tests', 'LiquidTechnologies.Xerces.Tests', 'Xsd11')
 NS = 'namespace LiquidTechnologies.Xerces.Tests.Xsd11\n{\n'
-ALIAS = '    using Schema = LiquidTechnologies.Apis.Javax.Xml.Validation.Schema;\n\n'
+ALIAS = '    using Schema = LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation.Schema;\n\n'
 USES = re.compile(r'\bSchema\s+\w+\s*=')
 count = 0
 for name in sorted(os.listdir(T)):
@@ -22,7 +22,7 @@ for name in sorted(os.listdir(T)):
         continue
     crlf = '\r\n' in raw
     s = raw.replace('\r\n', '\n')
-    if 'using LiquidTechnologies.Apis.Javax.Xml.Validation;' not in s or not USES.search(s):
+    if 'using LiquidTechnologies.Xerces.Apis.Javax.Xml.Validation;' not in s or not USES.search(s):
         continue
     if s.count(NS) != 1:
         raise SystemExit('%s: %d matches for the namespace' % (name, s.count(NS)))

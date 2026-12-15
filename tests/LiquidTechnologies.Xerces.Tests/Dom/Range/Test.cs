@@ -22,9 +22,9 @@ using System.IO;
 using System.Text;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
-using LiquidTechnologies.Apis.Org.W3c.Dom;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ranges;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
 using LiquidTechnologies.Xerces.Compat;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Parsers;
@@ -32,7 +32,7 @@ using LiquidTechnologies.Xerces.Parsers;
 namespace LiquidTechnologies.Xerces.Tests.Dom.Range
 {
     // PORT: Range is the enclosing test namespace here, so the DOM type gets an alias
-    using Range = LiquidTechnologies.Apis.Org.W3c.Dom.Ranges.Range;
+    using Range = LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.Range;
 
     /// <summary>
     /// This RangeTest tests all of the cases delineated as examples
@@ -340,7 +340,7 @@ namespace LiquidTechnologies.Xerces.Tests.Dom.Range
                 // TODO: surroundContents may throw RangeException for some cases
                 try {
                     range.SurroundContents(surroundNode);
-                } catch (LiquidTechnologies.Apis.Org.W3c.Dom.Ranges.RangeException) {
+                } catch (LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges.RangeException) {
                 }
                 string result = ToString(document);
                 ClassicAssert.AreEqual(surroundResult[i], result, "Surround test[" + i + "]");

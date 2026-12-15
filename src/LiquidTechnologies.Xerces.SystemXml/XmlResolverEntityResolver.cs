@@ -6,7 +6,7 @@
 using System;
 using System.IO;
 using System.Xml;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ls;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls;
 using LiquidTechnologies.Xerces.Dom;
 using LiquidTechnologies.Xerces.Impl;
 using LiquidTechnologies.Xerces.Xni;

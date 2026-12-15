@@ -19,11 +19,11 @@
 
 using System;
 using System.Collections;
-using LiquidTechnologies.Apis.Javax.Xml.Namespace;
-using LiquidTechnologies.Apis.Javax.Xml.Stream;
-using LiquidTechnologies.Apis.Javax.Xml.Stream.Events;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Namespace;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream;
+using LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events;
 using LiquidTechnologies.Xerces.Compat;
-using static LiquidTechnologies.Apis.Javax.Xml.Stream.XMLStreamConstants;
+using static LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.XMLStreamConstants;
 
 namespace LiquidTechnologies.Xerces.Stax.Events
 {
@@ -54,8 +54,8 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.Name"/>
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EndElement.Name"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.Name"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.EndElement.Name"/>
         public QName Name
         {
             get
@@ -64,8 +64,8 @@ namespace LiquidTechnologies.Xerces.Stax.Events
             }
         }
 
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.StartElement.Namespaces"/>
-        /// <seealso cref="LiquidTechnologies.Apis.Javax.Xml.Stream.Events.EndElement.Namespaces"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.StartElement.Namespaces"/>
+        /// <seealso cref="LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.EndElement.Namespaces"/>
         public Iterator Namespaces
         {
             get

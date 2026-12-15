@@ -18,7 +18,7 @@
 // (org/apache/xerces/dom/RangeExceptionImpl.java, commit 12a1d295).
 
 using System;
-using LiquidTechnologies.Apis.Org.W3c.Dom.Ranges;
+using LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ranges;
 
 namespace LiquidTechnologies.Xerces.Dom
 {

@@ -6,8 +6,8 @@
 using System;
 using System.IO;
 using System.Xml;
-using LiquidTechnologies.Apis.Org.Xml.Sax;
-using LiquidTechnologies.Apis.Org.Xml.Sax.Ext;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax;
+using LiquidTechnologies.Xerces.Apis.Org.Xml.Sax.Ext;
 using LiquidTechnologies.Xerces.Parsers;
 using LiquidTechnologies.Xerces.Xni.Parser;
 

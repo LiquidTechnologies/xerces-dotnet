@@ -18,8 +18,8 @@ with the XML Schema 1.1 branch ([Xsd11Merge.md](Xsd11Merge.md)). The acceptance 
 |---|---|---|
 | `org.apache.xerces.impl.dv.xs` | `LiquidTechnologies.Xerces.Impl.Dv.Xs` | `org.apache` → `LiquidTechnologies` |
 | `org.apache.xml.serialize` | `LiquidTechnologies.Xml.Serialize` | `org.apache` → `LiquidTechnologies` |
-| `org.w3c.dom.ls` | `LiquidTechnologies.Apis.Org.W3c.Dom.Ls` | prefix `LiquidTechnologies.Apis` |
-| `javax.xml.parsers` | `LiquidTechnologies.Apis.Javax.Xml.Parsers` | prefix `LiquidTechnologies.Apis` |
+| `org.w3c.dom.ls` | `LiquidTechnologies.Xerces.Apis.Org.W3c.Dom.Ls` | prefix `LiquidTechnologies.Xerces.Apis` |
+| `javax.xml.parsers` | `LiquidTechnologies.Xerces.Apis.Javax.Xml.Parsers` | prefix `LiquidTechnologies.Xerces.Apis` |
 | test package `dom.events` | `LiquidTechnologies.Xerces.Tests.Dom.Events` | prefix `LiquidTechnologies.Xerces.Tests` |
 | test package `org.apache.xerces.util` | `LiquidTechnologies.Xerces.Tests.Org.Apache.Xerces.Util` | prefix `LiquidTechnologies.Xerces.Tests` |
 | `org.eclipse.wst.xml.xpath2.processor.internal.function` | `LiquidTechnologies.XPath2.Processor.Internal.Functions` | `org.eclipse.wst.xml.xpath2` → `LiquidTechnologies.XPath2`; the segment `function` → `Functions` (it clashes with the class `Function` there) |
@@ -37,7 +37,7 @@ with the XML Schema 1.1 branch ([Xsd11Merge.md](Xsd11Merge.md)). The acceptance 
 
 | Code | Project | Folder below the project |
 |---|---|---|
-| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `src/LiquidTechnologies.Apis` | namespace minus `LiquidTechnologies.Apis.` → `Org/W3c/Dom/Node.cs` |
+| `org.w3c.*`, `org.xml.*`, `javax.xml.*` | `src/LiquidTechnologies.Xerces.Apis` | namespace minus `LiquidTechnologies.Xerces.Apis.` → `Org/W3c/Dom/Node.cs` |
 | `org.apache.xerces.*`, `org.apache.xml.serialize` | `src/LiquidTechnologies.Xerces` | namespace minus `LiquidTechnologies.` → `Xerces/Dom/NodeImpl.cs`, `Xml/Serialize/XMLSerializer.cs` |
 | Java runtime shims | `src/LiquidTechnologies.Xerces.Compat` | by topic |
 | `tests/**` | `tests/LiquidTechnologies.Xerces.Tests` | Java test folder PascalCased → `Dom/Events/Test.cs` |
@@ -141,7 +141,7 @@ names.
 | `TransformerException`/`DatatypeConfigurationException` JDK 1.3 `printStackTrace` reflection | removed; one `PrintStackTrace(TextWriter)` that prints location + `ToString()` | `ToString()` already includes inner exceptions |
 | `DatatypeFactory.newDuration(long)` inner-block locals `seconds`, `minutes`, `hours`, `days` | `iSeconds`, … | CS0136: C# forbids a nested local shadowing a later outer local |
 | `getClass().getPackage().getSpecificationTitle()/Version()` (JAXP messages) | `JaxpInfo.SpecificationTitle/Version` | no jar manifest |
-| `javax.xml.*.FactoryFinder`, `SecuritySupport`, `FilePathToURI`, `SchemaFactoryFinder`, `org.xml.sax.helpers.NewInstance` | one shared internal copy each in `LiquidTechnologies.Apis` (root namespace) | Java has a copy per package; class loaders and `META-INF/services` are dropped (§4.5) |
+| `javax.xml.*.FactoryFinder`, `SecuritySupport`, `FilePathToURI`, `SchemaFactoryFinder`, `org.xml.sax.helpers.NewInstance` | one shared internal copy each in `LiquidTechnologies.Xerces.Apis` (root namespace) | Java has a copy per package; class loaders and `META-INF/services` are dropped (§4.5) |
 | `util.URI.fgLookupTable` (`byte[]`, flag `0x80`) | `byte[]` (unsigned) | `PATH_CHARACTERS` is `0x80`, which does not fit a C# `sbyte` |
 | `util.URI` overrides `equals` but not `hashCode` | `GetHashCode() => base.GetHashCode()` | keeps Java's identity hash; silences CS0659 |
 | `DOMInputSource(Node, String)` catches `NoSuchMethodError` | catch removed | only raised by DOM Level 1 implementations on a Java class path |
@@ -158,7 +158,7 @@ names.
 | fields assigned but never read (`DTDGrammar.fEpsilonIndex`, `DFAContentModel.fTransTableSize`) | kept, inside `#pragma warning disable CS0414` | kept 1:1 with Java |
 | fields never assigned (`XMLDTDProcessor.fPerformValidation`) | kept, inside `#pragma warning disable CS0649` | kept 1:1 with Java |
 | `DTDParser` (abstract) declares `startContentModel(String, short)` but not the interface's `startContentModel(String, Augmentations)` | the latter is declared `public abstract` | §3.1; the overload has the same arity, so the converter compares parameter types |
-| samples packages `sax`, `dom`, `jaxp`, `xni`, `simpletype`, `socket`, `xs` (`sax.Counter`, `xni.parser.CSVConfiguration`) | `LiquidTechnologies.Samples.Sax`, `.Dom`, … (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Apis.Sax` |
+| samples packages `sax`, `dom`, `jaxp`, `xni`, `simpletype`, `socket`, `xs` (`sax.Counter`, `xni.parser.CSVConfiguration`) | `LiquidTechnologies.Samples.Sax`, `.Dom`, … (project `samples/LiquidTechnologies.Samples`) | samples are not APIs; the default rule (§1.1) would give `LiquidTechnologies.Xerces.Apis.Sax` |
 | sample `xni.ObjectFactory`/`SecuritySupport` (a fourth copy) | not ported: the xni samples load a configuration with `JavaClass.NewInstance(JavaClass.ForName(name))` (hand fix) | the shared copy is internal to the library |
 | `XMLDTDProcessor.fNDataDeclNotations`/`fNotationEnumVals`, `ValidationState.fIdRefTable` and `checkIDRefID`'s `HashSet` | Compat `JavaHashMap` (the `HashSet` as its keys) | their iteration order decides which error is reported first (Phase 11) |
 | `XSDComplexTypeTraverser.ComplexTypeRecoverableError.getMessage()` | field `msgKey` | Java's message is null after the no-arg constructor; .NET's `Message` never is |
@@ -444,10 +444,10 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   connection does (`application/xml`, `text/plain`, `content/unknown`): XInclude's `parse="text"`
   picks the encoding from it. Path/URI resolution uses Xerces' own
   `util.URI` class (ported), **not** `System.Uri`.
-- In any namespace under `LiquidTechnologies.Apis.Javax.Xml`, write `System.IO.Stream`: plain
+- In any namespace under `LiquidTechnologies.Xerces.Apis.Javax.Xml`, write `System.IO.Stream`: plain
   `Stream` resolves to the namespace `Javax.Xml.Stream`. In `Javax.Xml.Stream`, the StAX event
   types `Namespace` and `Attribute` must be written as
-  `LiquidTechnologies.Apis.Javax.Xml.Stream.Events.Namespace`/`.Attribute` (they clash with
+  `LiquidTechnologies.Xerces.Apis.Javax.Xml.Stream.Events.Namespace`/`.Attribute` (they clash with
   `Javax.Xml.Namespace` and `System.Attribute`).
 - `File` parameters in API signatures → `FileInfo` (`f.getAbsolutePath()` → `f.FullName`);
   `FilePathToURI.Filepath2URI` (ported, shared internal copy) makes the `file:` URI.
@@ -666,7 +666,7 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   becomes `IndexOf("c", StringComparison.Ordinal)` (net48 has no `IndexOf(char, StringComparison)`).
   The pipeline runs it twice, as one fix can uncover another warning.
 - **Nullable reference types:** `Directory.Build.props` keeps `<Nullable>disable</Nullable>`;
-  `LiquidTechnologies.Apis`, `LiquidTechnologies.Xerces.Compat` and
+  `LiquidTechnologies.Xerces.Apis`, `LiquidTechnologies.Xerces.Compat` and
   `LiquidTechnologies.Xerces.SystemXml` turn it on in their own `.csproj` and must build with 0
   nullable warnings. The converted `LiquidTechnologies.Xerces` stays oblivious for now (Phase 2).
   Rules:
