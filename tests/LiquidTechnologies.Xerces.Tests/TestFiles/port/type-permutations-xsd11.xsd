@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PORT-HANDWRITTEN test data (not from Xerces-J).
+
+  The XML Schema 1.1 companion of type-permutations.xsd: the ways of defining a type that
+  only 1.1 has. This schema is not valid as XML Schema 1.0.
+
+    Part 1  simple types: assertion and explicitTimezone facets, the new built-in types
+    Part 2  complex types with xs:assert, in every derivation
+    Part 3  open content
+    Part 4  xs:all: occurrences, wildcards, groups, extension and restriction
+    Part 5  wildcards: notNamespace and notQName
+    Part 6  conditional type assignment (xs:alternative)
+    Part 7  default attributes, inheritable attributes
+    Part 8  one global element per named type, and the root
+
+  Naming is as in type-permutations.xsd. xpathDefaultNamespace is the target namespace, so the
+  XPath tests name elements without a prefix.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:t="urn:xerces-dotnet:test:type-permutations-xsd11"
+           targetNamespace="urn:xerces-dotnet:test:type-permutations-xsd11"
+           elementFormDefault="qualified"
+           xpathDefaultNamespace="##targetNamespace"
+           defaultAttributes="t:agDefault">
+
+  <!-- added to every complex type that does not opt out (part 7) -->
+  <xs:attributeGroup name="agDefault">
+    <xs:attribute name="rev" type="xs:positiveInteger"/>
+  </xs:attributeGroup>
+
+  <!-- ================================================================================== -->
+  <!-- Part 1: simple types                                                               -->
+  <!-- ================================================================================== -->
+
+  <xs:simpleType name="stAssertion">
+    <xs:restriction base="xs:integer">
+      <xs:assertion test="$value mod 2 = 0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- other facets and more than one assertion -->
+  <xs:simpleType name="stAssertionAndFacets">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="2"/>
+      <xs:assertion test="starts-with($value, 'x')"/>
+      <xs:assertion test="not(contains($value, ' '))"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- the base's assertion still applies -->
+  <xs:simpleType name="stAssertionDerived">
+    <xs:restriction base="t:stAssertion">
+      <xs:assertion test="$value gt 10"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- on a list, $value is the sequence of items -->
+  <xs:simpleType name="stListAssertion">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:list itemType="xs:int"/>
+      </xs:simpleType>
+      <xs:assertion test="count($value) = count(distinct-values($value))"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionAssertion">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:int xs:NCName"/>
+      </xs:simpleType>
+      <xs:assertion test="string-length(string($value)) le 5"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stTimezoneRequired">
+    <xs:restriction base="xs:dateTime">
+      <xs:explicitTimezone value="required"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stTimezoneProhibited">
+    <xs:restriction base="xs:date">
+      <xs:explicitTimezone value="prohibited"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stTimezoneOptional">
+    <xs:restriction base="xs:time">
+      <xs:explicitTimezone value="optional"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDateTimeStamp">
+    <xs:restriction base="xs:dateTimeStamp">
+      <xs:minInclusive value="2000-01-01T00:00:00Z"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stYearMonthDuration">
+    <xs:restriction base="xs:yearMonthDuration">
+      <xs:maxInclusive value="P10Y"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDayTimeDuration">
+    <xs:restriction base="xs:dayTimeDuration">
+      <xs:minInclusive value="PT0S"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="eInlineAssertion">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:assertion test="year-from-date($value) ge 2000"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- ================================================================================== -->
+  <!-- Part 2: complex types with xs:assert                                               -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctAssert">
+    <xs:sequence>
+      <xs:element name="min" type="xs:int"/>
+      <xs:element name="max" type="xs:int"/>
+    </xs:sequence>
+    <xs:assert test="min le max"/>
+  </xs:complexType>
+
+  <!-- the same test with its own xpathDefaultNamespace, so the names need the prefix -->
+  <xs:complexType name="ctAssertPrefixed">
+    <xs:sequence>
+      <xs:element name="min" type="xs:int"/>
+      <xs:element name="max" type="xs:int"/>
+    </xs:sequence>
+    <xs:assert test="t:min le t:max" xpathDefaultNamespace="##local"/>
+  </xs:complexType>
+
+  <!-- attributes only, two asserts, and an attribute whose inline type has an assertion -->
+  <xs:complexType name="ctAssertAttrs">
+    <xs:attribute name="a" type="xs:int"/>
+    <xs:attribute name="b">
+      <xs:simpleType>
+        <xs:restriction base="xs:int">
+          <xs:assertion test="$value ge 0"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:assert test="@a or @b"/>
+    <xs:assert test="not(@a and @b)"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctAssertMixed" mixed="true">
+    <xs:sequence>
+      <xs:element name="em" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:assert test="count(em) le 2"/>
+  </xs:complexType>
+
+  <!-- simpleContent extension: $value is the content -->
+  <xs:complexType name="ctScExtAssert">
+    <xs:simpleContent>
+      <xs:extension base="xs:int">
+        <xs:attribute name="max" type="xs:int" use="required"/>
+        <xs:assert test="$value le @max"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- simpleContent restriction: facets, an assertion facet, and an assert -->
+  <xs:complexType name="ctScResAssert">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtAssert">
+        <xs:minInclusive value="0"/>
+        <xs:assertion test="$value mod 2 = 0"/>
+        <xs:assert test="@max le 100"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- derived complex types keep the base's asserts -->
+  <xs:complexType name="ctCcExtAssert">
+    <xs:complexContent>
+      <xs:extension base="t:ctAssert">
+        <xs:sequence>
+          <xs:element name="step" type="xs:int"/>
+        </xs:sequence>
+        <xs:assert test="step le (max - min)"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAssert">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAssert">
+        <xs:sequence>
+          <xs:element name="min" type="xs:int"/>
+          <xs:element name="max" type="xs:int"/>
+        </xs:sequence>
+        <xs:assert test="max - min le 10"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:element name="eInlineCtAssert">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="count" type="xs:int" use="required"/>
+      <xs:assert test="@count = count(item)"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- ================================================================================== -->
+  <!-- Part 3: open content                                                               -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctOpenInterleave">
+    <xs:openContent mode="interleave">
+      <xs:any namespace="##other" processContents="lax"/>
+    </xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctOpenSuffix">
+    <xs:openContent mode="suffix">
+      <xs:any namespace="##other" processContents="lax"/>
+    </xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctClosed">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- an extension inherits the base's open content -->
+  <xs:complexType name="ctCcExtOpenBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctOpenInterleave">
+        <xs:sequence>
+          <xs:element name="c" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtAddsOpen">
+    <xs:complexContent>
+      <xs:extension base="t:ctClosed">
+        <xs:openContent mode="suffix">
+          <xs:any namespace="##other" processContents="lax"/>
+        </xs:openContent>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- a restriction does not inherit it: it is dropped, switched off, or narrowed -->
+  <xs:complexType name="ctCcResOpenDropped">
+    <xs:complexContent>
+      <xs:restriction base="t:ctOpenInterleave">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResOpenNone">
+    <xs:complexContent>
+      <xs:restriction base="t:ctOpenInterleave">
+        <xs:openContent mode="none"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResOpenNarrowed">
+    <xs:complexContent>
+      <xs:restriction base="t:ctOpenInterleave">
+        <xs:openContent mode="suffix">
+          <xs:any namespace="urn:xerces-dotnet:test:other" processContents="lax"/>
+        </xs:openContent>
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 4: xs:all                                                                     -->
+  <!-- ================================================================================== -->
+
+  <xs:group name="gAll">
+    <xs:all>
+      <xs:element name="u1" type="xs:string"/>
+      <xs:element name="u2" type="xs:int" minOccurs="0"/>
+    </xs:all>
+  </xs:group>
+
+  <xs:complexType name="ctAll">
+    <xs:all>
+      <xs:element name="p" type="xs:string"/>
+      <xs:element name="q" type="xs:int" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+
+  <!-- maxOccurs above 1 and a wildcard inside xs:all -->
+  <xs:complexType name="ctAllOccurs">
+    <xs:all>
+      <xs:element name="p" type="xs:string" maxOccurs="3"/>
+      <xs:element name="q" type="xs:int" minOccurs="0"/>
+      <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:complexType name="ctAllGroup">
+    <xs:all>
+      <xs:group ref="t:gAll"/>
+      <xs:element name="z" type="xs:string"/>
+    </xs:all>
+  </xs:complexType>
+
+  <!-- an xs:all extended by another xs:all -->
+  <xs:complexType name="ctCcExtAll">
+    <xs:complexContent>
+      <xs:extension base="t:ctAll">
+        <xs:all>
+          <xs:element name="r" type="xs:string"/>
+          <xs:element name="s" type="xs:int" minOccurs="0"/>
+        </xs:all>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAll">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAllOccurs">
+        <xs:all>
+          <xs:element name="p" type="xs:string" maxOccurs="2"/>
+          <xs:element name="q" type="xs:int"/>
+        </xs:all>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 5: wildcards                                                                  -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctNotNamespace">
+    <xs:sequence>
+      <xs:any notNamespace="##targetNamespace ##local" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:anyAttribute notNamespace="##local" processContents="lax"/>
+  </xs:complexType>
+
+  <!-- any element but the sibling a and the global eAssert -->
+  <xs:complexType name="ctNotQName">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+      <xs:any notQName="##definedSibling t:eAssert" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:anyAttribute notQName="banned" processContents="skip"/>
+  </xs:complexType>
+
+  <!-- any element that has no global declaration -->
+  <xs:complexType name="ctNotDefined">
+    <xs:sequence>
+      <xs:any notQName="##defined" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 6: conditional type assignment                                                -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctAltBase">
+    <xs:sequence>
+      <xs:element name="value" type="xs:anySimpleType"/>
+    </xs:sequence>
+    <xs:attribute name="kind" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctAltInt">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAltBase">
+        <xs:sequence>
+          <xs:element name="value" type="xs:int"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctAltDate">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAltBase">
+        <xs:sequence>
+          <xs:element name="value" type="xs:date"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- alternatives by name, inline, xs:error, and (no match) the declared type -->
+  <xs:element name="eAlternative" type="t:ctAltBase">
+    <xs:alternative test="@kind = 'int'" type="t:ctAltInt"/>
+    <xs:alternative test="@kind = 'date'" type="t:ctAltDate"/>
+    <xs:alternative test="@kind = 'boolean'">
+      <xs:complexType>
+        <xs:complexContent>
+          <xs:restriction base="t:ctAltBase">
+            <xs:sequence>
+              <xs:element name="value" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:restriction>
+        </xs:complexContent>
+      </xs:complexType>
+    </xs:alternative>
+    <xs:alternative test="@kind = 'none'" type="xs:error"/>
+  </xs:element>
+
+  <!-- alternatives with simple content, and a default alternative (no test) -->
+  <xs:complexType name="ctAltValue">
+    <xs:simpleContent>
+      <xs:extension base="xs:anySimpleType">
+        <xs:attribute name="kind" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctAltValueInt">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctAltValue">
+        <xs:simpleType>
+          <xs:restriction base="xs:int"/>
+        </xs:simpleType>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="eAlternativeSimple" type="t:ctAltValue">
+    <xs:alternative test="@kind = 'int'" type="t:ctAltValueInt"/>
+    <xs:alternative test="@kind = 'even'">
+      <xs:complexType>
+        <xs:simpleContent>
+          <xs:restriction base="t:ctAltValue">
+            <xs:simpleType>
+              <xs:restriction base="t:stAssertion"/>
+            </xs:simpleType>
+          </xs:restriction>
+        </xs:simpleContent>
+      </xs:complexType>
+    </xs:alternative>
+    <xs:alternative>
+      <xs:complexType>
+        <xs:simpleContent>
+          <xs:restriction base="t:ctAltValue">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:maxLength value="5"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:restriction>
+        </xs:simpleContent>
+      </xs:complexType>
+    </xs:alternative>
+  </xs:element>
+
+  <!-- ================================================================================== -->
+  <!-- Part 7: default attributes, inheritable attributes                                 -->
+  <!-- ================================================================================== -->
+
+  <!-- every other complex type here has the rev attribute of agDefault -->
+  <xs:complexType name="ctNoDefaultAttrs" defaultAttributesApply="false">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- an inherited attribute is visible to the alternatives of descendant elements -->
+  <xs:complexType name="ctInheritable">
+    <xs:sequence>
+      <xs:element name="child" type="xs:anySimpleType" maxOccurs="unbounded">
+        <xs:alternative test="@unit = 'count'" type="xs:nonNegativeInteger"/>
+        <xs:alternative test="@unit = 'ratio'" type="xs:double"/>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="unit" type="xs:string" inheritable="true"/>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 8: one global element per named type, and the root                            -->
+  <!-- ================================================================================== -->
+
+  <xs:element name="eAssertion" type="t:stAssertion"/>
+  <xs:element name="eAssertionAndFacets" type="t:stAssertionAndFacets"/>
+  <xs:element name="eAssertionDerived" type="t:stAssertionDerived"/>
+  <xs:element name="eListAssertion" type="t:stListAssertion"/>
+  <xs:element name="eUnionAssertion" type="t:stUnionAssertion"/>
+  <xs:element name="eTimezoneRequired" type="t:stTimezoneRequired"/>
+  <xs:element name="eTimezoneProhibited" type="t:stTimezoneProhibited"/>
+  <xs:element name="eTimezoneOptional" type="t:stTimezoneOptional"/>
+  <xs:element name="eDateTimeStamp" type="t:stDateTimeStamp"/>
+  <xs:element name="eYearMonthDuration" type="t:stYearMonthDuration"/>
+  <xs:element name="eDayTimeDuration" type="t:stDayTimeDuration"/>
+
+  <xs:element name="eAssert" type="t:ctAssert"/>
+  <xs:element name="eAssertPrefixed" type="t:ctAssertPrefixed"/>
+  <xs:element name="eAssertAttrs" type="t:ctAssertAttrs"/>
+  <xs:element name="eAssertMixed" type="t:ctAssertMixed"/>
+  <xs:element name="eScExtAssert" type="t:ctScExtAssert"/>
+  <xs:element name="eScResAssert" type="t:ctScResAssert"/>
+  <xs:element name="eCcExtAssert" type="t:ctCcExtAssert"/>
+  <xs:element name="eCcResAssert" type="t:ctCcResAssert"/>
+
+  <xs:element name="eOpenInterleave" type="t:ctOpenInterleave"/>
+  <xs:element name="eOpenSuffix" type="t:ctOpenSuffix"/>
+  <xs:element name="eClosed" type="t:ctClosed"/>
+  <xs:element name="eCcExtOpenBase" type="t:ctCcExtOpenBase"/>
+  <xs:element name="eCcExtAddsOpen" type="t:ctCcExtAddsOpen"/>
+  <xs:element name="eCcResOpenDropped" type="t:ctCcResOpenDropped"/>
+  <xs:element name="eCcResOpenNone" type="t:ctCcResOpenNone"/>
+  <xs:element name="eCcResOpenNarrowed" type="t:ctCcResOpenNarrowed"/>
+
+  <xs:element name="eAll" type="t:ctAll"/>
+  <xs:element name="eAllOccurs" type="t:ctAllOccurs"/>
+  <xs:element name="eAllGroup" type="t:ctAllGroup"/>
+  <xs:element name="eCcExtAll" type="t:ctCcExtAll"/>
+  <xs:element name="eCcResAll" type="t:ctCcResAll"/>
+
+  <xs:element name="eNotNamespace" type="t:ctNotNamespace"/>
+  <xs:element name="eNotQName" type="t:ctNotQName"/>
+  <xs:element name="eNotDefined" type="t:ctNotDefined"/>
+
+  <xs:element name="eNoDefaultAttrs" type="t:ctNoDefaultAttrs"/>
+  <xs:element name="eInheritable" type="t:ctInheritable"/>
+
+  <xs:element name="permutations">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="##targetNamespace" processContents="strict" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -20,6 +20,9 @@
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XniCSV
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/XsQueryXS
 #   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/SimpleTypeUsage
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriterTypes
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriterTypesAs11
+#   bash tools/oracle/sample-oracle.sh <xerces-j-root> tests/LiquidTechnologies.Xerces.Tests/Oracle/JaxpTypeInfoWriterTypes11
 #
 # The listed files (paths relative to tests/LiquidTechnologies.Xerces.Tests/TestFiles, the Java layout;
 # TestFiles/port holds inputs Xerces-J has no file for, e.g. the CSV for xni.parser.CSVConfiguration;

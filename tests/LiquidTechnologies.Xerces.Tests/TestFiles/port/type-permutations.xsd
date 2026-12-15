@@ -1,0 +1,2024 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PORT-HANDWRITTEN test data (not from Xerces-J).
+
+  Every way XML Schema 1.0 lets a type be defined and used:
+
+    Part 1  named simple types: atomic restrictions (every facet), lists, unions, and
+            restrictions of those, with the base / item / member types given by name or inline
+    Part 2  simple types in use: named or inline, on global and local elements and attributes
+    Part 3  building blocks for the complex types (groups, attribute groups)
+    Part 4  complex types in the short form (an implicit restriction of xs:anyType)
+    Part 5  simpleContent: extension and restriction
+    Part 6  complexContent: extension
+    Part 7  complexContent: restriction
+    Part 8  anonymous (inline) complex types
+    Part 9  one global element per named type, and the root element
+
+  Naming: simple types are st*, complex types ct*, groups g*, attribute groups ag*, global
+  attributes a*. Each named type Xyz (stXyz or ctXyz) has a global element eXyz of that type.
+  Every global element is a valid root; t:permutations takes any number of them in any order.
+  The schema is also valid as XML Schema 1.1; the 1.1-only constructs are in
+  type-permutations-xsd11.xsd.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:t="urn:xerces-dotnet:test:type-permutations"
+           targetNamespace="urn:xerces-dotnet:test:type-permutations"
+           elementFormDefault="qualified"
+           attributeFormDefault="unqualified">
+
+  <xs:notation name="png" public="image/png"/>
+  <xs:notation name="gif" public="image/gif"/>
+
+  <!-- ================================================================================== -->
+  <!-- Part 1: named simple types                                                         -->
+  <!-- ================================================================================== -->
+
+  <!-- 1.1 atomic: restriction of a built-in type, one facet kind each -->
+
+  <xs:simpleType name="stStringEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="red"/>
+      <xs:enumeration value="green"/>
+      <xs:enumeration value="blue"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stTokenPattern">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[A-Z]{2}-[0-9]{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- two patterns in one step are alternatives -->
+  <xs:simpleType name="stTwoPatterns">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z]+"/>
+      <xs:pattern value="[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFixedLength">
+    <xs:restriction base="xs:string">
+      <xs:length value="4"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stBoundedLength">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="2"/>
+      <xs:maxLength value="6"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stWsPreserve">
+    <xs:restriction base="xs:string">
+      <xs:whiteSpace value="preserve"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stWsReplace">
+    <xs:restriction base="xs:string">
+      <xs:whiteSpace value="replace"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stWsCollapse">
+    <xs:restriction base="xs:string">
+      <xs:whiteSpace value="collapse"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stIntInclusive">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stIntegerExclusive">
+    <xs:restriction base="xs:integer">
+      <xs:minExclusive value="0"/>
+      <xs:maxExclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDecimalDigits">
+    <xs:restriction base="xs:decimal">
+      <xs:totalDigits value="6"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDoubleRange">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="-1"/>
+      <xs:maxInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDateRange">
+    <xs:restriction base="xs:date">
+      <xs:minInclusive value="2000-01-01"/>
+      <xs:maxExclusive value="2100-01-01"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stDurationRange">
+    <xs:restriction base="xs:duration">
+      <xs:minInclusive value="PT1H"/>
+      <xs:maxInclusive value="P1D"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stBooleanPattern">
+    <xs:restriction base="xs:boolean">
+      <xs:pattern value="true|false"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stHexLength">
+    <xs:restriction base="xs:hexBinary">
+      <xs:length value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stBase64MaxLength">
+    <xs:restriction base="xs:base64Binary">
+      <xs:maxLength value="6"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stAnyUriEnum">
+    <xs:restriction base="xs:anyURI">
+      <xs:enumeration value="urn:a"/>
+      <xs:enumeration value="urn:b"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- the enumeration values are QNames: they compare by namespace, not by prefix -->
+  <xs:simpleType name="stQNameEnum">
+    <xs:restriction base="xs:QName">
+      <xs:enumeration value="t:alpha"/>
+      <xs:enumeration value="xs:string"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stNotationEnum">
+    <xs:restriction base="xs:NOTATION">
+      <xs:enumeration value="t:png"/>
+      <xs:enumeration value="t:gif"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- several facet kinds in one step -->
+  <xs:simpleType name="stMultiFacet">
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:minLength value="3"/>
+      <xs:maxLength value="8"/>
+      <xs:pattern value="[a-z][a-z0-9]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- a fixed facet cannot be changed by a derived type -->
+  <xs:simpleType name="stFixedFacet">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="10" fixed="true"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- 1.2 atomic: restriction of a named (user) type, and chains of them -->
+
+  <xs:simpleType name="stEnumSubset">
+    <xs:restriction base="t:stStringEnum">
+      <xs:enumeration value="red"/>
+      <xs:enumeration value="green"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stIntNarrowed">
+    <xs:restriction base="t:stIntInclusive">
+      <xs:minInclusive value="10"/>
+      <xs:maxInclusive value="20"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stIntNarrowest">
+    <xs:restriction base="t:stIntNarrowed">
+      <xs:minInclusive value="12"/>
+      <xs:maxExclusive value="16"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFixedFacetDerived">
+    <xs:restriction base="t:stFixedFacet">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- a restriction that adds no facet -->
+  <xs:simpleType name="stNoFacets">
+    <xs:restriction base="t:stStringEnum"/>
+  </xs:simpleType>
+
+  <!-- a pattern in a derived step is ANDed with the base's pattern -->
+  <xs:simpleType name="stPatternNarrowed">
+    <xs:restriction base="t:stTokenPattern">
+      <xs:pattern value="AB-.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- 1.3 atomic: the base type given inline -->
+
+  <xs:simpleType name="stInlineBase">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:restriction base="xs:decimal">
+          <xs:minInclusive value="0"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stInlineBaseNested">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:restriction>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+            </xs:restriction>
+          </xs:simpleType>
+          <xs:maxLength value="10"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:pattern value="[a-z]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- 1.4 the final attribute -->
+
+  <xs:simpleType name="stFinalAll" final="#all">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFinalRestriction" final="restriction">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFinalList" final="list">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFinalUnion" final="union">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stFinalListUnion" final="list union">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+
+  <!-- 1.5 lists -->
+
+  <xs:simpleType name="stListBuiltin">
+    <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListNamed">
+    <xs:list itemType="t:stStringEnum"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListInline">
+    <xs:list>
+      <xs:simpleType>
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="0"/>
+          <xs:maxInclusive value="9"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListOfUnion">
+    <xs:list itemType="t:stUnionMemberTypes"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListOfInlineUnion">
+    <xs:list>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:date xs:int"/>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+
+  <!-- 1.6 restrictions of lists -->
+
+  <xs:simpleType name="stListLength">
+    <xs:restriction base="t:stListBuiltin">
+      <xs:length value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListMinMaxLength">
+    <xs:restriction base="t:stListBuiltin">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="4"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListEnum">
+    <xs:restriction base="t:stListNamed">
+      <xs:enumeration value="red green"/>
+      <xs:enumeration value="blue"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListPattern">
+    <xs:restriction base="t:stListBuiltin">
+      <xs:pattern value="[0-9]( [0-9])*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListInlineBase">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:list itemType="xs:NMTOKEN"/>
+      </xs:simpleType>
+      <xs:maxLength value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- the built-in list types -->
+  <xs:simpleType name="stBuiltinListRestricted">
+    <xs:restriction base="xs:NMTOKENS">
+      <xs:maxLength value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stListLengthNarrowed">
+    <xs:restriction base="t:stListMinMaxLength">
+      <xs:maxLength value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- 1.7 unions -->
+
+  <xs:simpleType name="stUnionMemberTypes">
+    <xs:union memberTypes="xs:int t:stStringEnum"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionInline">
+    <xs:union>
+      <xs:simpleType>
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="0"/>
+          <xs:maxInclusive value="9"/>
+        </xs:restriction>
+      </xs:simpleType>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="none"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+  <!-- memberTypes and inline members together: the memberTypes come first -->
+  <xs:simpleType name="stUnionMixed">
+    <xs:union memberTypes="xs:date">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="unknown"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionWithList">
+    <xs:union memberTypes="t:stListBuiltin xs:NCName"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionWithInlineList">
+    <xs:union memberTypes="xs:boolean">
+      <xs:simpleType>
+        <xs:list itemType="xs:date"/>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionOfUnions">
+    <xs:union memberTypes="t:stUnionMemberTypes t:stUnionInline"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionSingleMember">
+    <xs:union memberTypes="xs:int"/>
+  </xs:simpleType>
+
+  <!-- 1.8 restrictions of unions (only pattern and enumeration apply) -->
+
+  <xs:simpleType name="stUnionEnum">
+    <xs:restriction base="t:stUnionMemberTypes">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="red"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionPattern">
+    <xs:restriction base="t:stUnionMemberTypes">
+      <xs:pattern value="[a-z]+|[0-9]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="stUnionInlineBase">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:int xs:boolean"/>
+      </xs:simpleType>
+      <xs:enumeration value="0"/>
+      <xs:enumeration value="true"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 2: simple types in use                                                        -->
+  <!-- ================================================================================== -->
+
+  <!-- global elements: type by name, or inline -->
+
+  <xs:element name="eBuiltin" type="xs:string"/>
+  <xs:element name="eNoType"/>
+  <xs:element name="eAnySimpleType" type="xs:anySimpleType"/>
+
+  <xs:element name="eInlineAtomic">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:minInclusive value="0"/>
+        <xs:maxInclusive value="9"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="eInlineOfNamed">
+    <xs:simpleType>
+      <xs:restriction base="t:stStringEnum">
+        <xs:enumeration value="blue"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="eInlineList">
+    <xs:simpleType>
+      <xs:list itemType="xs:int"/>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="eInlineUnion">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:int xs:boolean"/>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- three levels of inline types: a restricted list of a union of inline atomics -->
+  <xs:element name="eInlineDeep">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list>
+            <xs:simpleType>
+              <xs:union>
+                <xs:simpleType>
+                  <xs:restriction base="xs:int">
+                    <xs:minInclusive value="0"/>
+                  </xs:restriction>
+                </xs:simpleType>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="n/a"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:union>
+            </xs:simpleType>
+          </xs:list>
+        </xs:simpleType>
+        <xs:maxLength value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- value constraints and nillable on simple-typed elements -->
+  <xs:element name="eDefault" type="t:stStringEnum" default="red"/>
+  <xs:element name="eFixed" type="t:stStringEnum" fixed="green"/>
+  <xs:element name="eNillable" type="t:stIntInclusive" nillable="true"/>
+  <xs:element name="eInlineDefault" default="5">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:maxInclusive value="9"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <!-- global attributes: type by name, or inline -->
+
+  <xs:attribute name="aBuiltin" type="xs:string"/>
+  <xs:attribute name="aNoType"/>
+  <xs:attribute name="aNamed" type="t:stStringEnum"/>
+
+  <xs:attribute name="aInlineAtomic">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:minInclusive value="0"/>
+        <xs:maxInclusive value="9"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+
+  <xs:attribute name="aInlineList">
+    <xs:simpleType>
+      <xs:list itemType="t:stStringEnum"/>
+    </xs:simpleType>
+  </xs:attribute>
+
+  <xs:attribute name="aInlineUnion">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:int xs:boolean"/>
+    </xs:simpleType>
+  </xs:attribute>
+
+  <xs:attribute name="aDefault" type="xs:int" default="0"/>
+  <xs:attribute name="aFixed" type="xs:string" fixed="fixed"/>
+
+  <!-- ================================================================================== -->
+  <!-- Part 3: building blocks                                                            -->
+  <!-- ================================================================================== -->
+
+  <!-- local attributes with named and inline types, every use and value constraint -->
+  <xs:attributeGroup name="agCommon">
+    <xs:attribute name="builtin" type="xs:string"/>
+    <xs:attribute name="named" type="t:stStringEnum"/>
+    <xs:attribute name="inlineAtomic">
+      <xs:simpleType>
+        <xs:restriction base="xs:int">
+          <xs:minInclusive value="0"/>
+          <xs:maxInclusive value="9"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="inlineList">
+      <xs:simpleType>
+        <xs:list itemType="xs:int"/>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="inlineUnion">
+      <xs:simpleType>
+        <xs:union memberTypes="xs:int xs:boolean"/>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="withDefault" type="xs:int" default="0"/>
+    <xs:attribute name="withFixed" type="xs:string" fixed="fixed"/>
+    <xs:attribute name="required" type="xs:string" use="required"/>
+    <xs:attribute name="qualified" type="xs:string" form="qualified"/>
+    <xs:attribute ref="t:aNamed"/>
+    <xs:attribute ref="t:aInlineList"/>
+  </xs:attributeGroup>
+
+  <!-- an attribute group that refers to another and adds a wildcard -->
+  <xs:attributeGroup name="agNested">
+    <xs:attributeGroup ref="t:agCommon"/>
+    <xs:attribute name="extra" type="xs:string"/>
+    <xs:anyAttribute namespace="##other" processContents="lax"/>
+  </xs:attributeGroup>
+
+  <xs:group name="gSequence">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="value" type="xs:string"/>
+    </xs:sequence>
+  </xs:group>
+
+  <xs:group name="gChoice">
+    <xs:choice>
+      <xs:element name="k1" type="xs:string"/>
+      <xs:element name="k2" type="xs:int"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:group name="gAll">
+    <xs:all>
+      <xs:element name="u1" type="xs:string"/>
+      <xs:element name="u2" type="xs:int" minOccurs="0"/>
+    </xs:all>
+  </xs:group>
+
+  <!-- ================================================================================== -->
+  <!-- Part 4: complex types in the short form (implicit restriction of xs:anyType)       -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctEmpty"/>
+
+  <xs:complexType name="ctAttrs">
+    <xs:attribute name="opt" type="xs:string"/>
+    <xs:attribute name="num" type="xs:int"/>
+    <xs:attribute name="flag" type="xs:boolean" default="false"/>
+    <xs:attribute name="kind" type="t:stStringEnum"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctSequence">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:int" minOccurs="0"/>
+      <xs:element name="c" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctChoice">
+    <xs:choice>
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:int"/>
+      <xs:element name="z" type="xs:boolean"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ctChoiceRepeating">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ctAll">
+    <xs:all>
+      <xs:element name="p" type="xs:string"/>
+      <xs:element name="q" type="xs:int" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:complexType name="ctNested">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="b" type="xs:int"/>
+        <xs:element name="c" type="xs:string"/>
+      </xs:choice>
+      <xs:sequence minOccurs="0">
+        <xs:element name="d" type="xs:string"/>
+        <xs:element name="e" type="xs:string"/>
+      </xs:sequence>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctGroupSequence">
+    <xs:group ref="t:gSequence"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctGroupChoice">
+    <xs:group ref="t:gChoice" maxOccurs="unbounded"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctGroupAll">
+    <xs:group ref="t:gAll"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctGroupsInSequence">
+    <xs:sequence>
+      <xs:group ref="t:gSequence" maxOccurs="unbounded"/>
+      <xs:group ref="t:gChoice" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctMixed" mixed="true">
+    <xs:sequence>
+      <xs:element name="em" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="style" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctMixedNoElements" mixed="true"/>
+
+  <xs:complexType name="ctAttrGroup">
+    <xs:attributeGroup ref="t:agCommon"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctAttrGroupNested">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="own" type="xs:string"/>
+    <xs:attributeGroup ref="t:agNested"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctWildcards">
+    <xs:sequence>
+      <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:anyAttribute namespace="##other" processContents="lax"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctAnySkip">
+    <xs:sequence>
+      <xs:any namespace="##any" processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:anyAttribute namespace="##any" processContents="skip"/>
+  </xs:complexType>
+
+  <xs:complexType name="ctAnyTargetNamespace">
+    <xs:sequence>
+      <xs:any namespace="##targetNamespace" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctAnyNamespaceList">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+      <xs:any namespace="##local urn:xerces-dotnet:test:other" processContents="lax" minOccurs="0"/>
+    </xs:sequence>
+    <xs:anyAttribute namespace="##local urn:xerces-dotnet:test:other" processContents="strict"/>
+  </xs:complexType>
+
+  <!-- references to global elements and attributes -->
+  <xs:complexType name="ctRefs">
+    <xs:sequence>
+      <xs:element ref="t:eBuiltin"/>
+      <xs:element ref="t:eInlineAtomic" minOccurs="0"/>
+      <xs:element ref="t:eInlineCtSequence" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute ref="t:aBuiltin"/>
+    <xs:attribute ref="t:aInlineAtomic" use="required"/>
+    <xs:attribute ref="t:aDefault"/>
+    <xs:attribute ref="t:aFixed"/>
+  </xs:complexType>
+
+  <!-- local elements and attributes with inline types, and local value constraints -->
+  <xs:complexType name="ctLocalInline">
+    <xs:sequence>
+      <xs:element name="atomic">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="list">
+        <xs:simpleType>
+          <xs:list itemType="t:stStringEnum"/>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="union">
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int t:stStringEnum"/>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="complex">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="inner" type="xs:string"/>
+          </xs:sequence>
+          <xs:attribute name="id" type="xs:ID"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="unqualified" type="xs:string" form="unqualified" minOccurs="0"/>
+      <xs:element name="withDefault" type="xs:int" default="1" minOccurs="0"/>
+      <xs:element name="withFixed" type="xs:string" fixed="fixed" minOccurs="0"/>
+      <xs:element name="nillable" type="xs:date" nillable="true" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="code" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:token">
+          <xs:pattern value="[A-Z]{3}"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- abstract, final and block -->
+
+  <xs:complexType name="ctAbstract" abstract="true">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctFinalExtension" final="extension">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctFinalRestriction" final="restriction">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctFinalAll" final="#all">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctBlockExtension" block="extension">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctBlockRestriction" block="restriction">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ctBlockAll" block="#all">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 5: simpleContent                                                              -->
+  <!-- ================================================================================== -->
+
+  <!-- 5.1 extension of a simple type -->
+
+  <xs:complexType name="ctScExtBuiltin">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="lang" type="xs:language"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtNoAttrs">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtNamedAtomic">
+    <xs:simpleContent>
+      <xs:extension base="t:stStringEnum">
+        <xs:attribute name="shade" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtNamedList">
+    <xs:simpleContent>
+      <xs:extension base="t:stListBuiltin">
+        <xs:attribute name="unit" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtNamedUnion">
+    <xs:simpleContent>
+      <xs:extension base="t:stUnionMemberTypes">
+        <xs:attribute name="note" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtInlineAttr">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="currency" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="GBP"/>
+              <xs:enumeration value="EUR"/>
+              <xs:enumeration value="USD"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtAttrGroup">
+    <xs:simpleContent>
+      <xs:extension base="xs:int">
+        <xs:attributeGroup ref="t:agCommon"/>
+        <xs:anyAttribute namespace="##other" processContents="lax"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtNotation">
+    <xs:simpleContent>
+      <xs:extension base="xs:base64Binary">
+        <xs:attribute name="format" type="t:stNotationEnum"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- 5.2 extension of a complex type with simple content -->
+
+  <xs:complexType name="ctScExtComplex">
+    <xs:simpleContent>
+      <xs:extension base="t:ctScExtBuiltin">
+        <xs:attribute name="source" type="xs:anyURI"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtComplexChain">
+    <xs:simpleContent>
+      <xs:extension base="t:ctScExtComplex">
+        <xs:attribute name="rev" type="xs:positiveInteger"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtComplexNoChange">
+    <xs:simpleContent>
+      <xs:extension base="t:ctScExtBuiltin"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- 5.3 restriction of a complex type with simple content: the content -->
+
+  <xs:complexType name="ctScResFacet">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin">
+        <xs:maxLength value="10"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResEnum">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtNamedAtomic">
+        <xs:enumeration value="red"/>
+        <xs:enumeration value="green"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- the new content type given inline, then narrowed by facets -->
+  <xs:complexType name="ctScResInlineType">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:minLength value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+        <xs:maxLength value="8"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResList">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtNamedList">
+        <xs:maxLength value="3"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResUnion">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtNamedUnion">
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="red"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResNoChange">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- restriction of a mixed complex type whose content is emptiable: needs the inline type -->
+  <xs:complexType name="ctScResFromMixed">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctMixed">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="20"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- 5.4 restriction of a complex type with simple content: the attributes -->
+
+  <xs:complexType name="ctScResAttrProhibited">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtComplex">
+        <xs:attribute name="source" use="prohibited"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResAttrRequired">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin">
+        <xs:attribute name="lang" type="xs:language" use="required"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResAttrFixed">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin">
+        <xs:attribute name="lang" type="xs:language" fixed="en"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResAttrNarrowed">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtBuiltin">
+        <xs:attribute name="lang">
+          <xs:simpleType>
+            <xs:restriction base="xs:language">
+              <xs:enumeration value="en"/>
+              <xs:enumeration value="fr"/>
+              <xs:enumeration value="de"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- the base's attribute wildcard is dropped unless it is repeated -->
+  <xs:complexType name="ctScResWildcardDropped">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtAttrGroup">
+        <xs:minInclusive value="0"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResWildcardNarrowed">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtAttrGroup">
+        <xs:anyAttribute namespace="urn:xerces-dotnet:test:other" processContents="lax"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- 5.5 chains that mix the two -->
+
+  <xs:complexType name="ctScResOfRes">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScResFacet">
+        <xs:maxLength value="5"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScExtOfRes">
+    <xs:simpleContent>
+      <xs:extension base="t:ctScResFacet">
+        <xs:attribute name="added" type="xs:boolean"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctScResOfExtOfRes">
+    <xs:simpleContent>
+      <xs:restriction base="t:ctScExtOfRes">
+        <xs:minLength value="2"/>
+        <xs:attribute name="added" type="xs:boolean" use="required"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 6: complexContent extension                                                   -->
+  <!-- ================================================================================== -->
+
+  <xs:complexType name="ctCcExtSequence">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="d" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="ext" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtNoChange">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence"/>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtAttrsOnly">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence">
+        <xs:attribute name="ext" type="xs:string" use="required"/>
+        <xs:attributeGroup ref="t:agNested"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtEmptyBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctEmpty">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtAttrsBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctAttrs">
+        <xs:all>
+          <xs:element name="p" type="xs:string"/>
+          <xs:element name="q" type="xs:int" minOccurs="0"/>
+        </xs:all>
+        <xs:attribute name="more" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtWithChoice">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence">
+        <xs:choice>
+          <xs:element name="m" type="xs:string"/>
+          <xs:element name="n" type="xs:int"/>
+        </xs:choice>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtChoiceBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctChoice">
+        <xs:sequence>
+          <xs:element name="w" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- in 1.0 an xs:all base can only be extended with attributes -->
+  <xs:complexType name="ctCcExtAllBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctAll">
+        <xs:attribute name="ext" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtGroupBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctGroupSequence">
+        <xs:group ref="t:gChoice" minOccurs="0"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtWildcard">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence">
+        <xs:sequence>
+          <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:anyAttribute namespace="##other" processContents="lax"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- the extension's attribute wildcard is the union of its own and the base's: here every
+       namespace, but not unqualified names -->
+  <xs:complexType name="ctCcExtWildcardBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctWildcards">
+        <xs:sequence>
+          <xs:element name="tail" type="xs:string"/>
+        </xs:sequence>
+        <xs:anyAttribute namespace="##targetNamespace" processContents="skip"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- mixed: on the complexType, or on the complexContent -->
+  <xs:complexType name="ctCcExtMixed" mixed="true">
+    <xs:complexContent>
+      <xs:extension base="t:ctMixed">
+        <xs:sequence>
+          <xs:element name="strong" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtMixedOnContent">
+    <xs:complexContent mixed="true">
+      <xs:extension base="t:ctMixed">
+        <xs:attribute name="ext" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtEmptyToMixed" mixed="true">
+    <xs:complexContent>
+      <xs:extension base="t:ctEmpty">
+        <xs:sequence>
+          <xs:element name="em" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtAnyType">
+    <xs:complexContent>
+      <xs:extension base="xs:anyType">
+        <xs:attribute name="tag" type="xs:string" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtAbstractBase">
+    <xs:complexContent>
+      <xs:extension base="t:ctAbstract">
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtOfFinalRestriction">
+    <xs:complexContent>
+      <xs:extension base="t:ctFinalRestriction">
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- chains -->
+
+  <xs:complexType name="ctCcExtOfExt">
+    <xs:complexContent>
+      <xs:extension base="t:ctCcExtSequence">
+        <xs:sequence>
+          <xs:element name="e" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="ext2" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcExtOfRes">
+    <xs:complexContent>
+      <xs:extension base="t:ctCcResOccurs">
+        <xs:sequence>
+          <xs:element name="d" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- the element and attribute types are themselves inline -->
+  <xs:complexType name="ctCcExtInlineTypes">
+    <xs:complexContent>
+      <xs:extension base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="simple">
+            <xs:simpleType>
+              <xs:restriction base="xs:int">
+                <xs:minInclusive value="0"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+          <xs:element name="complex">
+            <xs:complexType>
+              <xs:complexContent>
+                <xs:extension base="t:ctChoice">
+                  <xs:attribute name="n" type="xs:int"/>
+                </xs:extension>
+              </xs:complexContent>
+            </xs:complexType>
+          </xs:element>
+        </xs:sequence>
+        <xs:attribute name="level">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="low"/>
+              <xs:enumeration value="high"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 7: complexContent restriction                                                 -->
+  <!-- ================================================================================== -->
+
+  <!-- 7.1 of xs:anyType, written out (what the short form of part 4 means) -->
+
+  <xs:complexType name="ctCcResAnyType">
+    <xs:complexContent>
+      <xs:restriction base="xs:anyType">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:ID"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAnyTypeEmpty">
+    <xs:complexContent>
+      <xs:restriction base="xs:anyType"/>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAnyTypeMixed">
+    <xs:complexContent mixed="true">
+      <xs:restriction base="xs:anyType">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- 7.2 the content model -->
+
+  <xs:complexType name="ctCcResNoChange">
+    <xs:complexContent>
+      <xs:restriction base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+          <xs:element name="c" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- b becomes required, c is limited to two -->
+  <xs:complexType name="ctCcResOccurs">
+    <xs:complexContent>
+      <xs:restriction base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="c" type="xs:string" minOccurs="0" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResDropOptional">
+    <xs:complexContent>
+      <xs:restriction base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResFixedValue">
+    <xs:complexContent>
+      <xs:restriction base="t:ctSequence">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string" fixed="constant"/>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- the base for the next two: elements whose types can be narrowed -->
+  <xs:complexType name="ctHolder">
+    <xs:sequence>
+      <xs:element name="item" type="t:stIntInclusive"/>
+      <xs:element name="note" type="xs:string" nillable="true" minOccurs="0"/>
+      <xs:element name="payload" type="t:ctSequence" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- element types replaced by types derived from them -->
+  <xs:complexType name="ctCcResElementType">
+    <xs:complexContent>
+      <xs:restriction base="t:ctHolder">
+        <xs:sequence>
+          <xs:element name="item" type="t:stIntNarrowed"/>
+          <xs:element name="note" type="xs:string" nillable="true" minOccurs="0"/>
+          <xs:element name="payload" type="t:ctCcResOccurs" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResNotNillable">
+    <xs:complexContent>
+      <xs:restriction base="t:ctHolder">
+        <xs:sequence>
+          <xs:element name="item" type="t:stIntInclusive"/>
+          <xs:element name="note" type="xs:string" nillable="false" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResChoice">
+    <xs:complexContent>
+      <xs:restriction base="t:ctChoice">
+        <xs:choice>
+          <xs:element name="x" type="xs:string"/>
+          <xs:element name="y" type="xs:int"/>
+        </xs:choice>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResChoiceToOne">
+    <xs:complexContent>
+      <xs:restriction base="t:ctChoice">
+        <xs:choice>
+          <xs:element name="y" type="xs:int"/>
+        </xs:choice>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResChoiceOccurs">
+    <xs:complexContent>
+      <xs:restriction base="t:ctChoiceRepeating">
+        <xs:choice minOccurs="1" maxOccurs="2">
+          <xs:element name="x" type="xs:string"/>
+          <xs:element name="y" type="xs:int"/>
+        </xs:choice>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAll">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAll">
+        <xs:all>
+          <xs:element name="p" type="xs:string"/>
+        </xs:all>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResGroups">
+    <xs:complexContent>
+      <xs:restriction base="t:ctGroupsInSequence">
+        <xs:sequence>
+          <xs:group ref="t:gSequence" maxOccurs="2"/>
+          <xs:group ref="t:gChoice" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResNested">
+    <xs:complexContent>
+      <xs:restriction base="t:ctNested">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:choice maxOccurs="3">
+            <xs:element name="b" type="xs:int"/>
+            <xs:element name="c" type="xs:string"/>
+          </xs:choice>
+          <xs:sequence minOccurs="0">
+            <xs:element name="d" type="xs:string"/>
+            <xs:element name="e" type="xs:string"/>
+          </xs:sequence>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- content that can be empty restricted to no content at all -->
+  <xs:complexType name="ctCcResToEmpty">
+    <xs:complexContent>
+      <xs:restriction base="t:ctChoiceRepeating"/>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- 7.3 wildcards -->
+
+  <xs:complexType name="ctCcResWildcard">
+    <xs:complexContent>
+      <xs:restriction base="t:ctWildcards">
+        <xs:sequence>
+          <xs:any namespace="urn:xerces-dotnet:test:other" processContents="strict" minOccurs="0" maxOccurs="3"/>
+        </xs:sequence>
+        <xs:anyAttribute namespace="urn:xerces-dotnet:test:other" processContents="strict"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResWildcardToElement">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAnyTargetNamespace">
+        <xs:sequence>
+          <xs:element ref="t:eBuiltin" minOccurs="0" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- 7.4 mixed -->
+
+  <xs:complexType name="ctCcResMixedKept">
+    <xs:complexContent mixed="true">
+      <xs:restriction base="t:ctMixed">
+        <xs:sequence>
+          <xs:element name="em" type="xs:string" minOccurs="0" maxOccurs="3"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResMixedToElementOnly">
+    <xs:complexContent>
+      <xs:restriction base="t:ctMixed">
+        <xs:sequence>
+          <xs:element name="em" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResMixedToEmpty">
+    <xs:complexContent>
+      <xs:restriction base="t:ctMixed"/>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- 7.5 attributes -->
+
+  <xs:complexType name="ctCcResAttrProhibited">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="opt" use="prohibited"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAttrRequired">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="num" type="xs:int" use="required"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAttrFixed">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="flag" type="xs:boolean" fixed="true"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAttrDefault">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="num" type="xs:int" default="7"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAttrNamedType">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="kind" type="t:stEnumSubset"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAttrInlineType">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAttrs">
+        <xs:attribute name="num">
+          <xs:simpleType>
+            <xs:restriction base="xs:int">
+              <xs:minInclusive value="0"/>
+              <xs:maxInclusive value="9"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- a new attribute is allowed where the base's wildcard admits it -->
+  <xs:complexType name="ctCcResAttrFromWildcard">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAnySkip">
+        <xs:attribute name="declared" type="xs:int"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- 7.6 chains and the rest -->
+
+  <xs:complexType name="ctCcResOfRes">
+    <xs:complexContent>
+      <xs:restriction base="t:ctCcResOccurs">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResOfExt">
+    <xs:complexContent>
+      <xs:restriction base="t:ctCcExtSequence">
+        <xs:sequence>
+          <xs:sequence>
+            <xs:element name="a" type="xs:string"/>
+            <xs:element name="b" type="xs:int"/>
+          </xs:sequence>
+          <xs:sequence>
+            <xs:element name="d" type="xs:string"/>
+          </xs:sequence>
+        </xs:sequence>
+        <xs:attribute name="ext" type="xs:string" use="required"/>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResOfFinalExtension">
+    <xs:complexContent>
+      <xs:restriction base="t:ctFinalExtension">
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ctCcResAbstractBase">
+    <xs:complexContent>
+      <xs:restriction base="t:ctAbstract">
+        <xs:sequence>
+          <xs:element name="a" type="t:stStringEnum"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <!-- ================================================================================== -->
+  <!-- Part 8: anonymous (inline) complex types                                           -->
+  <!-- ================================================================================== -->
+
+  <xs:element name="eInlineCtEmpty">
+    <xs:complexType/>
+  </xs:element>
+
+  <xs:element name="eInlineCtAttrs">
+    <xs:complexType>
+      <xs:attribute name="named" type="t:stStringEnum"/>
+      <xs:attribute name="inline">
+        <xs:simpleType>
+          <xs:list itemType="xs:int"/>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtSequence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtChoice">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="x" type="xs:string"/>
+        <xs:element name="y" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtAll">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="p" type="xs:string"/>
+        <xs:element name="q" type="xs:int"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtMixed">
+    <xs:complexType mixed="true">
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="em" type="xs:string"/>
+        <xs:element name="strong" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtScExt">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string">
+          <xs:attribute name="lang" type="xs:language"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtScExtNamed">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="t:stListNamed">
+          <xs:attribute name="n" type="xs:int"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtScRes">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:restriction base="t:ctScExtBuiltin">
+          <xs:simpleType>
+            <xs:restriction base="xs:NCName"/>
+          </xs:simpleType>
+          <xs:maxLength value="8"/>
+          <xs:attribute name="lang" type="xs:language" use="required"/>
+        </xs:restriction>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtCcExt">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="t:ctSequence">
+          <xs:sequence>
+            <xs:element name="d" type="xs:string"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eInlineCtCcRes">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="t:ctSequence">
+          <xs:sequence>
+            <xs:element name="a" type="xs:string"/>
+          </xs:sequence>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- inline types inside inline types, complex and simple -->
+  <xs:element name="eInlineNested">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="level1" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="level2">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:decimal">
+                      <xs:attribute name="unit">
+                        <xs:simpleType>
+                          <xs:restriction base="xs:string">
+                            <xs:enumeration value="mm"/>
+                            <xs:enumeration value="cm"/>
+                          </xs:restriction>
+                        </xs:simpleType>
+                      </xs:attribute>
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="leaf" minOccurs="0">
+                <xs:simpleType>
+                  <xs:list>
+                    <xs:simpleType>
+                      <xs:union memberTypes="xs:int t:stStringEnum"/>
+                    </xs:simpleType>
+                  </xs:list>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="n" type="xs:int"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- value constraints and nillable on complex-typed elements -->
+  <xs:element name="eCtDefault" type="t:ctScExtBuiltin" default="text"/>
+  <xs:element name="eCtFixed" type="t:ctScExtNamedAtomic" fixed="red"/>
+  <xs:element name="eCtMixedDefault" type="t:ctMixed" default="text"/>
+  <xs:element name="eCtNillable" type="t:ctSequence" nillable="true"/>
+  <!-- for xsi:type: any type may be named in the instance -->
+  <xs:element name="eAnyType" type="xs:anyType"/>
+
+  <!-- ================================================================================== -->
+  <!-- Part 9: one global element per named type, and the root                            -->
+  <!-- ================================================================================== -->
+
+  <xs:element name="eStringEnum" type="t:stStringEnum"/>
+  <xs:element name="eTokenPattern" type="t:stTokenPattern"/>
+  <xs:element name="eTwoPatterns" type="t:stTwoPatterns"/>
+  <xs:element name="eFixedLength" type="t:stFixedLength"/>
+  <xs:element name="eBoundedLength" type="t:stBoundedLength"/>
+  <xs:element name="eWsPreserve" type="t:stWsPreserve"/>
+  <xs:element name="eWsReplace" type="t:stWsReplace"/>
+  <xs:element name="eWsCollapse" type="t:stWsCollapse"/>
+  <xs:element name="eIntInclusive" type="t:stIntInclusive"/>
+  <xs:element name="eIntegerExclusive" type="t:stIntegerExclusive"/>
+  <xs:element name="eDecimalDigits" type="t:stDecimalDigits"/>
+  <xs:element name="eDoubleRange" type="t:stDoubleRange"/>
+  <xs:element name="eDateRange" type="t:stDateRange"/>
+  <xs:element name="eDurationRange" type="t:stDurationRange"/>
+  <xs:element name="eBooleanPattern" type="t:stBooleanPattern"/>
+  <xs:element name="eHexLength" type="t:stHexLength"/>
+  <xs:element name="eBase64MaxLength" type="t:stBase64MaxLength"/>
+  <xs:element name="eAnyUriEnum" type="t:stAnyUriEnum"/>
+  <xs:element name="eQNameEnum" type="t:stQNameEnum"/>
+  <!-- no element for stNotationEnum: NOTATION is for attributes (see eScExtNotation) -->
+  <xs:element name="eMultiFacet" type="t:stMultiFacet"/>
+  <xs:element name="eFixedFacet" type="t:stFixedFacet"/>
+  <xs:element name="eEnumSubset" type="t:stEnumSubset"/>
+  <xs:element name="eIntNarrowed" type="t:stIntNarrowed"/>
+  <xs:element name="eIntNarrowest" type="t:stIntNarrowest"/>
+  <xs:element name="eFixedFacetDerived" type="t:stFixedFacetDerived"/>
+  <xs:element name="eNoFacets" type="t:stNoFacets"/>
+  <xs:element name="ePatternNarrowed" type="t:stPatternNarrowed"/>
+  <xs:element name="eInlineBase" type="t:stInlineBase"/>
+  <xs:element name="eInlineBaseNested" type="t:stInlineBaseNested"/>
+  <xs:element name="eFinalAll" type="t:stFinalAll"/>
+  <xs:element name="eFinalRestriction" type="t:stFinalRestriction"/>
+  <xs:element name="eFinalList" type="t:stFinalList"/>
+  <xs:element name="eFinalUnion" type="t:stFinalUnion"/>
+  <xs:element name="eFinalListUnion" type="t:stFinalListUnion"/>
+  <xs:element name="eListBuiltin" type="t:stListBuiltin"/>
+  <xs:element name="eListNamed" type="t:stListNamed"/>
+  <xs:element name="eListInline" type="t:stListInline"/>
+  <xs:element name="eListOfUnion" type="t:stListOfUnion"/>
+  <xs:element name="eListOfInlineUnion" type="t:stListOfInlineUnion"/>
+  <xs:element name="eListLength" type="t:stListLength"/>
+  <xs:element name="eListMinMaxLength" type="t:stListMinMaxLength"/>
+  <xs:element name="eListEnum" type="t:stListEnum"/>
+  <xs:element name="eListPattern" type="t:stListPattern"/>
+  <xs:element name="eListInlineBase" type="t:stListInlineBase"/>
+  <xs:element name="eBuiltinListRestricted" type="t:stBuiltinListRestricted"/>
+  <xs:element name="eListLengthNarrowed" type="t:stListLengthNarrowed"/>
+  <xs:element name="eUnionMemberTypes" type="t:stUnionMemberTypes"/>
+  <xs:element name="eUnionInline" type="t:stUnionInline"/>
+  <xs:element name="eUnionMixed" type="t:stUnionMixed"/>
+  <xs:element name="eUnionWithList" type="t:stUnionWithList"/>
+  <xs:element name="eUnionWithInlineList" type="t:stUnionWithInlineList"/>
+  <xs:element name="eUnionOfUnions" type="t:stUnionOfUnions"/>
+  <xs:element name="eUnionSingleMember" type="t:stUnionSingleMember"/>
+  <xs:element name="eUnionEnum" type="t:stUnionEnum"/>
+  <xs:element name="eUnionPattern" type="t:stUnionPattern"/>
+  <xs:element name="eUnionInlineBase" type="t:stUnionInlineBase"/>
+
+  <xs:element name="eEmpty" type="t:ctEmpty"/>
+  <xs:element name="eAttrs" type="t:ctAttrs"/>
+  <xs:element name="eSequence" type="t:ctSequence"/>
+  <xs:element name="eChoice" type="t:ctChoice"/>
+  <xs:element name="eChoiceRepeating" type="t:ctChoiceRepeating"/>
+  <xs:element name="eAll" type="t:ctAll"/>
+  <xs:element name="eNested" type="t:ctNested"/>
+  <xs:element name="eGroupSequence" type="t:ctGroupSequence"/>
+  <xs:element name="eGroupChoice" type="t:ctGroupChoice"/>
+  <xs:element name="eGroupAll" type="t:ctGroupAll"/>
+  <xs:element name="eGroupsInSequence" type="t:ctGroupsInSequence"/>
+  <xs:element name="eMixed" type="t:ctMixed"/>
+  <xs:element name="eMixedNoElements" type="t:ctMixedNoElements"/>
+  <xs:element name="eAttrGroup" type="t:ctAttrGroup"/>
+  <xs:element name="eAttrGroupNested" type="t:ctAttrGroupNested"/>
+  <xs:element name="eWildcards" type="t:ctWildcards"/>
+  <xs:element name="eAnySkip" type="t:ctAnySkip"/>
+  <xs:element name="eAnyTargetNamespace" type="t:ctAnyTargetNamespace"/>
+  <xs:element name="eAnyNamespaceList" type="t:ctAnyNamespaceList"/>
+  <xs:element name="eRefs" type="t:ctRefs"/>
+  <xs:element name="eLocalInline" type="t:ctLocalInline"/>
+  <xs:element name="eAbstract" type="t:ctAbstract"/>
+  <xs:element name="eFinalExtension" type="t:ctFinalExtension"/>
+  <xs:element name="eCtFinalRestriction" type="t:ctFinalRestriction"/>
+  <xs:element name="eCtFinalAll" type="t:ctFinalAll"/>
+  <xs:element name="eBlockExtension" type="t:ctBlockExtension"/>
+  <xs:element name="eBlockRestriction" type="t:ctBlockRestriction"/>
+  <xs:element name="eBlockAll" type="t:ctBlockAll"/>
+
+  <xs:element name="eScExtBuiltin" type="t:ctScExtBuiltin"/>
+  <xs:element name="eScExtNoAttrs" type="t:ctScExtNoAttrs"/>
+  <xs:element name="eScExtNamedAtomic" type="t:ctScExtNamedAtomic"/>
+  <xs:element name="eScExtNamedList" type="t:ctScExtNamedList"/>
+  <xs:element name="eScExtNamedUnion" type="t:ctScExtNamedUnion"/>
+  <xs:element name="eScExtInlineAttr" type="t:ctScExtInlineAttr"/>
+  <xs:element name="eScExtAttrGroup" type="t:ctScExtAttrGroup"/>
+  <xs:element name="eScExtNotation" type="t:ctScExtNotation"/>
+  <xs:element name="eScExtComplex" type="t:ctScExtComplex"/>
+  <xs:element name="eScExtComplexChain" type="t:ctScExtComplexChain"/>
+  <xs:element name="eScExtComplexNoChange" type="t:ctScExtComplexNoChange"/>
+  <xs:element name="eScResFacet" type="t:ctScResFacet"/>
+  <xs:element name="eScResEnum" type="t:ctScResEnum"/>
+  <xs:element name="eScResInlineType" type="t:ctScResInlineType"/>
+  <xs:element name="eScResList" type="t:ctScResList"/>
+  <xs:element name="eScResUnion" type="t:ctScResUnion"/>
+  <xs:element name="eScResNoChange" type="t:ctScResNoChange"/>
+  <xs:element name="eScResFromMixed" type="t:ctScResFromMixed"/>
+  <xs:element name="eScResAttrProhibited" type="t:ctScResAttrProhibited"/>
+  <xs:element name="eScResAttrRequired" type="t:ctScResAttrRequired"/>
+  <xs:element name="eScResAttrFixed" type="t:ctScResAttrFixed"/>
+  <xs:element name="eScResAttrNarrowed" type="t:ctScResAttrNarrowed"/>
+  <xs:element name="eScResWildcardDropped" type="t:ctScResWildcardDropped"/>
+  <xs:element name="eScResWildcardNarrowed" type="t:ctScResWildcardNarrowed"/>
+  <xs:element name="eScResOfRes" type="t:ctScResOfRes"/>
+  <xs:element name="eScExtOfRes" type="t:ctScExtOfRes"/>
+  <xs:element name="eScResOfExtOfRes" type="t:ctScResOfExtOfRes"/>
+
+  <xs:element name="eCcExtSequence" type="t:ctCcExtSequence"/>
+  <xs:element name="eCcExtNoChange" type="t:ctCcExtNoChange"/>
+  <xs:element name="eCcExtAttrsOnly" type="t:ctCcExtAttrsOnly"/>
+  <xs:element name="eCcExtEmptyBase" type="t:ctCcExtEmptyBase"/>
+  <xs:element name="eCcExtAttrsBase" type="t:ctCcExtAttrsBase"/>
+  <xs:element name="eCcExtWithChoice" type="t:ctCcExtWithChoice"/>
+  <xs:element name="eCcExtChoiceBase" type="t:ctCcExtChoiceBase"/>
+  <xs:element name="eCcExtAllBase" type="t:ctCcExtAllBase"/>
+  <xs:element name="eCcExtGroupBase" type="t:ctCcExtGroupBase"/>
+  <xs:element name="eCcExtWildcard" type="t:ctCcExtWildcard"/>
+  <xs:element name="eCcExtWildcardBase" type="t:ctCcExtWildcardBase"/>
+  <xs:element name="eCcExtMixed" type="t:ctCcExtMixed"/>
+  <xs:element name="eCcExtMixedOnContent" type="t:ctCcExtMixedOnContent"/>
+  <xs:element name="eCcExtEmptyToMixed" type="t:ctCcExtEmptyToMixed"/>
+  <xs:element name="eCcExtAnyType" type="t:ctCcExtAnyType"/>
+  <xs:element name="eCcExtAbstractBase" type="t:ctCcExtAbstractBase"/>
+  <xs:element name="eCcExtOfFinalRestriction" type="t:ctCcExtOfFinalRestriction"/>
+  <xs:element name="eCcExtOfExt" type="t:ctCcExtOfExt"/>
+  <xs:element name="eCcExtOfRes" type="t:ctCcExtOfRes"/>
+  <xs:element name="eCcExtInlineTypes" type="t:ctCcExtInlineTypes"/>
+
+  <xs:element name="eCcResAnyType" type="t:ctCcResAnyType"/>
+  <xs:element name="eCcResAnyTypeEmpty" type="t:ctCcResAnyTypeEmpty"/>
+  <xs:element name="eCcResAnyTypeMixed" type="t:ctCcResAnyTypeMixed"/>
+  <xs:element name="eCcResNoChange" type="t:ctCcResNoChange"/>
+  <xs:element name="eCcResOccurs" type="t:ctCcResOccurs"/>
+  <xs:element name="eCcResDropOptional" type="t:ctCcResDropOptional"/>
+  <xs:element name="eCcResFixedValue" type="t:ctCcResFixedValue"/>
+  <xs:element name="eHolder" type="t:ctHolder"/>
+  <xs:element name="eCcResElementType" type="t:ctCcResElementType"/>
+  <xs:element name="eCcResNotNillable" type="t:ctCcResNotNillable"/>
+  <xs:element name="eCcResChoice" type="t:ctCcResChoice"/>
+  <xs:element name="eCcResChoiceToOne" type="t:ctCcResChoiceToOne"/>
+  <xs:element name="eCcResChoiceOccurs" type="t:ctCcResChoiceOccurs"/>
+  <xs:element name="eCcResAll" type="t:ctCcResAll"/>
+  <xs:element name="eCcResGroups" type="t:ctCcResGroups"/>
+  <xs:element name="eCcResNested" type="t:ctCcResNested"/>
+  <xs:element name="eCcResToEmpty" type="t:ctCcResToEmpty"/>
+  <xs:element name="eCcResWildcard" type="t:ctCcResWildcard"/>
+  <xs:element name="eCcResWildcardToElement" type="t:ctCcResWildcardToElement"/>
+  <xs:element name="eCcResMixedKept" type="t:ctCcResMixedKept"/>
+  <xs:element name="eCcResMixedToElementOnly" type="t:ctCcResMixedToElementOnly"/>
+  <xs:element name="eCcResMixedToEmpty" type="t:ctCcResMixedToEmpty"/>
+  <xs:element name="eCcResAttrProhibited" type="t:ctCcResAttrProhibited"/>
+  <xs:element name="eCcResAttrRequired" type="t:ctCcResAttrRequired"/>
+  <xs:element name="eCcResAttrFixed" type="t:ctCcResAttrFixed"/>
+  <xs:element name="eCcResAttrDefault" type="t:ctCcResAttrDefault"/>
+  <xs:element name="eCcResAttrNamedType" type="t:ctCcResAttrNamedType"/>
+  <xs:element name="eCcResAttrInlineType" type="t:ctCcResAttrInlineType"/>
+  <xs:element name="eCcResAttrFromWildcard" type="t:ctCcResAttrFromWildcard"/>
+  <xs:element name="eCcResOfRes" type="t:ctCcResOfRes"/>
+  <xs:element name="eCcResOfExt" type="t:ctCcResOfExt"/>
+  <xs:element name="eCcResOfFinalExtension" type="t:ctCcResOfFinalExtension"/>
+  <xs:element name="eCcResAbstractBase" type="t:ctCcResAbstractBase"/>
+
+  <!-- the root: any number of the global elements above, in any order -->
+  <xs:element name="permutations">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="##targetNamespace" processContents="strict" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

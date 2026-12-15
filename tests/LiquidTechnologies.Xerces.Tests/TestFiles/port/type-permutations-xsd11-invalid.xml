@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PORT-HANDWRITTEN test data: an instance of type-permutations-xsd11.xsd (XML Schema 1.1) in
+     which every child of the root is invalid, one violation each. -->
+<permutations xmlns="urn:xerces-dotnet:test:type-permutations-xsd11"
+              xmlns:t="urn:xerces-dotnet:test:type-permutations-xsd11"
+              xmlns:o="urn:xerces-dotnet:test:other"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="urn:xerces-dotnet:test:type-permutations-xsd11 type-permutations-xsd11.xsd">
+
+  <!-- Part 1: simple types -->
+  <eAssertion>3</eAssertion>
+  <eAssertionAndFacets>x</eAssertionAndFacets>
+  <eAssertionAndFacets>ab</eAssertionAndFacets>
+  <eAssertionAndFacets>x y</eAssertionAndFacets>
+  <eAssertionDerived>8</eAssertionDerived>
+  <eAssertionDerived>13</eAssertionDerived>
+  <eListAssertion>1 2 1</eListAssertion>
+  <eUnionAssertion>abcdef</eUnionAssertion>
+  <eTimezoneRequired>2026-12-12T10:00:00</eTimezoneRequired>
+  <eTimezoneProhibited>2026-12-12Z</eTimezoneProhibited>
+  <eDateTimeStamp>2026-12-12T10:00:00</eDateTimeStamp>
+  <eDateTimeStamp>1999-12-31T23:59:59Z</eDateTimeStamp>
+  <eYearMonthDuration>P11Y</eYearMonthDuration>
+  <eYearMonthDuration>P1D</eYearMonthDuration>
+  <eDayTimeDuration>-PT1S</eDayTimeDuration>
+  <eDayTimeDuration>P1M</eDayTimeDuration>
+  <eInlineAssertion>1999-12-31</eInlineAssertion>
+
+  <!-- Part 2: xs:assert -->
+  <eAssert><min>2</min><max>1</max></eAssert>
+  <eAssertPrefixed><min>2</min><max>1</max></eAssertPrefixed>
+  <eAssertAttrs/>
+  <eAssertAttrs a="1" b="1"/>
+  <eAssertAttrs b="-1"/>
+  <eAssertMixed><em>1</em><em>2</em><em>3</em></eAssertMixed>
+  <eScExtAssert max="1">5</eScExtAssert>
+  <eScResAssert max="200">4</eScResAssert>
+  <eScResAssert max="100">3</eScResAssert>
+  <eScResAssert max="100">-2</eScResAssert>
+  <eScResAssert max="2">4</eScResAssert>
+  <eCcExtAssert><min>1</min><max>5</max><step>5</step></eCcExtAssert>
+  <eCcExtAssert><min>5</min><max>1</max><step>-10</step></eCcExtAssert>
+  <eCcResAssert><min>1</min><max>20</max></eCcResAssert>
+  <eCcResAssert><min>2</min><max>1</max></eCcResAssert>
+  <eInlineCtAssert count="3"><item>a</item><item>b</item></eInlineCtAssert>
+
+  <!-- Part 3: open content -->
+  <eOpenInterleave><a>a</a><c>c</c><b>b</b></eOpenInterleave>
+  <eOpenSuffix><o:x/><a>a</a></eOpenSuffix>
+  <eClosed><a>a</a><o:x/></eClosed>
+  <eCcExtAddsOpen><a>a</a><o:x/><b>b</b></eCcExtAddsOpen>
+  <eCcResOpenDropped><a>a</a><b>b</b><o:x/></eCcResOpenDropped>
+  <eCcResOpenNone><a>a</a><o:x/><b>b</b></eCcResOpenNone>
+  <eCcResOpenNarrowed><o:x/><a>a</a><b>b</b></eCcResOpenNarrowed>
+  <eCcResOpenNarrowed><a>a</a><b>b</b><third:x xmlns:third="urn:xerces-dotnet:test:third"/></eCcResOpenNarrowed>
+
+  <!-- Part 4: xs:all -->
+  <eAll><q>1</q></eAll>
+  <eAllOccurs><p>p</p><p>p</p><p>p</p><p>p</p></eAllOccurs>
+  <eAllOccurs><p>p</p><q>1</q><q>2</q></eAllOccurs>
+  <eAllGroup><u1>u</u1><u2>2</u2></eAllGroup>
+  <eCcExtAll><p>p</p><q>1</q></eCcExtAll>
+  <eCcResAll><p>p</p><q>1</q><p>p</p><p>p</p></eCcResAll>
+  <eCcResAll><p>p</p></eCcResAll>
+  <eCcResAll><p>p</p><q>1</q><o:x/></eCcResAll>
+
+  <!-- Part 5: wildcards -->
+  <eNotNamespace><eClosed><a>a</a></eClosed></eNotNamespace>
+  <eNotNamespace><local xmlns=""/></eNotNamespace>
+  <eNotNamespace attr="1"/>
+  <eNotQName><a>a</a><a>a</a></eNotQName>
+  <eNotQName><eAssert><min>1</min><max>2</max></eAssert></eNotQName>
+  <eNotQName banned="1"/>
+  <eNotDefined><eClosed><a>a</a></eClosed></eNotDefined>
+
+  <!-- Part 6: conditional type assignment -->
+  <eAlternative kind="int"><value>x</value></eAlternative>
+  <eAlternative kind="date"><value>1</value></eAlternative>
+  <eAlternative kind="boolean"><value>2</value></eAlternative>
+  <eAlternative kind="none"><value>anything</value></eAlternative>
+  <eAlternativeSimple kind="int">x</eAlternativeSimple>
+  <eAlternativeSimple kind="even">3</eAlternativeSimple>
+  <eAlternativeSimple>abcdef</eAlternativeSimple>
+
+  <!-- Part 7: default and inheritable attributes -->
+  <eNoDefaultAttrs rev="1"><a>a</a></eNoDefaultAttrs>
+  <eClosed rev="0"><a>a</a></eClosed>
+  <eInheritable unit="count"><child>-1</child></eInheritable>
+  <eInheritable unit="ratio"><child>x</child></eInheritable>
+
+</permutations>

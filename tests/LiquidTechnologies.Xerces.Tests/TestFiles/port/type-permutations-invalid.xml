@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PORT-HANDWRITTEN test data: an instance of type-permutations.xsd in which every child of the
+     root is invalid, one violation each (the comment before a group says which rule). -->
+<permutations xmlns="urn:xerces-dotnet:test:type-permutations"
+              xmlns:t="urn:xerces-dotnet:test:type-permutations"
+              xmlns:o="urn:xerces-dotnet:test:other"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="urn:xerces-dotnet:test:type-permutations type-permutations.xsd">
+
+  <!-- atomic facets -->
+  <eStringEnum>yellow</eStringEnum>
+  <eTokenPattern>ab-123</eTokenPattern>
+  <eTwoPatterns>abc123</eTwoPatterns>
+  <eFixedLength>abc</eFixedLength>
+  <eBoundedLength>a</eBoundedLength>
+  <eBoundedLength>abcdefg</eBoundedLength>
+  <eIntInclusive>0</eIntInclusive>
+  <eIntInclusive>101</eIntInclusive>
+  <eIntegerExclusive>0</eIntegerExclusive>
+  <eIntegerExclusive>100</eIntegerExclusive>
+  <eDecimalDigits>1234.567</eDecimalDigits>
+  <eDecimalDigits>12345.67</eDecimalDigits>
+  <eDoubleRange>1.5</eDoubleRange>
+  <eDateRange>1999-12-31</eDateRange>
+  <eDurationRange>PT30M</eDurationRange>
+  <eBooleanPattern>1</eBooleanPattern>
+  <eHexLength>0A</eHexLength>
+  <eBase64MaxLength>AAECAwQFBg==</eBase64MaxLength>
+  <eAnyUriEnum>urn:c</eAnyUriEnum>
+  <eQNameEnum>t:beta</eQNameEnum>
+  <eQNameEnum>undeclared:alpha</eQNameEnum>
+  <eMultiFacet>Abc</eMultiFacet>
+  <eFixedFacet>11</eFixedFacet>
+
+  <!-- derived atomic types: the base's facets still apply -->
+  <eEnumSubset>blue</eEnumSubset>
+  <eIntNarrowed>9</eIntNarrowed>
+  <eIntNarrowest>16</eIntNarrowest>
+  <eFixedFacetDerived>-1</eFixedFacetDerived>
+  <ePatternNarrowed>CD-001</ePatternNarrowed>
+  <eInlineBase>-1</eInlineBase>
+  <eInlineBase>1.255</eInlineBase>
+  <eInlineBaseNested></eInlineBaseNested>
+  <eInlineBaseNested>ABC</eInlineBaseNested>
+
+  <!-- lists -->
+  <eListBuiltin>1 two 3</eListBuiltin>
+  <eListNamed>red yellow</eListNamed>
+  <eListInline>0 10</eListInline>
+  <eListOfUnion>1 yellow</eListOfUnion>
+  <eListLength>1 2</eListLength>
+  <eListMinMaxLength></eListMinMaxLength>
+  <eListMinMaxLength>1 2 3 4 5</eListMinMaxLength>
+  <eListEnum>green red</eListEnum>
+  <eListPattern>10 2</eListPattern>
+  <eListInlineBase>a b c d</eListInlineBase>
+  <eBuiltinListRestricted>a b c</eBuiltinListRestricted>
+  <eListLengthNarrowed>1 2 3</eListLengthNarrowed>
+
+  <!-- unions -->
+  <eUnionMemberTypes>yellow</eUnionMemberTypes>
+  <eUnionInline>10</eUnionInline>
+  <eUnionMixed>known</eUnionMixed>
+  <eUnionWithList>1 two</eUnionWithList>
+  <eUnionOfUnions>10.5</eUnionOfUnions>
+  <eUnionEnum>2</eUnionEnum>
+  <eUnionPattern>10</eUnionPattern>
+  <eUnionInlineBase>1</eUnionInlineBase>
+
+  <!-- simple types in use -->
+  <eInlineAtomic>10</eInlineAtomic>
+  <eInlineOfNamed>red</eInlineOfNamed>
+  <eInlineList>1 x</eInlineList>
+  <eInlineUnion>maybe</eInlineUnion>
+  <eInlineDeep>1 2 3 4</eInlineDeep>
+  <eInlineDeep>-1</eInlineDeep>
+  <eFixed>red</eFixed>
+  <eNillable/>
+  <eNillable xsi:nil="true">1</eNillable>
+  <eBuiltin><eBuiltin/></eBuiltin>
+  <eAttrGroup/>
+  <eAttrGroup required="r" named="yellow"/>
+  <eAttrGroup required="r" inlineAtomic="10"/>
+  <eAttrGroup required="r" inlineList="1 x"/>
+  <eAttrGroup required="r" inlineUnion="x"/>
+  <eAttrGroup required="r" withFixed="other"/>
+  <eAttrGroup required="r" qualified="q"/>
+  <eAttrGroup required="r" t:aNamed="yellow"/>
+  <eAttrGroup required="r" t:aInlineList="red yellow"/>
+  <eLocalInline code="abc"><atomic>abc</atomic><list>red</list><union>5</union><complex><inner>i</inner></complex></eLocalInline>
+  <eLocalInline code="ABC"><atomic>abcdef</atomic><list>red</list><union>5</union><complex><inner>i</inner></complex></eLocalInline>
+  <eLocalInline code="ABC"><atomic>abc</atomic><list>red</list><union>5</union><complex><inner>i</inner></complex><unqualified>u</unqualified></eLocalInline>
+  <eLocalInline code="ABC"><atomic>abc</atomic><list>red</list><union>5</union><complex><inner>i</inner></complex><withFixed>other</withFixed></eLocalInline>
+
+  <!-- short-form complex types -->
+  <eEmpty>text</eEmpty>
+  <eEmpty><o:x/></eEmpty>
+  <eEmpty a="1"/>
+  <eAttrs num="x"/>
+  <eSequence><b>1</b></eSequence>
+  <eSequence><a>a</a><c>c</c><b>1</b></eSequence>
+  <eSequence>text<a>a</a></eSequence>
+  <eChoice><x>x</x><y>1</y></eChoice>
+  <eChoice/>
+  <eAll><q>1</q></eAll>
+  <eAll><p>p</p><p>p</p></eAll>
+  <eNested><a>a</a><d>d</d><e>e</e></eNested>
+  <eGroupSequence><name>n</name></eGroupSequence>
+  <eGroupAll><u2>2</u2></eGroupAll>
+  <eMixed>text <strong>s</strong></eMixed>
+  <eWildcards><eBuiltin>same namespace</eBuiltin></eWildcards>
+  <eWildcards t:aNamed="red"/>
+  <eAnyTargetNamespace><eStringEnum>yellow</eStringEnum></eAnyTargetNamespace>
+  <eAnyTargetNamespace><o:x/></eAnyTargetNamespace>
+  <eAnyNamespaceList undeclared="1"><a>a</a></eAnyNamespaceList>
+  <eRefs><eBuiltin>text</eBuiltin></eRefs>
+  <eRefs t:aInlineAtomic="3" t:aFixed="other"><eBuiltin>text</eBuiltin></eRefs>
+
+  <!-- abstract, block, xsi:type -->
+  <eAbstract><a>a</a></eAbstract>
+  <eSequence xsi:type="t:ctChoice"><x>x</x></eSequence>
+  <eSequence xsi:type="t:noSuchType"><a>a</a></eSequence>
+  <eBlockExtension xsi:type="t:ctCcExtSequence"><a>a</a><d>d</d></eBlockExtension>
+  <eStringEnum xsi:type="xs:string">yellow</eStringEnum>
+  <eAnyType xsi:type="t:stIntNarrowed">9</eAnyType>
+
+  <!-- simpleContent -->
+  <eScExtBuiltin lang="not a language">text</eScExtBuiltin>
+  <eScExtBuiltin><o:x/></eScExtBuiltin>
+  <eScExtBuiltin source="urn:s">text</eScExtBuiltin>
+  <eScExtNoAttrs>abc</eScExtNoAttrs>
+  <eScExtNamedAtomic>yellow</eScExtNamedAtomic>
+  <eScExtNamedList>1 x</eScExtNamedList>
+  <eScExtNamedUnion>yellow</eScExtNamedUnion>
+  <eScExtInlineAttr>9.99</eScExtInlineAttr>
+  <eScExtInlineAttr currency="JPY">9.99</eScExtInlineAttr>
+  <eScExtNotation format="t:jpeg">AAEC</eScExtNotation>
+  <eScExtComplexChain rev="0">text</eScExtComplexChain>
+  <eScResFacet>eleven chars</eScResFacet>
+  <eScResEnum>blue</eScResEnum>
+  <eScResInlineType>nine char</eScResInlineType>
+  <eScResInlineType>   </eScResInlineType>
+  <eScResList>1 2 3 4</eScResList>
+  <eScResUnion>green</eScResUnion>
+  <eScResFromMixed>text <em>em</em></eScResFromMixed>
+  <eScResFromMixed>more than twenty characters</eScResFromMixed>
+  <eScResAttrProhibited source="urn:s">text</eScResAttrProhibited>
+  <eScResAttrRequired>text</eScResAttrRequired>
+  <eScResAttrFixed lang="fr">texte</eScResAttrFixed>
+  <eScResAttrNarrowed lang="es">texto</eScResAttrNarrowed>
+  <eScResWildcardDropped required="r" o:any="1">0</eScResWildcardDropped>
+  <eScResWildcardDropped required="r">-1</eScResWildcardDropped>
+  <eScResOfRes>six ch</eScResOfRes>
+  <eScResOfExtOfRes>ab</eScResOfExtOfRes>
+  <eScResOfExtOfRes added="true">a</eScResOfExtOfRes>
+
+  <!-- complexContent extension -->
+  <eCcExtSequence><a>a</a></eCcExtSequence>
+  <eCcExtSequence><d>d</d><a>a</a></eCcExtSequence>
+  <eCcExtAttrsOnly required="r"><a>a</a></eCcExtAttrsOnly>
+  <eCcExtEmptyBase/>
+  <eCcExtWithChoice><a>a</a><m>m</m><n>1</n></eCcExtWithChoice>
+  <eCcExtChoiceBase><w>w</w></eCcExtChoiceBase>
+  <eCcExtAllBase ext="x"><q>1</q></eCcExtAllBase>
+  <eCcExtWildcardBase unqualified="1"><tail>t</tail></eCcExtWildcardBase>
+  <eCcExtMixed>text <strong>strong</strong> <em>em</em></eCcExtMixed>
+  <eCcExtAnyType>text</eCcExtAnyType>
+  <eCcExtOfRes><a>a</a><d>d</d></eCcExtOfRes>
+  <eCcExtInlineTypes level="medium"><a>a</a><simple>0</simple><complex><x>x</x></complex></eCcExtInlineTypes>
+  <eCcExtInlineTypes><a>a</a><simple>-1</simple><complex><x>x</x></complex></eCcExtInlineTypes>
+
+  <!-- complexContent restriction -->
+  <eCcResAnyType><o:x/></eCcResAnyType>
+  <eCcResAnyTypeEmpty>text</eCcResAnyTypeEmpty>
+  <eCcResOccurs><a>a</a><c>c</c></eCcResOccurs>
+  <eCcResOccurs><a>a</a><b>1</b><c>c</c><c>c</c><c>c</c></eCcResOccurs>
+  <eCcResDropOptional><a>a</a><b>1</b></eCcResDropOptional>
+  <eCcResFixedValue><a>variable</a></eCcResFixedValue>
+  <eCcResElementType><item>21</item></eCcResElementType>
+  <eCcResElementType><item>15</item><payload><a>a</a></payload></eCcResElementType>
+  <eCcResNotNillable><item>1</item><note xsi:nil="true"/></eCcResNotNillable>
+  <eCcResChoice><z>true</z></eCcResChoice>
+  <eCcResChoiceToOne><x>x</x></eCcResChoiceToOne>
+  <eCcResChoiceOccurs/>
+  <eCcResChoiceOccurs><x>x</x><x>x</x><x>x</x></eCcResChoiceOccurs>
+  <eCcResAll><p>p</p><q>1</q></eCcResAll>
+  <eCcResGroups><name>n</name><value>v</value><name>n</name><value>v</value><name>n</name><value>v</value></eCcResGroups>
+  <eCcResNested><a>a</a><b>1</b><b>2</b><b>3</b><b>4</b></eCcResNested>
+  <eCcResToEmpty><x>x</x></eCcResToEmpty>
+  <eCcResWildcard><o:undeclared/></eCcResWildcard>
+  <eCcResWildcardToElement><eStringEnum>red</eStringEnum></eCcResWildcardToElement>
+  <eCcResMixedKept><em>1</em><em>2</em><em>3</em><em>4</em></eCcResMixedKept>
+  <eCcResMixedToElementOnly>text <em>em</em></eCcResMixedToElementOnly>
+  <eCcResMixedToEmpty>text</eCcResMixedToEmpty>
+  <eCcResAttrProhibited opt="o"/>
+  <eCcResAttrRequired/>
+  <eCcResAttrFixed flag="false"/>
+  <eCcResAttrNamedType kind="blue"/>
+  <eCcResAttrInlineType num="10"/>
+  <eCcResAttrFromWildcard declared="x"/>
+  <eCcResAttrFromWildcard other="x"/>
+  <eCcResOfRes><a>a</a><b>1</b><c>c</c></eCcResOfRes>
+  <eCcResOfExt><a>a</a><b>1</b><d>d</d></eCcResOfExt>
+  <eCcResOfExt ext="x"><a>a</a><d>d</d></eCcResOfExt>
+  <eCcResAbstractBase><a>yellow</a></eCcResAbstractBase>
+
+  <!-- anonymous complex types -->
+  <eInlineCtEmpty>text</eInlineCtEmpty>
+  <eInlineCtAttrs inline="1 x"/>
+  <eInlineCtSequence><b>1</b></eInlineCtSequence>
+  <eInlineCtAll><p>p</p></eInlineCtAll>
+  <eInlineCtScExtNamed>red yellow</eInlineCtScExtNamed>
+  <eInlineCtScRes lang="en">not an NCName</eInlineCtScRes>
+  <eInlineCtScRes>name</eInlineCtScRes>
+  <eInlineCtCcExt><a>a</a></eInlineCtCcExt>
+  <eInlineCtCcRes><a>a</a><b>1</b></eInlineCtCcRes>
+  <eInlineNested><level1><level2 unit="km">1</level2></level1></eInlineNested>
+  <eInlineNested><level1><level2>1</level2><leaf>1 yellow</leaf></level1></eInlineNested>
+  <eCtFixed>green</eCtFixed>
+  <eCtNillable xsi:nil="true"><a>a</a></eCtNillable>
+
+  <!-- the root's wildcard is strict -->
+  <notDeclared/>
+
+</permutations>

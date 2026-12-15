@@ -748,7 +748,11 @@ Use the Compat helper wherever the Java and .NET behaviour differ in a way tests
   Xerces-J has no file for), `XsQueryXS` and `SimpleTypeUsage` (a built-in type name in place of the
   file), and from XSD 1.1 Phase 7 `JaxpTypeInfoWriter11` (`jaxp.TypeInfoWriter -xsd11` over
   `xsd11-data/test1.xsd`, with `TestFiles/port/xsd11-assert-err.xml` failing both assertions) and
-  `XsXSSerializer` (`xs.XSSerializer -version 1.1` over 1.0 and 1.1 schemas). Normalised: line
+  `XsXSSerializer` (`xs.XSSerializer -version 1.1` over 1.0 and 1.1 schemas), and the type
+  permutation schemas `TestFiles/port/type-permutations*.xsd` (hand-written: every way of defining
+  a simple or complex type, each with a valid and an all-invalid instance) under
+  `jaxp.TypeInfoWriter -f`: `JaxpTypeInfoWriterTypes` (XSD 1.0), `JaxpTypeInfoWriterTypesAs11` (the
+  same schema with `-xsd11`) and `JaxpTypeInfoWriterTypes11` (the 1.1-only schema). Normalised: line
   ends (LF), the locator's identity hash, the file URI of the test files, an I/O failure's message
   and stack trace (`error: Parse error occurred`), and the order of errors reported at one location
   (they come from iterating a Java `HashSet`, e.g. missing IDREF targets, whose order Java leaves

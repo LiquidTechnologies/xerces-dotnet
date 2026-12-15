@@ -31,7 +31,11 @@ namespace LiquidTechnologies.Xerces.Tests.Oracle
                                                      "SaxTracerXInclude", "DomDOM3", "DomAddLines", "DomElementPrinter",
                                                      "DomGetElementsByTagName", "XniTracer", "XniPSVIWriter", "XniCSV",
                                                      "XsQueryXS", "SimpleTypeUsage",
-                                                     "JaxpTypeInfoWriter11", "XsXSSerializer" };
+                                                     "JaxpTypeInfoWriter11", "XsXSSerializer",
+                                                     // TestFiles/port/type-permutations*: every way of defining a
+                                                     // type, as XSD 1.0, the same schema as 1.1, and the 1.1-only schema
+                                                     "JaxpTypeInfoWriterTypes", "JaxpTypeInfoWriterTypesAs11",
+                                                     "JaxpTypeInfoWriterTypes11" };
 
         /// <summary>The samples by Java class name.</summary>
         private static readonly Dictionary<string, Action<string[]>> Samples = new Dictionary<string, Action<string[]>>(StringComparer.Ordinal)

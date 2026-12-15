@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PORT-HANDWRITTEN test data: a valid instance of type-permutations-xsd11.xsd (XML Schema 1.1)
+     that uses every global element at least once. -->
+<permutations xmlns="urn:xerces-dotnet:test:type-permutations-xsd11"
+              xmlns:t="urn:xerces-dotnet:test:type-permutations-xsd11"
+              xmlns:o="urn:xerces-dotnet:test:other"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="urn:xerces-dotnet:test:type-permutations-xsd11 type-permutations-xsd11.xsd"
+              rev="1">
+
+  <!-- Part 1: simple types -->
+  <eAssertion>4</eAssertion>
+  <eAssertionAndFacets>xy</eAssertionAndFacets>
+  <eAssertionDerived>12</eAssertionDerived>
+  <eListAssertion>1 2 3</eListAssertion>
+  <eUnionAssertion>abc</eUnionAssertion>
+  <eUnionAssertion>12345</eUnionAssertion>
+  <eTimezoneRequired>2026-12-12T10:00:00Z</eTimezoneRequired>
+  <eTimezoneProhibited>2026-12-12</eTimezoneProhibited>
+  <eTimezoneOptional>10:00:00</eTimezoneOptional>
+  <eTimezoneOptional>10:00:00+01:00</eTimezoneOptional>
+  <eDateTimeStamp>2026-12-12T10:00:00+01:00</eDateTimeStamp>
+  <eYearMonthDuration>P1Y6M</eYearMonthDuration>
+  <eDayTimeDuration>P1DT1H</eDayTimeDuration>
+  <eInlineAssertion>2026-12-12</eInlineAssertion>
+
+  <!-- Part 2: xs:assert -->
+  <eAssert rev="2"><min>1</min><max>2</max></eAssert>
+  <eAssert xsi:type="t:ctCcExtAssert"><min>1</min><max>5</max><step>4</step></eAssert>
+  <eAssertPrefixed><min>1</min><max>1</max></eAssertPrefixed>
+  <eAssertAttrs a="1"/>
+  <eAssertAttrs b="0"/>
+  <eAssertMixed>text <em>one</em> text <em>two</em></eAssertMixed>
+  <eScExtAssert max="10">5</eScExtAssert>
+  <eScResAssert max="100">4</eScResAssert>
+  <eCcExtAssert><min>1</min><max>5</max><step>4</step></eCcExtAssert>
+  <eCcResAssert><min>1</min><max>11</max></eCcResAssert>
+  <eInlineCtAssert count="2"><item>a</item><item>b</item></eInlineCtAssert>
+
+  <!-- Part 3: open content -->
+  <eOpenInterleave><o:x/><a>a</a><o:y/><b>b</b><o:z/></eOpenInterleave>
+  <eOpenInterleave><a>a</a><b>b</b></eOpenInterleave>
+  <eOpenSuffix><a>a</a><o:x/><o:y/></eOpenSuffix>
+  <eClosed><a>a</a></eClosed>
+  <eCcExtOpenBase><o:x/><a>a</a><b>b</b><o:y/><c>c</c></eCcExtOpenBase>
+  <eCcExtAddsOpen><a>a</a><b>b</b><o:x/></eCcExtAddsOpen>
+  <eCcResOpenDropped><a>a</a><b>b</b></eCcResOpenDropped>
+  <eCcResOpenNone><a>a</a><b>b</b></eCcResOpenNone>
+  <eCcResOpenNarrowed><a>a</a><b>b</b><o:x/></eCcResOpenNarrowed>
+
+  <!-- Part 4: xs:all -->
+  <eAll><q>1</q><p>p</p></eAll>
+  <eAllOccurs><p>p</p><o:x/><p>p</p><q>1</q><p>p</p><o:y/></eAllOccurs>
+  <eAllGroup><z>z</z><u2>2</u2><u1>u</u1></eAllGroup>
+  <eCcExtAll><r>r</r><p>p</p><s>1</s><q>1</q></eCcExtAll>
+  <eCcResAll><p>p</p><q>1</q><p>p</p></eCcResAll>
+
+  <!-- Part 5: wildcards -->
+  <eNotNamespace o:attr="1" t:attr="1"><o:x/><o:y/></eNotNamespace>
+  <eNotQName other="1"><a>a</a><notASibling/><o:x/><eClosed><a>a</a></eClosed></eNotQName>
+  <eNotDefined><notDefined/><o:x/></eNotDefined>
+
+  <!-- Part 6: conditional type assignment -->
+  <eAlternative kind="int"><value>1</value></eAlternative>
+  <eAlternative kind="date"><value>2026-12-12</value></eAlternative>
+  <eAlternative kind="boolean"><value>true</value></eAlternative>
+  <eAlternative kind="other"><value>anything</value></eAlternative>
+  <eAlternative><value>anything</value></eAlternative>
+  <eAlternativeSimple kind="int">5</eAlternativeSimple>
+  <eAlternativeSimple kind="even">4</eAlternativeSimple>
+  <eAlternativeSimple>abc</eAlternativeSimple>
+
+  <!-- Part 7: default and inheritable attributes -->
+  <eNoDefaultAttrs><a>a</a></eNoDefaultAttrs>
+  <eInheritable unit="count" rev="3"><child>3</child><child>0</child></eInheritable>
+  <eInheritable unit="ratio"><child>0.5</child></eInheritable>
+  <eInheritable><child>anything</child></eInheritable>
+
+</permutations>

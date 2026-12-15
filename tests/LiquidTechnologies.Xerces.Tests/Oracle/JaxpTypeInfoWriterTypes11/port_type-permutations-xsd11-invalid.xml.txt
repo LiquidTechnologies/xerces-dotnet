@@ -1,0 +1,396 @@
+setDocumentLocator(systemId="file:///ROOT/port/type-permutations-xsd11-invalid.xml", publicId=null)
+startDocument()
+ startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}permutations",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_permutations",attributes={{name="{http://www.w3.org/2001/XMLSchema-instance}schemaLocation",type="{http://www.w3.org/2001/XMLSchema-instance}#AnonType_schemaLocation",id="false",specified="true"}})
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertion",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertion",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertion")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertionAndFacets",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertionAndFacets",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertionAndFacets",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionAndFacets")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionDerived",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertionDerived",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionDerived")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionDerived",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stAssertionDerived",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertionDerived")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eListAssertion",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stListAssertion",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eListAssertion")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eUnionAssertion",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stUnionAssertion",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eUnionAssertion")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eTimezoneRequired",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stTimezoneRequired",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eTimezoneRequired")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eTimezoneProhibited",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stTimezoneProhibited",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eTimezoneProhibited")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDateTimeStamp",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stDateTimeStamp",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDateTimeStamp")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDateTimeStamp",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stDateTimeStamp",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDateTimeStamp")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eYearMonthDuration",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stYearMonthDuration",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eYearMonthDuration")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eYearMonthDuration",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stYearMonthDuration",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eYearMonthDuration")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDayTimeDuration",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stDayTimeDuration",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDayTimeDuration")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDayTimeDuration",type="{urn:xerces-dotnet:test:type-permutations-xsd11}stDayTimeDuration",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eDayTimeDuration")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInlineAssertion",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_eInlineAssertion",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInlineAssertion")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssert",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertPrefixed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssertPrefixed",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertPrefixed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssertAttrs",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssertAttrs",attributes={{name="a",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"},{name="b",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_bctAssertAttrs",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssertAttrs",attributes={{name="b",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_bctAssertAttrs",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertAttrs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertMixed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssertMixed",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}em")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssertMixed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScExtAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctScExtAssert",attributes={{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScExtAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctScResAssert",attributes={{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctScResAssert",attributes={{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctScResAssert",attributes={{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctScResAssert",attributes={{name="max",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eScResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcExtAssert",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}step",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}step")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcExtAssert",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}step",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}step")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResAssert",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResAssert",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInlineCtAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_eInlineCtAssert",attributes={{name="count",type="{http://www.w3.org/2001/XMLSchema}int",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}item",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}item")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}item",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}item")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInlineCtAssert")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eOpenInterleave",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctOpenInterleave",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}c",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}c")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eOpenInterleave")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eOpenSuffix",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctOpenSuffix",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eOpenSuffix")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctClosed",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAddsOpen",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcExtAddsOpen",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAddsOpen")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenDropped",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResOpenDropped",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenDropped")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNone",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResOpenNone",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNone")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNarrowed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResOpenNarrowed",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNarrowed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNarrowed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResOpenNarrowed",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}b")
+   startElement(name="{urn:xerces-dotnet:test:third}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:third}x")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResOpenNarrowed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAll",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAll",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAll")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllOccurs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAllOccurs",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllOccurs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllOccurs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAllOccurs",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllOccurs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllGroup",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAllGroup",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}u1",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}u1")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}u2",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}u2")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAllGroup")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAll",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcExtAll",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcExtAll")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResAll",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResAll",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctCcResAll",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}p")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}q")
+   startElement(name="{urn:xerces-dotnet:test:other}x",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:other}x")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eCcResAll")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotNamespace",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctClosed",attributes={})
+    startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+    endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotNamespace",attributes={})
+   startElement(name="local",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="local")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotNamespace",attributes={{name="attr",type=null,id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotNamespace")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotQName",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotQName",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssert",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAssert",attributes={})
+    startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+    endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}min")
+    startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+    endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}max")
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAssert")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotQName",attributes={{name="banned",type=null,id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotQName")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotDefined",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNotDefined",attributes={})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctClosed",attributes={})
+    startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+    endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNotDefined")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAltInt",attributes={{name="kind",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value",type="{http://www.w3.org/2001/XMLSchema}int",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAltDate",attributes={{name="kind",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value",type="{http://www.w3.org/2001/XMLSchema}date",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_eAlternative",attributes={{name="kind",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value",type="{http://www.w3.org/2001/XMLSchema}boolean",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative",type="{http://www.w3.org/2001/XMLSchema}error",attributes={{name="kind",type=null,id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value",type="{http://www.w3.org/2001/XMLSchema}anyType",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}value")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternative")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctAltValueInt",attributes={{name="kind",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_eAlternativeSimple",attributes={{name="kind",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple",type="{urn:xerces-dotnet:test:type-permutations-xsd11}#AnonType_eAlternativeSimple",attributes={})
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eAlternativeSimple")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNoDefaultAttrs",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctNoDefaultAttrs",attributes={{name="rev",type=null,id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eNoDefaultAttrs")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctClosed",attributes={{name="rev",type="{http://www.w3.org/2001/XMLSchema}positiveInteger",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a",type="{http://www.w3.org/2001/XMLSchema}string",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}a")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eClosed")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInheritable",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctInheritable",attributes={{name="unit",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}child",type="{http://www.w3.org/2001/XMLSchema}nonNegativeInteger",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}child")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInheritable")
+  startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInheritable",type="{urn:xerces-dotnet:test:type-permutations-xsd11}ctInheritable",attributes={{name="unit",type="{http://www.w3.org/2001/XMLSchema}string",id="false",specified="true"}})
+   startElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}child",type="{http://www.w3.org/2001/XMLSchema}double",attributes={})
+   endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}child")
+  endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}eInheritable")
+ endElement(name="{urn:xerces-dotnet:test:type-permutations-xsd11}permutations")
+endDocument()
+#stderr
+[Error] type-permutations-xsd11-invalid.xml:11:29: cvc-assertions-valid: Value '3' is not facet-valid with respect to assertion '$value mod 2 = 0'. 
+[Error] type-permutations-xsd11-invalid.xml:11:29: cvc-assertion: Assertion evaluation ('$value mod 2 = 0') for element 'eAssertion' on schema type 'stAssertion' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:12:47: cvc-minLength-valid: Value 'x' with length = '1' is not facet-valid with respect to minLength '2' for type 'stAssertionAndFacets'.
+[Error] type-permutations-xsd11-invalid.xml:12:47: cvc-type.3.1.3: The value 'x' of element 'eAssertionAndFacets' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:13:48: cvc-assertions-valid: Value 'ab' is not facet-valid with respect to assertion 'starts-with($value, 'x')'. 
+[Error] type-permutations-xsd11-invalid.xml:13:48: cvc-assertion: Assertion evaluation ('starts-with($value, 'x')') for element 'eAssertionAndFacets' on schema type 'stAssertionAndFacets' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:14:49: cvc-assertions-valid: Value 'x y' is not facet-valid with respect to assertion 'not(contains($value, ' '))'. 
+[Error] type-permutations-xsd11-invalid.xml:14:49: cvc-assertion: Assertion evaluation ('not(contains($value, ' '))') for element 'eAssertionAndFacets' on schema type 'stAssertionAndFacets' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:15:43: cvc-assertions-valid: Value '8' is not facet-valid with respect to assertion '$value gt 10'. 
+[Error] type-permutations-xsd11-invalid.xml:15:43: cvc-assertion: Assertion evaluation ('$value gt 10') for element 'eAssertionDerived' on schema type 'stAssertionDerived' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:16:44: cvc-assertions-valid: Value '13' is not facet-valid with respect to assertion '$value mod 2 = 0'. 
+[Error] type-permutations-xsd11-invalid.xml:16:44: cvc-assertion: Assertion evaluation ('$value mod 2 = 0') for element 'eAssertionDerived' on schema type 'stAssertion' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:17:41: cvc-assertions-valid: Value '1 2 1' is not facet-valid with respect to assertion 'count($value) = count(distinct-values($value))'. 
+[Error] type-permutations-xsd11-invalid.xml:17:41: cvc-assertion: Assertion evaluation ('count($value) = count(distinct-values($value))') for element 'eListAssertion' on schema type 'stListAssertion' did not succeed. Assertion failed for xs:list instance '1 2 1'.
+[Error] type-permutations-xsd11-invalid.xml:18:44: cvc-assertions-valid: Value 'abcdef' is not facet-valid with respect to assertion 'string-length(string($value)) le 5'. 
+[Error] type-permutations-xsd11-invalid.xml:18:44: cvc-assertion: Assertion evaluation ('string-length(string($value)) le 5') for element 'eUnionAssertion' on schema type 'stUnionAssertion' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:18:44: cvc-type.3.1.3: The value 'abcdef' of element 'eUnionAssertion' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:19:61: cvc-explicitTimezone-valid: Value '2026-12-12T10:00:00' is not facet-valid with respect to explicitTimezone 'required' for type 'stTimezoneRequired'.
+[Error] type-permutations-xsd11-invalid.xml:19:61: cvc-type.3.1.3: The value '2026-12-12T10:00:00' of element 'eTimezoneRequired' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:20:57: cvc-explicitTimezone-valid: Value '2026-12-12Z' is not facet-valid with respect to explicitTimezone 'prohibited' for type 'stTimezoneProhibited'.
+[Error] type-permutations-xsd11-invalid.xml:20:57: cvc-type.3.1.3: The value '2026-12-12Z' of element 'eTimezoneProhibited' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:21:55: cvc-datatype-valid.1.2.1: '2026-12-12T10:00:00' is not a valid value for 'dateTimeStamp'.
+[Error] type-permutations-xsd11-invalid.xml:21:55: cvc-type.3.1.3: The value '2026-12-12T10:00:00' of element 'eDateTimeStamp' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:22:56: cvc-minInclusive-valid: Value '1999-12-31T23:59:59Z' is not facet-valid with respect to minInclusive '2000-01-01T00:00:00Z' for type 'stDateTimeStamp'.
+[Error] type-permutations-xsd11-invalid.xml:22:56: cvc-type.3.1.3: The value '1999-12-31T23:59:59Z' of element 'eDateTimeStamp' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:23:48: cvc-maxInclusive-valid: Value 'P11Y' is not facet-valid with respect to maxInclusive 'P10Y0M0DT0H0M0S' for type 'stYearMonthDuration'.
+[Error] type-permutations-xsd11-invalid.xml:23:48: cvc-type.3.1.3: The value 'P11Y' of element 'eYearMonthDuration' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:24:47: cvc-datatype-valid.1.2.1: 'P1D' is not a valid value for 'yearMonthDuration'.
+[Error] type-permutations-xsd11-invalid.xml:24:47: cvc-type.3.1.3: The value 'P1D' of element 'eYearMonthDuration' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:25:45: cvc-minInclusive-valid: Value '-PT1S' is not facet-valid with respect to minInclusive 'P0Y0M0DT0H0M0S' for type 'stDayTimeDuration'.
+[Error] type-permutations-xsd11-invalid.xml:25:45: cvc-type.3.1.3: The value '-PT1S' of element 'eDayTimeDuration' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:26:43: cvc-datatype-valid.1.2.1: 'P1M' is not a valid value for 'dayTimeDuration'.
+[Error] type-permutations-xsd11-invalid.xml:26:43: cvc-type.3.1.3: The value 'P1M' of element 'eDayTimeDuration' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:27:50: cvc-assertions-valid: Value '1999-12-31' is not facet-valid with respect to assertion 'year-from-date($value) ge 2000'. 
+[Error] type-permutations-xsd11-invalid.xml:27:50: cvc-assertion: Assertion evaluation ('year-from-date($value) ge 2000') for element 'eInlineAssertion' on schema type '#AnonType_eInlineAssertion' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:30:46: cvc-assertion: Assertion evaluation ('min le max') for element 'eAssert' on schema type 'ctAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:31:62: cvc-assertion: Assertion evaluation ('t:min le t:max') for element 'eAssertPrefixed' on schema type 'ctAssertPrefixed' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:32:18: cvc-assertion: Assertion evaluation ('@a or @b') for element 'eAssertAttrs' on schema type 'ctAssertAttrs' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:33:30: cvc-assertion: Assertion evaluation ('not(@a and @b)') for element 'eAssertAttrs' on schema type 'ctAssertAttrs' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:34:25: cvc-assertions-valid: Value '-1' is not facet-valid with respect to assertion '$value ge 0'. 
+[Error] type-permutations-xsd11-invalid.xml:34:25: cvc-assertion: Assertion evaluation ('$value ge 0') for element 'eAssertAttrs (attribute => b)' on schema type '#AnonType_bctAssertAttrs' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:35:62: cvc-assertion: Assertion evaluation ('count(em) le 2') for element 'eAssertMixed' on schema type 'ctAssertMixed' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:36:41: cvc-assertion: Assertion evaluation ('$value le @max') for element 'eScExtAssert' on schema type 'ctScExtAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:37:43: cvc-assertion: Assertion evaluation ('@max le 100') for element 'eScResAssert' on schema type 'ctScResAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:38:43: cvc-assertions-valid: Value '3' is not facet-valid with respect to assertion '$value mod 2 = 0'. 
+[Error] type-permutations-xsd11-invalid.xml:38:43: cvc-assertion: Assertion evaluation ('$value mod 2 = 0') for element 'eScResAssert' on schema type 'ctScResAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:39:44: cvc-minInclusive-valid: Value '-2' is not facet-valid with respect to minInclusive '0' for type '#AnonType_ctScResAssert'.
+[Error] type-permutations-xsd11-invalid.xml:39:44: cvc-complex-type.2.2: Element 'eScResAssert' must have no element [children], and the value must be valid.
+[Error] type-permutations-xsd11-invalid.xml:40:41: cvc-assertion: Assertion evaluation ('$value le @max') for element 'eScResAssert' on schema type 'ctScExtAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:41:70: cvc-assertion: Assertion evaluation ('step le (max - min)') for element 'eCcExtAssert' on schema type 'ctCcExtAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:42:72: cvc-assertion: Assertion evaluation ('min le max') for element 'eCcExtAssert' on schema type 'ctAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:43:57: cvc-assertion: Assertion evaluation ('max - min le 10') for element 'eCcResAssert' on schema type 'ctCcResAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:44:56: cvc-assertion: Assertion evaluation ('min le max') for element 'eCcResAssert' on schema type 'ctAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:45:76: cvc-assertion: Assertion evaluation ('@count = count(item)') for element 'eInlineCtAssert' on schema type '#AnonType_eInlineCtAssert' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:48:31: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":c}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":b}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:49:22: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:other":x}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":a}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:50:26: cvc-complex-type.2.4.d: Invalid content was found starting with element 'o:x'. No child element is expected at this point.
+[Error] type-permutations-xsd11-invalid.xml:51:33: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:other":x}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":b}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:52:44: cvc-complex-type.2.4.d: Invalid content was found starting with element 'o:x'. No child element is expected at this point.
+[Error] type-permutations-xsd11-invalid.xml:53:33: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:other":x}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":b}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:54:29: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:other":x}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":a}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:55:92: cvc-complex-type.2.4.d: Invalid content was found starting with element 'third:x'. No child element is expected at this point.
+[Error] type-permutations-xsd11-invalid.xml:58:24: cvc-complex-type.2.4.b: The content of element 'eAll' is not complete. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":p}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:59:42: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":p}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":q}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:60:34: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":q}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":p}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:61:46: cvc-complex-type.2.4.b: The content of element 'eAllGroup' is not complete. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":z}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:62:42: cvc-complex-type.2.4.b: The content of element 'eCcExtAll' is not complete. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":r, "urn:xerces-dotnet:test:type-permutations-xsd11":s}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:63:41: cvc-complex-type.2.4.d: Invalid content was found starting with element 'p'. No child element is expected at this point.
+[Error] type-permutations-xsd11-invalid.xml:64:34: cvc-complex-type.2.4.b: The content of element 'eCcResAll' is not complete. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":p, "urn:xerces-dotnet:test:type-permutations-xsd11":q}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:65:36: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:other":x}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":p}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:68:27: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":eClosed}'. One of '{WC[##other:"urn:xerces-dotnet:test:type-permutations-xsd11",""]}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:69:35: cvc-complex-type.2.4.a: Invalid content was found starting with element 'local'. One of '{WC[##other:"urn:xerces-dotnet:test:type-permutations-xsd11",""]}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:70:28: cvc-complex-type.3.2.2: Attribute 'attr' is not allowed to appear in element 'eNotNamespace'.
+[Error] type-permutations-xsd11-invalid.xml:71:25: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":a}'. One of '{WC[##any, notQName(t:eAssert, ##definedSibling)]}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:72:23: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":eAssert}'. One of '{"urn:xerces-dotnet:test:type-permutations-xsd11":a, WC[##any, notQName(t:eAssert, ##definedSibling)]}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:73:26: cvc-complex-type.3.2.2: Attribute 'banned' is not allowed to appear in element 'eNotQName'.
+[Error] type-permutations-xsd11-invalid.xml:74:25: cvc-complex-type.2.4.a: Invalid content was found starting with element '{"urn:xerces-dotnet:test:type-permutations-xsd11":eClosed}'. One of '{WC[##any, notQName(, ##defined)]}' is expected.
+[Error] type-permutations-xsd11-invalid.xml:77:44: cvc-datatype-valid.1.2.1: 'x' is not a valid value for 'integer'.
+[Error] type-permutations-xsd11-invalid.xml:77:44: cvc-type.3.1.3: The value 'x' of element 'value' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:78:45: cvc-datatype-valid.1.2.1: '1' is not a valid value for 'date'.
+[Error] type-permutations-xsd11-invalid.xml:78:45: cvc-type.3.1.3: The value '1' of element 'value' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:79:48: cvc-datatype-valid.1.2.1: '2' is not a valid value for 'boolean'.
+[Error] type-permutations-xsd11-invalid.xml:79:48: cvc-type.3.1.3: The value '2' of element 'value' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:80:29: cvc-type.3.1.1: Element 'eAlternative' is a simple type, so it cannot have attributes, excepting those whose namespace name is identical to 'http://www.w3.org/2001/XMLSchema-instance' and whose [local name] is one of 'type', 'nil', 'schemaLocation' or 'noNamespaceSchemaLocation'. However, the attribute, 'kind' was found.
+[Error] type-permutations-xsd11-invalid.xml:80:67: cvc-type.3.1.2: Element 'eAlternative' has the simple type 'error', so it must have no element information item [children].
+[Error] type-permutations-xsd11-invalid.xml:81:56: cvc-datatype-valid.1.2.1: 'x' is not a valid value for 'integer'.
+[Error] type-permutations-xsd11-invalid.xml:81:56: cvc-complex-type.2.2: Element 'eAlternativeSimple' must have no element [children], and the value must be valid.
+[Error] type-permutations-xsd11-invalid.xml:82:57: cvc-assertions-valid: Value '3' is not facet-valid with respect to assertion '$value mod 2 = 0'. 
+[Error] type-permutations-xsd11-invalid.xml:82:57: cvc-assertion: Assertion evaluation ('$value mod 2 = 0') for element 'eAlternativeSimple' on schema type 'stAssertion' did not succeed. 
+[Error] type-permutations-xsd11-invalid.xml:83:50: cvc-maxLength-valid: Value 'abcdef' with length = '6' is not facet-valid with respect to maxLength '5' for type '#AnonType_eAlternativeSimple'.
+[Error] type-permutations-xsd11-invalid.xml:83:50: cvc-complex-type.2.2: Element 'eAlternativeSimple' must have no element [children], and the value must be valid.
+[Error] type-permutations-xsd11-invalid.xml:86:28: cvc-complex-type.3.2.2: Attribute 'rev' is not allowed to appear in element 'eNoDefaultAttrs'.
+[Error] type-permutations-xsd11-invalid.xml:87:20: cvc-minInclusive-valid: Value '0' is not facet-valid with respect to minInclusive '1' for type 'positiveInteger'.
+[Error] type-permutations-xsd11-invalid.xml:87:20: cvc-attribute.3: The value '0' of attribute 'rev' on element 'eClosed' is not valid with respect to its type, 'positiveInteger'.
+[Error] type-permutations-xsd11-invalid.xml:88:47: cvc-minInclusive-valid: Value '-1' is not facet-valid with respect to minInclusive '0' for type 'nonNegativeInteger'.
+[Error] type-permutations-xsd11-invalid.xml:88:47: cvc-type.3.1.3: The value '-1' of element 'child' is not valid.
+[Error] type-permutations-xsd11-invalid.xml:89:46: cvc-datatype-valid.1.2.1: 'x' is not a valid value for 'double'.
+[Error] type-permutations-xsd11-invalid.xml:89:46: cvc-type.3.1.3: The value 'x' of element 'child' is not valid.
