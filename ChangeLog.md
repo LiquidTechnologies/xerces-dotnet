@@ -10,6 +10,16 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+### Changed
+
+- **Lower minimum version of `System.Text.Encoding.CodePages`: 4.5.1 instead of 10.0.0.** This is the
+  package's only dependency, for .NET Framework and `netstandard2.0`. Applications no longer have to
+  move to 10.0.0 to use xerces-dotnet, and can still use any later version. It also brings in fewer
+  other packages: only `System.Runtime.CompilerServices.Unsafe`, and no longer `System.Memory`,
+  `System.Buffers`, `System.Numerics.Vectors` or `System.ValueTuple`. On .NET Framework, an
+  application that uses a later version needs a binding redirect, which the build normally adds to an
+  application's `.config` file.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

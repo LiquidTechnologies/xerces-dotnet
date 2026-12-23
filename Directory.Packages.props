@@ -5,7 +5,10 @@
   <ItemGroup>
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="NUnit" Version="5.0.0" />
-    <PackageVersion Include="System.Text.Encoding.CodePages" Version="10.0.0" />
+    <!-- Kept low on purpose: it is the minimum the xerces-dotnet package asks for, and applications can
+         use any later version. Do not go below 4.5.1: 4.4.0 decodes some invalid ISO-2022-JP (50221)
+         bytes to different characters on each run, apparently by reading outside its tables. -->
+    <PackageVersion Include="System.Text.Encoding.CodePages" Version="4.5.1" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
   </ItemGroup>
