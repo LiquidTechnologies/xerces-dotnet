@@ -10,6 +10,8 @@ empty **Unreleased** section.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Changed
 
 - **Lower minimum version of `System.Text.Encoding.CodePages`: 4.5.1 instead of 10.0.0.** This is the

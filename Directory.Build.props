@@ -10,7 +10,7 @@
     <Product>LiquidTechnologies.Xerces</Product>
     <Copyright>Licensed under the Apache License, Version 2.0. Ported from Apache Xerces-J.</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <!-- AssemblyVersion is the major.minor of Version (0.1.4 and 0.1.5 -> 0.1.0.0; 0.2.0-preview.1 ->
          0.2.0.0), so a newer release of the same minor loads in place of an older one on .NET
          Framework without binding redirects. A breaking change needs a new minor version (a new
